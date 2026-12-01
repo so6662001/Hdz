@@ -1516,7 +1516,7 @@ function renderMapBody(){
       h+=`<tr class="cust"><td colspan="4">${esc(cn)}</td><td class="num">${f3(arr.reduce((s,x)=>s+x.theo,0))}</td><td colspan="3" style="font-weight:400" class="muted">${arr.length} 种成品 · 来自 ${new Set(arr.flatMap(x=>x.src.map(s=>s.c.id))).size} 个卷 / 板</td></tr>`;
       arr.sort((a,b)=>a.type.localeCompare(b.type)||a.spec.localeCompare(b.spec)).forEach(x=>{h+=`<tr><td style="padding-left:26px"><b>${esc(x.spec)}</b></td><td><span class="tag ${TYC[x.type]}">${OUTN[x.type]}</span></td><td>${x.mat}</td><td class="num b">${x.qty} ${OUTU[x.type]}</td><td class="num">${f3(x.theo)}</td>
         <td>${x.src.map(s=>`<span class="src" data-act="goLock" data-id="${s.l.id}">${IC.lock}${srcName(s.c)} × ${s.p.qty} ${OUTU[x.type]}</span>`).join('')}</td><td>${x.due}</td>
-        <td>${x.docs.size?[...x.docs].map(no=>`<a class="lnk" data-act="viewDoc" data-no="${no}">${no}</a>`).join(' '):'<span class="chip">待下单</span>'}</td></tr>`});
+        <td>${x.docs.size?[...x.docs].map(no=>`<a class="lnk" data-act="viewDoc" data-no="${no}">${no}</a>`).join(' '):x.src.some(s=>s.p.inCart||s.l.inCart)?'<span class="chip pri">已入暂存</span>':'<span class="chip">待下单</span>'}</td></tr>`});
     });
   }
   if(!n)h+=`<tr><td colspan="12"><div class="empty">${IC.box}没有匹配的锁定原料或加工成品</div></td></tr>`;
@@ -1726,10 +1726,11 @@ function onInput(e){
   else if(ds.mapq!==undefined){ if(e.type!=='input')return; state.mapQ=t.value;renderMapBody()}
 }
 document.addEventListener('input',onInput); document.addEventListener('change',onInput);
-/* 首次点入数字框即全选，直接键入即可覆盖（贴近 ERP 录单习惯）；已聚焦时再点击可正常定位光标 */
-let preFocus=null;
-document.addEventListener('mousedown',()=>{preFocus=document.activeElement},true);
-document.addEventListener('click',e=>{const t=e.target;if(t.matches&&t.matches('input.in.num:not([readonly])')&&preFocus!==t&&t.selectionStart===t.selectionEnd)t.select()});
+/* 数字框获得焦点后的第一次点击即全选，直接键入即可覆盖（贴近 ERP 录单习惯）；编辑过或再次点击则正常定位光标 */
+let fresh=null;
+document.addEventListener('focusin',e=>{fresh=e.target});
+document.addEventListener('input',e=>{if(fresh===e.target)fresh=null},true);
+document.addEventListener('click',e=>{const t=e.target;if(t.matches&&t.matches('input.in.num:not([readonly])')&&fresh===t&&t.selectionStart===t.selectionEnd)t.select();fresh=null});
 document.addEventListener('keydown',e=>{
   const a=document.activeElement, ds=a&&a.dataset||{};
   if(e.key==='Escape'){ if(!$('#modal').hidden)closeModal(); else if(state.cartOpen)A.closeCart(); else if(state.colPop){state.colPop=false;renderStock()} }
