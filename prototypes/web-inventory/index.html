@@ -1196,17 +1196,18 @@ const A={
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const fn=A[el.dataset.act];if(fn)fn(el,e)});
 function onInput(e){
   const t=e.target, ds=t.dataset;
-  if(ds.f){state.f[ds.f]=t.type==='checkbox'?t.checked:t.value;renderStock()}
+  const isText=t.tagName==='INPUT'&&t.type!=='checkbox'&&t.type!=='date';
+  if(ds.f){ if(isText?e.type!=='input':e.type!=='change')return; state.f[ds.f]=t.type==='checkbox'?t.checked:t.value;renderStock()}
   else if(ds.cart){ if(e.type==='input'&&t.tagName==='SELECT')return; if(e.type==='change'&&t.tagName!=='SELECT')return; cartInput(t)}
   else if(ds.ch!==undefined&&ds.ch){state.ch[ds.ch]=t.value;if(ds.ch==='customer'){const c=cust(t.value);if(c){state.ch.settle=c.settle;const s=$('[data-ch="settle"]');if(s)s.value=c.settle}}patchCartSum()}
   else if(ds.plate){ if(e.type==='change'&&t.tagName!=='SELECT'&&t.type!=='date')return; if(e.type==='input'&&(t.tagName==='SELECT'||t.type==='date'))return; plateInput(t)}
   else if(ds.ld){state.ld[ds.ld]=t.type==='checkbox'?t.checked:t.value;$('#ldSum').innerHTML=ldSum()}
   else if(ds.ldp){state.ld.prices[ds.ldp]=t.value;$('#ldSum').innerHTML=ldSum()}
   else if(ds.dm){state.dm[ds.dm]=ds.dm==='hours'?+t.value:t.value;if(state.dm.result){state.dm.result=null;$('#dmRes').innerHTML=''}}
-  else if(ds.dmr){const r=state.dm.rows[+ds.dmr];r[ds.field]=['mat'].includes(ds.field)?t.value:num(t.value);state.dm.result=null;
+  else if(ds.dmr){ if(isText&&e.type!=='input')return; const r=state.dm.rows[+ds.dmr];r[ds.field]=['mat'].includes(ds.field)?t.value:num(t.value);state.dm.result=null;
     if(t.tagName==='SELECT'){ if(e.type!=='change')return; const sp=coilSpecs();if(ds.field==='mat'){r.th=+Object.keys(sp[r.mat])[0]}if(ds.field!=='w'){const ws=[...sp[r.mat][r.th]||[]];if(!ws.includes(r.w))r.w=ws[0]}renderDemand()}
     else{const sw=sheetWt(num(r.th),num(r.w),num(r.len));$(`[data-r="sw${ds.dmr}"]`).textContent=fmt(sw*1000,1);$(`[data-r="tw${ds.dmr}"]`).textContent=f3(sw*num(r.qty));$('#dmRes').innerHTML=''}}
-  else if(ds.mapq!==undefined){state.mapQ=t.value;renderMapBody()}
+  else if(ds.mapq!==undefined){ if(e.type!=='input')return; state.mapQ=t.value;renderMapBody()}
 }
 document.addEventListener('input',onInput); document.addEventListener('change',onInput);
 document.addEventListener('keydown',e=>{
