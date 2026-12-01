@@ -134,6 +134,7 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px
 /* ---------- drawer ---------- */
 .mask{position:fixed;inset:0;background:rgba(12,20,40,.42);z-index:50}
 .mask.m2{z-index:70}
+body:has(#mmask:not([hidden])) #selbar{display:none}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(1120px,96vw);background:#fff;z-index:60;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(10,18,40,.25)}
 .dr-h{height:50px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line)}
 .dr-h b{font-size:15px}.xbtn{margin-left:auto;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--tx3);padding:4px 8px}.xbtn:hover{color:var(--tx)}
@@ -480,7 +481,7 @@ const lockOf=coilId=>state.locks.find(l=>l.coilId===coilId&&l.status==='active')
 const plateTheo=(c,p)=>p.qty*sheetWt(c.thick,c.width,p.len);  /* 理计重量：公称厚度 */
 const plateUse=(c,p)=>p.qty*sheetWt(c.actThick,c.width,p.len);/* 耗卷重量：实际厚度 */
 const plateBase=(c,p)=>p.mode==='磅计'?plateUse(c,p):plateTheo(c,p);
-const plateAmt=(c,p)=>r2(plateBase(c,p)*p.price);
+const plateAmt=(c,p)=>r2(r3(plateBase(c,p))*p.price);
 const usable=c=>c.weight*(1-LOSS);
 const lockUsed=l=>{const c=item(l.coilId);return l.plates.reduce((s,p)=>s+plateUse(c,p),0)};
 const lockRemain=l=>usable(item(l.coilId))-lockUsed(l);
@@ -700,7 +701,7 @@ function lineMsgs(l){
   if(mx&&l.weight>mx.pcs*Math.max(l.theoWt,l.pieceWt)*1.005+1e-6)m.push(['badc',`重量超出该卡号可用上限 ${f3(mx.pcs*Math.max(l.theoWt,l.pieceWt))} 吨`]);
   const perTon=l.mode==='计件'?(l.theoWt?dealPrice(l)/l.theoWt:0):dealPrice(l);
   if(perTon<l.floor-1e-6)m.push(['warnc',`成交价低于内部底价 ${f0(l.floor)} 元/吨，提交后需主管审批`]);
-  if(l.mode==='磅计')m.push(['muted','磅计：重量为预估，以出库过磅为准，金额多退少补']);
+  if(l.mode==='磅计')m.push(['muted','磅计：重量为预估，以出库过磅为准']);
   if(l.wtManual)m.push(['muted','重量已手工修改']);
   if(l.amtFix!=null)m.push(['muted','金额已手工指定，单价按金额反算']);
   return m;
@@ -1064,7 +1065,7 @@ function renderMapBody(){
         <td><a class="lnk" style="font-weight:400" data-act="goLock" data-id="${l.id}">排板</a></td></tr>`;
       if(!l.plates.length)h+=`<tr class="child"><td colspan="11">└ 已锁卷，尚未录入开平板</td></tr>`;
       show.forEach((p,i)=>{h+=`<tr class="child"><td>└ <i class="dot c${l.plates.indexOf(p)%6}"></i><b style="color:var(--tx)">${plateSpec(c,p)}</b></td><td>开平板 ${c.material}</td><td class="num">${p.qty} 张</td><td class="num">${f3(plateTheo(c,p))}</td><td class="num">${f3(plateUse(c,p))}</td>
-        <td class="muted">占卷 ${(plateUse(c,p)/c.weight*100).toFixed(1)}%</td><td></td><td class="num">${f0(p.price)}</td><td>${p.due}</td><td>${p.docNo?`<a class="lnk" data-act="viewDoc" data-no="${p.docNo}">${p.docNo}</a>`:p.inCart?'<span class="chip pri">已入暂存</span>':'<span class="chip">待下单</span>'}</td><td></td></tr>`});
+        <td class="muted">占卷 ${(plateUse(c,p)/c.weight*100).toFixed(1)}%</td><td class="muted">${esc(cshort(l.customer))}</td><td class="num">${f0(p.price)}</td><td>${p.due}</td><td>${p.docNo?`<a class="lnk" data-act="viewDoc" data-no="${p.docNo}">${p.docNo}</a>`:p.inCart?'<span class="chip pri">已入暂存</span>':'<span class="chip">待下单</span>'}</td><td></td></tr>`});
     });
   }else{
     const g={}; act.forEach(l=>{const c=item(l.coilId);l.plates.forEach(p=>{if(!hit(l,p))return;const k=l.customer+'|'+c.material+'|'+plateSpec(c,p);(g[k]=g[k]||{customer:l.customer,mat:c.material,spec:plateSpec(c,p),src:[],qty:0,theo:0,docs:new Set(),due:p.due}).src.push({l,c,p});g[k].qty+=p.qty;g[k].theo+=plateTheo(c,p);if(p.docNo)g[k].docs.add(p.docNo);if(p.due>g[k].due)g[k].due=p.due})});
