@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>可用库存 · 销售开单 · 锁卷与开平订货（高保真原型）</title>
+<title>可用库存 · 销售开单 · 锁卷与加工订货（高保真原型）</title>
 <style>
 :root{
   --bg:#f1f3f8;--card:#fff;--line:#e1e5ee;--line2:#eef1f6;--tx:#1a2233;--tx2:#566078;--tx3:#8d96a9;
@@ -135,7 +135,7 @@ table.grid{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px
 .mask{position:fixed;inset:0;background:rgba(12,20,40,.42);z-index:50}
 .mask.m2{z-index:70}
 body:has(#mmask:not([hidden])) #selbar{display:none}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(1120px,96vw);background:#fff;z-index:60;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(10,18,40,.25)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(1320px,98vw);background:#fff;z-index:60;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(10,18,40,.25)}
 .dr-h{height:50px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line)}
 .dr-h b{font-size:15px}.xbtn{margin-left:auto;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--tx3);padding:4px 8px}.xbtn:hover{color:var(--tx)}
 .dr-form{flex:none;padding:10px 16px;display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr 1fr;gap:8px 10px;border-bottom:1px solid var(--line2)}
@@ -151,7 +151,7 @@ body:has(#mmask:not([hidden])) #selbar{display:none}
 .dr-body{flex:1;min-height:0;overflow:auto}
 .cart th,.cart td{height:auto;padding:6px 6px;vertical-align:top}
 .cart th{height:30px;vertical-align:middle}
-.cart td.goods{white-space:normal;min-width:210px}
+.cart td.goods{white-space:normal;min-width:250px}
 .cart .in{height:26px;padding:0 6px}
 .cart tr.err td{background:#fff6f6}.cart tr.err:hover td{background:#fff0f0}
 .cart .msg{font-size:11.5px;margin-top:2px}.cart .msg span{display:block}
@@ -248,6 +248,61 @@ body:has(#mmask:not([hidden])) #selbar{display:none}
 .grid tr.cust td{background:#eef4ff;font-weight:600;height:32px}
 .src{display:inline-flex;align-items:center;gap:4px;border:1px solid #d6c9f5;background:var(--lock2);color:var(--lock);border-radius:4px;padding:0 6px;font-size:11.5px;line-height:19px;margin-right:4px;cursor:pointer}
 
+/* ---------- v2：非现货 / 加工类型 / 品名规格2 ---------- */
+.tag.ns,.chip.ns{background:#ffe9d6;color:#b4500a}
+.tag.fee,.tag.tz{background:#dff3f3;color:#0b7a7a}
+.tag.tl{background:#ffe7ee;color:#c0305c}
+.btn.ns{background:#fff4ea;border-color:#f1c79f;color:#b4500a}.btn.ns:hover{background:#ffe9d6;border-color:#e8ae78}
+.n2{display:flex;align-items:center;gap:6px;margin:4px 0 2px}
+.n2>span{font-size:11px;color:var(--tx3);white-space:nowrap;border-bottom:1px dotted var(--tx3);cursor:help}
+.n2 .in{flex:1;min-width:150px;height:24px}
+.addrow{display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px dashed var(--line);font-size:12px;flex-wrap:wrap}
+.nsbar{margin:0 12px 12px;border:1px solid #f1c79f;background:#fffaf4;border-radius:8px;padding:10px 12px}
+.nsh{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12.5px}.nsh .xbtn{font-size:18px;padding:0 6px}
+.nsp{display:flex;gap:6px;margin-bottom:8px}.nsp .in{flex:1}.nsp .btn{height:28px}
+.nsf{display:grid;grid-template-columns:1.1fr 1.6fr .9fr 1fr 1.3fr .9fr .9fr 1.25fr 1fr auto;gap:6px 8px;align-items:end}
+.nsf .btn{height:28px}
+.fld>.duo{display:flex;gap:4px;font-size:13px;color:inherit}.fld .duo input.in{flex:1;width:0}.fld .duo select.in{width:54px;padding:0 4px;flex:none}
+.nsr{margin-top:8px;font-size:12px;color:var(--tx2);display:flex;gap:5px;align-items:center}.nsr svg{color:var(--ok)}
+
+/* ---------- v2：销售单据页 ---------- */
+.docpage{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.dp-h{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+.dp-h>b{font-size:16px}.dp-h .sp,.dp-f .sp{flex:1}
+.dp-b{flex:1;min-height:0;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;flex:none}
+.card h4{margin:0 0 10px;font-size:13.5px;display:flex;align-items:baseline;gap:10px}.card h4 .muted{font-weight:400;font-size:12px}
+.dp-form{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr 1fr;gap:8px 10px}
+.dp-table{border:1px solid var(--line2);border-radius:6px;overflow:auto}
+.dp-table .grid th{position:static}
+.dp-table .nsbar{margin-top:4px}
+.dp-f{flex:none;display:flex;align-items:center;gap:14px;padding:10px 16px 10px 128px;background:#fff;border-top:1px solid var(--line)}
+.dp-f .sumg{flex:none;flex-wrap:nowrap;gap:14px}
+.dp-chips{flex:1;min-width:0;display:flex;gap:6px 8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.dp-kv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 18px}
+.dp-kv div{display:flex;flex-direction:column;min-width:0}.dp-kv span{font-size:11.5px;color:var(--tx3)}.dp-kv b{font-weight:500}
+.dp-log{font-size:12.5px;display:flex;flex-direction:column;gap:4px}.dp-log div{display:flex;gap:12px}
+.steps{display:flex;align-items:center;gap:6px;margin-left:12px;font-size:12px;color:var(--tx3)}
+.steps span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.steps span+span:before{content:"";width:20px;height:1px;background:var(--line);margin-right:1px}
+.steps i{font-style:normal;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;background:#fff}
+.steps .on{color:var(--pri);font-weight:600}.steps .on i{background:var(--pri);border-color:var(--pri);color:#fff}
+.steps .done{color:var(--ok)}.steps .done i{background:var(--ok2);border-color:var(--ok);color:var(--ok)}
+
+/* ---------- v2：加工订货单（多卷 / 结算方式） ---------- */
+.srcs{display:flex;flex-direction:column;gap:4px}
+.srow{display:grid;grid-template-columns:14px minmax(240px,1.2fr) minmax(180px,2fr) 110px 150px 36px;align-items:center;gap:10px;padding:4px 8px;border:1px solid var(--line2);border-radius:6px;cursor:pointer;font-size:12px}
+.srow:hover{border-color:#b9a6ea}.srow.on{border-color:var(--lock);background:#faf8ff}
+.srow .rd{width:12px;height:12px;border-radius:50%;border:1.5px solid #b8c2d6;background:#fff}
+.srow.on .rd{border-color:var(--lock);background:radial-gradient(var(--lock) 0 42%,#fff 46%)}
+.srow .si{display:flex;flex-direction:column;min-width:0;line-height:1.35}.srow .si span{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .sr2{text-align:right;white-space:nowrap}.srow .ss{white-space:nowrap}
+.dh .kv.setl{align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2)}
+.seg2.sm button{height:24px;padding:0 10px;font-size:12px}
+.seg2 button[disabled]{cursor:not-allowed;opacity:.6}
+.xsp{display:inline-flex;align-items:center;gap:5px;margin-left:10px;padding-left:10px;border-left:1px solid var(--line)}
+.lkc .r1 .tag{margin:0}
+
 /* ---------- notes / toast ---------- */
 .fab{position:fixed;left:14px;bottom:14px;z-index:45;height:30px;border-radius:15px;border:1px solid var(--line);background:#fff;box-shadow:0 4px 14px rgba(16,24,48,.14);padding:0 12px;cursor:pointer;color:var(--tx2);display:flex;gap:5px;align-items:center;font-size:12px}
 .notes{position:fixed;left:14px;bottom:52px;z-index:46;width:430px;max-height:74vh;overflow:auto;background:#fffdf5;border:1px solid #ecdca8;border-radius:10px;box-shadow:0 14px 40px rgba(16,24,48,.22);padding:12px 16px;font-size:12.5px;line-height:1.7}
@@ -297,7 +352,7 @@ body:has(#mmask:not([hidden])) #selbar{display:none}
     </div>
   </section>
 
-  <!-- ================= 锁卷 · 开平订货 ================= -->
+  <!-- ================= 锁卷 · 加工订货 ================= -->
   <section class="page" id="page-lock" hidden></section>
   <!-- ================= 卷板对照 ================= -->
   <section class="page" id="page-map" hidden></section>
@@ -316,7 +371,7 @@ body:has(#mmask:not([hidden])) #selbar{display:none}
 
 <script>
 /* =====================================================================
- * 高保真原型：可用库存 / 暂存清单开单 / 锁卷 / 开平订货 / 卷板对照
+ * 高保真原型：可用库存 / 暂存清单开单（现货 + 非现货） / 销售订单页 / 锁卷 / 加工订货（开平、纵剪、激光切割） / 卷板对照
  * 纯前端演示，全部为示例数据，刷新页面即重置。
  * ===================================================================== */
 
@@ -371,7 +426,7 @@ function S(card,cat,sub,spec,mat,origin,wh,loc,pcs,pw,price,inDate,x={}){
 function C(card,coilNo,mat,th,w,act,wt,origin,wh,loc,price,inDate,x={}){
   S(card,'卷材','热轧卷',`${th.toFixed(1)}*${w}*C`,mat,origin,wh,loc,1,wt,price,inDate,Object.assign({unit:'卷',isCoil:true,coilNo,thick:th,actThick:act,width:w,weight:wt},x));
 }
-/* 热轧卷（可锁卷、可开平） */
+/* 热轧卷（可锁卷，可开平 / 纵剪） */
 C('261118-03','H26B1180312','Q235B',3.0,1250,2.85,25.360,'沙钢','开平加工库','A03',3850,'2026-11-18');
 C('261118-04','H26B1180327','Q235B',3.0,1250,2.86,24.980,'沙钢','开平加工库','A03',3850,'2026-11-18');
 C('261120-01','R26C1200105','Q235B',3.0,1250,2.84,26.120,'日钢','开平加工库','A05',3840,'2026-11-20');
@@ -440,7 +495,12 @@ const cust=n=>CUSTOMERS.find(c=>c.name===n);
 const cshort=n=>cust(n)?.short||n;
 const SELLER='华东现货钢铁贸易有限公司（示例）';
 const LOSS=0.005;           /* 开平头尾料/切损预留比例 */
-const DEF_FEE=60;           /* 默认开平加工费 元/吨 */
+const TRIM=10;              /* 纵剪切边合计 mm */
+const NEST=0.10;            /* 激光切割套料损耗预留比例 */
+const FEE={开平:60,纵剪:45,激光:8}, FEEU={开平:'元/吨',纵剪:'元/吨',激光:'元/米'};   /* 默认加工费 */
+const laserFee=th=>Math.max(3,Math.round(th*1.6)/2);   /* 激光切割费随板厚变化：约 0.8 元/米/毫米 */
+const SLITW=[100,150,200,250,300,400,500,625];          /* 常用纵剪条宽 mm */
+const PARTS=[['连接板',400,200,1.3],['法兰盘',300,300,1.9],['筋板',250,150,0.8],['底座板',600,400,2.4]];   /* 常用切割件：名称, 长, 宽, 切割长度(米/件) */
 const LENS=[2000,2440,2500,3000,4000,6000,8000,9000];
 
 /* ---------- 状态 ---------- */
@@ -452,9 +512,9 @@ const state={
   sel:new Set(), expanded:new Set(),
   cart:[], cartOpen:false,
   ch:{customer:'',salesman:'王磊',settle:'款到发货',delivery:'自提',date:dstr(T0+2*D),orderDisc:'',freight:'',note:''},
-  locks:[], activeLock:null, lkFilter:'all',
+  jobs:[], locks:[], activeJob:null, activeLock:null, lkFilter:'all', appendJob:null, xs:{len:6000,qty:''},
   mapView:'coil', mapQ:'',
-  docs:[], seqNo:{合同:0,订单:5},
+  docs:[], docView:null, seqNo:{合同:0,订单:5,加工:0}, ns:null,
   ld:null, dm:null, confirmCb:null, notes:false,
 };
 const item=id=>STOCK.find(s=>s.id===id);
@@ -475,31 +535,86 @@ const COLS=[
 ];
 COLS.forEach(c=>c.on&&state.cols.add(c.k));
 
-/* ---------- 锁卷 / 开平 计算 ---------- */
+/* ---------- 锁料 / 加工订货 计算 ---------- */
+/* 加工订货单 job：一个客户的一次加工需求，可包含多个来源卷/板（lock）；每个 lock 下挂加工成品 plates */
 const sheetWt=(th,w,len)=>th*w*len*7.85/1e9;                 /* 单张重量(吨) */
-const lockOf=coilId=>state.locks.find(l=>l.coilId===coilId&&l.status==='active');
-const plateTheo=(c,p)=>p.qty*sheetWt(c.thick,c.width,p.len);  /* 理计重量：公称厚度 */
-const plateUse=(c,p)=>p.qty*sheetWt(c.actThick,c.width,p.len);/* 耗卷重量：实际厚度 */
-const plateBase=(c,p)=>p.mode==='磅计'?plateUse(c,p):plateTheo(c,p);
-const plateAmt=(c,p)=>r2(r3(plateBase(c,p))*p.price);
-const usable=c=>c.weight*(1-LOSS);
-const lockUsed=l=>{const c=item(l.coilId);return l.plates.reduce((s,p)=>s+plateUse(c,p),0)};
-const lockRemain=l=>usable(item(l.coilId))-lockUsed(l);
-const maxSheets=(c,remain,len)=>len>0?Math.max(0,Math.floor(remain/sheetWt(c.actThick,c.width,len)+1e-9)):0;
-const plateSpec=(c,p)=>`${c.thick.toFixed(1)}×${c.width}×${p.len}`;
-function phase(l){ if(!l.plates.length)return 'empty'; if(l.plates.every(p=>p.docNo))return 'ordered'; return 'planned'; }
+const tf=c=>c.thick>=10&&Number.isInteger(c.thick)?String(c.thick):c.thick.toFixed(1);
+const jobById=id=>state.jobs.find(j=>j.id===id);
+const jobOf=l=>jobById(l.jobId);
+const jt=l=>jobOf(l).type;
+const jobLocks=j=>state.locks.filter(l=>l.jobId===j.id&&l.status==='active');
+const actJobs=()=>state.jobs.filter(j=>jobLocks(j).length);
+const actLocks=()=>state.locks.filter(l=>l.status==='active');
+const lockById=id=>state.locks.find(l=>l.id===id);
+const locksOf=id=>state.locks.filter(l=>l.coilId===id&&l.status==='active');
+const lockOf=id=>{const it=item(id);return it&&it.isCoil?locksOf(id)[0]:undefined};
+const plateLock=pid=>actLocks().find(l=>l.plates.some(p=>p.id===pid));
+const OUTN={开平:'开平板',纵剪:'纵剪条',激光:'切割件'}, OUTU={开平:'张',纵剪:'条',激光:'件'};
+const srcU=l=>item(l.coilId).isCoil?'卷':'张';
+const srcWt=l=>{const c=item(l.coilId);return c.isCoil?c.weight:l.qty*c.pieceWt};
+const lossRate=l=>{const t=jt(l);return t==='纵剪'?TRIM/item(l.coilId).width:t==='激光'?NEST:LOSS};
+const lossName=l=>{const t=jt(l);return t==='纵剪'?`切边合计 ${TRIM}mm`:t==='激光'?`套料损耗预留 ${NEST*100}%`:`头尾料/切损预留 ${(LOSS*100).toFixed(1)}%`};
+const usableOf=l=>srcWt(l)*(1-lossRate(l));
+/* 单件理重（计价口径）与单件耗料（占料口径）：开平按公称厚/实厚；纵剪按卷重×条宽/卷宽分摊；激光按外形净重 */
+function unitTheo(l,p){const c=item(l.coilId),t=jt(l);return t==='纵剪'?c.weight*p.w/c.width:t==='激光'?sheetWt(c.thick,p.w,p.len):sheetWt(c.thick,c.width,p.len)}
+function unitUse(l,p){const c=item(l.coilId),t=jt(l);return t==='纵剪'?c.weight*p.w/c.width:t==='激光'?sheetWt(c.thick,p.w,p.len)*c.pieceWt/c.theoWt:sheetWt(c.actThick,c.width,p.len)}
+const outTheo=(l,p)=>p.qty*unitTheo(l,p), outUse=(l,p)=>p.qty*unitUse(l,p);
+const outArea=(l,p)=>{const t=jt(l);return t==='激光'?p.w*p.len/1e6:t==='纵剪'?0:item(l.coilId).width*p.len/1e6};
+const outLen=(l,p)=>jt(l)==='纵剪'?0:p.len/1000;
+const lockUsed=l=>l.plates.reduce((s,p)=>s+outUse(l,p),0);
+const lockRemain=l=>usableOf(l)-lockUsed(l);
+const lockOver=l=>lockRemain(l)<-1e-6;
+const maxQty=(l,p,remain)=>{const u=unitUse(l,p);return u>0?Math.max(0,Math.floor(remain/u+1e-9)):0};
+function outSpec(l,p){const c=item(l.coilId),t=jt(l);return t==='纵剪'?`${tf(c)}×${p.w}×C`:t==='激光'?`${p.name||'切割件'} ${tf(c)}×${p.len}×${p.w}`:`${tf(c)}×${c.width}×${p.len}`}
+const outLabel=(l,p)=>{const t=jt(l);return t==='纵剪'?`${p.w}×${p.qty}条`:t==='激光'?`${p.name||'件'}×${p.qty}`:`${p.len}×${p.qty}张`};
+const outValid=(l,p)=>p.qty>0&&(jt(l)==='纵剪'?p.w>0:jt(l)==='激光'?p.len>0&&p.w>0:p.len>0);
+const outModes=l=>({开平:['理计','过磅','点数','平方'],纵剪:['过磅'],激光:['点数','理计']})[jt(l)];
+/* 成品默认单价：开平/纵剪 = 锁定价 + 加工费；激光 = 料价 + 切割米数 × 加工费，再按计价方式折算 */
+function autoPrice(l,p){
+  const j=jobOf(l), ut=unitTheo(l,p), ton=j.type==='激光'?l.lockPrice+(ut>0?num(p.cutM)*j.fee/ut:0):l.lockPrice+j.fee;
+  if(p.mode==='理计'||p.mode==='过磅')return Math.round(ton);
+  const pu=p.mode==='点数'?1:p.mode==='平方'?outArea(l,p):outLen(l,p);
+  return pu>0?r2(ton*ut/pu):0;
+}
+const syncPrice=(l,p)=>{if(p.auto&&!p.docNo)p.price=autoPrice(l,p)};
+function newOut(l,o){
+  const p=Object.assign({id:uid('P'),len:0,w:0,qty:0,name:'',cutM:0,mode:outModes(l)[0],price:0,auto:true,due:dstr(T0+3*D),note:'',docNo:null,inCart:false},o);
+  p.price=autoPrice(l,p); return p;
+}
+function phase(l){
+  if(l.docNo)return 'ordered'; if(!l.plates.length)return 'empty';
+  if(jobOf(l).settle==='out'&&l.plates.every(p=>p.docNo))return 'ordered'; return 'planned';
+}
+function jobPhase(j){const ls=jobLocks(j);if(ls.every(l=>phase(l)==='ordered'))return 'ordered';if(ls.every(l=>!l.plates.length))return 'empty';return 'planned'}
 const soon=l=>phase(l)!=='ordered'&&l.expireAt-now()<6*H;
-function addLock(coilId,customer,lockPrice,fee,hours,o={}){
+const jobSoon=j=>jobLocks(j).some(soon);
+const jobExpire=j=>{const a=jobLocks(j).filter(l=>phase(l)!=='ordered').map(l=>l.expireAt);return a.length?Math.min(...a):0};
+function addJob(type,customer,o={}){
   const t=now()-(o.ago||0)*H;
-  const l={id:uid('L'),coilId,customer,lockPrice,fee,lockedAt:t,expireAt:t+hours*H,deposit:o.deposit||0,salesman:'王磊',note:o.note||'',status:'active',plates:[]};
+  const j={id:uid('J'),no:'JG'+ymd(t).slice(2)+'-'+pad(++state.seqNo.加工,3),type,customer,settle:o.settle||'out',fee:o.fee??FEE[type],salesman:'王磊',note:o.note||'',createdAt:t,feeInCart:false,feeDoc:null};
+  state.jobs.push(j); return j;
+}
+function addLock(j,itemId,lockPrice,hours,o={}){
+  const t=now()-(o.ago||0)*H, it=item(itemId), qty=it.isCoil?1:Math.max(1,o.qty||1);
+  const l={id:uid('L'),jobId:j.id,coilId:itemId,customer:j.customer,lockPrice,qty,lockedAt:t,expireAt:t+hours*H,deposit:o.deposit||0,status:'active',plates:[],docNo:null,inCart:false};
+  if(!it.isCoil){it.availPcs-=qty;it.lockedPcs=(it.lockedPcs||0)+qty}
   state.locks.push(l); return l;
 }
-function newPlate(l,len,qty){return {id:uid('P'),len,qty,mode:'理计',price:l.lockPrice+l.fee,due:dstr(T0+3*D),note:'',docNo:null,inCart:false}}
+function releaseLock(l){
+  l.status='released'; const it=item(l.coilId);
+  if(!it.isCoil){it.availPcs+=l.qty;it.lockedPcs-=l.qty}
+  state.cart=state.cart.filter(x=>x.lockId!==l.id);
+}
+function dropJobFromCart(j){
+  state.cart=state.cart.filter(x=>x.jobId!==j.id); j.feeInCart=false;
+  jobLocks(j).forEach(l=>{l.inCart=false;l.plates.forEach(p=>p.inCart=false)});
+}
 
 /* ---------- 库存状态 / 过滤 ---------- */
 function statusOf(it){ if(lockOf(it.id))return 'lock'; if(it.availPcs<=0&&it.transitPcs>0)return 'transit'; if(it.availPcs<=0)return 'zero'; return 'ok'; }
 const canCart=it=>statusOf(it)==='ok';
 const canLock=it=>it.isCoil&&!lockOf(it.id)&&(it.availPcs>0||it.transitPcs>0);
+const canCut=it=>!it.isCoil&&it.cat==='板材'&&it.availPcs>0;
 const selectable=it=>canCart(it)||canLock(it);
 function filtered(){
   const f=state.f, kws=f.kw.trim().toLowerCase().replace(/×/g,'*').replace(/(\d)x(?=\d)/g,'$1*').split(/\s+/).filter(Boolean);
@@ -513,11 +628,12 @@ function filtered(){
     const a=age(it);
     if(f.age==='30'&&a>30)return false; if(f.age==='90'&&(a<=30||a>90))return false; if(f.age==='91'&&a<=90)return false;
     if(f.quick==='coil'&&!canLock(it))return false;
-    if(f.quick==='locked'&&st!=='lock')return false;
+    if(f.quick==='locked'&&!locksOf(it.id).length)return false;
+    if(f.quick==='cut'&&!canCut(it))return false;
     if(f.quick==='old'&&a<=90)return false;
     if(f.quick==='new'&&a>7)return false;
     if(f.quick!=='locked'){ if(st==='zero'&&!f.zero)return false; if(st==='transit'&&!f.transit)return false; if(f.onlyOk&&st!=='ok')return false; }
-    if(kws.length){const lk=lockOf(it.id);const hay=[it.card,it.coilNo,it.cat,it.sub,it.spec,it.material,it.origin,it.wh,it.loc,lk?lk.customer:''].join(' ').toLowerCase();
+    if(kws.length){const hay=[it.card,it.coilNo,it.cat,it.sub,it.spec,it.material,it.origin,it.wh,it.loc,...locksOf(it.id).map(l=>l.customer+' '+jobOf(l).no)].join(' ').toLowerCase();
       if(!kws.every(k=>hay.includes(k)))return false;}
     return true;
   });
@@ -534,9 +650,8 @@ function sorted(rows){
 
 /* ---------- 顶部 ---------- */
 function renderTop(){
-  const act=state.locks.filter(l=>l.status==='active');
-  const todo=act.filter(l=>phase(l)==='empty'||soon(l)).length;
-  const tabs=[['stock','可用库存',0],['lock','锁卷 · 开平订货',todo],['map','卷板对照',0],['docs','销售单据',0]];
+  const todo=actJobs().filter(j=>jobPhase(j)==='empty'||jobSoon(j)).length;
+  const tabs=[['stock','可用库存',0],['lock','锁卷 · 加工订货',todo],['map','卷板对照',0],['docs','销售单据',0]];
   $('#top').innerHTML=`
     <div class="brand"><span class="logo">钢</span><div><b>销售工作台</b><small>ERP Web · 高保真原型</small></div></div>
     <nav class="tabs">${tabs.map(([k,t,n])=>`<button class="tab ${state.tab===k?'on':''}" data-act="tab" data-tab="${k}">${t}${n?`<span class="bd">${n}</span>`:''}</button>`).join('')}</nav>
@@ -567,40 +682,46 @@ function renderSide(){
 function renderQuick(){
   const f=state.f, q=(k,t,cls='')=>`<button class="qchip ${cls} ${f.quick===k?'on':''}" data-act="quick" data-q="${k}">${t}</button>`;
   $('#quickRow').innerHTML=`<span class="muted" style="font-size:12px">常用：</span>
-    ${q('coil',IC.bolt+'可锁卷（热轧卷）','lk')}${q('locked',IC.lock+'已锁定卷','lk')}${q('old','库龄 ＞ 90 天')}${q('new','近 7 天入库')}
+    ${q('coil',IC.bolt+'可锁卷（热轧卷 · 开平 / 纵剪）','lk')}${q('cut',IC.bolt+'可激光切割（板材）','lk')}${q('locked',IC.lock+'已锁定','lk')}${q('old','库龄 ＞ 90 天')}${q('new','近 7 天入库')}
     <span style="flex:1"></span>
     <label class="ck"><input type="checkbox" data-f="onlyOk" ${f.onlyOk?'checked':''}>仅显示可售库存</label>
     <label class="ck"><input type="checkbox" data-f="zero" ${f.zero?'checked':''}>包含可用为零的库存</label>
     <label class="ck"><input type="checkbox" data-f="transit" ${f.transit?'checked':''}>显示预入在途</label>`;
 }
+function outState(l,p){
+  const no=p.docNo||l.docNo;
+  return no?`<a class="lnk" data-act="viewDoc" data-no="${no}">${no}</a>`:(p.inCart||l.inCart)?'<span class="chip pri">已入暂存</span>':'<span class="chip">待下单</span>';
+}
+const settleChip=j=>j.settle==='src'?`<span class="chip warn" title="销售开单按原料重量结算，加工费单列">按原料结算 · 代${j.type}</span>`:`<span class="chip" title="按加工后的成品计价">按成品结算</span>`;
 function coilMini(l){
-  const c=item(l.coilId), used=lockUsed(l), ph=phase(l);
+  const c=item(l.coilId), j=jobOf(l), used=lockUsed(l), ph=phase(l);
   return `<div class="mini"><div>
-      <div class="kv"><span>客户 <b>${esc(l.customer)}</b></span><span>锁定价 <b>${f0(l.lockPrice)}</b> 元/吨</span><span>加工费 <b>${f0(l.fee)}</b></span>
+      <div class="kv"><span>加工订货单 <b>${j.no}</b></span><span>客户 <b>${esc(l.customer)}</b></span><span>锁定价 <b>${f0(l.lockPrice)}</b> 元/吨</span><span>${j.type}加工费 <b>${j.fee}</b> ${FEEU[j.type]}</span>
         <span>${ph==='ordered'?'已转订单，锁定至发货':`锁定至 <b>${dtstr(l.expireAt)}</b>（<span data-exp="${l.expireAt}">${remainText(l.expireAt)}</span>）`}</span></div>
       ${allocBar(l)}
-      <div class="kv" style="margin-top:6px"><span>卷重 <b>${f3(c.weight)}</b> 吨</span><span>已排 <b>${f3(used)}</b> 吨</span><span>余量 <b>${f3(Math.max(0,lockRemain(l)))}</b> 吨</span></div>
+      <div class="kv" style="margin-top:6px"><span>${c.isCoil?'卷重':'板重'} <b>${f3(srcWt(l))}</b> 吨</span><span>已排 <b>${f3(used)}</b> 吨</span><span>余量 <b>${f3(Math.max(0,lockRemain(l)))}</b> 吨</span>${settleChip(j)}</div>
     </div><div>
-      <div class="muted" style="font-size:12px;margin-bottom:4px">此卷将开出的板</div>
-      ${l.plates.length?`<div class="pl-chips">${l.plates.map((p,i)=>`<span class="plc"><i class="dot c${i%6}"></i><b>${plateSpec(c,p)}</b> ${p.qty} 张 · ${f3(plateTheo(c,p))} 吨 ${p.docNo?`<span class="chip ok">${p.docNo}</span>`:p.inCart?'<span class="chip pri">已入暂存</span>':'<span class="chip">待下单</span>'}</span>`).join('')}</div>`
-        :'<span class="chip warn">已锁卷，尚未录入开平板</span>'}
-      <div style="margin-top:8px"><button class="btn sm lock" data-act="goLock" data-id="${l.id}">${IC.layers}${ph==='ordered'?'查看排板':'去录入 / 调整开平板'}</button></div>
+      <div class="muted" style="font-size:12px;margin-bottom:4px">此${srcU(l)}将${j.type}出的${OUTN[j.type]}${jobLocks(j).length>1?`（本单共 ${jobLocks(j).length} ${srcU(l)}合并加工）`:''}</div>
+      ${l.plates.length?`<div class="pl-chips">${l.plates.map((p,i)=>`<span class="plc"><i class="dot c${i%6}"></i><b>${esc(outSpec(l,p))}</b> ${p.qty} ${OUTU[j.type]} · ${f3(outTheo(l,p))} 吨 ${outState(l,p)}</span>`).join('')}</div>`
+        :`<span class="chip warn">已锁定，尚未录入${j.type}明细</span>`}
+      <div style="margin-top:8px"><button class="btn sm lock" data-act="goLock" data-id="${l.id}">${IC.layers}${ph==='ordered'?'查看加工明细':'去录入 / 调整加工明细'}</button></div>
     </div></div>`;
 }
 function allocBar(l,sm){
-  const c=item(l.coilId), W=c.weight, loss=W*LOSS, used=lockUsed(l), over=used>W-loss+1e-6, tot=Math.max(W,used+loss), rem=Math.max(0,W-loss-used);
-  const seg=l.plates.map((p,i)=>{const w=plateUse(c,p);return `<div class="c${i%6}" style="width:${w/tot*100}%" title="${plateSpec(c,p)} × ${p.qty} 张，耗卷 ${f3(w)} 吨">${sm?'':`${p.len}×${p.qty}张`}</div>`}).join('');
-  return `<div class="abar ${sm?'sm':''} ${over?'over':''}">${seg}<div class="rm" style="width:${rem/tot*100}%">${sm||rem/tot<.12?'':`余 ${f3(rem)} 吨`}</div><div class="ls" style="width:${loss/tot*100}%" title="头尾料/切损预留 ${(LOSS*100).toFixed(1)}%"></div></div>`;
+  const W=srcWt(l), loss=W*lossRate(l), used=lockUsed(l), over=used>W-loss+1e-6, tot=Math.max(W,used+loss), rem=Math.max(0,W-loss-used), u=OUTU[jt(l)];
+  const seg=l.plates.map((p,i)=>{const w=outUse(l,p);return `<div class="c${i%6}" style="width:${w/tot*100}%" title="${esc(outSpec(l,p))} × ${p.qty} ${u}，耗料 ${f3(w)} 吨">${sm?'':esc(outLabel(l,p))}</div>`}).join('');
+  return `<div class="abar ${sm?'sm':''} ${over?'over':''}">${seg}<div class="rm" style="width:${rem/tot*100}%">${sm||rem/tot<.12?'':`余 ${f3(rem)} 吨`}</div><div class="ls" style="width:${loss/tot*100}%" title="${lossName(l)}"></div></div>`;
 }
 function statusCell(it){
   const st=statusOf(it), l=lockOf(it.id);
-  if(st==='lock'){const ph=phase(l), op=state.expanded.has(it.id);
-    return `<button class="exbtn ${op?'open':''}" data-act="expand" data-id="${it.id}" title="查看此卷将开出的板">${IC.car.replace(' class="car"','')}</button><span class="chip lock">${IC.lock}${esc(cshort(l.customer))}</span> `+
-      (ph==='empty'?`<span class="chip warn">待录板</span>`:ph==='ordered'?`<span class="chip ok">已转订单</span>`:`<span class="chip pri">已排 ${Math.round(lockUsed(l)/usable(it)*100)}%</span>`)+
+  if(st==='lock'){const ph=phase(l), op=state.expanded.has(it.id), j=jobOf(l);
+    return `<button class="exbtn ${op?'open':''}" data-act="expand" data-id="${it.id}" title="查看此卷将加工出的成品">${IC.car.replace(' class="car"','')}</button><span class="chip lock">${IC.lock}${esc(cshort(l.customer))} · ${j.settle==='src'?'代':''}${j.type}</span> `+
+      (ph==='empty'?`<span class="chip warn">待录明细</span>`:ph==='ordered'?`<span class="chip ok">已转订单</span>`:`<span class="chip pri">已排 ${Math.round(lockUsed(l)/usableOf(l)*100)}%</span>`)+
       (ph!=='ordered'?` <span class="${soon(l)?'badc b':'muted'}" style="font-size:11.5px" data-exp="${l.expireAt}">${remainText(l.expireAt)}</span>`:'');}
+  const cut=locksOf(it.id).map(x=>` <span class="src" data-act="goLock" data-id="${x.id}" title="已为 ${esc(x.customer)} 锁定，点击查看切割明细">${IC.lock}${esc(cshort(x.customer))} 锁 ${x.qty} ${it.unit} · 切割</span>`).join('');
   if(st==='transit')return `<span class="chip warn">在途 ${it.transitPcs}${it.unit}</span>${it.isCoil?' <span class="muted" style="font-size:11.5px">可预锁</span>':''}`;
-  if(st==='zero')return `<span class="chip">无可用</span>${it.reservedPcs?` <span class="muted" style="font-size:11.5px">占用 ${it.reservedPcs}${it.unit}</span>`:''}`;
-  return `<span class="chip ok">可售</span>${it.reservedPcs?` <span class="muted" style="font-size:11.5px">占用 ${it.reservedPcs}${it.unit}</span>`:''}${age(it)>90?' <span class="chip warn">超期库存</span>':''}`;
+  if(st==='zero')return `<span class="chip">无可用</span>${it.reservedPcs?` <span class="muted" style="font-size:11.5px">占用 ${it.reservedPcs}${it.unit}</span>`:''}${cut}`;
+  return `<span class="chip ok">可售</span>${it.reservedPcs?` <span class="muted" style="font-size:11.5px">占用 ${it.reservedPcs}${it.unit}</span>`:''}${age(it)>90?' <span class="chip warn">超期库存</span>':''}${cut}`;
 }
 function cell(it,k){
   switch(k){
@@ -627,7 +748,7 @@ function renderStock(){
   let h=`<table class="grid"><thead><tr><th class="s0"><input type="checkbox" data-act="selAll" ${allSel?'checked':''}></th>
     <th class="s1 sortable" data-act="sort" data-k="card">卡号${ar('card')}</th>
     ${cols.map(c=>`<th class="sortable ${c.num?'num':''}" data-act="sort" data-k="${c.k}">${c.t}${ar(c.k)}</th>`).join('')}
-    <th class="sr" style="min-width:128px">操作</th></tr></thead><tbody>`;
+    <th class="sr" style="min-width:136px">操作</th></tr></thead><tbody>`;
   let lastKey='';
   rows.forEach(it=>{
     if(state.group){const key=[it.sub,it.spec,it.material,it.origin].join('|');
@@ -638,28 +759,32 @@ function renderStock(){
     let ops='';
     if(st==='ok')ops+=inCart?`<span class="chip pri">已在暂存</span>`:`<button class="btn sm" data-act="addOne" data-id="${it.id}">${IC.plus}暂存</button>`;
     if(canLock(it))ops+=` <button class="btn sm lock" data-act="lockOne" data-id="${it.id}">${IC.lock}锁卷</button>`;
-    if(l)ops+=`<button class="btn sm" data-act="goLock" data-id="${l.id}">${IC.layers}${phase(l)==='ordered'?'排板':'录板'}</button>`;
+    if(canCut(it))ops+=` <button class="btn sm lock" data-act="lockOne" data-id="${it.id}" title="锁定若干张板做激光切割">${IC.lock}切割</button>`;
+    if(l)ops+=`<button class="btn sm" data-act="goLock" data-id="${l.id}">${IC.layers}${phase(l)==='ordered'?'加工明细':'录明细'}</button>`;
     if(!ops)ops='<span class="muted">-</span>';
     h+=`<tr class="${sel?'sel':''} ${st==='zero'?'dim':''}"><td class="s0"><input type="checkbox" data-act="sel" data-id="${it.id}" ${sel?'checked':''} ${selectable(it)?'':'disabled title="已锁定或无可用库存"'}></td>
       <td class="s1"><a class="lnk" data-act="cardInfo" data-id="${it.id}">${it.card}</a></td>
       ${cols.map(c=>`<td class="${c.num?'num':''}">${cell(it,c.k)}</td>`).join('')}<td class="sr">${ops}</td></tr>`;
     if(l&&state.expanded.has(it.id))h+=`<tr class="exp"><td colspan="${cols.length+3}">${coilMini(l)}</td></tr>`;
   });
-  if(!rows.length)h+=`<tr><td colspan="${cols.length+3}"><div class="empty">${IC.box}没有符合条件的库存，试试减少筛选条件</div></td></tr>`;
+  if(!rows.length)h+=`<tr><td colspan="${cols.length+3}"><div class="empty">${IC.box}没有符合条件的现货库存，试试减少筛选条件${f.kw.trim()?`<div style="margin-top:12px"><button class="btn ns" data-act="nsOpen" data-kw="${esc(f.kw)}">${IC.plus}客户要订货？按「${esc(f.kw.trim())}」添加为非现货（期货 / 订货规格）</button></div>`:''}</div></td></tr>`;
   $('#stockTable').innerHTML=h+'</tbody></table>';
 
   const tp=rows.reduce((s,x)=>s+x.availPcs,0), tw=rows.reduce((s,x)=>s+availWt(x),0), ta=rows.reduce((s,x)=>s+availWt(x)*x.price,0);
   $('#stockFoot').innerHTML=`<span>共 <b>${rows.length}</b> 条</span><span>可用数量合计 <b>${f0(tp)}</b></span><span>可用重量合计 <b>${f3(tw)}</b> 吨</span><span>可用金额合计 <b>¥${fmt(ta)}</b></span>
     <div class="pager"><span class="muted" style="border:0">示例数据 ${STOCK.length} 条（正式环境分页 / 虚拟滚动）</span><span>‹</span><span class="on">1</span><span>›</span><select class="in" style="height:22px"><option>100 条/页</option></select></div>`;
 
-  const nLockable=STOCK.filter(canLock).length, wLockable=STOCK.filter(canLock).reduce((s,x)=>s+x.weight,0);
-  $('#alertBar').innerHTML=`${IC.bolt}<span><b>行情快涨提示</b>：今日热卷较昨日 <b>↑60 元/吨</b>。可先勾选热轧卷「快速锁卷」（客户 + 锁定时长，两步完成），开平板明细稍后补录。当前可锁 <b>${nLockable}</b> 卷 / <b>${f3(wLockable)}</b> 吨。</span>
+  const nLockable=STOCK.filter(canLock).length, wLockable=STOCK.filter(canLock).reduce((s,x)=>s+x.weight,0), aj=state.appendJob&&jobById(state.appendJob);
+  $('#alertBar').innerHTML=aj?`${IC.lock}<span>正在为加工单 <b>${aj.no}</b>（${esc(cshort(aj.customer))} · ${aj.type==='激光'?'激光切割':aj.type}）追加锁${aj.type==='激光'?'板':'卷'}：${aj.type==='激光'?'在板材行点击「切割」':'勾选热轧卷后点击底部「快速锁卷」，或点行内「锁卷」'}，新锁的${aj.type==='激光'?'板':'卷'}并入该加工单${aj.type==='开平'?'，可跨卷排板':''}。</span>
+      <span style="flex:1"></span><button class="btn sm" data-act="cancelAppend">取消追加</button>`
+    :`${IC.bolt}<span><b>行情快涨提示</b>：今日热卷较昨日 <b>↑60 元/吨</b>。可先勾选热轧卷「快速锁卷」（客户 + 锁定时长，两步完成；多卷可合并为一张加工单），开平 / 纵剪明细稍后补录。当前可锁 <b>${nLockable}</b> 卷 / <b>${f3(wLockable)}</b> 吨。</span>
     <span style="flex:1"></span><button class="btn sm lock" data-act="quick" data-q="coil">${f.quick==='coil'?'显示全部库存':'只看可锁卷'}</button>`;
   $('#tbar').innerHTML=`<b>可用库存</b><span class="muted">${f.cat?esc(f.cat)+(f.sub?' / '+esc(f.sub):''):'全部货品'} · ${f.whg==='all'?'所有仓库':f.whg}</span>
     <span class="sp"></span>
     <label class="ck"><input type="checkbox" data-act="toggleGroup" ${state.group?'checked':''}>按规格汇总</label>
     <button class="btn sm" data-act="colPop">${IC.cols}列设置</button>
     <button class="btn sm" data-act="mock" data-m="已导出当前筛选结果（演示）">${IC.dl}导出</button>
+    <button class="btn sm ns" data-act="nsOpen">${IC.plus}添加非现货</button>
     <button class="btn sm lock" data-act="openDemand">${IC.layers}按开平板需求配卷</button>
     ${state.colPop?`<div class="pop"><h5>显示列（卡号固定显示；成本类字段按权限控制，原型未展示）</h5>${COLS.map(c=>`<label class="ck"><input type="checkbox" data-act="col" data-k="${c.k}" ${state.cols.has(c.k)?'checked':''}>${c.t}</label>`).join('')}</div>`:''}`;
   renderSelbar();
@@ -667,50 +792,118 @@ function renderStock(){
 function renderSelbar(){
   const ids=[...state.sel].map(item).filter(Boolean), bar=$('#selbar');
   if(state.tab!=='stock'||!ids.length){bar.hidden=true;return}
-  const forCart=ids.filter(canCart), forLock=ids.filter(canLock);
+  const forCart=ids.filter(canCart), forLock=ids.filter(canLock), forCut=ids.filter(canCut);
   const w=ids.reduce((s,x)=>s+(x.availPcs>0?availWt(x):x.pieceWt*x.transitPcs),0);
   bar.hidden=false;
   bar.innerHTML=`<span class="st">已选 <b>${ids.length}</b> 条 · <b>${f3(w)}</b> 吨</span>
     <button class="btn pri" data-act="addSel" ${forCart.length?'':'disabled'}>${IC.cart}加入暂存清单（${forCart.length}）</button>
-    <button class="btn lock" data-act="lockSel" ${forLock.length?'':'disabled'}>${IC.lock}快速锁卷（${forLock.length} 卷）</button>
+    ${forLock.length||!forCut.length?`<button class="btn lock" data-act="lockSel" data-k="coil" ${forLock.length?'':'disabled'}>${IC.lock}快速锁卷（${forLock.length} 卷${forLock.length>1?' · 合并加工':''}）</button>`:''}
+    ${forCut.length?`<button class="btn lock" data-act="lockSel" data-k="plate">${IC.lock}锁板切割（${forCut.length} 种板）</button>`:''}
     <button class="btn" data-act="clearSel">取消选择</button>`;
 }
 
 /* ---------- 暂存清单 ---------- */
-const lineBase=l=>l.mode==='计件'?l.qty:l.weight;
-const dealPrice=l=>l.discType==='pct'?l.price*(1-l.disc/100):l.price-l.disc;
-const lineAmt=l=>l.amtFix!=null?l.amtFix:r2(lineBase(l)*dealPrice(l));
-const priceUnit=l=>l.mode==='计件'?`元/${l.unit}`:'元/吨';
-function calcWeight(l){ l.weight=r3(l.qty*(l.mode==='磅计'?l.pieceWt:l.theoWt)); l.wtManual=false; }
-function stockLine(it){
-  const l={id:uid('C'),type:'stock',itemId:it.id,name:it.sub,spec:it.spec,material:it.material,origin:it.origin,card:it.card,coilNo:it.coilNo,wh:it.wh,unit:it.unit,
-    qty:1,weight:0,mode:it.isCoil?'磅计':'理计',price:it.price,basePrice:it.price,discType:'amt',disc:0,theoWt:it.theoWt,pieceWt:it.pieceWt,floor:floorPrice(it),amtFix:null,wtManual:false};
-  calcWeight(l); return l;
+/* 明细类型：stock 现货 / ns 非现货(期货、订货规格) / out 加工成品 / src 原料代加工(按原料重量结算) / fee 加工费
+ * 计价数量：理计=理重；过磅=重量×开单系数；点数=数量；平方=面积；长度=总长度。金额 = 计价数量 × 成交价 */
+const TON=m=>m==='理计'||m==='过磅';
+function mkLine(o){
+  const l=Object.assign({id:uid('C'),type:'stock',itemId:null,lockId:null,plateId:null,jobId:null,jt:'',name:'',spec:'',material:'',origin:'',card:'',coilNo:'',wh:'',unit:'件',
+    qty:1,weight:0,theo:0,coef:1,mode:'理计',price:0,basePrice:0,discType:'amt',disc:0,uTheo:0,uWt:0,uArea:0,uLen:0,floor:0,amtFix:null,pqFix:null,wtManual:false,n2Auto:true,due:'',supply:''},o);
+  if(l.name2==null)l.name2=(l.name+' '+l.spec).trim();
+  if(l.mode0==null)l.mode0=l.mode;
+  return l;
 }
-function plateLine(lk,p){
-  const c=item(lk.coilId);
-  const l={id:uid('C'),type:'plate',itemId:null,lockId:lk.id,plateId:p.id,name:'开平板',spec:plateSpec(c,p).replace(/×/g,'*'),material:c.material,origin:c.origin,card:c.card,coilNo:c.coilNo,wh:c.wh,unit:'张',
-    qty:p.qty,weight:0,mode:p.mode,price:p.price,basePrice:p.price,discType:'amt',disc:0,theoWt:sheetWt(c.thick,c.width,p.len),pieceWt:sheetWt(c.actThick,c.width,p.len),floor:lk.lockPrice+lk.fee-30,amtFix:null,wtManual:false,due:p.due};
-  calcWeight(l); return l;
+function calcLine(l){
+  if(l.type==='fee')return;
+  if(l.uWt>0&&!l.wtManual)l.weight=r3(l.qty*l.uWt);
+  l.theo=l.uTheo>0?r3(l.qty*l.uTheo):l.weight;
+}
+const feeBase=j=>j.type==='激光'?jobLocks(j).reduce((s,l)=>s+l.plates.reduce((a,p)=>a+p.qty*num(p.cutM),0),0):jobLocks(j).filter(l=>l.inCart).reduce((s,l)=>s+srcWt(l),0);
+function pqCalc(l){
+  if(l.type==='fee'){const j=jobById(l.jobId);return j?r3(feeBase(j)*(l.mode==='过磅'?l.coef:1)):0}
+  switch(l.mode){case '理计':return l.theo; case '过磅':return r3(l.weight*l.coef); case '点数':return l.qty; case '平方':return r3(l.qty*l.uArea); default:return r3(l.qty*l.uLen)}
+}
+const pq=l=>l.pqFix!=null?l.pqFix:pqCalc(l);
+const pqUnit=l=>l.type==='fee'?l.unit:({理计:'吨',过磅:'吨',点数:l.unit,平方:'㎡',长度:'米'})[l.mode];
+const priceUnit=l=>'元/'+pqUnit(l);
+const fmtPq=l=>l.mode==='点数'?String(pq(l)):pq(l).toFixed(3);
+const dealPrice=l=>l.discType==='pct'?l.price*(1-l.disc/100):l.price-l.disc;
+const lineAmt=l=>l.amtFix!=null?l.amtFix:r2(pq(l)*dealPrice(l));
+const perUnit=(l,m)=>m==='理计'?l.uTheo:m==='过磅'?l.uWt*l.coef:m==='点数'?1:m==='平方'?l.uArea:l.uLen;
+const modesOf=l=>l.type==='fee'?[l.mode]:l.type==='out'?l.modes:['理计','过磅','点数',...(l.uArea>0?['平方']:[]),...(l.uLen>0?['长度']:[])];
+/* 切换计价方式：吨价之间不换算；吨价与按件/平方/米之间按单件理重折算 */
+function setMode(l,m){
+  const old=l.mode; if(old===m)return;
+  if(!(TON(old)&&TON(m))){
+    const ton=TON(old)?l.price:(l.uTheo>0?l.price*perUnit(l,old)/l.uTheo:l.basePrice), pu=perUnit(l,m);
+    l.price=TON(m)?Math.round(ton):(l.uTheo>0&&pu>0?r2(ton*l.uTheo/pu):l.price); l.disc=0; l.discType='amt';
+  }
+  l.mode=m; l.amtFix=null; l.pqFix=null;
+}
+const lenOf=it=>it.lenM&&(['支','张'].includes(it.unit)||it.sub==='H型钢')?it.lenM:0;
+const areaOf=it=>!it.isCoil&&it.width&&it.lenM?r3(it.width/1000*it.lenM):0;
+function stockLine(it){
+  const l=mkLine({type:'stock',itemId:it.id,name:it.sub,spec:it.spec,material:it.material,origin:it.origin,card:it.card,coilNo:it.coilNo,wh:it.wh,unit:it.unit,
+    mode:it.isCoil?'过磅':'理计',price:it.price,basePrice:it.price,uTheo:it.theoWt,uWt:it.pieceWt,uArea:areaOf(it),uLen:lenOf(it),floor:floorPrice(it)});
+  calcLine(l); return l;
+}
+function outLine(lk,p){
+  const c=item(lk.coilId), j=jobOf(lk), las=j.type==='激光';
+  const l=mkLine({type:'out',lockId:lk.id,plateId:p.id,jobId:j.id,jt:j.type,name:las?(p.name||'切割件'):OUTN[j.type],spec:las?`${tf(c)}*${p.len}*${p.w}`:outSpec(lk,p).replace(/×/g,'*'),
+    material:c.material,origin:c.origin,card:c.card,coilNo:c.coilNo||c.card,wh:c.wh,unit:OUTU[j.type],qty:p.qty,mode:p.mode,modes:outModes(lk),price:p.price,basePrice:p.price,
+    uTheo:unitTheo(lk,p),uWt:unitUse(lk,p),uArea:outArea(lk,p),uLen:outLen(lk,p),floor:las?0:lk.lockPrice+j.fee-30,due:p.due});
+  calcLine(l); return l;
+}
+const outAmt=(lk,p)=>lineAmt(outLine(lk,p));
+function srcLine(lk){
+  const c=item(lk.coilId), j=jobOf(lk);
+  const l=mkLine({type:'src',lockId:lk.id,jobId:j.id,jt:j.type,name:c.sub,spec:c.spec,material:c.material,origin:c.origin,card:c.card,coilNo:c.coilNo,wh:c.wh,unit:c.unit,qty:lk.qty,
+    mode:c.isCoil?'过磅':'理计',price:lk.lockPrice,basePrice:lk.lockPrice,uTheo:c.theoWt,uWt:c.pieceWt,floor:lk.lockPrice-30});
+  calcLine(l); return l;
+}
+function feeLine(j){
+  const las=j.type==='激光';
+  return mkLine({type:'fee',jobId:j.id,jt:j.type,name:j.type+'加工费',spec:'',name2:j.type+'加工费',unit:las?'米':'吨',qty:0,mode:las?'长度':'过磅',price:j.fee,basePrice:j.fee});
+}
+function procDesc(lk){
+  const j=jobOf(lk); if(!lk.plates.length)return `代${j.type}：加工明细待补录`;
+  return `代${j.type}：`+lk.plates.map(p=>`${outSpec(lk,p)} × ${p.qty}${OUTU[j.type]}`).join('、')+`；余料约 ${f3(Math.max(0,srcWt(lk)-lockUsed(lk)))} 吨随货交付`;
+}
+const lineTag=l=>({stock:['现货',''],ns:['非现货','ns'],out:[l.jt+'订货','pl'],src:['代'+l.jt,'pl'],fee:['加工费','fee']})[l.type];
+function lineInfo(l){
+  const j=l.jobId&&jobById(l.jobId), lk=l.lockId&&lockById(l.lockId);
+  if(l.type==='ns')return `${l.supply} · 交货期 ${l.due}`;
+  if(l.type==='out')return `来源${lk?srcU(lk):'料'} ${l.coilNo}（卡号 ${l.card}） · 加工单 ${j.no} · 交期 ${l.due}`;
+  if(l.type==='src')return `卡号 ${l.card}${l.coilNo?' · 卷号 '+l.coilNo:''} · 加工单 ${j.no}<br>${esc(procDesc(lk))}`;
+  if(l.type==='fee')return `加工单 ${j.no} · 按${l.mode==='长度'?'切割总长度':'原料重量'}计费`;
+  return `卡号 ${l.card}${l.coilNo?' · 卷号 '+l.coilNo:''} · ${esc(l.wh)}`;
+}
+function lineSrc(l){
+  if(l.type==='ns')return `非现货 · ${l.supply} · 交期 ${l.due}`;
+  if(l.type==='out')return `${l.jt}订货 · 来源 ${l.coilNo}`;
+  if(l.type==='fee')return `加工单 ${jobById(l.jobId).no}`;
+  return `${l.card}${l.coilNo?' / '+l.coilNo:''}`;
 }
 function lineMax(l){ if(l.type!=='stock')return null; const it=item(l.itemId); return {pcs:it.availPcs,wt:availWt(it)}; }
 function lineMsgs(l){
   const m=[], mx=lineMax(l);
-  if(l.qty<=0)m.push(['badc','数量需大于 0']);
-  if(mx&&l.qty>mx.pcs)m.push(['badc',`超出可用数量（可用 ${mx.pcs} ${l.unit}）`]);
-  if(mx&&l.weight>mx.pcs*Math.max(l.theoWt,l.pieceWt)*1.005+1e-6)m.push(['badc',`重量超出该卡号可用上限 ${f3(mx.pcs*Math.max(l.theoWt,l.pieceWt))} 吨`]);
-  const perTon=l.mode==='计件'?(l.theoWt?dealPrice(l)/l.theoWt:0):dealPrice(l);
-  if(perTon<l.floor-1e-6)m.push(['warnc',`成交价低于内部底价 ${f0(l.floor)} 元/吨，提交后需主管审批`]);
-  if(l.mode==='磅计')m.push(['muted','磅计：重量为预估，以出库过磅为准']);
-  if(l.wtManual)m.push(['muted','重量已手工修改']);
+  if(l.type!=='fee'&&l.qty<=0&&!(l.type==='ns'&&l.weight>0))m.push(['badc','数量需大于 0']);
+  if(mx&&l.qty>mx.pcs)m.push(['badc',`超出可用数量（可用 ${mx.pcs} ${l.unit}）　<a class="lnk" data-act="splitNs" data-id="${l.id}">超出的 ${l.qty-mx.pcs} ${l.unit}转为非现货</a>`]);
+  else if(mx&&l.weight>mx.pcs*Math.max(l.uTheo,l.uWt)*1.005+1e-6)m.push(['badc',`重量超出该卡号可用上限 ${f3(mx.pcs*Math.max(l.uTheo,l.uWt))} 吨`]);
+  if(pq(l)<=0&&(l.qty>0||l.type==='fee'))m.push(['badc',l.type==='fee'?'计费数量为 0：请先在加工订货中补录切割长度':'计价数量为 0，请检查重量或更换计价方式']);
+  const pu=perUnit(l,l.mode), tonEq=TON(l.mode)?dealPrice(l):(l.uTheo>0&&pu>0?dealPrice(l)*pu/l.uTheo:null);
+  if(l.floor>0&&tonEq!=null&&tonEq<l.floor-1e-6)m.push(['warnc',`成交价${TON(l.mode)?'':'折合 '+f0(tonEq)+' 元/吨，'}低于内部底价 ${f0(l.floor)} 元/吨，提交后需主管审批`]);
+  if(l.type==='ns'&&l.price<=0)m.push(['warnc','尚未填写单价']);
+  if(l.mode==='过磅'&&l.type!=='fee')m.push(['muted',`过磅：计价数量 = 重量 × 开单系数，重量为预估，以出库磅单为准`]);
+  if(l.wtManual&&l.uWt>0)m.push(['muted','重量已手工修改']);
+  if(l.pqFix!=null)m.push(['muted','计价数量已手工修改']);
   if(l.amtFix!=null)m.push(['muted','金额已手工指定，单价按金额反算']);
   return m;
 }
 const lineErr=l=>lineMsgs(l).some(m=>m[0]==='badc');
 function cartTotals(){
-  let qty=0,wt=0,gross=0,amt=0;
-  let disc=0;
-  state.cart.forEach(l=>{qty+=l.qty;wt+=l.weight;disc+=lineBase(l)*(l.price-dealPrice(l));amt+=lineAmt(l)});
+  let qty=0,wt=0,amt=0,disc=0;
+  state.cart.forEach(l=>{if(l.type!=='fee'){qty+=l.qty;wt+=l.weight}disc+=pq(l)*(l.price-dealPrice(l));amt+=lineAmt(l)});
   const od=num(state.ch.orderDisc), fr=num(state.ch.freight);
   return {qty,wt:r3(wt),gross:r2(amt+disc),disc:r2(disc),amt:r2(amt),od,fr,final:r2(amt-od+fr)};
 }
@@ -723,87 +916,111 @@ function creditHTML(){
     <span>本单后占用 <b>¥${f0(after)}</b>（${Math.round(after/c.credit*100)}%）</span>
     ${over?`<b>超出额度 ¥${f0(after-c.credit)}，提交后进入信用审批</b>`:`<span>默认结算：${c.settle}</span>`}</div>`;
 }
+const msgHTML=l=>lineMsgs(l).map(m=>`<span class="${m[0]}">${m[1]}</span>`).join('');
 function cartRow(l,i){
-  const mx=lineMax(l), pl=l.type==='plate', msgs=lineMsgs(l);
+  const mx=lineMax(l), ro=l.type==='out'||l.type==='src', fee=l.type==='fee', tg=lineTag(l), ms=modesOf(l), at=`data-cart="${l.id}"`;
+  const avail=mx?`${mx.pcs} ${l.unit}<br><span class="muted">${f3(mx.wt)} 吨</span><br><a class="lnk" data-act="cartAll" data-id="${l.id}">全部</a>`:`<span class="muted">${({ns:'订货',out:'按排产',src:'已锁定',fee:'-'})[l.type]}</span>`;
   return `<tr data-line="${l.id}" class="${lineErr(l)?'err':''}">
     <td class="num muted" style="padding-top:10px">${i+1}</td>
-    <td class="goods"><div><span class="tag ${pl?'pl':''}">${pl?'开平订货':'现货'}</span><b>${esc(l.name)} ${esc(l.spec)}</b> <span class="sub">${esc(l.material)} · ${esc(l.origin)}</span></div>
-      <div class="muted" style="font-size:11.5px">${pl?`来源卷 ${l.coilNo}（卡号 ${l.card}） · 交期 ${l.due}`:`卡号 ${l.card}${l.coilNo?' · 卷号 '+l.coilNo:''} · ${esc(l.wh)}`}</div>
-      <div class="msg" data-r="msg">${msgs.map(m=>`<span class="${m[0]}">${m[1]}</span>`).join('')}</div></td>
-    <td class="num" style="padding-top:8px;font-size:12px">${mx?`${mx.pcs} ${l.unit}<br><span class="muted">${f3(mx.wt)} 吨</span><br><a class="lnk" data-act="cartAll" data-id="${l.id}">全部</a>`:'<span class="muted">按排板</span>'}</td>
-    <td><input class="in num" style="width:58px" data-cart="${l.id}" data-field="qty" value="${l.qty}" ${pl?'readonly title="张数请在「开平订货」中调整"':''}><span class="u">${l.unit}</span></td>
-    <td><input class="in num" style="width:78px" data-cart="${l.id}" data-field="weight" value="${l.weight.toFixed(3)}" ${pl?'readonly':''}></td>
-    <td><select class="in" style="width:70px" data-cart="${l.id}" data-field="mode">${(pl?['理计','磅计']:['理计','磅计','计件']).map(m=>`<option ${m===l.mode?'selected':''}>${m}</option>`).join('')}</select></td>
-    <td><input class="in num" style="width:80px" data-cart="${l.id}" data-field="price" value="${l.price}"><div class="u" style="margin:1px 0 0">${priceUnit(l)}</div></td>
-    <td style="white-space:nowrap"><input class="in num" style="width:54px" data-cart="${l.id}" data-field="disc" value="${l.disc}"><select class="in" style="width:62px;margin-left:3px" data-cart="${l.id}" data-field="discType"><option value="amt" ${l.discType==='amt'?'selected':''}>${priceUnit(l)}</option><option value="pct" ${l.discType==='pct'?'selected':''}>%</option></select></td>
+    <td class="goods"><div><span class="tag ${tg[1]}">${tg[0]}</span><b>${esc(l.name)} ${esc(l.spec)}</b> <span class="sub">${esc([l.material,l.origin].filter(Boolean).join(' · '))}</span>${l.type==='ns'?` <a class="lnk" data-act="nsEdit" data-id="${l.id}">修改</a>`:''}</div>
+      <div class="n2"><span title="开单 / 打印用的品名规格，默认带出库存品名规格，可改成客户要求的叫法">品名规格2</span><input class="in" ${at} data-field="name2" value="${esc(l.name2)}"></div>
+      <div class="muted" style="font-size:11.5px">${lineInfo(l)}</div>
+      <div class="msg" data-r="msg">${msgHTML(l)}</div></td>
+    <td class="num" style="padding-top:8px;font-size:12px">${avail}</td>
+    <td>${fee?'<span class="muted">-</span>':`<input class="in num" style="width:54px" ${at} data-field="qty" value="${l.qty}" ${ro?'readonly title="请在「加工订货」中调整"':''}><span class="u">${l.unit}</span>`}</td>
+    <td>${fee?'<span class="muted">-</span>':`<input class="in num" style="width:74px" ${at} data-field="weight" value="${l.weight.toFixed(3)}" ${ro?'readonly':''}><div class="u" style="margin:1px 0 0">理重 <span data-r="theo">${f3(l.theo)}</span></div>`}</td>
+    <td><select class="in" style="width:66px" ${at} data-field="mode" ${ms.length<2?'disabled':''}>${ms.map(m=>`<option ${m===l.mode?'selected':''}>${m}</option>`).join('')}</select></td>
+    <td><input class="in num" style="width:52px" ${at} data-field="coef" value="${l.mode==='过磅'?l.coef:''}" ${l.mode==='过磅'?'':'disabled'} placeholder="-" title="开单系数：仅过磅计价时生效"></td>
+    <td style="white-space:nowrap"><input class="in num b" style="width:76px" ${at} data-field="pq" value="${fmtPq(l)}"><span class="u">${pqUnit(l)}</span></td>
+    <td><input class="in num" style="width:76px" ${at} data-field="price" value="${l.price}"><div class="u" style="margin:1px 0 0">${priceUnit(l)}</div></td>
+    <td style="white-space:nowrap"><input class="in num" style="width:46px" ${at} data-field="disc" value="${l.disc}"><select class="in" style="width:58px;margin-left:3px" ${at} data-field="discType"><option value="amt" ${l.discType==='amt'?'selected':''}>${priceUnit(l)}</option><option value="pct" ${l.discType==='pct'?'selected':''}>%</option></select></td>
     <td class="num deal" data-r="deal">${fmt(dealPrice(l))}</td>
-    <td><input class="in num b" style="width:104px" data-cart="${l.id}" data-field="amount" value="${lineAmt(l).toFixed(2)}"></td>
+    <td><input class="in num b" style="width:100px" ${at} data-field="amount" value="${lineAmt(l).toFixed(2)}"></td>
     <td style="padding-top:8px"><button class="btn sm ghost danger" data-act="cartDel" data-id="${l.id}">移除</button></td></tr>`;
 }
-function renderCart(){
-  const el=$('#cart'); el.hidden=!state.cartOpen; $('#cmask').hidden=!state.cartOpen; if(!state.cartOpen)return;
-  const ch=state.ch, n=state.cart.length, np=state.cart.filter(l=>l.type==='plate').length;
-  el.innerHTML=`
-    <div class="dr-h">${IC.cart}<b>暂存清单</b><span class="muted">${n} 条${n?`（现货 ${n-np} · 开平订货 ${np}）`:''} · 暂存不占用库存，生成销售订单后占用</span><button class="xbtn" data-act="closeCart">×</button></div>
-    <div class="dr-form">
-      <label class="fld"><span>客户 <i>*</i></span><select class="in" data-ch="customer">${custOpts(ch.customer)}</select></label>
-      <label class="fld"><span>业务员</span><input class="in" data-ch="salesman" value="${esc(ch.salesman)}"></label>
-      <label class="fld"><span>结算方式</span><select class="in" data-ch="settle">${['款到发货','月结15天','月结30天','月结60天','银行承兑'].map(s=>`<option ${s===ch.settle?'selected':''}>${s}</option>`).join('')}</select></label>
-      <label class="fld"><span>交货方式</span><select class="in" data-ch="delivery">${['自提','送货上门','代办运输'].map(s=>`<option ${s===ch.delivery?'selected':''}>${s}</option>`).join('')}</select></label>
-      <label class="fld"><span>交货日期</span><input class="in" type="date" data-ch="date" value="${ch.date}"></label>
-      <div id="creditBox" style="grid-column:1/-1">${creditHTML()}</div>
-    </div>
-    <div class="dr-batch"><span>批量设置：</span>
-      <span>计价方式</span><span class="seg"><button data-act="batchMode" data-m="理计">理计</button><button data-act="batchMode" data-m="磅计">磅计</button></span>
-      <span style="margin-left:8px">单价整体调整（元/吨）</span><span class="seg">${[-20,-10,10,20,50].map(d=>`<button data-act="batchPrice" data-d="${d}">${d>0?'+':''}${d}</button>`).join('')}</span>
-      <span style="margin-left:8px">统一折扣</span><input class="in num" id="batchDisc" style="width:60px;height:24px" placeholder="元/吨"><button class="btn sm" data-act="batchDisc">应用</button>
-      <span style="flex:1"></span><button class="btn sm ghost" data-act="batchReset">恢复挂牌价</button>
-    </div>
-    <div class="dr-body">${n?`<table class="grid cart"><thead><tr><th class="num">#</th><th>货品</th><th class="num">可用</th><th>数量</th><th>重量(吨)</th><th>计价方式</th><th>单价(含税)</th><th>折扣</th><th class="num">成交价</th><th>金额(元)</th><th></th></tr></thead>
+function cartFormHTML(full){
+  const ch=state.ch, c=cust(ch.customer)||{};
+  return `<label class="fld"><span>客户 <i>*</i></span><select class="in" data-ch="customer">${custOpts(ch.customer)}</select></label>
+    <label class="fld"><span>业务员</span><input class="in" data-ch="salesman" value="${esc(ch.salesman)}"></label>
+    <label class="fld"><span>结算方式</span><select class="in" data-ch="settle">${['款到发货','月结15天','月结30天','月结60天','银行承兑'].map(s=>`<option ${s===ch.settle?'selected':''}>${s}</option>`).join('')}</select></label>
+    <label class="fld"><span>交货方式</span><select class="in" data-ch="delivery">${['自提','送货上门','代办运输'].map(s=>`<option ${s===ch.delivery?'selected':''}>${s}</option>`).join('')}</select></label>
+    <label class="fld"><span>交货日期</span><input class="in" type="date" data-ch="date" value="${ch.date}"></label>
+    ${full?`<label class="fld"><span>联系人</span><input class="in" value="${esc(c.contact||'')}" readonly></label>
+      <label class="fld" style="grid-column:span 2"><span>收货地址</span><input class="in" value="${esc(c.addr||'')}" readonly></label>
+      <label class="fld" style="grid-column:span 2"><span>备注</span><input class="in" data-ch="note" value="${esc(ch.note)}" placeholder="选填，如：到货前电话联系"></label>`:''}
+    <div data-r="credit" style="grid-column:1/-1">${creditHTML()}</div>`;
+}
+function cartBatchHTML(){
+  return `<span>批量设置：</span>
+    <span>计价方式</span><span class="seg"><button data-act="batchMode" data-m="理计">理计</button><button data-act="batchMode" data-m="过磅">过磅</button><button data-act="batchMode" data-m="点数">点数</button></span>
+    <span style="margin-left:8px">吨价整体调整</span><span class="seg">${[-20,-10,10,20,50].map(d=>`<button data-act="batchPrice" data-d="${d}">${d>0?'+':''}${d}</button>`).join('')}</span>
+    <span style="margin-left:8px">统一折扣</span><input class="in num" data-r="batchDisc" style="width:60px;height:24px" placeholder="元/吨"><button class="btn sm" data-act="batchDisc">应用</button>
+    <span style="flex:1"></span><button class="btn sm ghost" data-act="batchReset">恢复挂牌价</button>`;
+}
+function cartTableHTML(){
+  const n=state.cart.length;
+  return (n?`<table class="grid cart"><thead><tr><th class="num">#</th><th>货品 / 品名规格2</th><th class="num">可用</th><th>数量</th><th>重量(吨)</th><th>计价方式</th><th>开单系数</th><th>计价数量</th><th>单价(含税)</th><th>折扣</th><th class="num">成交价</th><th>金额(元)</th><th></th></tr></thead>
       <tbody>${state.cart.map(cartRow).join('')}</tbody></table>`
-      :`<div class="empty">${IC.box}暂存清单为空<br>在「可用库存」勾选货品后点击「加入暂存清单」，或在「锁卷 · 开平订货」中把已排的开平板加入暂存</div>`}</div>
-    <div class="dr-foot">
-      <div class="sumg">
-        <div>数量合计<b id="tQty"></b></div><div>重量合计(吨)<b id="tWt"></b></div><div>货款(折前)<b id="tGross"></b></div><div>折扣合计<b id="tDisc"></b></div>
-        <div>整单优惠<input class="in num" data-ch="orderDisc" value="${esc(ch.orderDisc)}" placeholder="0.00"></div>
-        <div>运费<input class="in num" data-ch="freight" value="${esc(ch.freight)}" placeholder="0.00"></div>
-        <div class="tot">应收合计(元)<b id="tFinal"></b></div>
-      </div>
+    :`<div class="empty" style="padding:36px 20px">${IC.box}暂无明细<br>在「可用库存」勾选现货加入；客户要的订货规格（期货）点下方「添加非现货」直接录入；加工成品在「锁卷 · 加工订货」中加入</div>`)
+    +`<div class="addrow"><button class="btn sm" data-act="goStockAdd">${IC.plus}从可用库存添加现货</button><button class="btn sm ns" data-act="nsOpen">${IC.plus}添加非现货（期货 / 订货规格）</button>
+      <span class="muted">现货数量不够时，超出部分可在该行一键「转为非现货」</span></div>${nsBarHTML()}`;
+}
+function cartSumHTML(){
+  const ch=state.ch;
+  return `<div class="sumg">
+    <div>数量合计<b data-sum="qty"></b></div><div>重量合计(吨)<b data-sum="wt"></b></div><div>货款(折前)<b data-sum="gross"></b></div><div>折扣合计<b data-sum="disc"></b></div>
+    <div>整单优惠<input class="in num" data-ch="orderDisc" value="${esc(ch.orderDisc)}" placeholder="0.00"></div>
+    <div>运费<input class="in num" data-ch="freight" value="${esc(ch.freight)}" placeholder="0.00"></div>
+    <div class="tot">应收合计(元)<b data-sum="final"></b></div></div>`;
+}
+function renderCart(){
+  const el=$('#cart'); el.hidden=!state.cartOpen; $('#cmask').hidden=!state.cartOpen; if(!state.cartOpen){el.innerHTML='';return}
+  const n=state.cart.length, cnt=t=>state.cart.filter(l=>t.includes(l.type)).length;
+  el.innerHTML=`
+    <div class="dr-h">${IC.cart}<b>暂存清单</b><span class="muted">${n} 条${n?`（现货 ${cnt(['stock'])} · 非现货 ${cnt(['ns'])} · 加工 ${cnt(['out','src','fee'])}）`:''} · 暂存不占用库存，保存销售订单后占用</span><button class="xbtn" data-act="closeCart">×</button></div>
+    <div class="dr-form">${cartFormHTML(false)}</div>
+    <div class="dr-batch">${cartBatchHTML()}</div>
+    <div class="dr-body">${cartTableHTML()}</div>
+    <div class="dr-foot">${cartSumHTML()}
       <div class="acts"><button class="btn ghost" data-act="cartClear" ${n?'':'disabled'}>清空</button>
         <button class="btn lg" data-act="genDoc" data-type="订单" ${n?'':'disabled'}>${IC.doc}生成销售订单</button>
         <button class="btn lg pri" data-act="genDoc" data-type="合同" ${n?'':'disabled'}>${IC.doc}生成销售合同</button></div>
     </div>`;
   patchCartSum();
 }
+const newDocOpen=()=>state.tab==='docs'&&state.docView&&state.docView.mode==='new';
+function renderCartViews(){ renderCart(); if(newDocOpen())renderDocs(); }
 function patchCartSum(){
-  const t=cartTotals(); if(!$('#tQty'))return;
-  $('#tQty').textContent=f0(t.qty); $('#tWt').textContent=f3(t.wt); $('#tGross').textContent=fmt(t.gross); $('#tDisc').textContent=t.disc?'-'+fmt(t.disc):'0.00'; $('#tFinal').textContent=fmt(t.final);
-  $('#creditBox').innerHTML=creditHTML();
+  const t=cartTotals(), set=(k,v)=>$$(`[data-sum="${k}"]`).forEach(e=>e.textContent=v);
+  set('qty',f0(t.qty)); set('wt',f3(t.wt)); set('gross',fmt(t.gross)); set('disc',t.disc?'-'+fmt(t.disc):'0.00'); set('final',fmt(t.final));
+  $$('[data-r="credit"]').forEach(e=>e.innerHTML=creditHTML());
 }
 function patchCartRow(l,skip){
-  const tr=$(`tr[data-line="${l.id}"]`); if(!tr)return;
-  const set=(f,v)=>{const el=$(`[data-field="${f}"]`,tr); if(el&&el!==skip)el.value=v};
-  set('qty',l.qty); set('weight',l.weight.toFixed(3)); set('price',l.price); set('disc',l.disc); set('amount',lineAmt(l).toFixed(2));
-  $('[data-r="deal"]',tr).textContent=fmt(dealPrice(l));
-  $('[data-r="msg"]',tr).innerHTML=lineMsgs(l).map(m=>`<span class="${m[0]}">${m[1]}</span>`).join('');
-  tr.className=lineErr(l)?'err':'';
+  $$(`tr[data-line="${l.id}"]`).forEach(tr=>{
+    const set=(f,v)=>{const el=$(`[data-field="${f}"]`,tr); if(el&&el!==skip)el.value=v};
+    set('qty',l.qty); set('weight',l.weight.toFixed(3)); set('pq',fmtPq(l)); set('price',l.price); set('disc',l.disc); set('amount',lineAmt(l).toFixed(2));
+    const th=$('[data-r="theo"]',tr); if(th)th.textContent=f3(l.theo);
+    $('[data-r="deal"]',tr).textContent=fmt(dealPrice(l));
+    $('[data-r="msg"]',tr).innerHTML=msgHTML(l);
+    tr.className=lineErr(l)?'err':'';
+  });
 }
 function cartInput(t){
   const l=state.cart.find(x=>x.id===t.dataset.cart); if(!l)return; const f=t.dataset.field, v=t.value;
-  if(f==='qty'){l.qty=Math.max(0,Math.floor(num(v)));calcWeight(l);l.amtFix=null}
-  else if(f==='weight'){l.weight=Math.max(0,num(v));l.wtManual=true;l.amtFix=null}
+  if(f==='name2'){l.name2=v;l.n2Auto=false;return}
+  if(f==='qty'){l.qty=Math.max(0,Math.floor(num(v)));calcLine(l);l.amtFix=null;l.pqFix=null}
+  else if(f==='weight'){l.weight=Math.max(0,num(v));l.wtManual=true;calcLine(l);l.amtFix=null;l.pqFix=null}
+  else if(f==='coef'){l.coef=Math.max(0,num(v));l.amtFix=null;l.pqFix=null}
+  else if(f==='pq'){l.pqFix=Math.max(0,num(v));l.amtFix=null}
   else if(f==='price'){l.price=Math.max(0,num(v));l.amtFix=null}
   else if(f==='disc'){l.disc=Math.max(0,num(v));l.amtFix=null}
-  else if(f==='amount'){const a=Math.max(0,num(v)),b=lineBase(l); if(b>0){const d=a/b; l.price=r2(l.discType==='pct'?d/(1-l.disc/100):d+l.disc); l.amtFix=r2(a);}}
-  else if(f==='discType'){l.discType=v;l.disc=0;l.amtFix=null;return keepFocus(renderCart)}
-  else if(f==='mode'){const old=l.mode;l.mode=v;l.amtFix=null;calcWeight(l);
-    if(v==='计件'&&old!=='计件'){l.price=Math.round(l.price*l.theoWt);l.disc=0}
-    if(v!=='计件'&&old==='计件'){l.price=l.basePrice;l.disc=0}
-    return keepFocus(renderCart)}
+  else if(f==='amount'){const a=Math.max(0,num(v)),b=pq(l); if(b>0){const d=a/b; l.price=r2(l.discType==='pct'?d/(1-l.disc/100):d+l.disc); l.amtFix=r2(a);}}
+  else if(f==='discType'){l.discType=v;l.disc=0;l.amtFix=null;return keepFocus(renderCartViews)}
+  else if(f==='mode'){setMode(l,v);return keepFocus(renderCartViews)}
   patchCartRow(l,t); patchCartSum();
 }
 function keepFocus(fn){
-  const a=document.activeElement, sel=a&&a.dataset&&(a.dataset.cart?`[data-cart="${a.dataset.cart}"][data-field="${a.dataset.field}"]`:a.dataset.plate?`[data-plate="${a.dataset.plate}"][data-field="${a.dataset.field}"]`:'');
+  const a=document.activeElement, ds=a&&a.dataset, sel=ds&&(ds.cart?`[data-cart="${ds.cart}"][data-field="${ds.field}"]`:ds.plate?`[data-plate="${ds.plate}"][data-field="${ds.field}"]`:ds.job?`[data-job="${ds.job}"]`:'');
   fn(); if(sel){const el=$(sel); el&&el.focus()}
 }
 function addToCart(ids){
@@ -812,123 +1029,292 @@ function addToCart(ids){
   return {n,skip};
 }
 
+/* ---------- 非现货（期货 / 订货规格） ---------- */
+const NS_NAMES=()=>[...new Set([...STOCK.map(s=>s.sub),'冷轧卷','镀锌卷','酸洗卷','中板','圆钢','扁钢','C型钢'])];
+const NS_ORIGINS=()=>[...new Set([...Object.keys(SUP),'首钢','河钢','太钢','武钢','柳钢','南钢','敬业'])];
+const xStar=s=>String(s||'').replace(/×/g,'*').replace(/(\d)\s*[xX]\s*(?=\d)/g,'$1*');
+const nsNorm=s=>xStar(s).replace(/\s+/g,'').toLowerCase().replace(/^h(?=\d)/,'');
+const nsRef=(name,spec)=>spec?STOCK.find(s=>s.sub===name&&nsNorm(s.spec)===nsNorm(spec)):undefined;
+const nsBlank=o=>Object.assign({raw:'',name:'',spec:'',material:'',origin:'',unit:'件',qty:'',weight:'',price:'',due:dstr(T0+15*D),supply:'钢厂订货',editId:null},o);
+function nsRefHTML(){
+  const d=state.ns, ref=nsRef(d.name.trim(),d.spec.trim());
+  if(ref)return `${IC.ok}库存有同规格货品（卡号 ${ref.card}，可用 ${ref.availPcs} ${ref.unit}）：重量按件重 ${f3(ref.theoWt)} 吨自动估算，单价默认取挂牌价 ${f0(ref.price)}，均可改。`;
+  return `无同规格现货参考：可只填重量（按吨订货），或同时填数量与重量，系统据此反算件重。`;
+}
+function nsBarHTML(){
+  const d=state.ns; if(!d)return '';
+  const ref=nsRef(d.name.trim(),d.spec.trim());
+  return `<div class="nsbar">
+    <div class="nsh"><span class="tag ns">非现货</span><b>${d.editId?'修改':'添加'}非现货（期货 / 订货规格）</b><span class="muted">不占用库存，保存订单后进入采购订货需求；支持连续录入，回车即添加</span><button class="xbtn" data-act="nsClose">×</button></div>
+    <div class="nsp"><input class="in" data-ns="raw" value="${esc(d.raw)}" placeholder="把客户发来的需求粘贴到这里，回车自动识别。例：H型钢 400*200*8*13 Q355B 莱钢 20支 4150"><button class="btn sm" data-act="nsParse">${IC.bolt}智能识别</button></div>
+    <div class="nsf">
+      <label class="fld"><span>品名 <i>*</i></span><input class="in" data-ns="name" list="nsNames" value="${esc(d.name)}"></label>
+      <label class="fld"><span>规格 <i>*</i></span><input class="in" data-ns="spec" value="${esc(d.spec)}" placeholder="如 400*200*8*13"></label>
+      <label class="fld"><span>材质</span><input class="in" data-ns="material" list="nsMats" value="${esc(d.material)}"></label>
+      <label class="fld"><span>产地 / 钢厂</span><input class="in" data-ns="origin" list="nsOrigins" value="${esc(d.origin)}" placeholder="不限"></label>
+      <label class="fld"><span>数量</span><span class="duo"><input class="in num" data-ns="qty" value="${esc(d.qty)}"><select class="in" data-ns="unit">${['件','支','张','卷','捆'].map(u=>`<option ${u===d.unit?'selected':''}>${u}</option>`).join('')}</select></span></label>
+      <label class="fld"><span>重量(吨)</span><input class="in num" data-ns="weight" value="${esc(d.weight)}" placeholder="${ref?'按件重自动算':'选填'}"></label>
+      <label class="fld"><span>单价(元/吨)</span><input class="in num" data-ns="price" value="${esc(d.price)}" placeholder="${ref?ref.price:''}"></label>
+      <label class="fld"><span>交货期</span><input class="in" type="date" data-ns="due" value="${d.due}"></label>
+      <label class="fld"><span>货源</span><select class="in" data-ns="supply">${['钢厂订货','市场调货','在途预售'].map(u=>`<option ${u===d.supply?'selected':''}>${u}</option>`).join('')}</select></label>
+      <button class="btn ns" data-act="nsAdd">${d.editId?'保存修改':'添加（回车）'}</button>
+    </div>
+    <div class="nsr" data-r="nsRef">${nsRefHTML()}</div>
+    <datalist id="nsNames">${NS_NAMES().map(n=>`<option value="${n}">`).join('')}</datalist>
+    <datalist id="nsMats">${[...new Set(STOCK.map(s=>s.material))].map(n=>`<option value="${n}">`).join('')}</datalist>
+    <datalist id="nsOrigins">${NS_ORIGINS().map(n=>`<option value="${n}">`).join('')}</datalist></div>`;
+}
+function nsParse(){
+  const d=state.ns; let s=' '+xStar(d.raw.replace(/[，,；;、\t\n]/g,' '))+' ', m;
+  const take=re=>{const r=s.match(re); if(r)s=s.replace(r[0],' '); return r};
+  if(m=take(/(\d+(?:\.\d+)?)\s*(件|支|张|卷|捆|根|条)(?=\s)/)){d.qty=m[1];d.unit=['根','条'].includes(m[2])?'支':m[2]}
+  if(m=take(/(\d+(?:\.\d+)?)\s*(?:吨|t)(?=\s)/i)){d.weight=m[1];d.wtTouched=true}
+  if(m=take(/\s(Q\d{3}[A-Z]{0,2}|HRB\d{3}E?|HPB\d{3}|SPH[CDE]|SPCC|SGCC|DC0\d|DX5\dD(?:\+Z)?|SS400|20#|45#)(?=\s)/i))d.material=m[1].toUpperCase();
+  if(m=take(/\s(?:单价|价格|价)?[:：]?(\d{4,5})(?:元(?:\/吨)?)?\s+$/)){ if(+m[1]>=1500&&+m[1]<=30000)d.price=m[1]; else s+=m[0] }
+  const nm=NS_NAMES().sort((a,b)=>b.length-a.length).find(n=>s.includes(n)); if(nm){d.name=nm;s=s.replace(nm,' ')}
+  const og=NS_ORIGINS().find(n=>s.includes(n)); if(og){d.origin=og;s=s.replace(og,' ')}
+  const rest=s.trim().split(/\s+/).filter(Boolean), sp=rest.find(x=>/[*Φφ#∠]|^\d/.test(x)); if(sp)d.spec=sp;
+  if(!nm){const o=rest.find(x=>x!==sp); if(o)d.name=o}
+  return !!(d.name||d.spec);
+}
+function nsAdd(){
+  const d=state.ns; if(!d)return;
+  const name=d.name.trim(), spec=xStar(d.spec.trim());
+  if(!name||!spec)return toast('请填写品名和规格','warn');
+  const qty=Math.max(0,Math.floor(num(d.qty))), ref=nsRef(name,spec); let wt=num(d.weight);
+  if(qty<=0&&wt<=0)return toast('请填写数量或重量','warn');
+  const u=qty>0?(wt>0?wt/qty:(ref?ref.theoWt:0)):0; if(wt<=0)wt=r3(qty*u);
+  const price=num(d.price)||(ref?ref.price:0);
+  const o={type:'ns',name,spec,material:d.material.trim()||(ref?ref.material:''),origin:d.origin.trim()||'不限',unit:d.unit,qty,weight:wt,mode:'理计',price,basePrice:price,uTheo:u,uWt:u,
+    uArea:ref?areaOf(ref):0,uLen:ref?lenOf(ref):0,floor:ref?floorPrice(ref):0,due:d.due,supply:d.supply,wtManual:false,amtFix:null,pqFix:null,coef:1,disc:0};
+  if(d.editId){const l=state.cart.find(x=>x.id===d.editId); if(l){Object.assign(l,o); if(l.n2Auto)l.name2=name+' '+spec; calcLine(l)} state.ns=null}
+  else{const l=mkLine(o); calcLine(l); state.cart.push(l); Object.assign(d,{raw:'',spec:'',qty:'',weight:'',price:'',wtTouched:false})}
+  renderCartViews(); renderTop();
+  toast(`非现货 ${esc(name)} ${esc(spec)} 已${d.editId?'修改':'加入清单'}${!d.editId?'，可继续录入下一条':''}`);
+  const f=$('[data-ns="spec"]'); f&&f.focus();
+}
+/* 现货数量不够：超出部分拆成一条同规格的非现货 */
+function splitNs(id){
+  const l=state.cart.find(x=>x.id===id), mx=l&&lineMax(l); if(!mx)return;
+  const ex=l.qty-mx.pcs; if(ex<=0)return;
+  const ns=mkLine({type:'ns',name:l.name,spec:l.spec,name2:l.name2,n2Auto:l.n2Auto,material:l.material,origin:l.origin,unit:l.unit,qty:ex,mode:l.mode,mode0:l.mode0,coef:l.coef,price:l.price,basePrice:l.basePrice,
+    discType:l.discType,disc:l.disc,uTheo:l.uTheo,uWt:l.uWt,uArea:l.uArea,uLen:l.uLen,floor:l.floor,due:dstr(T0+15*D),supply:'钢厂订货'});
+  calcLine(ns);
+  if(mx.pcs>0){l.qty=mx.pcs;l.wtManual=false;l.amtFix=null;l.pqFix=null;calcLine(l);state.cart.splice(state.cart.indexOf(l)+1,0,ns)}
+  else state.cart.splice(state.cart.indexOf(l),1,ns);
+  renderCartViews(); renderTop();
+  toast(mx.pcs>0?`已拆分：现货 ${mx.pcs} ${l.unit} + 非现货 ${ex} ${l.unit}（同规格、同单价，交期可在行内「修改」）`:`该卡号已无可用，整行已转为非现货 ${ex} ${l.unit}`,'ok',4500);
+}
+
 /* ---------- 单据 ---------- */
 function draftDoc(type){
   const ch=state.ch, t=cartTotals();
-  return {no:'',type,date:dstr(now()),customer:ch.customer,salesman:ch.salesman,settle:ch.settle,delivery:ch.delivery,dueDate:ch.date,note:ch.note,status:'待审核',link:'',
-    lines:state.cart.map(l=>({type:l.type,name:l.name,spec:l.spec,material:l.material,origin:l.origin,card:l.card,coilNo:l.coilNo,wh:l.wh,unit:l.unit,qty:l.qty,weight:l.weight,mode:l.mode,
-      price:l.price,deal:r2(dealPrice(l)),amount:lineAmt(l),itemId:l.itemId,lockId:l.lockId,plateId:l.plateId,pu:priceUnit(l)})),totals:t};
+  return {no:'',type,date:dstr(now()),customer:ch.customer,salesman:ch.salesman,settle:ch.settle,delivery:ch.delivery,dueDate:ch.date,note:ch.note,status:'待审核',link:'',log:[],
+    lines:state.cart.map(l=>({type:l.type,tag:lineTag(l),name:l.name,spec:l.spec,name2:l.name2||(l.name+' '+l.spec),material:l.material,origin:l.origin,card:l.card,coilNo:l.coilNo,wh:l.wh,unit:l.unit,
+      qty:l.qty,weight:l.weight,theo:l.theo,coef:l.coef,mode:l.mode,pq:pq(l),pqu:pqUnit(l),price:l.price,deal:r2(dealPrice(l)),amount:lineAmt(l),
+      itemId:l.itemId,lockId:l.lockId,plateId:l.plateId,jobId:l.jobId,jt:l.jt,src:lineSrc(l),desc:l.type==='src'?procDesc(lockById(l.lockId)):'',due:l.due,supply:l.supply})),totals:t};
 }
 function nextNo(type,t){state.seqNo[type]++;return (type==='合同'?'XSHT':'XSDD')+ymd(t||now())+'-'+pad(state.seqNo[type],3)}
+function bindDoc(l,no,occupy){
+  if(l.type==='stock'&&occupy){const it=item(l.itemId);it.availPcs=Math.max(0,it.availPcs-l.qty);it.reservedPcs+=l.qty}
+  const lk=l.lockId&&lockById(l.lockId);
+  if(l.type==='out'&&lk){const p=lk.plates.find(x=>x.id===l.plateId);if(p){p.docNo=no;p.inCart=false;if(l.deal!==p.price){p.price=l.deal;p.auto=false}p.mode=l.mode}}
+  if(l.type==='src'&&lk){lk.docNo=no;lk.inCart=false}
+  if(l.type==='fee'){const j=jobById(l.jobId);if(j){j.feeDoc=no;j.feeInCart=false}}
+}
 function commitDoc(d,o={}){
   d.no=d.no||nextNo(d.type);
-  const occupy=d.type==='订单'||o.withOrder;
+  const occupy=d.type==='订单'||o.withOrder, who=d.salesman||'王磊';
   let order=null;
   if(d.type==='合同'&&o.withOrder){order=JSON.parse(JSON.stringify(d));order.type='订单';order.no=nextNo('订单');order.link=d.no;d.link=order.no}
-  d.lines.forEach(l=>{
-    if(l.type==='stock'&&occupy){const it=item(l.itemId);it.availPcs=Math.max(0,it.availPcs-l.qty);it.reservedPcs+=l.qty}
-    if(l.type==='plate'){const lk=state.locks.find(x=>x.id===l.lockId),p=lk&&lk.plates.find(x=>x.id===l.plateId);if(p){p.docNo=order?order.no:d.no;p.inCart=false;p.price=l.deal;p.mode=l.mode}}
-  });
+  d.lines.forEach(l=>bindDoc(l,order?order.no:d.no,occupy));
+  [d,order].filter(Boolean).forEach(x=>{x.log=[{t:x.createdAt||now(),who,text:`保存并提交审核${x.type==='订单'?'，已占用现货库存':''}`}]});
   state.docs.unshift(d); if(order)state.docs.unshift(order);
-  state.cart=[]; state.sel.clear();
+  state.cart=[]; state.sel.clear(); state.ns=null;
   Object.assign(state.ch,{customer:'',orderDisc:'',freight:'',note:''});
   return order||d;
 }
+const CN=['一','二','三','四','五','六','七'];
 function paperHTML(d,preview){
-  const isC=d.type==='合同', c=cust(d.customer)||{}, t=d.totals, hasPl=d.lines.some(l=>l.type==='plate'), hasBang=d.lines.some(l=>l.mode==='磅计');
-  return `<div class="paper">${preview?'<span class="wm">预览 · 未生成</span>':`<span class="wm" style="border-color:var(--ok);color:var(--ok)">${d.status}</span>`}
+  const isC=d.type==='合同', c=cust(d.customer)||{}, t=d.totals, hasPl=d.lines.some(l=>l.type==='out'||l.type==='src'), hasSrc=d.lines.some(l=>l.type==='src'), hasNs=d.lines.some(l=>l.type==='ns'), hasBang=d.lines.some(l=>l.mode==='过磅'&&l.type!=='fee');
+  const cl=[['质量标准','按相应国家标准或钢厂出厂标准执行，随货提供钢厂质量证明书（复印件加盖供方印章）。'],
+    ['计重与计价',`各明细按表中「计价方式」结算：理计按理论重量；${hasBang?'过磅按供方仓库出库磅单重量 × 开单系数，表中重量为预估，合理磅差 ±3‰ 以内不另行结算，金额多退少补；':''}点数按件，平方按面积，长度按总长度。需方提货时当场验收数量。`]];
+  if(hasPl)cl.push(['订货加工条款',`加工成品由本合同所列来源卷（板）加工，供方已为需方锁定该原料及锁定价格；开平长度公差 0～+10mm、对角线公差 ≤ 10mm，纵剪宽度公差 ±0.5mm，激光切割按需方确认图纸执行。${hasSrc?'按原料结算的明细，以原料重量计价、加工费单列，加工后的成品及余料全部交付需方；':''}按成品结算的明细，余料及切损归供方处理。`]);
+  if(hasNs)cl.push(['非现货（订货）条款','表中标注「非现货」的明细为订货规格，交货期以明细所列为准，供方到货后通知需方；钢厂交货数量允许 ±5% 溢短装，按实际交货数量结算。']);
+  cl.push(['交货与结算',`交货方式：${d.delivery}；交货日期：${d.dueDate}；结算方式：${d.settle}。需方逾期付款或逾期提货超过 3 日的，供方有权解除锁定并另行销售。`],
+    ['违约责任与争议解决','按《中华人民共和国民法典》相关规定执行；履行过程中发生争议，双方协商解决，协商不成由供方所在地人民法院管辖。']);
+  return `<div class="paper">${preview?'<span class="wm">预览 · 未保存</span>':`<span class="wm" style="border-color:var(--ok);color:var(--ok)">${d.status}</span>`}
     <h2>${isC?'钢材销售合同':'销售订单'}</h2>
-    <div class="pm"><span>${isC?'合同':'订单'}编号：<b>${d.no||'（确认后自动生成）'}</b>${d.link?`　关联${isC?'订单':'合同'}：${d.link}`:''}</span><span>签订日期：${d.date}　业务员：${esc(d.salesman)}</span></div>
-    <div class="pp"><div>供方：${SELLER}</div><div>需方：${esc(d.customer)}</div><div>结算方式：${d.settle}</div><div>联系人：${esc(c.contact||'-')}</div><div>交货方式：${d.delivery}　交货日期：${d.dueDate}</div><div>收货地址：${esc(c.addr||'-')}</div></div>
-    <table><thead><tr><th>序</th><th>品名</th><th>规格</th><th>材质</th><th>产地</th><th>数量</th><th>重量(吨)</th><th>计价</th><th>单价(含税)</th><th>金额(元)</th><th>卡号 / 来源</th></tr></thead><tbody>
-    ${d.lines.map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.name)}</td><td>${esc(l.spec)}</td><td>${esc(l.material)}</td><td>${esc(l.origin)}</td><td class="r">${l.qty} ${l.unit}</td><td class="r">${f3(l.weight)}</td><td>${l.mode}</td><td class="r">${fmt(l.deal)}</td><td class="r">${fmt(l.amount)}</td><td class="l">${l.type==='plate'?`订货开平 · 来源卷 ${l.coilNo}`:`${l.card}${l.coilNo?' / '+l.coilNo:''}`}</td></tr>`).join('')}
-    <tr><td colspan="5"><b>合计</b></td><td class="r">${f0(t.qty)}</td><td class="r"><b>${f3(t.wt)}</b></td><td colspan="2"></td><td class="r"><b>${fmt(t.amt)}</b></td><td></td></tr>
+    <div class="pm"><span>${isC?'合同':'订单'}编号：<b>${d.no||'（保存后自动生成）'}</b>${d.link?`　关联${isC?'订单':'合同'}：${d.link}`:''}</span><span>签订日期：${d.date}　业务员：${esc(d.salesman)}</span></div>
+    <div class="pp"><div>供方：${SELLER}</div><div>需方：${esc(d.customer||'（未选择客户）')}</div><div>结算方式：${d.settle}</div><div>联系人：${esc(c.contact||'-')}</div><div>交货方式：${d.delivery}　交货日期：${d.dueDate}</div><div>收货地址：${esc(c.addr||'-')}</div></div>
+    <table><thead><tr><th>序</th><th>品名规格</th><th>材质</th><th>产地</th><th>数量</th><th>重量(吨)</th><th>计价方式</th><th>计价数量</th><th>单价(含税)</th><th>金额(元)</th><th>卡号 / 来源</th></tr></thead><tbody>
+    ${d.lines.map((l,i)=>`<tr><td>${i+1}</td><td class="l">${esc(l.name2)}</td><td>${esc(l.material)||'-'}</td><td>${esc(l.origin)||'-'}</td><td class="r">${l.type==='fee'||!l.qty?'-':l.qty+' '+l.unit}</td><td class="r">${l.type==='fee'?'-':f3(l.weight)}</td>
+      <td>${l.mode}${l.mode==='过磅'&&l.coef!==1?'×'+l.coef:''}</td><td class="r">${l.mode==='点数'?l.pq:f3(l.pq)} ${l.pqu}</td><td class="r">${fmt(l.deal)}</td><td class="r">${fmt(l.amount)}</td><td class="l">${esc(l.src)}</td></tr>
+      ${l.desc?`<tr><td></td><td colspan="10" class="l" style="color:#444">加工说明：${esc(l.desc)}</td></tr>`:''}`).join('')}
+    <tr><td colspan="4"><b>合计</b></td><td class="r">${f0(t.qty)}</td><td class="r"><b>${f3(t.wt)}</b></td><td colspan="3"></td><td class="r"><b>${fmt(t.amt)}</b></td><td></td></tr>
     ${t.od?`<tr><td colspan="9" class="r">整单优惠</td><td class="r">-${fmt(t.od)}</td><td></td></tr>`:''}${t.fr?`<tr><td colspan="9" class="r">运费</td><td class="r">${fmt(t.fr)}</td><td></td></tr>`:''}
     <tr><td colspan="2"><b>应收合计</b></td><td colspan="7" class="l">人民币（大写）：<b>${rmbUpper(t.final)}</b></td><td class="r"><b>¥${fmt(t.final)}</b></td><td></td></tr></tbody></table>
-    ${isC?`<h4>一、质量标准</h4><p>按相应国家标准或钢厂出厂标准执行，随货提供钢厂质量证明书（复印件加盖供方印章）。</p>
-      <h4>二、计重方式</h4><p>理计货品按理论重量结算；${hasBang?'磅计货品以供方仓库出库磅单为准，合同重量为预估，合理磅差 ±3‰ 以内不另行结算，金额多退少补；':''}需方提货时当场验收数量。</p>
-      ${hasPl?`<h4>三、订货开平条款</h4><p>开平板由本合同所列来源卷加工，供方已为需方锁定该卷及锁定价格；长度公差 0～+10mm，对角线公差 ≤ 10mm，平直度按 GB/T 709 执行；理计重量按公称厚度计算，卷尾余料及切损归供方处理。</p>`:''}
-      <h4>${hasPl?'四':'三'}、交货与结算</h4><p>交货方式：${d.delivery}；交货日期：${d.dueDate}；结算方式：${d.settle}。需方逾期付款或逾期提货超过 3 日的，供方有权解除锁定并另行销售。</p>
-      <h4>${hasPl?'五':'四'}、违约责任与争议解决</h4><p>按《中华人民共和国民法典》相关规定执行；履行过程中发生争议，双方协商解决，协商不成由供方所在地人民法院管辖。</p>
-      <div class="sign"><div>供方（盖章）：${SELLER}<br>授权代表：</div><div>需方（盖章）：${esc(d.customer)}<br>授权代表：</div></div>`
-    :`<p class="muted" style="color:#555">说明：订单生成后占用对应卡号库存；审核通过后下推仓库出库通知单${hasPl?'，开平订货明细同步下推开平加工单（按来源卷）':''}。${d.note?'备注：'+esc(d.note):''}</p>`}
+    ${isC?cl.map((x,i)=>`<h4>${CN[i]}、${x[0]}</h4><p>${x[1]}</p>`).join('')+`<div class="sign"><div>供方（盖章）：${SELLER}<br>授权代表：</div><div>需方（盖章）：${esc(d.customer)}<br>授权代表：</div></div>`
+    :`<p class="muted" style="color:#555">说明：订单保存后占用现货卡号库存；审核通过后下推仓库出库通知单${hasPl?'，加工明细同步下推加工单（按来源卷/板）':''}${hasNs?'，非现货明细生成采购订货需求':''}。${d.note?'备注：'+esc(d.note):''}</p>`}
   </div>`;
 }
-function openDocPreview(type){
-  if(!state.cart.length)return toast('暂存清单为空','warn');
-  if(!state.ch.customer){toast('请先选择客户','warn');const s=$('[data-ch="customer"]');s&&s.focus();return}
-  if(state.cart.some(lineErr))return toast('清单中存在数量或重量超出可用库存的明细，请先修正','warn');
-  const bad=state.cart.find(l=>l.type==='plate'&&(state.locks.find(x=>x.id===l.lockId)||{}).customer!==state.ch.customer);
-  if(bad)return toast(`开平订货明细的来源卷 ${bad.coilNo} 是为其他客户锁定的，不能开给当前客户`,'warn',4500);
-  const d=draftDoc(type), low=state.cart.filter(l=>lineMsgs(l).some(m=>m[0]==='warnc')).length, c=cust(d.customer), over=c&&c.used+d.totals.final>c.credit;
-  state.draft=d;
-  openModal(`<div class="md-h">${IC.doc}<b>生成销售${type}</b><span class="sub">确认单据内容，生成后清单清空</span><button class="xbtn" data-act="closeModal">×</button></div>
-    <div class="md-b" style="background:#eef1f6">${paperHTML(d,true)}</div>
-    <div class="md-f">${type==='合同'?`<label class="ck"><input type="checkbox" id="withOrder" checked>同时生成销售订单并占用库存</label>`:'<span class="sub">订单生成后立即占用库存</span>'}
-      ${low?`<span class="chip warn">${low} 条低于底价，将进入价格审批</span>`:''}${over?`<span class="chip bad">超信用额度，将进入信用审批</span>`:''}
-      <span class="sp"></span><button class="btn" data-act="closeModal">返回修改</button><button class="btn pri lg" data-act="confirmDoc">确认生成${type}</button></div>`,'w-lg');
+/* 打印预览（保留原纸面预览）：新建单据预览暂存清单内容，已保存单据预览正式内容 */
+function openPaper(d,preview){
+  openModal(`<div class="md-h">${IC.doc}<b>打印预览 · 销售${d.type}${d.no?' '+d.no:''}</b><span class="sub">${preview?'当前为未保存内容，保存后生成单据编号':'与单据页内容一致'}</span><button class="xbtn" data-act="closeModal">×</button></div>
+    <div class="md-b" style="background:#eef1f6">${paperHTML(d,preview)}</div>
+    <div class="md-f"><span class="sp"></span><button class="btn" data-act="mock" data-m="已发送打印任务（演示）">打印</button><button class="btn" data-act="mock" data-m="已导出 PDF（演示）">导出 PDF</button><button class="btn pri" data-act="closeModal">关闭</button></div>`,'w-lg');
+}
+function checkCart(){
+  if(!state.cart.length){toast('明细为空','warn');return false}
+  if(!state.ch.customer){toast('请先选择客户','warn');const s=$('[data-ch="customer"]');s&&s.focus();return false}
+  if(state.cart.some(lineErr)){toast('明细中存在数量超出可用库存或计价数量为 0 的行，请先修正（现货不够可转为非现货）','warn',4500);return false}
+  const bad=state.cart.find(l=>l.lockId&&(lockById(l.lockId)||{}).customer!==state.ch.customer);
+  if(bad){toast(`加工明细的来源料 ${bad.coilNo} 是为其他客户锁定的，不能开给当前客户`,'warn',4500);return false}
+  return true;
+}
+const STEPS={订单:['草稿','待审核','已审核','已出库'],合同:['草稿','待审核','已审核','已下推订单']};
+const stepsHTML=(type,cur)=>`<div class="steps">${STEPS[type].map((s,i)=>`<span class="${i<cur?'done':i===cur?'on':''}"><i>${i<cur?'✓':i+1}</i>${s}</span>`).join('')}</div>`;
+function docNewHTML(type){
+  const n=state.cart.length, low=state.cart.filter(l=>lineMsgs(l).some(m=>m[0]==='warnc')).length, c=cust(state.ch.customer), over=c&&c.used+cartTotals().final>c.credit, nNs=state.cart.filter(l=>l.type==='ns').length;
+  return `<div class="docpage">
+    <div class="dp-h"><a class="lnk" data-act="docBack">‹ 销售单据</a><b>新建销售${type}</b><span class="chip warn">草稿 · 未保存</span>${stepsHTML(type,0)}<span class="sp"></span>
+      <button class="btn" data-act="docPreview">${IC.doc}打印预览</button><button class="btn" data-act="docBack">暂不保存，返回</button><button class="btn pri" data-act="docSave">保存并提交审核</button></div>
+    <div class="dp-b">
+      <div class="card"><h4>基本信息<span class="muted">${type}编号保存后自动生成 · 单据日期 ${dstr(now())}</span></h4><div class="dp-form">${cartFormHTML(true)}</div></div>
+      <div class="card"><h4>${type}明细<span class="muted">${n} 条 · 与暂存清单同步，可继续改数量、重量、计价方式、开单系数、计价数量、单价、折扣、金额与品名规格2</span></h4>
+        <div class="dr-batch" style="border:1px solid var(--line2);border-radius:6px;margin-bottom:8px">${cartBatchHTML()}</div>
+        <div class="dp-table">${cartTableHTML()}</div></div>
+    </div>
+    <div class="dp-f">${cartSumHTML()}<div class="dp-chips">
+      ${nNs?`<span class="chip ns">含非现货 ${nNs} 条，保存后生成采购订货需求</span>`:''}${low?`<span class="chip warn">${low} 条低于底价，将进入价格审批</span>`:''}${over?`<span class="chip bad">超信用额度，将进入信用审批</span>`:''}
+      ${type==='合同'?`<label class="ck"><input type="checkbox" id="withOrder" checked>同时生成销售订单并占用库存</label>`:'<span class="sub">保存后立即占用现货库存</span>'}</div>
+      <button class="btn pri lg" data-act="docSave">保存并提交审核</button></div></div>`;
+}
+function docViewHTML(d){
+  const c=cust(d.customer)||{}, t=d.totals, isO=d.type==='订单', cur=d.status==='已审核'?2:1, hasPl=d.lines.some(l=>l.type==='out'||l.type==='src'), hasNs=d.lines.some(l=>l.type==='ns');
+  const kv=(k,v)=>`<div><span>${k}</span><b>${v||'-'}</b></div>`;
+  return `<div class="docpage">
+    <div class="dp-h"><a class="lnk" data-act="docBack">‹ 销售单据</a><b>销售${d.type} ${d.no}</b><span class="chip ${d.status==='已审核'?'ok':'warn'}">${d.status}</span>${stepsHTML(d.type,cur)}<span class="sp"></span>
+      <button class="btn" data-act="docPreview">${IC.doc}打印预览</button>
+      ${d.status==='待审核'?`<button class="btn" data-act="docApprove" data-no="${d.no}">审核通过（演示）</button>`:''}
+      ${!isO&&!d.link?`<button class="btn pri" data-act="pushOrder" data-no="${d.no}">下推销售订单</button>`:''}
+      ${isO?`<button class="btn" data-act="mock" data-m="已下推出库通知单到仓库（演示）">下推出库通知单</button>`:''}
+      ${isO&&hasPl?`<button class="btn" data-act="mock" data-m="已按来源卷/板下推加工单到加工车间（演示）">下推加工单</button>`:''}
+      ${isO&&hasNs?`<button class="btn" data-act="mock" data-m="非现货明细已生成采购订货需求（演示）">生成采购订货需求</button>`:''}</div>
+    <div class="dp-b">
+      <div class="card"><h4>基本信息</h4><div class="dp-kv">${kv(d.type+'编号',d.no)}${kv('单据日期',d.date)}${kv('客户',esc(d.customer))}${kv('业务员',esc(d.salesman))}${kv('结算方式',d.settle)}${kv('交货方式',d.delivery)}${kv('交货日期',d.dueDate)}
+        ${kv('联系人',esc(c.contact))}${kv('收货地址',esc(c.addr))}${kv('关联'+(isO?'合同':'订单'),d.link?`<a class="lnk" data-act="viewDoc" data-no="${d.link}">${d.link}</a>`:'')}${kv('备注',esc(d.note))}</div></div>
+      <div class="card"><h4>${d.type}明细<span class="muted">${d.lines.length} 条</span></h4><div class="dp-table"><table class="grid"><thead><tr><th class="num">#</th><th>类型</th><th>品名规格</th><th>品名规格2</th><th>材质</th><th>产地</th><th>卡号 / 来源</th>
+        <th class="num">数量</th><th class="num">重量(吨)</th><th class="num">理重(吨)</th><th>计价方式</th><th class="num">开单系数</th><th class="num">计价数量</th><th class="num">单价</th><th class="num">成交价</th><th class="num">金额(元)</th></tr></thead><tbody>
+        ${d.lines.map((l,i)=>`<tr><td class="num muted">${i+1}</td><td><span class="tag ${l.tag[1]}">${l.tag[0]}</span></td><td><b>${esc(l.name)} ${esc(l.spec)}</b></td><td>${esc(l.name2)}</td><td>${esc(l.material)||'-'}</td><td>${esc(l.origin)||'-'}</td><td>${esc(l.src)}</td>
+          <td class="num">${l.type==='fee'||!l.qty?'-':l.qty+' '+l.unit}</td><td class="num">${l.type==='fee'?'-':f3(l.weight)}</td><td class="num">${l.type==='fee'?'-':f3(l.theo)}</td><td>${l.mode}</td><td class="num">${l.mode==='过磅'?l.coef:'-'}</td>
+          <td class="num b">${l.mode==='点数'?l.pq:f3(l.pq)} <span class="muted">${l.pqu}</span></td><td class="num">${fmt(l.price)}</td><td class="num">${fmt(l.deal)}</td><td class="num b">${fmt(l.amount)}</td></tr>
+          ${l.desc?`<tr class="child"><td></td><td colspan="15" style="white-space:normal">加工说明：${esc(l.desc)}</td></tr>`:''}`).join('')}</tbody></table></div></div>
+      <div class="card"><h4>操作记录</h4><div class="dp-log">${(d.log||[]).map(x=>`<div><span class="muted">${dtstr(x.t)}</span><b>${esc(x.who)}</b>${esc(x.text)}</div>`).join('')||'<span class="muted">-</span>'}</div></div>
+    </div>
+    <div class="dp-f"><div class="sumg"><div>数量合计<b>${f0(t.qty)}</b></div><div>重量合计(吨)<b>${f3(t.wt)}</b></div><div>货款(折前)<b>${fmt(t.gross)}</b></div><div>折扣合计<b>${t.disc?'-'+fmt(t.disc):'0.00'}</b></div>
+      <div>整单优惠<b>${t.od?'-'+fmt(t.od):'0.00'}</b></div><div>运费<b>${fmt(t.fr)}</b></div><div class="tot">应收合计(元)<b>${fmt(t.final)}</b></div></div><span class="sp"></span>
+      <span class="sub">${isO?'现货明细已占用对应卡号库存':'合同不占用库存，下推销售订单后占用'}</span></div></div>`;
 }
 
-/* ---------- 锁卷弹窗 ---------- */
+/* ---------- 销售单据 ---------- */
+function renderDocs(){
+  const v=state.docView, el=$('#page-docs');
+  if(v&&v.mode==='new'){el.innerHTML=docNewHTML(v.type);patchCartSum();return}
+  if(v&&v.mode==='view'){const d=state.docs.find(x=>x.no===v.no);if(d){el.innerHTML=docViewHTML(d);return}state.docView=null}
+  const n=state.cart.length;
+  el.innerHTML=`<div class="pg2"><div class="lkhead"><h3>销售单据</h3><span class="muted">销售合同与销售订单；点击单据编号进入单据页，单据页内可打印预览</span><span style="flex:1"></span>
+      ${n?`<span class="chip warn">暂存清单有 ${n} 条未生成单据</span>`:''}<button class="btn" data-act="genDoc" data-type="合同">${IC.plus}新建销售合同</button><button class="btn pri" data-act="genDoc" data-type="订单">${IC.plus}新建销售订单</button></div>
+    <div class="mapwrap"><table class="grid"><thead><tr><th>单据编号</th><th>类型</th><th>客户</th><th>日期</th><th class="num">明细</th><th class="num">重量(吨)</th><th class="num">金额(元)</th><th>结算</th><th>关联单据</th><th>状态</th><th>操作</th></tr></thead><tbody>
+    ${state.docs.length?state.docs.map(d=>`<tr><td><a class="lnk b" data-act="viewDoc" data-no="${d.no}">${d.no}</a></td><td><span class="chip ${d.type==='合同'?'pri':'ok'}">销售${d.type}</span></td><td>${esc(d.customer)}</td><td>${d.date}</td>
+      <td class="num">${d.lines.length} 条${d.lines.some(l=>l.type==='out'||l.type==='src')?' <span class="tag pl">含加工</span>':''}${d.lines.some(l=>l.type==='ns')?' <span class="tag ns">含非现货</span>':''}</td><td class="num">${f3(d.totals.wt)}</td><td class="num b">${fmt(d.totals.final)}</td><td>${d.settle}</td>
+      <td>${d.link?`<a class="lnk" data-act="viewDoc" data-no="${d.link}">${d.link}</a>`:'<span class="muted">-</span>'}</td><td><span class="chip ${d.status==='已审核'?'ok':'warn'}">${d.status}</span></td>
+      <td><button class="btn sm" data-act="viewDoc" data-no="${d.no}">打开</button> <button class="btn sm" data-act="paperDoc" data-no="${d.no}">打印预览</button>${d.type==='合同'&&!d.link?` <button class="btn sm pri" data-act="pushOrder" data-no="${d.no}">下推销售订单</button>`:''}</td></tr>`).join('')
+      :`<tr><td colspan="11"><div class="empty">${IC.box}暂无单据</div></td></tr>`}</tbody></table></div></div>`;
+}
+
+/* ---------- 锁卷 / 锁板弹窗 ---------- */
 function openLockModal(ids){
-  const coils=ids.map(item).filter(canLock); if(!coils.length)return toast('所选货品中没有可锁定的热轧卷','warn');
-  state.ld={ids:coils.map(c=>c.id),customer:'',hours:24,fee:DEF_FEE,deposit:'',note:'',prices:Object.fromEntries(coils.map(c=>[c.id,c.price])),then:true};
+  const its=ids.map(item).filter(Boolean), aj=state.appendJob&&jobById(state.appendJob);
+  let coils=its.filter(canLock), plates=its.filter(canCut);
+  if(aj){ if(aj.type==='激光')coils=[]; else plates=[] }
+  if(coils.length&&plates.length&&its.length>1)return toast('卷材（开平 / 纵剪）与板材（激光切割）请分开锁定','warn');
+  const kind=coils.length?'coil':'plate', list=coils.length?coils:plates;
+  if(!list.length)return toast(aj?`加工单 ${aj.no} 只能追加${aj.type==='激光'?'板材':'热轧卷'}`:'所选货品中没有可锁定的热轧卷或可切割的板材','warn');
+  const type=aj?aj.type:kind==='coil'?'开平':'激光';
+  state.ld={kind,ids:list.map(c=>c.id),customer:aj?aj.customer:'',type,settle:aj?aj.settle:'out',hours:24,fee:aj?aj.fee:type==='激光'?laserFee(list[0].thick):FEE[type],deposit:'',note:'',then:true,jobId:aj?aj.id:null,
+    prices:Object.fromEntries(list.map(c=>[c.id,c.price])),qtys:Object.fromEntries(list.map(c=>[c.id,Math.min(c.availPcs,2)]))};
   renderLockModal();
 }
-function ldSum(){const d=state.ld,cs=d.ids.map(item),w=cs.reduce((s,c)=>s+c.weight,0),v=cs.reduce((s,c)=>s+c.weight*num(d.prices[c.id]),0);
-  return `<span>锁定 <b>${cs.length}</b> 卷 / <b>${f3(w)}</b> 吨</span><span>锁定货值 <b>¥${fmt(v)}</b></span><span>到期时间 <b>${dtstr(now()+d.hours*H)}</b></span><span>到期未录板或未转订单将自动释放并提醒业务员</span>`}
+const ldQty=(d,c)=>d.kind==='coil'?1:Math.max(1,Math.min(c.availPcs,Math.floor(num(d.qtys[c.id]))||1));
+function ldSum(){
+  const d=state.ld, cs=d.ids.map(item), w=cs.reduce((s,c)=>s+ldQty(d,c)*c.pieceWt,0), v=cs.reduce((s,c)=>s+ldQty(d,c)*c.pieceWt*num(d.prices[c.id]),0), u=d.kind==='coil'?'卷':'张';
+  return `<span>锁定 <b>${cs.reduce((s,c)=>s+ldQty(d,c),0)}</b> ${u} / <b>${f3(w)}</b> 吨</span><span>锁定货值 <b>¥${fmt(v)}</b></span><span>到期时间 <b>${dtstr(now()+d.hours*H)}</b></span>
+    <span>${d.ids.length>1?`本次 ${d.ids.length} 个卡号合并为一张加工订货单，可跨${u}排产；`:''}到期未录明细或未转订单将自动释放</span>`;
+}
 function renderLockModal(){
-  const d=state.ld;
-  openModal(`<div class="md-h">${IC.lock}<b>快速锁卷</b><span class="sub">先锁资源与价格，开平板明细可稍后补录</span><button class="xbtn" data-act="closeModal">×</button></div>
+  const d=state.ld, coil=d.kind==='coil', aj=d.jobId&&jobById(d.jobId), on=(a,b)=>a===b?'on':'';
+  const types=coil?[['开平','开平（卷 → 板）'],['纵剪','纵剪（卷 → 窄条卷）']]:[['激光','激光切割（板 → 零件）']];
+  openModal(`<div class="md-h">${IC.lock}<b>${aj?`追加锁料到 ${aj.no}`:coil?'快速锁卷':'锁板 · 激光切割'}</b><span class="sub">先锁资源与价格，加工明细可稍后补录</span><button class="xbtn" data-act="closeModal">×</button></div>
     <div class="md-b">
-      <table class="mini-t"><thead><tr><th>卷号</th><th>规格</th><th>材质 / 产地</th><th class="num">卷重(吨)</th><th class="num">实厚</th><th class="num">挂牌价</th><th class="num">锁定价(元/吨)</th><th></th></tr></thead><tbody>
-      ${d.ids.map(id=>{const c=item(id);return `<tr><td><b>${c.coilNo}</b>${c.availPcs<=0?' <span class="chip warn">在途预锁</span>':''}</td><td>${c.spec}</td><td>${c.material} · ${c.origin}</td><td class="num">${f3(c.weight)}</td><td class="num">${c.actThick.toFixed(2)}</td><td class="num">${f0(c.price)}</td>
+      <table class="mini-t"><thead><tr><th>${coil?'卷号':'卡号'}</th><th>规格</th><th>材质 / 产地</th><th class="num">${coil?'卷重(吨)':'可用'}</th><th class="num">${coil?'实厚':'单张重(吨)'}</th><th class="num">挂牌价</th>${coil?'':'<th class="num">锁定张数</th>'}<th class="num">锁定价(元/吨)</th><th></th></tr></thead><tbody>
+      ${d.ids.map(id=>{const c=item(id);return `<tr><td><b>${coil?c.coilNo:c.card}</b>${c.availPcs<=0?' <span class="chip warn">在途预锁</span>':''}</td><td>${coil?'':c.sub+' '}${c.spec}</td><td>${c.material} · ${c.origin}</td>
+        <td class="num">${coil?f3(c.weight):c.availPcs+' '+c.unit}</td><td class="num">${coil?c.actThick.toFixed(2):f3(c.pieceWt)}</td><td class="num">${f0(c.price)}</td>
+        ${coil?'':`<td class="num"><input class="in num" style="width:64px" data-ldq="${id}" value="${d.qtys[id]}"></td>`}
         <td class="num"><input class="in num" style="width:84px" data-ldp="${id}" value="${d.prices[id]}"></td><td>${d.ids.length>1?`<a class="lnk" data-act="ldRemove" data-id="${id}">移除</a>`:''}</td></tr>`}).join('')}</tbody></table>
       <div class="fgrid" style="margin-top:12px">
-        <label class="fld w2"><span>锁定客户 <i>*</i></span><select class="in" data-ld="customer" id="ldCust">${custOpts(d.customer)}</select></label>
-        <label class="fld"><span>开平加工费（元/吨）</span><input class="in num" data-ld="fee" value="${d.fee}"></label>
-        <div class="fld w3"><span>锁定时长</span><div class="hrs">${[[2,'2 小时'],[8,'当日有效'],[24,'24 小时'],[48,'48 小时'],[72,'72 小时']].map(([h,t])=>`<button class="hr ${d.hours===h?'on':''}" data-act="ldHours" data-h="${h}">${t}</button>`).join('')}<span class="muted" style="align-self:center;font-size:12px">超过 72 小时需主管审批</span></div></div>
+        <div class="fld w3"><span>加工方式</span><div class="hrs">${types.map(([k,t])=>`<button class="hr ${on(d.type,k)}" data-act="ldType" data-k="${k}" ${aj?'disabled':''}>${t}</button>`).join('')}
+          ${coil?'':'<span class="muted" style="align-self:center;font-size:12px">热轧卷请在库存中勾选卷材后「快速锁卷」，可选开平或纵剪</span>'}</div></div>
+        <div class="fld w3"><span>结算方式</span><div class="hrs">
+          <button class="hr ${on(d.settle,'out')}" data-act="ldSettle" data-k="out" ${aj?'disabled':''}>按成品结算（卖${coil?(d.type==='纵剪'?'条':'板'):'件'}）</button>
+          <button class="hr ${on(d.settle,'src')}" data-act="ldSettle" data-k="src" ${aj?'disabled':''}>按原料结算（卖${coil?'卷':'板'}代${d.type==='激光'?'切割':d.type}）</button>
+          <span class="muted" style="align-self:center;font-size:12px">${d.settle==='src'?`销售开单按原${coil?'卷':'板'}重量 × 锁定价结算，加工费单列；成品与余料全部交给客户`:'按加工出的成品计价，单价 = 锁定价 + 加工费，余料归我方'}</span></div></div>
+        <label class="fld w2"><span>锁定客户 <i>*</i></span><select class="in" data-ld="customer" id="ldCust" ${aj?'disabled':''}>${custOpts(d.customer)}</select></label>
+        <label class="fld"><span>${d.type==='激光'?'切割':d.type}加工费（${FEEU[d.type]}）</span><input class="in num" data-ld="fee" value="${d.fee}" ${aj?'disabled':''}></label>
+        <div class="fld w3"><span>锁定时长</span><div class="hrs">${[[2,'2 小时'],[8,'当日有效'],[24,'24 小时'],[48,'48 小时'],[72,'72 小时']].map(([h,t])=>`<button class="hr ${on(d.hours,h)}" data-act="ldHours" data-h="${h}">${t}</button>`).join('')}<span class="muted" style="align-self:center;font-size:12px">超过 72 小时需主管审批</span></div></div>
         <label class="fld"><span>定金（元，选填）</span><input class="in num" data-ld="deposit" value="${esc(d.deposit)}" placeholder="0.00"></label>
-        <label class="fld w2"><span>备注</span><input class="in" data-ld="note" value="${esc(d.note)}" placeholder="如：客户电话确认，先锁 3.0 的料，明天给开平尺寸"></label>
+        <label class="fld w2"><span>备注</span><input class="in" data-ld="note" value="${esc(d.note)}" placeholder="如：客户电话确认，先锁 3.0 的料，明天给加工尺寸"></label>
       </div>
       <div class="sumline" id="ldSum">${ldSum()}</div>
     </div>
-    <div class="md-f"><label class="ck"><input type="checkbox" data-ld="then" ${d.then?'checked':''}>锁定后立即录入开平板</label><span class="sp"></span>
-      <button class="btn" data-act="closeModal">取消</button><button class="btn lock lg" data-act="confirmLock">${IC.lock}确认锁卷</button></div>`);
+    <div class="md-f"><label class="ck"><input type="checkbox" data-ld="then" ${d.then?'checked':''}>锁定后立即录入加工明细</label><span class="sp"></span>
+      <button class="btn" data-act="closeModal">取消</button><button class="btn lock lg" data-act="confirmLock">${IC.lock}确认锁定</button></div>`);
 }
 
-/* ---------- 按开平板需求配卷 ---------- */
+/* ---------- 按开平板需求配卷（一种板可跨多卷） ---------- */
 function coilSpecs(){const m={};STOCK.filter(s=>s.isCoil).forEach(c=>{m[c.material]=m[c.material]||{};(m[c.material][c.thick]=m[c.material][c.thick]||new Set()).add(c.width)});return m}
-function openDemand(preCustomer){
-  state.dm={customer:preCustomer||'',hours:24,rows:[{mat:'Q235B',th:3,w:1250,len:6000,qty:150},{mat:'Q235B',th:3,w:1250,len:3000,qty:60}],result:null};
+function openDemand(){
+  const j=state.tab==='lock'&&jobById(state.activeJob), ok=j&&j.type==='开平'&&jobPhase(j)!=='ordered';
+  state.dm={customer:ok?j.customer:'',jobId:ok?j.id:null,hours:24,rows:[{mat:'Q235B',th:3,w:1250,len:6000,qty:150},{mat:'Q235B',th:3,w:1250,len:3000,qty:60}],result:null};
   renderDemand();
 }
 function allocate(){
   const d=state.dm, remain={}, res=[];
+  const mine=c=>{const l=lockOf(c.id);return l&&l.customer===d.customer&&jt(l)==='开平'&&phase(l)!=='ordered'?l:null};
   d.rows.forEach(r=>{
     let need=Math.max(0,Math.floor(num(r.qty))); const len=num(r.len), allocs=[];
-    const cands=STOCK.filter(c=>c.isCoil&&c.material===r.mat&&c.thick===num(r.th)&&c.width===num(r.w)).filter(c=>{const l=lockOf(c.id);return l?(l.customer===d.customer&&phase(l)!=='ordered'):canLock(c)})
-      .sort((a,b)=>{const la=lockOf(a.id)?0:1,lb=lockOf(b.id)?0:1;return la-lb||(b.availPcs-a.availPcs)||age(b)-age(a)});
-    cands.forEach(c=>{ if(need<=0||len<=0)return; const l=lockOf(c.id); if(remain[c.id]==null)remain[c.id]=l?lockRemain(l):usable(c);
-      const cap=maxSheets(c,remain[c.id],len), take=Math.min(need,cap); if(take<=0)return;
-      remain[c.id]-=take*sheetWt(c.actThick,c.width,len); need-=take; allocs.push({coilId:c.id,qty:take,isNew:!l}); });
+    const cands=STOCK.filter(c=>c.isCoil&&c.material===r.mat&&c.thick===num(r.th)&&c.width===num(r.w)).filter(c=>mine(c)||canLock(c))
+      .sort((a,b)=>(mine(a)?0:1)-(mine(b)?0:1)||(b.availPcs-a.availPcs)||age(b)-age(a));
+    cands.forEach(c=>{ if(need<=0||len<=0)return; const l=mine(c); if(remain[c.id]==null)remain[c.id]=l?lockRemain(l):c.weight*(1-LOSS);
+      const sw=sheetWt(c.actThick,c.width,len), take=Math.min(need,Math.max(0,Math.floor(remain[c.id]/sw+1e-9))); if(take<=0)return;
+      remain[c.id]-=take*sw; need-=take; allocs.push({coilId:c.id,qty:take,isNew:!l}); });
     res.push({row:r,allocs,short:need});
   });
   d.result=res;
 }
 function renderDemand(){
-  const d=state.dm, sp=coilSpecs();
+  const d=state.dm, sp=coilSpecs(), aj=d.jobId&&jobById(d.jobId);
   const resH=!d.result?'':`<div class="res"><h5>${IC.layers}配卷结果<span class="muted" style="font-weight:400">规则：优先使用该客户已锁定且有余量的卷 → 现货卷优先于在途卷 → 库龄长的先出；按实厚计算可开张数</span></h5>
     <table class="mini-t"><thead><tr><th>开平板</th><th class="num">需求张数</th><th>来源卷</th><th class="num">分配张数</th><th class="num">理计重量(吨)</th><th class="num">耗卷(吨)</th><th>卷状态</th></tr></thead><tbody>
     ${d.result.map(x=>{const r=x.row,spec=`${num(r.th).toFixed(1)}×${r.w}×${r.len}`;
       const rows=x.allocs.map((a,i)=>{const c=item(a.coilId);return `<tr>${i===0?`<td rowspan="${x.allocs.length+(x.short?1:0)}"><b>${spec}</b> ${r.mat}</td><td class="num" rowspan="${x.allocs.length+(x.short?1:0)}">${r.qty}</td>`:''}
         <td><b>${c.coilNo}</b> <span class="muted">${f3(c.weight)} 吨 · ${c.origin} · 实厚 ${c.actThick.toFixed(2)}</span></td><td class="num">${a.qty}</td><td class="num">${f3(a.qty*sheetWt(c.thick,c.width,num(r.len)))}</td><td class="num">${f3(a.qty*sheetWt(c.actThick,c.width,num(r.len)))}</td>
         <td>${a.isNew?`<span class="chip lock">${IC.lock}本次新锁 · ${f0(c.price)} 元/吨</span>`:'<span class="chip ok">已锁 · 用余量</span>'}</td></tr>`}).join('');
-      const sh=x.short?`<tr>${x.allocs.length?'':`<td><b>${spec}</b> ${r.mat}</td><td class="num">${r.qty}</td>`}<td colspan="5" class="badc b">缺口 ${x.short} 张：无匹配的可锁卷，可转采购订货或调整规格</td></tr>`:'';
+      const sh=x.short?`<tr>${x.allocs.length?'':`<td><b>${spec}</b> ${r.mat}</td><td class="num">${r.qty}</td>`}<td colspan="5" class="badc b">缺口 ${x.short} 张：无匹配的可锁卷，可在销售订单中把缺口按「非现货」订货，或调整规格</td></tr>`:'';
       return rows+sh}).join('')}</tbody></table></div>`;
-  openModal(`<div class="md-h">${IC.layers}<b>按开平板需求配卷</b><span class="sub">先录客户要的板，系统推荐并锁定来源卷</span><button class="xbtn" data-act="closeModal">×</button></div>
+  openModal(`<div class="md-h">${IC.layers}<b>按开平板需求配卷</b><span class="sub">先录客户要的板，系统推荐并锁定来源卷；一种板可由多个卷开出</span><button class="xbtn" data-act="closeModal">×</button></div>
     <div class="md-b">
-      <div class="fgrid"><label class="fld w2"><span>客户 <i>*</i></span><select class="in" data-dm="customer">${custOpts(d.customer)}</select></label>
+      <div class="fgrid"><label class="fld w2"><span>客户 <i>*</i></span><select class="in" data-dm="customer" ${aj?'disabled':''}>${custOpts(d.customer)}</select></label>
         <label class="fld"><span>新锁卷的锁定时长</span><select class="in" data-dm="hours">${[[8,'当日有效'],[24,'24 小时'],[48,'48 小时'],[72,'72 小时']].map(([h,t])=>`<option value="${h}" ${d.hours===h?'selected':''}>${t}</option>`).join('')}</select></label></div>
       <table class="mini-t" style="margin-top:12px"><thead><tr><th>材质</th><th>厚度(mm)</th><th>宽度(mm)</th><th>长度(mm)</th><th>张数</th><th class="num">单张理重(kg)</th><th class="num">理计重量(吨)</th><th></th></tr></thead><tbody>
       ${d.rows.map((r,i)=>{const ths=Object.keys(sp[r.mat]||{}).map(Number).sort((a,b)=>a-b), ws=[...((sp[r.mat]||{})[r.th]||[])].sort((a,b)=>a-b), sw=sheetWt(num(r.th),num(r.w),num(r.len));
@@ -942,155 +1328,199 @@ function renderDemand(){
       <datalist id="lens">${LENS.map(l=>`<option value="${l}">`).join('')}</datalist>
       <div style="margin-top:8px;display:flex;gap:8px"><button class="btn sm" data-act="dmAdd">${IC.plus}添加一行</button><button class="btn sm lock" data-act="dmRun">${IC.bolt}智能配卷</button></div>
       <div id="dmRes">${resH}</div>
-      <div class="tip">厚度、宽度选项来自当前在库/在途热轧卷。板宽小于卷宽需纵剪分条的场景，正式版在此增加「允许纵剪」开关并计算边丝损耗。</div>
+      <div class="tip">${aj?`新锁的卷将追加到加工订货单 <b>${aj.no}</b>。`:'本次新锁的卷合并为一张开平加工订货单（按成品结算，可在加工订货页改为按原料结算）。'}板宽小于卷宽的需求，请先对卷做「纵剪」加工订货。</div>
     </div>
     <div class="md-f"><span class="sub">确认后：新卷立即锁定，开平板明细写入对应卷的排板</span><span class="sp"></span><button class="btn" data-act="closeModal">取消</button>
       <button class="btn lock lg" data-act="dmConfirm" ${d.result&&d.result.some(x=>x.allocs.length)?'':'disabled'}>${IC.lock}确认配卷并锁定</button></div>`,'w-lg');
 }
 
-/* ---------- 锁卷 · 开平订货页 ---------- */
-function phaseChip(l){const ph=phase(l);return ph==='empty'?'<span class="chip warn">待录板</span>':ph==='ordered'?'<span class="chip ok">已转订单</span>':'<span class="chip pri">已排板</span>'}
-function lockListHTML(){
-  const act=state.locks.filter(l=>l.status==='active'), fl=state.lkFilter;
-  const list=act.filter(l=>fl==='all'||(fl==='soon'?soon(l):phase(l)===fl)).sort((a,b)=>(phase(a)==='ordered')-(phase(b)==='ordered')||a.expireAt-b.expireAt);
-  if(!list.length)return `<div class="empty">${IC.box}暂无锁卷</div>`;
-  return list.map(l=>{const c=item(l.coilId),ph=phase(l);
-    return `<div class="lkc ${l.id===state.activeLock?'on':''}" data-act="pickLock" data-id="${l.id}">
-      <div class="r1">${IC.lock.replace('<svg','<svg style="color:var(--lock)"')}<b>${c.coilNo}</b>${phaseChip(l)}</div>
-      <div class="r2"><span>${c.material} ${c.thick.toFixed(1)}×${c.width} · ${f3(c.weight)} 吨 · ${c.origin}</span><span class="b">${f0(l.lockPrice)}</span></div>
-      ${allocBar(l,true)}
-      <div class="r3"><span>${esc(cshort(l.customer))} · ${l.plates.length} 种板 / ${l.plates.reduce((s,p)=>s+p.qty,0)} 张</span>
-        <span class="${soon(l)?'badc b':''}">${ph==='ordered'?'锁定至发货':`<span data-exp="${l.expireAt}">${remainText(l.expireAt)}</span>`}</span></div></div>`}).join('');
+/* ---------- 锁卷 · 加工订货页（开平 / 纵剪 / 激光切割） ---------- */
+const PH={empty:['warn','待录明细'],planned:['pri','已排产'],ordered:['ok','已转订单']};
+const phChip=ph=>`<span class="chip ${PH[ph][0]}">${PH[ph][1]}</span>`;
+const TYC={开平:'',纵剪:'tz',激光:'tl'};
+const typeChip=j=>`<span class="tag ${TYC[j.type]}">${j.type==='激光'?'激光切割':j.type}</span>`;
+const LKI=IC.lock.replace('<svg','<svg style="color:var(--lock)"');
+const srcName=c=>c.coilNo||c.card;
+function jobListHTML(){
+  const fl=state.lkFilter, jobs=actJobs().filter(j=>fl==='all'||(fl==='soon'?jobSoon(j):['开平','纵剪','激光'].includes(fl)?j.type===fl:jobPhase(j)===fl))
+    .sort((a,b)=>(jobPhase(a)==='ordered')-(jobPhase(b)==='ordered')||jobExpire(a)-jobExpire(b));
+  if(!jobs.length)return `<div class="empty">${IC.box}暂无加工订货</div>`;
+  return jobs.map(j=>{
+    const ls=jobLocks(j), ph=jobPhase(j), w=ls.reduce((s,l)=>s+srcWt(l),0), n=ls.reduce((s,l)=>s+l.plates.length,0), q=ls.reduce((s,l)=>s+l.plates.reduce((a,p)=>a+p.qty,0),0), ex=jobExpire(j), c0=item(ls[0].coilId);
+    return `<div class="lkc ${j.id===state.activeJob?'on':''}" data-act="pickJob" data-id="${j.id}">
+      <div class="r1">${LKI}<b>${j.no}</b>${typeChip(j)}${phChip(ph)}</div>
+      <div class="r2"><span>${esc(cshort(j.customer))} · ${ls.length>1?`<b class="lockc">${ls.length} ${srcU(ls[0])}合并</b>`:srcName(c0)} · ${f3(w)} 吨</span><span>${j.settle==='src'?'按原料结算':'按成品结算'}</span></div>
+      ${ls.map(l=>allocBar(l,true)).join('<div style="height:3px"></div>')}
+      <div class="r3"><span>${c0.material} ${tf(c0)}×${c0.width} · ${n} 种${OUTN[j.type]} / ${q} ${OUTU[j.type]}</span>
+        <span class="${jobSoon(j)?'badc b':''}">${ph==='ordered'?'锁定至发货':`<span data-exp="${ex}">${remainText(ex)}</span>`}</span></div></div>`}).join('');
 }
-function lockSumHTML(l){
-  const c=item(l.coilId), used=lockUsed(l), rem=lockRemain(l), theo=l.plates.reduce((s,p)=>s+plateTheo(c,p),0), amt=l.plates.reduce((s,p)=>s+plateAmt(c,p),0), over=rem<-1e-6;
-  return `<div class="nums"><div>卷重(吨)<b>${f3(c.weight)}</b></div><div>已排耗卷(吨)<b>${f3(used)}</b></div><div>余量(吨)<b class="${over?'badc':'okc'}">${f3(rem)}</b></div>
-      <div>卷利用率<b>${(used/c.weight*100).toFixed(1)}%</b></div><div>开平板理计(吨)<b>${f3(theo)}</b></div><div>开平板金额(元)<b>${fmt(amt)}</b></div>
-      <div>锁价价差 × 卷重(元)<b class="${c.price>=l.lockPrice?'up':''}">${c.price>=l.lockPrice?'+':''}${f0((c.price-l.lockPrice)*c.weight)}</b></div></div>
-    ${allocBar(l)}
-    <div class="lg">${l.plates.map((p,i)=>`<span><i class="dot c${i%6}"></i>${plateSpec(c,p)} × ${p.qty} 张</span>`).join('')}<span><i class="dot" style="background:#c9d0dd"></i>头尾料/切损预留 ${(LOSS*100).toFixed(1)}%</span></div>
-    ${over?`<div class="errm">已排板超出可用卷重 ${f3(-rem)} 吨，请减少张数，或为该客户追加锁卷后把部分板移到新卷</div>`:''}`;
+function jobSumHTML(j){
+  const ls=jobLocks(j), W=ls.reduce((s,l)=>s+srcWt(l),0), used=ls.reduce((s,l)=>s+lockUsed(l),0), rem=ls.reduce((s,l)=>s+lockRemain(l),0), theo=ls.reduce((s,l)=>s+l.plates.reduce((a,p)=>a+outTheo(l,p),0),0);
+  const amtOut=ls.reduce((s,l)=>s+l.plates.reduce((a,p)=>a+outAmt(l,p),0),0), amtSrc=ls.reduce((s,l)=>s+srcWt(l)*l.lockPrice,0), fee=j.type==='激光'?feeBase(j)*j.fee:W*j.fee;
+  const diff=ls.reduce((s,l)=>s+(item(l.coilId).price-l.lockPrice)*srcWt(l),0), over=ls.filter(lockOver), u=srcU(ls[0]);
+  return `<div class="nums"><div>来源${u==='卷'?'卷':'板'}<b>${ls.reduce((s,l)=>s+l.qty,0)} ${u} / ${f3(W)} 吨</b></div><div>已排耗料(吨)<b>${f3(used)}</b></div><div>余量(吨)<b class="${over.length?'badc':'okc'}">${f3(rem)}</b></div>
+      <div>原料利用率<b>${(used/W*100).toFixed(1)}%</b></div><div>${OUTN[j.type]}${j.type==='纵剪'?'重量':'理重'}(吨)<b>${f3(theo)}</b></div>
+      ${j.settle==='src'?`<div>原料货款(元)<b>${fmt(amtSrc)}</b></div><div>加工费(元)<b>${fmt(fee)}</b></div>`:`<div>${OUTN[j.type]}金额(元)<b>${fmt(amtOut)}</b></div>`}
+      <div>锁价价差 × 重量(元)<b class="${diff>=0?'up':''}">${diff>=0?'+':''}${f0(diff)}</b></div></div>
+    <div class="srcs">${ls.map(l=>{const c=item(l.coilId);return `<div class="srow ${l.id===state.activeLock?'on':''}" data-act="pickSrc" data-id="${l.id}" title="点击设为当前${u}，新增的明细加到这${u}上">
+      <span class="rd"></span><div class="si"><b>${srcName(c)}</b><span class="muted">${c.isCoil?`实厚 ${c.actThick.toFixed(2)} · ${f3(c.weight)} 吨`:`${c.sub} ${c.spec} × ${l.qty} 张 · ${f3(srcWt(l))} 吨`} · ${c.origin} · 锁定价 ${f0(l.lockPrice)}</span></div>
+      <div class="sb">${allocBar(l)}</div>
+      <div class="sr2">${lockOver(l)?`<b class="badc">超 ${f3(-lockRemain(l))} 吨</b>`:`余 <b>${f3(lockRemain(l))}</b> 吨`}</div>
+      <div class="ss">${l.docNo?`<a class="lnk" data-act="viewDoc" data-no="${l.docNo}">${l.docNo}</a>`:l.inCart?'<span class="chip pri">已入暂存</span>':phChip(phase(l))}</div>
+      ${ls.length>1&&phase(l)!=='ordered'&&!l.inCart?`<a class="lnk" data-act="srcRemove" data-id="${l.id}">移出</a>`:'<span></span>'}</div>`}).join('')}</div>
+    <div class="lg"><span><i class="dot" style="background:#c9d0dd"></i>${lossName(ls[0])}</span>${ls.length>1?`<span>共 ${ls.length} ${u}合并加工：同一种${OUTN[j.type]}可分到多${u}，明细行的「来源」可改</span>`:''}</div>
+    ${over.length?`<div class="errm">${over.map(l=>srcName(item(l.coilId))).join('、')} 已排明细超出可用${j.type==='纵剪'?'卷宽':'重量'}，请减少数量${ls.length>1?'、把部分明细的「来源」改到其他'+u:''}，或追加锁${u}</div>`:''}`;
 }
-function lockAddHTML(l){
-  const c=item(l.coilId), rem=lockRemain(l), done=phase(l)==='ordered';
-  return `<span>${IC.plus}添加开平板（点击定尺长度）：</span>${LENS.map(n=>`<button class="lenchip" data-act="plateAdd" data-len="${n}" ${done?'disabled':''}>${n}<small>可开 ${maxSheets(c,rem,n)}</small></button>`).join('')}
-    <button class="lenchip" data-act="plateAdd" data-len="0" ${done?'disabled':''}>自定义长度</button>
-    <span class="muted" style="margin-left:auto">板厚、板宽由卷决定：${c.thick.toFixed(1)} × ${c.width}，可开张数按实厚 ${c.actThick.toFixed(2)} 计算</span>`;
+const OUTH={开平:['来源卷','厚 × 宽 ×','长度(mm)','张数','单张理重(kg)','理重(吨)','耗卷(吨)'],
+  纵剪:['来源卷','厚度','条宽(mm)','条数','单条重(吨)','重量(吨)','占宽(mm)'],
+  激光:['来源板','零件名称 / 图号','长(mm)','宽(mm)','件数','单件净重(kg)','净重(吨)','切割(米/件)']};
+const outPU=(l,p)=>'元/'+(p.mode==='点数'?OUTU[jt(l)]:p.mode==='平方'?'㎡':'吨');
+function outRow(j,l,p){
+  const c=item(l.coilId), t=j.type, ls=jobLocks(j), dis=p.docNo?'disabled':'', at=`data-plate="${p.id}"`, ms=outModes(l);
+  const inp=(f,w,v,ph='')=>`<input class="in num" style="width:${w}px" ${at} data-field="${f}" value="${v}" placeholder="${ph}" ${dis}>`;
+  const fill=`<a class="lnk" data-act="outFill" data-id="${p.id}" title="按当前来源的余量排满" ${p.docNo?'hidden':''}>排满</a>`;
+  const src=ls.length>1&&!p.docNo?`<select class="in" style="width:122px" ${at} data-field="src">${ls.map(x=>`<option value="${x.id}" ${x.id===l.id?'selected':''}>${srcName(item(x.coilId))}</option>`).join('')}</select>`:`<span class="sub">${srcName(c)}</span>`;
+  let cells;
+  if(t==='纵剪')cells=`<td>${tf(c)}</td><td>${inp('w',66,p.w||'','条宽')}</td><td>${inp('qty',52,p.qty)} ${fill}</td><td class="num" data-r="u">${f3(unitTheo(l,p))}</td><td class="num b" data-r="theo">${f3(outTheo(l,p))}</td><td class="num" data-r="x">${p.w*p.qty}</td>`;
+  else if(t==='激光')cells=`<td><input class="in" style="width:118px" ${at} data-field="name" value="${esc(p.name)}" placeholder="零件名称 / 图号" ${dis}></td><td>${inp('len',60,p.len||'','长')}</td><td>${inp('w',60,p.w||'','宽')}</td><td>${inp('qty',52,p.qty)} ${fill}</td>
+    <td class="num" data-r="u">${fmt(unitTheo(l,p)*1000,1)}</td><td class="num b" data-r="theo">${f3(outTheo(l,p))}</td><td>${inp('cutM',52,p.cutM)}</td>`;
+  else cells=`<td>${tf(c)} × ${c.width} ×</td><td>${inp('len',68,p.len||'','长度')}</td><td>${inp('qty',56,p.qty)} ${fill}</td><td class="num" data-r="u">${fmt(unitTheo(l,p)*1000,1)}</td><td class="num b" data-r="theo">${f3(outTheo(l,p))}</td><td class="num" data-r="x">${f3(outUse(l,p))}</td>`;
+  const price=j.settle==='out'?`<td><select class="in" style="width:64px" ${at} data-field="mode" ${p.docNo||ms.length<2?'disabled':''}>${ms.map(m=>`<option ${m===p.mode?'selected':''}>${m}</option>`).join('')}</select></td>
+      <td style="white-space:nowrap">${inp('price',72,p.price)}<span class="u" data-r="pu">${outPU(l,p)}</span></td><td class="num b" data-r="amt">${fmt(outAmt(l,p))}</td>`
+    :`<td colspan="3" class="muted">随原料结算，不单独计价</td>`;
+  return `<tr data-prow="${p.id}"><td><i class="dot c${l.plates.indexOf(p)%6}"></i>${src}</td>${cells}${price}
+    <td><input class="in" type="date" style="width:122px" ${at} data-field="due" value="${p.due}" ${dis}></td>
+    <td><input class="in" style="width:92px" ${at} data-field="note" value="${esc(p.note)}" placeholder="包装/公差等" ${dis}></td>
+    <td>${outState(l,p)}</td><td>${p.docNo?'':`<button class="btn sm ghost danger" data-act="outDel" data-id="${p.id}">删除</button>`}</td></tr>`;
 }
-function lockFootHTML(l){
-  const pend=l.plates.filter(p=>!p.docNo&&!p.inCart&&p.qty>0&&p.len>0).length, over=lockRemain(l)<-1e-6;
-  return `<span class="sub">待下单 <b>${pend}</b> 种板${l.plates.some(p=>p.inCart)?` · 已入暂存 <b>${l.plates.filter(p=>p.inCart).length}</b> 种`:''}</span>
-    <span class="muted">加入暂存清单后可与现货一起生成销售合同 / 销售订单</span><span style="flex:1"></span>
-    <button class="btn lg pri" data-act="platesToCart" ${pend&&!over?'':'disabled'}>${IC.cart}开平板加入暂存清单</button>`;
+function jobAddHTML(j){
+  const ls=jobLocks(j), l=lockById(state.activeLock)||ls[0], c=item(l.coilId), rem=lockRemain(l), dis=phase(l)==='ordered'&&j.settle==='out'?'disabled':'', cur=`<b class="lockc">${srcName(c)}</b>`;
+  if(j.type==='纵剪')return `<span>${IC.plus}向 ${cur} 添加纵剪条（点击条宽）：</span>${SLITW.filter(w=>w<c.width).map(w=>`<button class="lenchip" data-act="outAdd" data-v="${w}" ${dis}>${w}<small>可分 ${maxQty(l,{w},rem)}</small></button>`).join('')}
+    <button class="lenchip" data-act="outAdd" data-v="0" ${dis}>自定义条宽</button><span class="muted" style="margin-left:auto">卷宽 ${c.width}，${lossName(l)}；条重 = 卷重 × 条宽 ÷ 卷宽</span>`;
+  if(j.type==='激光')return `<span>${IC.plus}向 ${cur} 添加切割件：</span>${PARTS.map((x,i)=>`<button class="lenchip" data-act="outAdd" data-v="${i+1}" ${dis}>${x[0]} ${x[1]}×${x[2]}<small>可切 ${maxQty(l,{len:x[1],w:x[2]},rem)}</small></button>`).join('')}
+    <button class="lenchip" data-act="outAdd" data-v="0" ${dis}>自定义零件</button><span class="muted" style="margin-left:auto">板厚 ${tf(c)}，${lossName(l)}；正式版可导入 DXF 图纸带出外形与切割长度</span>`;
+  return `<span>${IC.plus}向 ${cur} 添加开平板（点击定尺长度）：</span>${LENS.map(n=>`<button class="lenchip" data-act="outAdd" data-v="${n}" ${dis}>${n}<small>可开 ${maxQty(l,{len:n},rem)}</small></button>`).join('')}
+    <button class="lenchip" data-act="outAdd" data-v="0" ${dis}>自定义长度</button>
+    ${ls.length>1?`<span class="xsp">多卷自动分配：长度 <input class="in num" data-xs="len" style="width:64px;height:24px" value="${state.xs.len}"> 张数 <input class="in num" data-xs="qty" style="width:56px;height:24px" value="${state.xs.qty}"> <button class="btn sm lock" data-act="outSpread">${IC.bolt}跨卷排板</button></span>`:''}
+    <span class="muted" style="margin-left:auto">板厚、板宽由卷决定：${tf(c)} × ${c.width}，可开张数按实厚 ${c.actThick.toFixed(2)} 计算</span>`;
 }
-function plateRow(l,p,i){
-  const c=item(l.coilId), dis=p.docNo?'disabled':'', sw=sheetWt(c.thick,c.width,p.len);
-  return `<tr data-prow="${p.id}"><td><i class="dot c${i%6}"></i>${c.thick.toFixed(1)} × ${c.width} ×</td>
-    <td><input class="in num" style="width:72px" data-plate="${p.id}" data-field="len" value="${p.len||''}" placeholder="长度" list="lens2" ${dis}></td>
-    <td><input class="in num" style="width:62px" data-plate="${p.id}" data-field="qty" value="${p.qty}" ${dis}> <a class="lnk" data-act="plateFill" data-id="${p.id}" title="按余量排满" ${p.docNo?'hidden':''}>排满</a></td>
-    <td class="num" data-r="sw">${fmt(sw*1000,1)}</td><td class="num b" data-r="theo">${f3(plateTheo(c,p))}</td><td class="num" data-r="use">${f3(plateUse(c,p))}</td>
-    <td><select class="in" style="width:66px" data-plate="${p.id}" data-field="mode" ${dis}><option ${p.mode==='理计'?'selected':''}>理计</option><option ${p.mode==='磅计'?'selected':''}>磅计</option></select></td>
-    <td><input class="in num" style="width:76px" data-plate="${p.id}" data-field="price" value="${p.price}" ${dis}></td>
-    <td class="num b" data-r="amt">${fmt(plateAmt(c,p))}</td>
-    <td><input class="in" type="date" style="width:124px" data-plate="${p.id}" data-field="due" value="${p.due}" ${dis}></td>
-    <td><input class="in" style="width:110px" data-plate="${p.id}" data-field="note" value="${esc(p.note)}" placeholder="包装/公差等" ${dis}></td>
-    <td>${p.docNo?`<a class="lnk" data-act="viewDoc" data-no="${p.docNo}">${p.docNo}</a>`:p.inCart?'<span class="chip pri">已入暂存</span>':'<span class="chip">待下单</span>'}</td>
-    <td>${p.docNo?'':`<button class="btn sm ghost danger" data-act="plateDel" data-id="${p.id}">删除</button>`}</td></tr>`;
+function jobFootHTML(j){
+  const ls=jobLocks(j), over=ls.some(lockOver);
+  if(j.settle==='src'){
+    const pend=ls.filter(l=>!l.docNo&&!l.inCart).length, inC=ls.filter(l=>l.inCart).length, np=ls.reduce((s,l)=>s+l.plates.length,0), needFee=inC&&!j.feeInCart&&!j.feeDoc&&j.fee>0;
+    return `<span class="sub">按原料结算：待下单 <b>${pend}</b> ${srcU(ls[0])}${inC?` · 已入暂存 <b>${inC}</b> ${srcU(ls[0])}`:''}</span><span class="muted">开单按原料重量 × 锁定价，${j.type}加工费单列一行${np?'':'；加工明细可在下单后补录'}</span><span style="flex:1"></span>
+      <button class="btn lg pri" data-act="jobToCart" ${(pend||needFee)&&!over?'':'disabled'}>${IC.cart}原料 + 加工费加入暂存清单</button>`;
+  }
+  const all=ls.flatMap(l=>l.plates.map(p=>[l,p])), pend=all.filter(([l,p])=>!p.docNo&&!p.inCart&&outValid(l,p)).length, inC=all.filter(([l,p])=>p.inCart).length;
+  return `<span class="sub">待下单 <b>${pend}</b> 种${OUTN[j.type]}${inC?` · 已入暂存 <b>${inC}</b> 种`:''}</span><span class="muted">加入暂存清单后可与现货、非现货一起生成销售合同 / 销售订单</span><span style="flex:1"></span>
+    <button class="btn lg pri" data-act="jobToCart" ${pend&&!over?'':'disabled'}>${IC.cart}${OUTN[j.type]}加入暂存清单</button>`;
 }
-function renderLockDetail(){
-  const l=state.locks.find(x=>x.id===state.activeLock), el=$('#lkDetail'); if(!el)return;
-  if(!l){el.innerHTML=`<div class="empty" style="margin:auto">${IC.box}暂无锁卷。可在「可用库存」勾选热轧卷后点击「快速锁卷」，或使用「按开平板需求配卷」</div>`;return}
-  const c=item(l.coilId), ph=phase(l);
-  el.innerHTML=`<div class="dh"><div class="t">${IC.lock.replace('<svg','<svg style="color:var(--lock);width:18px;height:18px"')}<b>${c.coilNo}</b>${phaseChip(l)}${c.availPcs<=0&&c.transitPcs?'<span class="chip warn">在途预锁</span>':''}${soon(l)?'<span class="chip bad">即将到期</span>':''}
-      <div class="acts">${ph!=='ordered'?`<button class="btn sm" data-act="lockExtend">延期 24 小时</button><button class="btn sm danger" data-act="lockRelease">解锁释放</button>`:''}<button class="btn sm" data-act="mock" data-m="已生成开平加工单预览（演示）">下推开平加工单</button></div></div>
-      <div class="kv"><span>热轧卷 <b>${c.material} ${c.thick.toFixed(1)}×${c.width}</b></span><span>实厚 <b>${c.actThick.toFixed(2)}</b> mm</span><span>产地 <b>${c.origin}</b></span><span>仓库 <b>${c.wh}${c.loc?' / '+c.loc:''}</b></span><span>卡号 <b>${c.card}</b></span></div>
-      <div class="kv"><span>客户 <b>${esc(l.customer)}</b></span><span>锁定价 <b>${f0(l.lockPrice)}</b> + 加工费 <b>${f0(l.fee)}</b> = 板基价 <b class="lockc">${f0(l.lockPrice+l.fee)}</b> 元/吨</span><span>现挂牌价 <b>${f0(c.price)}</b></span>
-        <span>锁定 <b>${dtstr(l.lockedAt)}</b> → ${ph==='ordered'?'<b>已转订单，锁定至发货</b>':`<b>${dtstr(l.expireAt)}</b>（<span class="${soon(l)?'badc b':''}" data-exp="${l.expireAt}">${remainText(l.expireAt)}</span>）`}</span>
-        ${l.deposit?`<span>定金 <b>¥${fmt(l.deposit)}</b></span>`:''}<span>业务员 <b>${l.salesman}</b></span>${l.note?`<span>备注：${esc(l.note)}</span>`:''}</div></div>
-    <div class="dsum" id="lkSum">${lockSumHTML(l)}</div>
-    <div class="dtab">${l.plates.length?`<table class="grid"><thead><tr><th>厚 × 宽 ×</th><th>长度(mm)</th><th>张数</th><th class="num">单张理重(kg)</th><th class="num">理计重量(吨)</th><th class="num">耗卷重量(吨)</th><th>计价</th><th>板单价(元/吨)</th><th class="num">金额(元)</th><th>交货日期</th><th>备注</th><th>状态</th><th></th></tr></thead>
-      <tbody>${l.plates.map((p,i)=>plateRow(l,p,i)).join('')}</tbody></table>`
-      :`<div class="empty">${IC.layers.replace('<svg','<svg style="width:42px;height:42px;color:#c6cedd;display:block;margin:0 auto 10px"')}此卷已锁定，尚未录入开平板<br>点击下方定尺长度开始排板；到期前未录板将自动释放</div>`}
+function renderJobDetail(){
+  const el=$('#lkDetail'); if(!el)return; const j=jobById(state.activeJob);
+  if(!j){el.innerHTML=`<div class="empty" style="margin:auto">${IC.box}暂无加工订货。可在「可用库存」勾选热轧卷后点击「快速锁卷」（开平 / 纵剪），或在板材行点击「切割」</div>`;return}
+  const ls=jobLocks(j); if(!ls.some(l=>l.id===state.activeLock))state.activeLock=(ls.find(l=>phase(l)!=='ordered')||ls[0]).id;
+  const ph=jobPhase(j), ex=jobExpire(j), c0=item(ls[0].coilId), u=srcU(ls[0]), W=ls.reduce((s,l)=>s+srcWt(l),0), dep=ls.reduce((s,l)=>s+l.deposit,0);
+  const fixed=!!j.feeDoc||ls.some(l=>l.docNo||l.plates.some(p=>p.docNo)), outs=ls.flatMap(l=>l.plates.map(p=>[l,p])), on=k=>j.settle===k?'on':'';
+  const heads=OUTH[j.type].map(h=>`<th>${h}</th>`).join('')+(j.settle==='out'?'<th>计价</th><th>单价</th><th class="num">金额(元)</th>':'<th colspan="3">结算</th>')+'<th>交货日期</th><th>备注</th><th>状态</th><th></th>';
+  el.innerHTML=`<div class="dh"><div class="t">${IC.lock.replace('<svg','<svg style="color:var(--lock);width:18px;height:18px"')}<b>${j.no}</b>${typeChip(j)}${phChip(ph)}${ls.some(l=>item(l.coilId).availPcs<=0&&item(l.coilId).transitPcs)?'<span class="chip warn">含在途预锁</span>':''}${jobSoon(j)?'<span class="chip bad">即将到期</span>':''}
+      <div class="acts">${ph!=='ordered'?`<button class="btn sm" data-act="jobAppend">${IC.plus}追加锁${u}</button><button class="btn sm" data-act="lockExtend">延期 24 小时</button><button class="btn sm danger" data-act="lockRelease">解锁释放</button>`:''}
+        <button class="btn sm" data-act="mock" data-m="已生成${j.type}加工单预览（演示）">下推${j.type}加工单</button></div></div>
+      <div class="kv"><span>客户 <b>${esc(j.customer)}</b></span><span>来源 <b>${ls.reduce((s,l)=>s+l.qty,0)} ${u} / ${f3(W)} 吨</b>（${c0.material} ${tf(c0)}×${c0.width}${c0.isCoil?'':'×'+c0.lenM*1000}）</span>
+        <span>锁定 <b>${dtstr(ls[0].lockedAt)}</b> → ${ph==='ordered'?'<b>已转订单，锁定至发货</b>':`<b>${dtstr(ex)}</b>（<span class="${jobSoon(j)?'badc b':''}" data-exp="${ex}">${remainText(ex)}</span>）`}</span>
+        ${dep?`<span>定金 <b>¥${fmt(dep)}</b></span>`:''}<span>业务员 <b>${j.salesman}</b></span>${j.note?`<span>备注：${esc(j.note)}</span>`:''}</div>
+      <div class="kv setl"><span>结算方式</span><span class="seg2 sm"><button class="${on('out')}" data-act="jobSettle" data-k="out" ${fixed?'disabled':''}>按成品结算</button><button class="${on('src')}" data-act="jobSettle" data-k="src" ${fixed?'disabled':''}>按原料结算（卖${u}代${j.type==='激光'?'切割':j.type}）</button></span>
+        <span>${j.type==='激光'?'切割':j.type}加工费 <input class="in num" style="width:60px;height:24px" data-job="fee" value="${j.fee}" ${fixed?'disabled':''}> ${FEEU[j.type]}</span>
+        <span class="muted">${j.settle==='src'?`销售开单按原${u}重量 × 锁定价结算，加工费单列；成品与余料全部交付客户`:`成品单价默认 = 锁定价 + 加工费${j.type==='激光'?'（按切割米数折算到每件）':''}，余料归我方`}</span></div></div>
+    <div class="dsum" id="lkSum">${jobSumHTML(j)}</div>
+    <div class="dtab">${outs.length?`<table class="grid"><thead><tr>${heads}</tr></thead><tbody>${outs.map(([l,p])=>outRow(j,l,p)).join('')}</tbody></table>`
+      :`<div class="empty">${IC.layers.replace('<svg','<svg style="width:42px;height:42px;color:#c6cedd;display:block;margin:0 auto 10px"')}原料已锁定，尚未录入${j.type}明细<br>点击下方${j.type==='开平'?'定尺长度':j.type==='纵剪'?'条宽':'零件'}开始排产${j.settle==='src'?'；按原料结算时也可以先下单、后补明细':'；到期前未录明细将自动释放'}</div>`}
       <datalist id="lens2">${LENS.map(n=>`<option value="${n}">`).join('')}</datalist></div>
-    <div class="dadd" id="lkAdd">${lockAddHTML(l)}</div>
-    <div class="dfoot" id="lkFoot">${lockFootHTML(l)}</div>`;
+    <div class="dadd" id="lkAdd">${jobAddHTML(j)}</div>
+    <div class="dfoot" id="lkFoot">${jobFootHTML(j)}</div>`;
 }
 function renderLock(){
-  const act=state.locks.filter(l=>l.status==='active');
-  if(!act.some(l=>l.id===state.activeLock))state.activeLock=(act.find(l=>phase(l)!=='ordered')||act[0]||{}).id||null;
-  const w=act.reduce((s,l)=>s+item(l.coilId).weight,0), used=act.reduce((s,l)=>s+lockUsed(l),0), cnt=k=>act.filter(l=>k==='soon'?soon(l):phase(l)===k).length;
+  const jobs=actJobs(), act=actLocks();
+  if(!jobs.some(j=>j.id===state.activeJob))state.activeJob=(jobs.find(j=>jobPhase(j)!=='ordered')||jobs[0]||{}).id||null;
+  const w=act.reduce((s,l)=>s+srcWt(l),0), used=act.reduce((s,l)=>s+lockUsed(l),0), cnt=k=>jobs.filter(j=>k==='soon'?jobSoon(j):['开平','纵剪','激光'].includes(k)?j.type===k:jobPhase(j)===k).length;
   const fc=(k,t)=>`<button class="qchip lk ${state.lkFilter===k?'on':''}" data-act="lkFilter" data-k="${k}">${t}</button>`;
   $('#page-lock').innerHTML=`<div class="lkpage">
-    <div class="lkhead"><h3>锁卷 · 开平订货</h3>
-      <div class="stats"><div class="stat"><span>锁定中</span><b>${act.length} <small>卷 / ${f3(w)} 吨</small></b></div><div class="stat"><span>待录板</span><b class="${cnt('empty')?'warnc':''}">${cnt('empty')} <small>卷</small></b></div>
-        <div class="stat"><span>6 小时内到期</span><b class="${cnt('soon')?'badc':''}">${cnt('soon')} <small>卷</small></b></div><div class="stat"><span>已排板耗卷</span><b>${f3(used)} <small>吨</small></b></div><div class="stat"><span>锁定卷余量</span><b>${f3(Math.max(0,w*(1-LOSS)-used))} <small>吨</small></b></div></div>
+    <div class="lkhead"><h3>锁卷 · 加工订货</h3>
+      <div class="stats"><div class="stat"><span>加工订货单</span><b>${jobs.length} <small>单 / ${f3(w)} 吨</small></b></div>
+        <div class="stat"><span>开平 / 纵剪 / 激光</span><b>${cnt('开平')} / ${cnt('纵剪')} / ${cnt('激光')} <small>单</small></b></div>
+        <div class="stat"><span>待录明细</span><b class="${cnt('empty')?'warnc':''}">${cnt('empty')} <small>单</small></b></div>
+        <div class="stat"><span>6 小时内到期</span><b class="${cnt('soon')?'badc':''}">${cnt('soon')} <small>单</small></b></div><div class="stat"><span>已排耗料</span><b>${f3(used)} <small>吨</small></b></div></div>
       <button class="btn lock" data-act="goCoils">${IC.bolt}快速锁卷</button><button class="btn" data-act="openDemand">${IC.layers}按开平板需求配卷</button></div>
-    <div class="lkbody"><div class="lklist"><div class="lkfil">${fc('all','全部 '+act.length)}${fc('empty','待录板 '+cnt('empty'))}${fc('planned','已排板 '+cnt('planned'))}${fc('ordered','已转订单 '+cnt('ordered'))}${fc('soon','即将到期 '+cnt('soon'))}</div>
-      <div class="lkcards" id="lkList">${lockListHTML()}</div></div><div class="lkdetail" id="lkDetail"></div></div></div>`;
-  renderLockDetail();
+    <div class="lkbody"><div class="lklist"><div class="lkfil">${fc('all','全部 '+jobs.length)}${fc('开平','开平 '+cnt('开平'))}${fc('纵剪','纵剪 '+cnt('纵剪'))}${fc('激光','激光切割 '+cnt('激光'))}${fc('empty','待录明细 '+cnt('empty'))}${fc('ordered','已转订单 '+cnt('ordered'))}${fc('soon','即将到期 '+cnt('soon'))}</div>
+      <div class="lkcards" id="lkList">${jobListHTML()}</div></div><div class="lkdetail" id="lkDetail"></div></div></div>`;
+  renderJobDetail();
 }
-function patchLock(l){
-  $('#lkSum').innerHTML=lockSumHTML(l); $('#lkAdd').innerHTML=lockAddHTML(l); $('#lkFoot').innerHTML=lockFootHTML(l); $('#lkList').innerHTML=lockListHTML();
+function patchJob(j){
+  $('#lkSum').innerHTML=jobSumHTML(j); $('#lkAdd').innerHTML=jobAddHTML(j); $('#lkFoot').innerHTML=jobFootHTML(j); $('#lkList').innerHTML=jobListHTML();
+}
+function syncCartOut(l,p){
+  if(!p.inCart)return; const cl=state.cart.find(x=>x.plateId===p.id); if(!cl)return;
+  const n=outLine(l,p); Object.assign(cl,n,{id:cl.id,disc:cl.disc,discType:cl.discType,name2:cl.n2Auto?n.name2:cl.name2,n2Auto:cl.n2Auto});
 }
 function plateInput(t){
-  const l=state.locks.find(x=>x.id===state.activeLock); if(!l)return; const p=l.plates.find(x=>x.id===t.dataset.plate); if(!p)return;
-  const f=t.dataset.field, c=item(l.coilId);
-  if(f==='len')p.len=Math.max(0,Math.floor(num(t.value))); else if(f==='qty')p.qty=Math.max(0,Math.floor(num(t.value)));
-  else if(f==='price')p.price=Math.max(0,num(t.value)); else p[f]=t.value;
-  if(p.inCart){const cl=state.cart.find(x=>x.plateId===p.id); if(cl){Object.assign(cl,plateLine(l,p),{id:cl.id,disc:cl.disc,discType:cl.discType})}}
+  const l=plateLock(t.dataset.plate); if(!l)return; const p=l.plates.find(x=>x.id===t.dataset.plate), j=jobOf(l), f=t.dataset.field;
+  if(f==='src'){const to=lockById(t.value); if(to&&to!==l){l.plates=l.plates.filter(x=>x!==p);to.plates.push(p);syncPrice(to,p);syncCartOut(to,p);state.activeLock=to.id} return renderLock()}
+  if(['len','w','qty'].includes(f))p[f]=Math.max(0,Math.floor(num(t.value)));
+  else if(f==='cutM')p.cutM=Math.max(0,num(t.value));
+  else if(f==='price'){p.price=Math.max(0,num(t.value));p.auto=false}
+  else if(f==='mode'){p.mode=t.value;p.auto=true}
+  else p[f]=t.value;
+  syncPrice(l,p); syncCartOut(l,p);
+  if(f==='mode')return keepFocus(renderLock);
   const tr=$(`tr[data-prow="${p.id}"]`);
-  if(tr){$('[data-r="sw"]',tr).textContent=fmt(sheetWt(c.thick,c.width,p.len)*1000,1);$('[data-r="theo"]',tr).textContent=f3(plateTheo(c,p));$('[data-r="use"]',tr).textContent=f3(plateUse(c,p));$('[data-r="amt"]',tr).textContent=fmt(plateAmt(c,p));}
-  patchLock(l); renderTop();
+  if(tr){
+    const set=(k,v)=>{const e=$(`[data-r="${k}"]`,tr); if(e)e.textContent=v};
+    set('u',j.type==='纵剪'?f3(unitTheo(l,p)):fmt(unitTheo(l,p)*1000,1)); set('theo',f3(outTheo(l,p))); set('x',j.type==='纵剪'?p.w*p.qty:f3(outUse(l,p)));
+    if(j.settle==='out'){set('amt',fmt(outAmt(l,p))); const pe=$('[data-field="price"]',tr); if(pe&&pe!==t)pe.value=p.price}
+  }
+  patchJob(j); renderTop();
 }
 
-/* ---------- 卷板对照 ---------- */
+/* ---------- 卷板对照（原料 ↔ 加工成品：开平 / 纵剪 / 激光切割） ---------- */
 function renderMap(){
-  $('#page-map').innerHTML=`<div class="pg2"><div class="lkhead"><h3>卷板对照</h3><span class="muted">哪个卷会开出哪些板、每种板来自哪些卷，一眼看清</span><span style="flex:1"></span>
-      <div class="search" style="flex:0 0 300px;min-width:0"><svg viewBox="0 0 16 16"><path d="M7 1.5a5.5 5.5 0 014.38 8.82l3.15 3.15-1.06 1.06-3.15-3.15A5.5 5.5 0 117 1.5zM7 3a4 4 0 100 8 4 4 0 000-8z"/></svg><input class="in" id="mapQ" data-mapq placeholder="搜索 卷号 / 客户 / 板规格 / 单据号" value="${esc(state.mapQ)}" style="width:100%;height:30px;padding-left:30px"></div>
-      <div class="seg2"><button class="${state.mapView==='coil'?'on':''}" data-act="mapView" data-v="coil">按卷看</button><button class="${state.mapView==='plate'?'on':''}" data-act="mapView" data-v="plate">按板看</button></div>
+  $('#page-map').innerHTML=`<div class="pg2"><div class="lkhead"><h3>卷板对照</h3><span class="muted">哪个卷（板）加工出哪些成品、每种成品来自哪些卷（板），开平 / 纵剪 / 激光切割统一查看</span><span style="flex:1"></span>
+      <div class="search" style="flex:0 0 320px;min-width:0"><svg viewBox="0 0 16 16"><path d="M7 1.5a5.5 5.5 0 014.38 8.82l3.15 3.15-1.06 1.06-3.15-3.15A5.5 5.5 0 117 1.5zM7 3a4 4 0 100 8 4 4 0 000-8z"/></svg><input class="in" id="mapQ" data-mapq placeholder="搜索 卷号 / 卡号 / 客户 / 成品规格 / 加工单号 / 单据号" value="${esc(state.mapQ)}" style="width:100%;height:30px;padding-left:30px"></div>
+      <div class="seg2"><button class="${state.mapView==='coil'?'on':''}" data-act="mapView" data-v="coil">按原料看</button><button class="${state.mapView==='plate'?'on':''}" data-act="mapView" data-v="plate">按成品看</button></div>
       <button class="btn" data-act="mock" data-m="已导出卷板对照表（演示）">${IC.dl}导出</button></div>
     <div class="mapwrap" id="mapBody"></div></div>`;
   renderMapBody();
 }
 function renderMapBody(){
-  const q=state.mapQ.trim().toLowerCase().replace(/\*/g,'×').replace(/(\d)x(?=\d)/g,'$1×'), act=state.locks.filter(l=>l.status==='active');
-  const hit=(l,p)=>{const c=item(l.coilId);return !q||[c.coilNo,c.card,l.customer,c.material,p?plateSpec(c,p):'',p&&p.docNo||''].join(' ').toLowerCase().includes(q)};
-  let h='';
+  const q=state.mapQ.trim().toLowerCase().replace(/\*/g,'×').replace(/(\d)x(?=\d)/g,'$1×'), act=actLocks();
+  const hit=(l,p)=>{const c=item(l.coilId),j=jobOf(l);return !q||[c.coilNo,c.card,l.customer,c.material,j.no,j.type,l.docNo||'',p?outSpec(l,p):'',p&&p.docNo||''].join(' ').toLowerCase().includes(q)};
+  let h='', n=0;
   if(state.mapView==='coil'){
-    h=`<table class="grid"><thead><tr><th>卷号 / 开平板</th><th>材质 规格</th><th class="num">卷重 / 张数</th><th class="num">理计重量(吨)</th><th class="num">耗卷(吨)</th><th style="min-width:200px">排板占用</th><th>客户</th><th class="num">锁定价 / 板单价</th><th>交期 / 到期</th><th>状态 / 单据</th><th></th></tr></thead><tbody>`;
-    act.forEach(l=>{const c=item(l.coilId), ps=l.plates.filter(p=>hit(l,p)); if(!hit(l)&&!ps.length)return; const show=hit(l)&&!ps.length&&q?[]:(ps.length?ps:l.plates);
-      h+=`<tr class="coil"><td>${IC.lock.replace('<svg','<svg style="color:var(--lock)"')} ${c.coilNo}</td><td>${c.material} ${c.thick.toFixed(1)}×${c.width} · 实厚 ${c.actThick.toFixed(2)} · ${c.origin}</td><td class="num">${f3(c.weight)} 吨</td>
-        <td class="num">${f3(l.plates.reduce((s,p)=>s+plateTheo(c,p),0))}</td><td class="num">${f3(lockUsed(l))}</td><td>${allocBar(l,true)}<span class="muted" style="font-weight:400;font-size:11.5px">余 ${f3(Math.max(0,lockRemain(l)))} 吨</span></td>
-        <td>${esc(cshort(l.customer))}</td><td class="num">${f0(l.lockPrice)}</td><td style="font-weight:400">${phase(l)==='ordered'?'锁定至发货':`<span class="${soon(l)?'badc b':''}" data-exp="${l.expireAt}">${remainText(l.expireAt)}</span>`}</td><td>${phaseChip(l)}</td>
-        <td><a class="lnk" style="font-weight:400" data-act="goLock" data-id="${l.id}">排板</a></td></tr>`;
-      if(!l.plates.length)h+=`<tr class="child"><td colspan="11">└ 已锁卷，尚未录入开平板</td></tr>`;
-      show.forEach((p,i)=>{h+=`<tr class="child"><td>└ <i class="dot c${l.plates.indexOf(p)%6}"></i><b style="color:var(--tx)">${plateSpec(c,p)}</b></td><td>开平板 ${c.material}</td><td class="num">${p.qty} 张</td><td class="num">${f3(plateTheo(c,p))}</td><td class="num">${f3(plateUse(c,p))}</td>
-        <td class="muted">占卷 ${(plateUse(c,p)/c.weight*100).toFixed(1)}%</td><td class="muted">${esc(cshort(l.customer))}</td><td class="num">${f0(p.price)}</td><td>${p.due}</td><td>${p.docNo?`<a class="lnk" data-act="viewDoc" data-no="${p.docNo}">${p.docNo}</a>`:p.inCart?'<span class="chip pri">已入暂存</span>':'<span class="chip">待下单</span>'}</td><td></td></tr>`});
+    h=`<table class="grid"><thead><tr><th>来源卷（板） / 加工成品</th><th>加工 · 结算</th><th>材质 规格</th><th class="num">原料 / 成品数量</th><th class="num">成品理重(吨)</th><th class="num">耗料(吨)</th><th style="min-width:170px">排产占用</th><th>客户</th><th class="num">锁定价 / 成品单价</th><th>交期 / 到期</th><th>状态 / 单据</th><th></th></tr></thead><tbody>`;
+    act.forEach(l=>{const c=item(l.coilId), j=jobOf(l), ps=l.plates.filter(p=>hit(l,p)); if(!hit(l)&&!ps.length)return; n++;
+      h+=`<tr class="coil"><td>${LKI} ${srcName(c)} <span class="muted" style="font-weight:400">${j.no}</span></td><td>${typeChip(j)}<span class="muted" style="font-weight:400">${j.settle==='src'?'按原料结算':'按成品结算'}</span></td>
+        <td>${c.material} ${tf(c)}×${c.width}${c.isCoil?` · 实厚 ${c.actThick.toFixed(2)}`:`×${c.lenM*1000} × ${l.qty} 张`} · ${c.origin}</td><td class="num">${f3(srcWt(l))} 吨</td>
+        <td class="num">${f3(l.plates.reduce((s,p)=>s+outTheo(l,p),0))}</td><td class="num">${f3(lockUsed(l))}</td><td>${allocBar(l,true)}<span class="muted" style="font-weight:400;font-size:11.5px">余 ${f3(Math.max(0,lockRemain(l)))} 吨</span></td>
+        <td>${esc(cshort(l.customer))}</td><td class="num">${f0(l.lockPrice)}</td><td style="font-weight:400">${phase(l)==='ordered'?'锁定至发货':`<span class="${soon(l)?'badc b':''}" data-exp="${l.expireAt}">${remainText(l.expireAt)}</span>`}</td>
+        <td>${l.docNo?`<a class="lnk" data-act="viewDoc" data-no="${l.docNo}">${l.docNo}</a>`:phChip(phase(l))}</td>
+        <td><a class="lnk" style="font-weight:400" data-act="goLock" data-id="${l.id}">加工明细</a></td></tr>`;
+      if(!l.plates.length)h+=`<tr class="child"><td colspan="12">└ 已锁定，尚未录入${j.type}明细${j.settle==='src'?'（按原料结算，可先下单后补录）':''}</td></tr>`;
+      ps.forEach(p=>{h+=`<tr class="child"><td>└ <i class="dot c${l.plates.indexOf(p)%6}"></i><b style="color:var(--tx)">${esc(outSpec(l,p))}</b></td><td>${OUTN[j.type]}</td><td>${c.material}</td><td class="num">${p.qty} ${OUTU[j.type]}</td><td class="num">${f3(outTheo(l,p))}</td><td class="num">${f3(outUse(l,p))}</td>
+        <td class="muted">占料 ${(outUse(l,p)/srcWt(l)*100).toFixed(1)}%</td><td class="muted">${esc(cshort(l.customer))}</td><td class="num">${j.settle==='out'?`${fmt(p.price)} <span class="muted">${outPU(l,p)}</span>`:'<span class="muted">随原料结算</span>'}</td><td>${p.due}</td><td>${outState(l,p)}</td><td></td></tr>`});
     });
   }else{
-    const g={}; act.forEach(l=>{const c=item(l.coilId);l.plates.forEach(p=>{if(!hit(l,p))return;const k=l.customer+'|'+c.material+'|'+plateSpec(c,p);(g[k]=g[k]||{customer:l.customer,mat:c.material,spec:plateSpec(c,p),src:[],qty:0,theo:0,docs:new Set(),due:p.due}).src.push({l,c,p});g[k].qty+=p.qty;g[k].theo+=plateTheo(c,p);if(p.docNo)g[k].docs.add(p.docNo);if(p.due>g[k].due)g[k].due=p.due})});
-    h=`<table class="grid"><thead><tr><th>客户 / 开平板规格</th><th>材质</th><th class="num">张数</th><th class="num">理计重量(吨)</th><th>来源卷（点击查看排板）</th><th>最晚交期</th><th>单据</th></tr></thead><tbody>`;
+    const g={}; act.forEach(l=>{const c=item(l.coilId),j=jobOf(l);l.plates.forEach(p=>{if(!hit(l,p))return;const sp=outSpec(l,p),k=[l.customer,j.type,c.material,sp].join('|');
+      const x=g[k]=g[k]||{customer:l.customer,type:j.type,mat:c.material,spec:sp,src:[],qty:0,theo:0,docs:new Set(),due:p.due};
+      x.src.push({l,c,p});x.qty+=p.qty;x.theo+=outTheo(l,p);const no=p.docNo||l.docNo;if(no)x.docs.add(no);if(p.due>x.due)x.due=p.due})});
+    h=`<table class="grid"><thead><tr><th>客户 / 成品规格</th><th>加工</th><th>材质</th><th class="num">数量</th><th class="num">理重(吨)</th><th>来源卷 / 板（点击查看加工明细）</th><th>最晚交期</th><th>单据</th></tr></thead><tbody>`;
     const byC={}; Object.values(g).forEach(x=>(byC[x.customer]=byC[x.customer]||[]).push(x));
-    Object.entries(byC).forEach(([cn,arr])=>{
-      h+=`<tr class="cust"><td colspan="2">${esc(cn)}</td><td class="num">${arr.reduce((s,x)=>s+x.qty,0)} 张</td><td class="num">${f3(arr.reduce((s,x)=>s+x.theo,0))}</td><td colspan="3" style="font-weight:400" class="muted">${arr.length} 种规格 · 来自 ${new Set(arr.flatMap(x=>x.src.map(s=>s.c.coilNo))).size} 个卷</td></tr>`;
-      arr.sort((a,b)=>a.spec.localeCompare(b.spec)).forEach(x=>{h+=`<tr><td style="padding-left:26px"><b>${x.spec}</b></td><td>${x.mat}</td><td class="num b">${x.qty}</td><td class="num">${f3(x.theo)}</td>
-        <td>${x.src.map(s=>`<span class="src" data-act="goLock" data-id="${s.l.id}">${IC.lock}${s.c.coilNo} × ${s.p.qty} 张</span>`).join('')}</td><td>${x.due}</td>
-        <td>${x.docs.size?[...x.docs].map(n=>`<a class="lnk" data-act="viewDoc" data-no="${n}">${n}</a>`).join(' '):'<span class="chip">待下单</span>'}</td></tr>`});
+    Object.entries(byC).forEach(([cn,arr])=>{n++;
+      h+=`<tr class="cust"><td colspan="4">${esc(cn)}</td><td class="num">${f3(arr.reduce((s,x)=>s+x.theo,0))}</td><td colspan="3" style="font-weight:400" class="muted">${arr.length} 种成品 · 来自 ${new Set(arr.flatMap(x=>x.src.map(s=>s.c.id))).size} 个卷 / 板</td></tr>`;
+      arr.sort((a,b)=>a.type.localeCompare(b.type)||a.spec.localeCompare(b.spec)).forEach(x=>{h+=`<tr><td style="padding-left:26px"><b>${esc(x.spec)}</b></td><td><span class="tag ${TYC[x.type]}">${OUTN[x.type]}</span></td><td>${x.mat}</td><td class="num b">${x.qty} ${OUTU[x.type]}</td><td class="num">${f3(x.theo)}</td>
+        <td>${x.src.map(s=>`<span class="src" data-act="goLock" data-id="${s.l.id}">${IC.lock}${srcName(s.c)} × ${s.p.qty} ${OUTU[x.type]}</span>`).join('')}</td><td>${x.due}</td>
+        <td>${x.docs.size?[...x.docs].map(no=>`<a class="lnk" data-act="viewDoc" data-no="${no}">${no}</a>`).join(' '):'<span class="chip">待下单</span>'}</td></tr>`});
     });
   }
-  if(!h.includes('<tr class="c')&&!h.includes('<tr><td style'))h+=`<tr><td colspan="11"><div class="empty">${IC.box}没有匹配的锁卷或开平板</div></td></tr>`;
+  if(!n)h+=`<tr><td colspan="12"><div class="empty">${IC.box}没有匹配的锁定原料或加工成品</div></td></tr>`;
   $('#mapBody').innerHTML=h+'</tbody></table>';
-}
-
-/* ---------- 销售单据 ---------- */
-function renderDocs(){
-  $('#page-docs').innerHTML=`<div class="pg2"><div class="lkhead"><h3>销售单据</h3><span class="muted">由暂存清单生成的销售合同与销售订单</span></div>
-    <div class="mapwrap"><table class="grid"><thead><tr><th>单据编号</th><th>类型</th><th>客户</th><th>日期</th><th class="num">明细</th><th class="num">重量(吨)</th><th class="num">金额(元)</th><th>结算</th><th>关联单据</th><th>状态</th><th>操作</th></tr></thead><tbody>
-    ${state.docs.length?state.docs.map(d=>`<tr><td><a class="lnk b" data-act="viewDoc" data-no="${d.no}">${d.no}</a></td><td><span class="chip ${d.type==='合同'?'pri':'ok'}">销售${d.type}</span></td><td>${esc(d.customer)}</td><td>${d.date}</td>
-      <td class="num">${d.lines.length} 条${d.lines.some(l=>l.type==='plate')?' <span class="tag pl">含开平</span>':''}</td><td class="num">${f3(d.totals.wt)}</td><td class="num b">${fmt(d.totals.final)}</td><td>${d.settle}</td>
-      <td>${d.link?`<a class="lnk" data-act="viewDoc" data-no="${d.link}">${d.link}</a>`:'<span class="muted">-</span>'}</td><td><span class="chip ${d.status==='已审核'?'ok':'warn'}">${d.status}</span></td>
-      <td><button class="btn sm" data-act="viewDoc" data-no="${d.no}">查看</button> <button class="btn sm" data-act="mock" data-m="已发送打印任务（演示）">打印</button>${d.type==='合同'&&!d.link?` <button class="btn sm pri" data-act="pushOrder" data-no="${d.no}">下推销售订单</button>`:''}</td></tr>`).join('')
-      :`<tr><td colspan="11"><div class="empty">${IC.box}暂无单据</div></td></tr>`}</tbody></table></div></div>`;
 }
 
 /* ---------- 弹窗 / 提示 / 说明 ---------- */
@@ -1104,18 +1534,55 @@ function toast(html,type='ok',ms=3200){const d=document.createElement('div');d.c
 function renderNotes(){
   const el=$('#notes'); el.hidden=!state.notes; if(!state.notes)return;
   el.innerHTML=`<h3>原型说明 · 交互与业务规则</h3>
-  <h4>1. 可用库存（快速查询）</h4><ul><li>顶部一个搜索框支持多关键词（空格分隔），覆盖卡号、卷号、品名、规格、材质、产地、锁定客户；按 <b>/</b> 聚焦。</li><li>保留旧版 ERP 的分类树、仓库组、厚/宽区间、库龄、「包含可用为零」「预入在途」等口径；更多列在「列设置」中开启，成本类字段按权限控制。</li><li>「按规格汇总」把同规格多卡号归组并显示小计，替代旧版的汇总模式。</li><li>状态列区分：可售 / 销售占用 / 在途 / 已锁定（显示客户、排板进度、到期倒计时）。</li></ul>
-  <h4>2. 暂存清单（开单）</h4><ul><li>勾选或单行「暂存」加入；暂存不占库存，可跨多次查询累积。</li><li>行内可改：数量、重量、计价方式（理计 / 磅计 / 计件）、单价、折扣（元/吨或 %）、金额；改金额自动反算单价。</li><li>校验：超可用数量/重量标红并禁止生成；低于内部底价提示走价格审批；超信用额度提示走信用审批。</li><li>批量：统一计价方式、整体调价 ±、统一折扣，适合行情波动时快速改价。</li><li>生成销售订单即占用库存；生成销售合同可选择同时生成订单，或稍后在「销售单据」中下推。</li></ul>
-  <h4>3. 锁卷（行情快涨时先锁后录）</h4><ul><li>入口：库存行「锁卷」、多选后底部「快速锁卷」、顶部提示条「只看可锁卷」。必填仅客户 + 锁定时长，锁定价默认取挂牌价。</li><li>锁定后该卷对其他业务员不可售；在途卷可预锁。到期未录板或未转订单自动释放；延期超过 72 小时需主管审批。</li><li>并发：正式版提交时做库存行级校验，卷已被他人锁定则提示并刷新。</li></ul>
-  <h4>4. 订货开平板</h4><ul><li>路径 A「先锁卷后录板」：在锁定的卷上点击定尺长度添加，系统按<b>实厚</b>计算可开张数，「排满」一键按余量填充。</li><li>路径 B「按需求配卷」：先录客户要的板（材质/厚/宽/长/张数），系统优先用该客户已锁卷的余量，再推荐并锁定新卷，一种板可跨多卷。</li><li>理计重量按公称厚度（用于计价），耗卷重量按实厚（用于占卷）；预留 ${(LOSS*100).toFixed(1)}% 头尾料/切损。超卷重即时标红并禁止下单。</li><li>排好的板「加入暂存清单」，与现货合并生成合同/订单，单据上注明来源卷号。</li></ul>
-  <h4>5. 卷板对照（事后查看）</h4><ul><li>「按卷看」：每个卷开出哪些板、占卷比例、余量、单据。</li><li>「按板看」：按客户 + 板规格汇总，显示来自哪些卷各多少张。</li><li>库存表中已锁定卷可直接展开查看同样的信息。</li></ul>
+  <h4>1. 可用库存（快速查询）</h4><ul><li>一个搜索框支持多关键词（空格分隔），覆盖卡号、卷号、品名、规格、材质、产地、锁定客户、加工单号；按 <b>/</b> 聚焦。</li><li>保留旧版 ERP 的分类树、仓库组、厚/宽区间、库龄、「包含可用为零」「预入在途」；更多列在「列设置」中开启。</li><li>搜索不到现货时，可直接「按关键词添加为非现货」。</li></ul>
+  <h4>2. 暂存清单（开单）</h4><ul><li>明细分五类：<b>现货</b>、<b>非现货</b>（期货 / 订货规格）、<b>加工订货成品</b>、<b>代加工原料</b>、<b>加工费</b>。</li>
+    <li><b>计价数量</b>：理计 = 理重；过磅 = 重量 × 开单系数；点数 = 数量；平方 = 面积；长度 = 总长度。<b>金额 = 计价数量 × 成交价</b>。计价数量、金额均可手改（改金额反算单价）。</li>
+    <li>切换计价方式时，吨价与按件 / 平方 / 米单价按单件理重自动折算；开单系数仅过磅时生效，默认 1。</li>
+    <li><b>品名规格2</b>：开单 / 打印用的品名规格，默认带出库存品名规格，可改为客户要求的叫法；合同、订单打印取品名规格2。</li>
+    <li>校验：超可用数量标红并禁止保存（可一键把超出部分转为非现货）；低于底价走价格审批；超信用额度走信用审批。</li></ul>
+  <h4>3. 非现货（期货 / 订货规格）</h4><ul><li>入口：暂存清单 / 单据页底部「添加非现货」、库存工具栏、搜索无结果时。</li><li>录入条在明细表下方，不弹窗：粘贴客户原话「智能识别」，或直接填品名、规格、数量 / 重量、单价、交货期、货源，回车连续添加。</li><li>库存有同规格时自动带出件重与挂牌价；现货不够时在该行点「超出部分转为非现货」自动拆行。</li><li>非现货不占库存，保存订单后生成采购订货需求。</li></ul>
+  <h4>4. 销售订单 / 合同（页面）</h4><ul><li>「生成销售订单 / 合同」进入<b>单据页</b>：表头、明细可继续编辑，保存并提交审核后生成单号。</li><li><b>打印预览</b>保留：单据页右上角随时预览纸面效果；已保存单据在列表和单据页都能预览。</li><li>订单保存即占用现货库存；合同可勾选同时生成订单，或稍后下推。</li></ul>
+  <h4>5. 锁卷 · 加工订货</h4><ul><li>一张<b>加工订货单</b>可包含<b>多个卷</b>（多卷合并开平）：一次勾选多卷锁定，或在加工单内「追加锁卷」；一种板可跨卷分配（「跨卷排板」），明细行可改来源卷。</li>
+    <li><b>结算方式</b>：按成品结算（卖板，单价 = 锁定价 + 加工费，余料归我方）；按原料结算（<b>卖卷代开平</b>：销售开单按原卷重量 × 锁定价，加工费单列，成品与余料全部交客户，可先下单后补加工明细）。</li>
+    <li><b>开平</b>：按实厚算可开张数，预留 ${(LOSS*100).toFixed(1)}% 头尾料。<b>纵剪</b>：整卷分条，条重 = 卷重 × 条宽 ÷ 卷宽，切边合计 ${TRIM}mm，按过磅结算。<b>激光切割</b>：锁板材若干张，录零件外形与件数，套料损耗预留 ${NEST*100}%，按件计价（料价 + 切割米数 × 加工费）。</li>
+    <li>行情快涨时仍是两步锁定：客户 + 时长；到期未录明细或未转订单自动释放。</li></ul>
+  <h4>6. 卷板对照</h4><ul><li>「按原料看」：每个卷 / 板加工出哪些成品、占料比例、余量、单据。</li><li>「按成品看」：按客户 + 成品规格汇总，显示来自哪些卷 / 板。</li><li>库存表中已锁定的卷可直接展开查看。</li></ul>
   <p class="muted" style="margin-top:8px">全部为示例数据，刷新页面重置。</p>`;
 }
 
 /* ---------- 事件 ---------- */
 function goTab(t){state.tab=t;state.colPop=false;render()}
+const curJob=()=>jobById(state.activeJob), curLock=()=>lockById(state.activeLock);
+const drafting=()=>!!(state.docView&&state.docView.mode==='new');
+function unlinkLine(l){
+  const lk=l.lockId&&lockById(l.lockId);
+  if(l.type==='out'&&lk){const p=lk.plates.find(x=>x.id===l.plateId);if(p)p.inCart=false}
+  if(l.type==='src'&&lk)lk.inCart=false;
+  if(l.type==='fee'){const j=jobById(l.jobId);if(j)j.feeInCart=false}
+}
+function nsAutoWt(){
+  const d=state.ns, ref=nsRef(d.name.trim(),d.spec.trim()), u=ref?ref.theoWt:d.u0;
+  if(ref&&!d.unitTouched)d.unit=ref.unit;
+  if(u&&!d.wtTouched)d.weight=num(d.qty)>0?String(r3(num(d.qty)*u)):'';
+}
+function nsInput(t){
+  const d=state.ns, k=t.dataset.ns; if(!d)return; d[k]=t.value;
+  if(k==='weight')d.wtTouched=t.value.trim()!==''; if(k==='unit')d.unitTouched=true;
+  if(['name','spec','qty'].includes(k)){
+    nsAutoWt(); const bar=t.closest('.nsbar'), w=$('[data-ns="weight"]',bar), u=$('[data-ns="unit"]',bar), ref=nsRef(d.name.trim(),d.spec.trim());
+    w.value=d.weight; u.value=d.unit; w.placeholder=ref?'按件重自动算':'选填'; $('[data-ns="price"]',bar).placeholder=ref?ref.price:'';
+    if(k!=='qty')$('[data-r="nsRef"]',bar).innerHTML=nsRefHTML();
+  }
+}
+function jobFeeInput(t){
+  const j=curJob(); if(!j)return; j.fee=Math.max(0,num(t.value));
+  jobLocks(j).forEach(l=>l.plates.forEach(p=>{syncPrice(l,p);syncCartOut(l,p);const tr=$(`tr[data-prow="${p.id}"]`);
+    if(tr&&j.settle==='out'){const pe=$('[data-field="price"]',tr),a=$('[data-r="amt"]',tr);if(pe)pe.value=p.price;if(a)a.textContent=fmt(outAmt(l,p))}}));
+  state.cart.forEach(x=>{if(x.type==='fee'&&x.jobId===j.id){x.price=j.fee;x.basePrice=j.fee;x.amtFix=null}});
+  patchJob(j);
+}
 const A={
-  tab:el=>goTab(el.dataset.tab),
+  tab:el=>{if(el.dataset.tab==='docs'&&state.tab==='docs')state.docView=null;goTab(el.dataset.tab)},
   cat:el=>{const c=el.dataset.cat,s=el.dataset.sub||'';if(c&&!s)state.open[c]=!(state.open[c]&&state.f.cat===c&&!state.f.sub);state.f.cat=c;state.f.sub=s;renderSide();renderStock()},
   whg:el=>{state.f.whg=el.dataset.g;renderSide();renderStock()},
   quick:el=>{const q=el.dataset.q;state.f.quick=state.f.quick===q?'':q;renderQuick();renderStock()},
@@ -1130,63 +1597,105 @@ const A={
   clearSel:()=>{state.sel.clear();renderStock()},
   expand:el=>{const id=el.dataset.id;state.expanded.has(id)?state.expanded.delete(id):state.expanded.add(id);renderStock()},
   cardInfo:el=>{const it=item(el.dataset.id);toast(`卡号 ${it.card}：${it.sub} ${it.spec} · 入库 ${it.inDate} · ${esc(it.supplier)}（正式版打开存货进出明细帐）`)},
-  addOne:el=>{addToCart([el.dataset.id]);renderTop();renderStock();toast(`已加入暂存清单（共 ${state.cart.length} 条） <a data-act="openCart">打开清单</a>`)},
-  addSel:()=>{const r=addToCart([...state.sel]);state.sel.clear();state.cartOpen=true;render();toast(`已加入 ${r.n} 条到暂存清单${r.skip?`，${r.skip} 条已跳过（已锁定/在途/已在清单）`:''}`)},
+  /* 暂存清单 */
+  addOne:el=>{addToCart([el.dataset.id]);renderTop();renderStock();toast(`已加入暂存清单（共 ${state.cart.length} 条） <a data-act="${drafting()?'backDoc':'openCart'}">${drafting()?'返回单据页':'打开清单'}</a>`)},
+  addSel:()=>{const r=addToCart([...state.sel]);state.sel.clear();if(drafting())state.tab='docs';else state.cartOpen=true;render();
+    toast(`已加入 ${r.n} 条现货${drafting()?'，已回到单据页':'到暂存清单'}${r.skip?`，${r.skip} 条已跳过（已锁定/在途/已在清单）`:''}`)},
+  backDoc:()=>goTab('docs'),
+  openCart:()=>{if(newDocOpen())return toast('正在新建销售单据，暂存清单的明细就在本页编辑');state.cartOpen=true;renderCart()},
+  closeCart:()=>{state.cartOpen=false;render()},
+  cartDel:el=>{const l=state.cart.find(x=>x.id===el.dataset.id);if(!l)return;
+    const drop=[l,...(l.type==='src'&&!state.cart.some(x=>x!==l&&x.type==='src'&&x.jobId===l.jobId)?state.cart.filter(x=>x.type==='fee'&&x.jobId===l.jobId):[])];
+    drop.forEach(unlinkLine);state.cart=state.cart.filter(x=>!drop.includes(x));if(state.ns&&state.ns.editId===l.id)state.ns=null;render()},
+  cartAll:el=>{const l=state.cart.find(x=>x.id===el.dataset.id),mx=lineMax(l);l.qty=mx.pcs;l.wtManual=false;l.amtFix=null;l.pqFix=null;calcLine(l);patchCartRow(l);patchCartSum()},
+  cartClear:()=>confirmBox('清空暂存清单','确定清空全部暂存明细吗？已排的加工明细不会被删除，仅移出清单。',()=>{state.cart.forEach(unlinkLine);state.cart=[];state.ns=null;closeModal();render()},'清空','danger'),
+  batchMode:el=>{const m=el.dataset.m;let n=0;state.cart.forEach(l=>{if(l.type!=='fee'&&modesOf(l).includes(m)){setMode(l,m);n++}});renderCartViews();toast(`已将 ${n} 条明细设为${m}${n<state.cart.length?'（纵剪条、加工费等不支持的行保持不变）':''}`)},
+  batchPrice:el=>{const d=+el.dataset.d;state.cart.forEach(l=>{if(TON(l.mode)&&l.type!=='fee'){l.price=Math.max(0,l.price+d);l.amtFix=null}});renderCartViews();toast(`吨价已整体${d>0?'上调':'下调'} ${Math.abs(d)} 元/吨（按件 / 平方 / 米计价的行不调整）`)},
+  batchDisc:el=>{const d=num($('[data-r="batchDisc"]',el.parentElement).value);state.cart.forEach(l=>{if(TON(l.mode)&&l.type!=='fee'){l.discType='amt';l.disc=d;l.amtFix=null}});renderCartViews();toast(`已统一折扣 ${d} 元/吨`)},
+  batchReset:()=>{state.cart.forEach(l=>{if(l.type==='fee')return;l.mode=l.mode0;l.price=l.basePrice;l.disc=0;l.discType='amt';l.coef=1;l.amtFix=null;l.pqFix=null});renderCartViews();toast('已恢复默认计价方式与挂牌价 / 锁定价')},
+  goStockAdd:()=>{state.cartOpen=false;state.tab='stock';render();toast(`在可用库存中勾选现货后点击「加入暂存清单」${drafting()?'，加入后自动回到单据页':''}`)},
+  /* 非现货 */
+  nsOpen:el=>{state.ns=nsBlank();const kw=(el.dataset.kw||'').trim();if(kw){state.ns.raw=kw;nsParse();nsAutoWt()}
+    if(!newDocOpen())state.cartOpen=true;renderCartViews();const f=$(`[data-ns="${kw?'qty':'raw'}"]`);if(f){f.scrollIntoView({block:'nearest'});f.focus();f.select()}},
+  nsClose:()=>{state.ns=null;renderCartViews()},
+  nsParse:()=>{if(!state.ns.raw.trim())return toast('请先粘贴或输入客户的需求描述','warn');const ok=nsParse();nsAutoWt();renderCartViews();
+    toast(ok?'已识别，请核对后点「添加」':'未能识别，请手工填写',ok?'ok':'warn');const d=state.ns,f=$(`[data-ns="${!d.name?'name':!d.spec?'spec':!num(d.qty)?'qty':'price'}"]`);f&&f.focus()},
+  nsAdd:()=>nsAdd(),
+  nsEdit:el=>{const l=state.cart.find(x=>x.id===el.dataset.id);if(!l)return;
+    state.ns=nsBlank({editId:l.id,name:l.name,spec:l.spec,material:l.material,origin:l.origin==='不限'?'':l.origin,unit:l.unit,qty:l.qty?String(l.qty):'',weight:l.weight?String(l.weight):'',price:l.price?String(l.price):'',due:l.due,supply:l.supply,u0:l.uTheo,unitTouched:true});
+    renderCartViews();const f=$('[data-ns="qty"]');if(f){f.scrollIntoView({block:'nearest'});f.focus();f.select()}},
+  splitNs:el=>splitNs(el.dataset.id),
+  /* 单据页 */
+  genDoc:el=>{state.cartOpen=false;state.tab='docs';state.docView={mode:'new',type:el.dataset.type};render()},
+  docBack:()=>{const d=drafting();state.docView=null;render();if(d&&state.cart.length)toast('明细仍保留在暂存清单中，可稍后继续开单')},
+  docPreview:()=>{const v=state.docView;if(!v)return;if(v.mode==='new')openPaper(draftDoc(v.type),true);else{const d=state.docs.find(x=>x.no===v.no);d&&openPaper(d)}},
+  docSave:()=>{const v=state.docView;if(!v||v.mode!=='new'||!checkCart())return;const d=draftDoc(v.type),w=$('#withOrder'),wo=!!(w&&w.checked),res=commitDoc(d,{withOrder:wo});
+    state.docView={mode:'view',no:d.no};render();
+    toast(v.type==='合同'?`销售合同 ${d.no} 已保存${wo?`，并生成销售订单 ${res.no}（已占用库存）`:''}`:`销售订单 ${d.no} 已保存并提交审核，现货库存已占用`,'ok',4500)},
+  docApprove:el=>{const d=state.docs.find(x=>x.no===el.dataset.no);if(!d)return;d.status='已审核';d.log.push({t:now(),who:'李主管',text:'审核通过'});render();toast(`${d.no} 已审核`)},
+  viewDoc:el=>{const d=state.docs.find(x=>x.no===el.dataset.no);if(!d)return;if(!$('#modal').hidden)closeModal();state.cartOpen=false;state.docView={mode:'view',no:d.no};goTab('docs')},
+  paperDoc:el=>{const d=state.docs.find(x=>x.no===el.dataset.no);d&&openPaper(d)},
+  pushOrder:el=>{const d=state.docs.find(x=>x.no===el.dataset.no);if(!d||d.link)return;const o=JSON.parse(JSON.stringify(d));o.type='订单';o.no=nextNo('订单');o.link=d.no;o.date=dstr(now());o.status='待审核';d.link=o.no;
+    o.lines.forEach(l=>bindDoc(l,o.no,true));o.log=[{t:now(),who:d.salesman,text:`由销售合同 ${d.no} 下推生成，已占用现货库存`}];d.log.push({t:now(),who:d.salesman,text:`下推销售订单 ${o.no}`});
+    state.docs.unshift(o);state.docView={mode:'view',no:o.no};state.tab='docs';render();toast(`已由合同 ${d.no} 下推销售订单 ${o.no}，库存已占用`)},
+  /* 锁卷 / 锁板 */
   lockOne:el=>openLockModal([el.dataset.id]),
-  lockSel:()=>openLockModal([...state.sel]),
-  openCart:()=>{state.cartOpen=true;renderCart()},
-  closeCart:()=>{state.cartOpen=false;renderCart();render()},
-  cartDel:el=>{const l=state.cart.find(x=>x.id===el.dataset.id);if(l&&l.type==='plate'){const lk=state.locks.find(x=>x.id===l.lockId),p=lk&&lk.plates.find(x=>x.id===l.plateId);if(p)p.inCart=false}
-    state.cart=state.cart.filter(x=>x.id!==el.dataset.id);renderCart();renderTop()},
-  cartAll:el=>{const l=state.cart.find(x=>x.id===el.dataset.id),mx=lineMax(l);l.qty=mx.pcs;calcWeight(l);l.amtFix=null;patchCartRow(l);patchCartSum()},
-  cartClear:()=>confirmBox('清空暂存清单','确定清空全部暂存明细吗？已排的开平板不会被删除，仅移出清单。',()=>{state.cart.forEach(l=>{if(l.type==='plate'){const lk=state.locks.find(x=>x.id===l.lockId),p=lk&&lk.plates.find(x=>x.id===l.plateId);if(p)p.inCart=false}});state.cart=[];closeModal();render()},'清空','danger'),
-  batchMode:el=>{state.cart.forEach(l=>{if(l.mode==='计件')l.price=l.basePrice;l.mode=el.dataset.m;l.amtFix=null;calcWeight(l)});renderCart();toast(`已全部设为${el.dataset.m}`)},
-  batchPrice:el=>{const d=+el.dataset.d;state.cart.forEach(l=>{if(l.mode!=='计件'){l.price=Math.max(0,l.price+d);l.amtFix=null}});renderCart();toast(`单价已整体${d>0?'上调':'下调'} ${Math.abs(d)} 元/吨`)},
-  batchDisc:()=>{const d=num($('#batchDisc').value);state.cart.forEach(l=>{if(l.mode!=='计件'){l.discType='amt';l.disc=d;l.amtFix=null}});renderCart();toast(`已统一折扣 ${d} 元/吨`)},
-  batchReset:()=>{state.cart.forEach(l=>{l.mode=l.mode==='计件'?'理计':l.mode;l.price=l.basePrice;l.disc=0;l.discType='amt';l.amtFix=null;calcWeight(l)});renderCart();toast('已恢复挂牌价')},
-  genDoc:el=>openDocPreview(el.dataset.type),
-  confirmDoc:()=>{const d=state.draft,wo=$('#withOrder')?$('#withOrder').checked:false,type=d.type;const res=commitDoc(d,{withOrder:wo});closeModal();state.cartOpen=false;state.tab='docs';render();
-    toast(type==='合同'?`销售合同 ${d.no} 已生成${wo?`，并生成销售订单 ${res.no}（已占用库存）`:''}`:`销售订单 ${res.no} 已生成，库存已占用`,'ok',4500)},
-  pushOrder:el=>{const d=state.docs.find(x=>x.no===el.dataset.no);const o=JSON.parse(JSON.stringify(d));o.type='订单';o.no=nextNo('订单');o.link=d.no;o.date=dstr(now());o.status='待审核';d.link=o.no;
-    o.lines.forEach(l=>{if(l.type==='stock'){const it=item(l.itemId);it.availPcs=Math.max(0,it.availPcs-l.qty);it.reservedPcs+=l.qty}
-      if(l.type==='plate'){const lk=state.locks.find(x=>x.id===l.lockId),p=lk&&lk.plates.find(x=>x.id===l.plateId);if(p)p.docNo=o.no}});
-    state.docs.unshift(o);render();toast(`已由合同 ${d.no} 下推销售订单 ${o.no}，库存已占用`)},
-  viewDoc:el=>{const d=state.docs.find(x=>x.no===el.dataset.no);if(!d)return;openModal(`<div class="md-h">${IC.doc}<b>销售${d.type} ${d.no}</b><button class="xbtn" data-act="closeModal">×</button></div><div class="md-b" style="background:#eef1f6">${paperHTML(d)}</div>
-    <div class="md-f"><span class="sp"></span><button class="btn" data-act="mock" data-m="已发送打印任务（演示）">打印</button><button class="btn" data-act="mock" data-m="已导出 PDF（演示）">导出 PDF</button><button class="btn pri" data-act="closeModal">关闭</button></div>`,'w-lg')},
-  /* 锁卷 */
-  ldHours:el=>{state.ld.hours=+el.dataset.h;$$('.hr').forEach(b=>b.classList.toggle('on',b===el));$('#ldSum').innerHTML=ldSum()},
+  lockSel:el=>{const its=[...state.sel].map(item).filter(Boolean);openLockModal(its.filter(el.dataset.k==='plate'?canCut:canLock).map(x=>x.id))},
+  ldType:el=>{const d=state.ld;d.type=el.dataset.k;d.fee=FEE[d.type];renderLockModal()},
+  ldSettle:el=>{state.ld.settle=el.dataset.k;renderLockModal()},
+  ldHours:el=>{state.ld.hours=+el.dataset.h;renderLockModal()},
   ldRemove:el=>{state.ld.ids=state.ld.ids.filter(i=>i!==el.dataset.id);renderLockModal()},
   confirmLock:()=>{const d=state.ld;if(!d.customer){toast('请选择锁定客户','warn');$('#ldCust').focus();return}
-    const made=d.ids.map(id=>addLock(id,d.customer,num(d.prices[id])||item(id).price,num(d.fee),d.hours,{deposit:num(d.deposit)/d.ids.length,note:d.note}));
-    const w=made.reduce((s,l)=>s+item(l.coilId).weight,0),then=d.then;d.ids.forEach(id=>state.sel.delete(id));closeModal();
-    if(then){state.activeLock=made[0].id;state.lkFilter='all';state.tab='lock'}
-    render();toast(`已为 ${esc(cshort(made[0].customer))} 锁定 ${made.length} 卷 / ${f3(w)} 吨，到期 ${dtstr(made[0].expireAt)}`,'ok',4500)},
-  goLock:el=>{state.activeLock=el.dataset.id;state.lkFilter='all';goTab('lock')},
-  goCoils:()=>{state.f.quick='coil';state.f.cat='';state.f.sub='';state.tab='stock';render();renderQuick();renderSide();toast('已筛选出可锁定的热轧卷，勾选后点击底部「快速锁卷」')},
-  pickLock:el=>{state.activeLock=el.dataset.id;$('#lkList').innerHTML=lockListHTML();renderLockDetail()},
+    const j=d.jobId?jobById(d.jobId):addJob(d.type,d.customer,{settle:d.settle,fee:num(d.fee),note:d.note});
+    const made=d.ids.map(id=>addLock(j,id,num(d.prices[id])||item(id).price,d.hours,{qty:ldQty(d,item(id)),deposit:num(d.deposit)/d.ids.length}));
+    const w=made.reduce((s,l)=>s+srcWt(l),0),n=made.reduce((s,l)=>s+l.qty,0),go=d.then||d.jobId;d.ids.forEach(id=>state.sel.delete(id));state.appendJob=null;closeModal();
+    if(go){state.activeJob=j.id;state.activeLock=made[0].id;state.lkFilter='all';state.tab='lock'}
+    render();toast(`已为 ${esc(cshort(j.customer))} 锁定 ${n} ${srcU(made[0])} / ${f3(w)} 吨（${j.type==='激光'?'激光切割':j.type} · 加工单 ${j.no}），到期 ${dtstr(made[0].expireAt)}`,'ok',4500)},
+  goLock:el=>{const l=lockById(el.dataset.id);if(!l)return;state.activeJob=l.jobId;state.activeLock=l.id;state.lkFilter='all';goTab('lock')},
+  goCoils:()=>{state.appendJob=null;Object.assign(state.f,{quick:'coil',cat:'',sub:''});state.tab='stock';render();renderQuick();renderSide();toast('已筛选出可锁定的热轧卷，勾选后点击底部「快速锁卷」（可选开平或纵剪）；激光切割请在板材行点「切割」')},
+  jobAppend:()=>{const j=curJob(),c=item(jobLocks(j)[0].coilId),las=j.type==='激光';state.appendJob=j.id;state.sel.clear();
+    Object.assign(state.f,{quick:las?'cut':'coil',cat:'',sub:'',kw:las?'':`${c.material} ${c.spec.replace('*C','')}`});state.tab='stock';render();renderQuick();renderSide();$('#kw').value=state.f.kw},
+  cancelAppend:()=>{state.appendJob=null;renderStock()},
+  pickJob:el=>{state.activeJob=el.dataset.id;state.activeLock=null;renderLock()},
+  pickSrc:el=>{if(state.activeLock===el.dataset.id)return;state.activeLock=el.dataset.id;renderLock()},
   lkFilter:el=>{state.lkFilter=el.dataset.k;renderLock()},
-  plateAdd:el=>{const l=state.locks.find(x=>x.id===state.activeLock),c=item(l.coilId),len=+el.dataset.len;const mx=maxSheets(c,lockRemain(l),len);
-    if(len&&mx<=0)return toast('余量不足以再开该长度的板','warn');
-    const p=newPlate(l,len,len?Math.min(mx,50):0);l.plates.push(p);renderLock();renderTop();const inp=$(`[data-plate="${p.id}"][data-field="${len?'qty':'len'}"]`);inp&&(inp.focus(),inp.select())},
-  plateFill:el=>{const l=state.locks.find(x=>x.id===state.activeLock),p=l.plates.find(x=>x.id===el.dataset.id),c=item(l.coilId);if(!p.len)return toast('请先填写长度','warn');
-    const rem=lockRemain(l)+plateUse(c,p);p.qty=maxSheets(c,rem,p.len);const inp=$(`[data-plate="${p.id}"][data-field="qty"]`);inp.value=p.qty;plateInput(inp)},
-  plateDel:el=>{const l=state.locks.find(x=>x.id===state.activeLock);state.cart=state.cart.filter(x=>x.plateId!==el.dataset.id);l.plates=l.plates.filter(p=>p.id!==el.dataset.id);renderLock();renderTop()},
-  platesToCart:()=>{const l=state.locks.find(x=>x.id===state.activeLock);
-    if(state.ch.customer&&state.ch.customer!==l.customer&&state.cart.length)return toast(`暂存清单当前客户为「${esc(cshort(state.ch.customer))}」，与锁卷客户不一致，请先处理清单`,'warn',4500);
-    let n=0;l.plates.forEach(p=>{if(!p.docNo&&!p.inCart&&p.qty>0&&p.len>0){state.cart.push(plateLine(l,p));p.inCart=true;n++}});
-    state.ch.customer=l.customer;const c=cust(l.customer);if(c)state.ch.settle=c.settle;state.cartOpen=true;render();toast(`已将 ${n} 种开平板加入暂存清单，客户已带入`)},
-  lockExtend:()=>{const l=state.locks.find(x=>x.id===state.activeLock);l.expireAt+=24*H;renderLock();renderTop();toast(`已延期 24 小时，新的到期时间 ${dtstr(l.expireAt)}`)},
-  lockRelease:()=>{const l=state.locks.find(x=>x.id===state.activeLock),c=item(l.coilId);if(l.plates.some(p=>p.docNo))return toast('该卷已有开平板转为订单，不能直接解锁','warn');
-    confirmBox('解锁释放',`确定释放卷 <b>${c.coilNo}</b> 吗？释放后该卷恢复可售，已录入的 ${l.plates.length} 种开平板将一并删除。`,()=>{state.cart=state.cart.filter(x=>x.lockId!==l.id);l.status='released';closeModal();render();toast(`卷 ${c.coilNo} 已释放，恢复可售`)},'确认释放','danger')},
+  srcRemove:el=>{const l=lockById(el.dataset.id),j=jobOf(l),c=item(l.coilId);
+    confirmBox('移出并解锁',`确定把 <b>${srcName(c)}</b> 移出加工单 ${j.no} 并解锁吗？其上 ${l.plates.length} 条加工明细将一并删除，该${srcU(l)}恢复可售。`,()=>{releaseLock(l);if(state.activeLock===l.id)state.activeLock=null;closeModal();render();toast(`${srcName(c)} 已移出并恢复可售`)},'移出并解锁','danger')},
+  jobSettle:el=>{const j=curJob(),k=el.dataset.k;if(!j||j.settle===k)return;const had=state.cart.some(x=>x.jobId===j.id);dropJobFromCart(j);j.settle=k;jobLocks(j).forEach(l=>l.plates.forEach(p=>syncPrice(l,p)));render();
+    toast((k==='src'?'已改为按原料结算：销售开单按原料重量 × 锁定价，加工费单列':'已改为按成品结算：成品单价 = 锁定价 + 加工费')+(had?'；该加工单已在暂存清单中的明细已移出，请重新加入':''),'ok',4500)},
+  outAdd:el=>{const j=curJob(),l=curLock(),v=+el.dataset.v,x=PARTS[v-1],o=j.type==='纵剪'?{w:v}:j.type==='激光'?(x?{name:x[0],len:x[1],w:x[2],cutM:x[3]}:{}):{len:v};
+    const ok=j.type==='纵剪'?o.w>0:o.len>0, mx=ok?maxQty(l,o,lockRemain(l)):0;
+    if(ok&&mx<=0)return toast(`${srcName(item(l.coilId))} 余量不足${jobLocks(j).length>1?`，可先点选其他来源${srcU(l)}`:''}，或「追加锁${srcU(l)}」`,'warn');
+    const p=newOut(l,Object.assign(o,{qty:ok?Math.min(mx,j.type==='开平'?50:j.type==='纵剪'?1:20):0}));l.plates.push(p);renderLock();renderTop();
+    const inp=$(`[data-plate="${p.id}"][data-field="${ok?'qty':j.type==='纵剪'?'w':j.type==='激光'?'name':'len'}"]`);inp&&(inp.focus(),inp.select())},
+  outFill:el=>{const l=plateLock(el.dataset.id);if(!l)return;const p=l.plates.find(x=>x.id===el.dataset.id);if(!outValid(l,{...p,qty:1}))return toast('请先填写尺寸','warn');
+    p.qty=maxQty(l,p,lockRemain(l)+outUse(l,p));const inp=$(`[data-plate="${p.id}"][data-field="qty"]`);inp.value=p.qty;plateInput(inp)},
+  outDel:el=>{const l=plateLock(el.dataset.id);if(!l)return;state.cart=state.cart.filter(x=>x.plateId!==el.dataset.id);l.plates=l.plates.filter(p=>p.id!==el.dataset.id);render()},
+  outSpread:()=>{const j=curJob(),len=Math.floor(num(state.xs.len)),total=Math.floor(num(state.xs.qty));let need=total;const parts=[];
+    if(len<=0||need<=0)return toast('请填写长度和张数','warn');
+    jobLocks(j).forEach(l=>{if(need<=0||l.docNo||(j.settle==='out'&&phase(l)==='ordered'))return;const take=Math.min(need,maxQty(l,{len},lockRemain(l)));if(take<=0)return;
+      const ex=l.plates.find(p=>p.len===len&&!p.docNo&&!p.inCart);if(ex){ex.qty+=take;syncPrice(l,ex)}else l.plates.push(newOut(l,{len,qty:take}));need-=take;parts.push(`${srcName(item(l.coilId))} × ${take} 张`)});
+    if(parts.length)state.xs.qty='';renderLock();renderTop();
+    toast(parts.length?`定尺 ${len} 共 ${total-need} 张已分配：${parts.join('、')}${need?`；还差 ${need} 张，请追加锁卷`:''}`:'各卷余量均不足，请追加锁卷',need?'warn':'ok',5500)},
+  jobToCart:()=>{const j=curJob(),ls=jobLocks(j);let n=0,msg;
+    if(state.cart.length&&state.ch.customer&&state.ch.customer!==j.customer)return toast(`暂存清单当前客户为「${esc(cshort(state.ch.customer))}」，与加工单客户不一致，请先处理清单`,'warn',4500);
+    if(j.settle==='src'){ls.forEach(l=>{if(!l.docNo&&!l.inCart){state.cart.push(srcLine(l));l.inCart=true;n++}});
+      const fee=!j.feeInCart&&!j.feeDoc&&j.fee>0;if(fee){state.cart.push(feeLine(j));j.feeInCart=true}
+      msg=`已按原料重量加入 ${n} ${srcU(ls[0])}${fee?` + ${j.type}加工费`:''}`}
+    else{ls.forEach(l=>l.plates.forEach(p=>{if(!p.docNo&&!p.inCart&&outValid(l,p)){state.cart.push(outLine(l,p));p.inCart=true;n++}}));msg=`已将 ${n} 种${OUTN[j.type]}加入暂存清单`}
+    state.ch.customer=j.customer;const c=cust(j.customer);if(c)state.ch.settle=c.settle;if(drafting())state.tab='docs';else state.cartOpen=true;render();toast(msg+'，客户已带入')},
+  lockExtend:()=>{const j=curJob();jobLocks(j).forEach(l=>{if(phase(l)!=='ordered')l.expireAt+=24*H});renderLock();renderTop();toast(`已延期 24 小时，新的到期时间 ${dtstr(jobExpire(j))}`)},
+  lockRelease:()=>{const j=curJob(),ls=jobLocks(j);if(j.feeDoc||ls.some(l=>l.docNo||l.plates.some(p=>p.docNo)))return toast('该加工单已有明细转为订单，不能直接解锁','warn');
+    confirmBox('解锁释放',`确定释放加工单 <b>${j.no}</b> 锁定的全部 ${ls.reduce((s,l)=>s+l.qty,0)} ${srcU(ls[0])}吗？释放后恢复可售，已录入的加工明细将一并删除。`,()=>{ls.forEach(releaseLock);state.cart=state.cart.filter(x=>x.jobId!==j.id);closeModal();render();toast(`加工单 ${j.no} 已释放，原料恢复可售`)},'确认释放','danger')},
   /* 需求配卷 */
-  openDemand:()=>openDemand(state.tab==='lock'&&state.activeLock?state.locks.find(l=>l.id===state.activeLock).customer:''),
+  openDemand:()=>openDemand(),
   dmAdd:()=>{const d=state.dm,last=d.rows[d.rows.length-1];d.rows.push({...last,qty:50});d.result=null;renderDemand()},
   dmDel:el=>{state.dm.rows.splice(+el.dataset.i,1);state.dm.result=null;renderDemand()},
   dmRun:()=>{if(!state.dm.customer)return toast('请先选择客户（用于匹配该客户已锁定的卷）','warn');allocate();renderDemand()},
-  dmConfirm:()=>{const d=state.dm;let nNew=0,nPl=0,first=null;
-    d.result.forEach(x=>x.allocs.forEach(a=>{let l=lockOf(a.coilId);if(!l){l=addLock(a.coilId,d.customer,item(a.coilId).price,DEF_FEE,d.hours,{note:'按开平板需求配卷'});nNew++}
-      const ex=l.plates.find(p=>p.len===num(x.row.len)&&!p.docNo&&!p.inCart);if(ex)ex.qty+=a.qty;else l.plates.push(newPlate(l,num(x.row.len),a.qty));nPl++;first=first||l}));
-    const short=d.result.reduce((s,x)=>s+x.short,0);closeModal();state.activeLock=first.id;state.lkFilter='all';state.tab='lock';render();
+  dmConfirm:()=>{const d=state.dm;let nNew=0,nPl=0,first=null,j=d.jobId?jobById(d.jobId):null;
+    d.result.forEach(x=>x.allocs.forEach(a=>{let l=lockOf(a.coilId);if(!l){if(!j)j=addJob('开平',d.customer,{note:'按开平板需求配卷'});l=addLock(j,a.coilId,item(a.coilId).price,d.hours);nNew++}
+      const len=num(x.row.len),ex=l.plates.find(p=>p.len===len&&!p.docNo&&!p.inCart);if(ex){ex.qty+=a.qty;syncPrice(l,ex)}else l.plates.push(newOut(l,{len,qty:a.qty}));nPl++;first=first||l}));
+    const short=d.result.reduce((s,x)=>s+x.short,0);closeModal();state.activeJob=first.jobId;state.activeLock=first.id;state.lkFilter='all';state.tab='lock';render();
     toast(`配卷完成：新锁 ${nNew} 卷，写入 ${nPl} 条排板${short?`；仍有 ${short} 张缺口未满足`:''}`,short?'warn':'ok',5000)},
   mapView:el=>{state.mapView=el.dataset.v;renderMap()},
   toggleNotes:()=>{state.notes=!state.notes;renderNotes()},
@@ -1195,14 +1704,21 @@ const A={
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const fn=A[el.dataset.act];if(fn)fn(el,e)});
 function onInput(e){
-  const t=e.target, ds=t.dataset;
+  const t=e.target, ds=t.dataset; if(!ds)return;
   const isText=t.tagName==='INPUT'&&t.type!=='checkbox'&&t.type!=='date';
-  if(ds.f){ if(isText?e.type!=='input':e.type!=='change')return; state.f[ds.f]=t.type==='checkbox'?t.checked:t.value;renderStock()}
-  else if(ds.cart){ if(e.type==='input'&&t.tagName==='SELECT')return; if(e.type==='change'&&t.tagName!=='SELECT')return; cartInput(t)}
-  else if(ds.ch!==undefined&&ds.ch){state.ch[ds.ch]=t.value;if(ds.ch==='customer'){const c=cust(t.value);if(c){state.ch.settle=c.settle;const s=$('[data-ch="settle"]');if(s)s.value=c.settle}}patchCartSum()}
-  else if(ds.plate){ if(e.type==='change'&&t.tagName!=='SELECT'&&t.type!=='date')return; if(e.type==='input'&&(t.tagName==='SELECT'||t.type==='date'))return; plateInput(t)}
-  else if(ds.ld){state.ld[ds.ld]=t.type==='checkbox'?t.checked:t.value;$('#ldSum').innerHTML=ldSum()}
+  /* 文本框只响应 input（失焦触发的 change 不重绘，避免吞掉紧随其后的点击）；下拉 / 日期 / 勾选只响应 change */
+  const skip=isText?e.type!=='input':e.type!=='change';
+  if(ds.f){ if(skip)return; state.f[ds.f]=t.type==='checkbox'?t.checked:t.value;renderStock()}
+  else if(ds.cart){ if(skip)return; cartInput(t)}
+  else if(ds.ch){ if(skip)return; state.ch[ds.ch]=t.value;
+    if(ds.ch==='customer'){const c=cust(t.value);if(c)state.ch.settle=c.settle;renderCartViews()}else patchCartSum()}
+  else if(ds.plate){ if(skip)return; plateInput(t)}
+  else if(ds.job){ if(skip)return; jobFeeInput(t)}
+  else if(ds.xs){state.xs[ds.xs]=t.value}
+  else if(ds.ns){ if(skip)return; nsInput(t)}
+  else if(ds.ld){ if(skip)return; state.ld[ds.ld]=t.type==='checkbox'?t.checked:t.value;$('#ldSum').innerHTML=ldSum()}
   else if(ds.ldp){state.ld.prices[ds.ldp]=t.value;$('#ldSum').innerHTML=ldSum()}
+  else if(ds.ldq){state.ld.qtys[ds.ldq]=t.value;$('#ldSum').innerHTML=ldSum()}
   else if(ds.dm){state.dm[ds.dm]=ds.dm==='hours'?+t.value:t.value;if(state.dm.result){state.dm.result=null;$('#dmRes').innerHTML=''}}
   else if(ds.dmr){ if(isText&&e.type!=='input')return; const r=state.dm.rows[+ds.dmr];r[ds.field]=['mat'].includes(ds.field)?t.value:num(t.value);state.dm.result=null;
     if(t.tagName==='SELECT'){ if(e.type!=='change')return; const sp=coilSpecs();if(ds.field==='mat'){r.th=+Object.keys(sp[r.mat])[0]}if(ds.field!=='w'){const ws=[...sp[r.mat][r.th]||[]];if(!ws.includes(r.w))r.w=ws[0]}renderDemand()}
@@ -1215,10 +1731,12 @@ let preFocus=null;
 document.addEventListener('mousedown',()=>{preFocus=document.activeElement},true);
 document.addEventListener('click',e=>{const t=e.target;if(t.matches&&t.matches('input.in.num:not([readonly])')&&preFocus!==t&&t.selectionStart===t.selectionEnd)t.select()});
 document.addEventListener('keydown',e=>{
+  const a=document.activeElement, ds=a&&a.dataset||{};
   if(e.key==='Escape'){ if(!$('#modal').hidden)closeModal(); else if(state.cartOpen)A.closeCart(); else if(state.colPop){state.colPop=false;renderStock()} }
-  if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&state.tab==='stock'){e.preventDefault();$('#kw').focus()}
-  if(e.key==='Enter'&&document.activeElement.dataset&&(document.activeElement.dataset.cart||document.activeElement.dataset.plate)){
-    const all=$$('input.in:not([readonly]):not([disabled])',document.activeElement.closest('table'));const i=all.indexOf(document.activeElement);if(all[i+1]){all[i+1].focus();all[i+1].select()}}
+  if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&state.tab==='stock'){e.preventDefault();$('#kw').focus()}
+  if(e.key==='Enter'&&ds.ns){e.preventDefault(); if(ds.ns==='raw')A.nsParse(); else nsAdd(); return}
+  if(e.key==='Enter'&&(ds.cart||ds.plate)){
+    const all=$$('input.in:not([readonly]):not([disabled])',a.closest('table'));const i=all.indexOf(a);if(all[i+1]){all[i+1].focus();all[i+1].select()}}
 });
 setInterval(()=>$$('[data-exp]').forEach(el=>{el.textContent=remainText(+el.dataset.exp)}),30000);
 
@@ -1237,16 +1755,26 @@ function init(){
   $('#f-wh').innerHTML=opt([...new Set(STOCK.map(s=>s.wh))],'全部仓库');
   $('#f-mat').innerHTML=opt([...new Set(STOCK.map(s=>s.material))],'全部材质');
   $('#f-origin').innerHTML=opt([...new Set(STOCK.map(s=>s.origin))],'全部产地');
-  /* 预置锁卷与开平排板，便于查看卷板对照 */
-  const A1='上海宏钢机械制造有限公司',A2='苏州锦程钢结构工程有限公司',A3='无锡鑫达金属制品有限公司';
-  const L1=addLock('261118-03',A1,3790,60,48,{ago:22,deposit:20000,note:'客户看涨，先锁两卷 3.0'}); L1.plates.push(newPlate(L1,6000,80),newPlate(L1,3000,40));
-  const L2=addLock('261118-04',A1,3790,60,48,{ago:22}); L2.plates.push(newPlate(L2,6000,100));
-  addLock('261112-01',A2,3970,65,24,{ago:20.5,note:'电话锁价，开平尺寸今日下班前给'});
-  const L4=addLock('261121-02',A3,3860,60,48,{ago:30}); L4.plates.push(newPlate(L4,2500,380));
-  state.cart=[plateLine(L4,L4.plates[0])]; Object.assign(state.ch,{customer:A3,settle:'月结15天'});
-  const d=draftDoc('订单'); d.no='XSDD'+ymd(T0-D)+'-002'; d.date=dstr(T0-D); d.status='已审核'; commitDoc(d);
+  /* 预置加工订货：多卷合并开平 / 待录明细 / 已转订单 / 纵剪 / 卖卷代开平 / 激光切割 */
+  const [A1,A2,A3,A4,A5,A6]=CUSTOMERS.map(c=>c.name);
+  const J1=addJob('开平',A1,{ago:22,note:'客户看涨，先锁两卷 3.0，合并开平'});
+  const L1=addLock(J1,'261118-03',3790,48,{ago:22,deposit:20000}), L2=addLock(J1,'261118-04',3790,48,{ago:22});
+  L1.plates.push(newOut(L1,{len:6000,qty:80}),newOut(L1,{len:3000,qty:40})); L2.plates.push(newOut(L2,{len:6000,qty:100}));
+  const J2=addJob('开平',A2,{ago:20.5,fee:65,note:'电话锁价，开平尺寸今日下班前给'}); addLock(J2,'261112-01',3970,24,{ago:20.5});
+  const J3=addJob('开平',A3,{ago:30}), L3=addLock(J3,'261121-02',3860,48,{ago:30}); L3.plates.push(newOut(L3,{len:2500,qty:380}));
+  const J4=addJob('纵剪',A5,{ago:6,note:'分条后客户自提'}), L4=addLock(J4,'261121-05',3900,48,{ago:6}); L4.plates.push(newOut(L4,{w:400,qty:2}),newOut(L4,{w:200,qty:2}));
+  const J5=addJob('开平',A4,{ago:5,settle:'src',note:'卖卷代开平：按原卷过磅重量结算，板和余料都拉走'}), L5=addLock(J5,'261026-04',3820,48,{ago:5}); L5.plates.push(newOut(L5,{len:6000,qty:60}));
+  const J6=addJob('激光',A6,{ago:3,fee:laserFee(14),note:'图纸已确认，按件交货'}), L6=addLock(J6,'261028-06',3860,48,{ago:3,qty:2});
+  L6.plates.push(newOut(L6,{name:'连接板',len:400,w:200,cutM:1.3,qty:160}),newOut(L6,{name:'法兰盘',len:300,w:300,cutM:1.9,qty:100}));
+  /* 预置两张销售订单：含非现货的待审核订单、开平订货的已审核订单 */
+  const seed=(lines,cu,no,o)=>{state.cart=lines;Object.assign(state.ch,{customer:cu,settle:cust(cu).settle});const d=Object.assign(draftDoc('订单'),{no,date:dstr(T0-D),createdAt:T0-D+o.h*H,status:o.status});commitDoc(d);
+    if(o.status==='已审核')d.log.push({t:d.createdAt+2*H,who:'李主管',text:'审核通过'})};
+  const it=item('261104-17'), s1=stockLine(it); s1.qty=5; calcLine(s1);
+  const n1=mkLine({type:'ns',name:it.sub,spec:it.spec,material:it.material,origin:it.origin,unit:it.unit,qty:10,mode:'理计',price:3720,basePrice:3720,uTheo:it.theoWt,uWt:it.theoWt,uLen:lenOf(it),due:dstr(T0+12*D),supply:'钢厂订货'}); calcLine(n1);
+  seed([outLine(L3,L3.plates[0])],A3,'XSDD'+ymd(T0-D)+'-002',{h:1,status:'已审核'});
+  seed([s1,n1],A6,'XSDD'+ymd(T0-D)+'-004',{h:6,status:'待审核'});
   Object.assign(state.ch,{settle:'款到发货'});
-  state.expanded.add('261118-03');
+  state.activeJob=J1.id; state.expanded.add('261118-03');
   renderSide(); renderQuick(); render();
 }
 init();
