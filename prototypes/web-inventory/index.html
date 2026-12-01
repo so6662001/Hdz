@@ -1763,7 +1763,7 @@ function init(){
   L1.plates.push(newOut(L1,{len:6000,qty:80}),newOut(L1,{len:3000,qty:40})); L2.plates.push(newOut(L2,{len:6000,qty:100}));
   const J2=addJob('开平',A2,{ago:20.5,fee:65,note:'电话锁价，开平尺寸今日下班前给'}); addLock(J2,'261112-01',3970,24,{ago:20.5});
   const J3=addJob('开平',A3,{ago:30}), L3=addLock(J3,'261121-02',3860,48,{ago:30}); L3.plates.push(newOut(L3,{len:2500,qty:380}));
-  const J4=addJob('纵剪',A5,{ago:6,note:'分条后客户自提'}), L4=addLock(J4,'261121-05',3900,48,{ago:6}); L4.plates.push(newOut(L4,{w:400,qty:2}),newOut(L4,{w:200,qty:2}));
+  const J4=addJob('纵剪',A5,{ago:6,note:'分条后客户自提'}), L4=addLock(J4,'261121-05',3900,48,{ago:6}); L4.plates.push(newOut(L4,{w:400,qty:2}),newOut(L4,{w:200,qty:1}));
   const J5=addJob('开平',A4,{ago:5,settle:'src',note:'卖卷代开平：按原卷过磅重量结算，板和余料都拉走'}), L5=addLock(J5,'261026-04',3820,48,{ago:5}); L5.plates.push(newOut(L5,{len:6000,qty:60}));
   const J6=addJob('激光',A6,{ago:3,fee:laserFee(14),note:'图纸已确认，按件交货'}), L6=addLock(J6,'261028-06',3860,48,{ago:3,qty:2});
   L6.plates.push(newOut(L6,{name:'连接板',len:400,w:200,cutM:1.3,qty:160}),newOut(L6,{name:'法兰盘',len:300,w:300,cutM:1.9,qty:100}));
