@@ -1210,6 +1210,10 @@ function onInput(e){
   else if(ds.mapq!==undefined){ if(e.type!=='input')return; state.mapQ=t.value;renderMapBody()}
 }
 document.addEventListener('input',onInput); document.addEventListener('change',onInput);
+/* 首次点入数字框即全选，直接键入即可覆盖（贴近 ERP 录单习惯）；已聚焦时再点击可正常定位光标 */
+let preFocus=null;
+document.addEventListener('mousedown',()=>{preFocus=document.activeElement},true);
+document.addEventListener('click',e=>{const t=e.target;if(t.matches&&t.matches('input.in.num:not([readonly])')&&preFocus!==t&&t.selectionStart===t.selectionEnd)t.select()});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){ if(!$('#modal').hidden)closeModal(); else if(state.cartOpen)A.closeCart(); else if(state.colPop){state.colPop=false;renderStock()} }
   if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&state.tab==='stock'){e.preventDefault();$('#kw').focus()}
