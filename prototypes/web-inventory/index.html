@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>可用库存 · 销售开单 · 锁卷与开平订货（高保真原型）</title>
+<style>
+:root{
+  --bg:#f1f3f8;--card:#fff;--line:#e1e5ee;--line2:#eef1f6;--tx:#1a2233;--tx2:#566078;--tx3:#8d96a9;
+  --pri:#1a56cf;--pri-d:#1447b0;--pri2:#e8efff;--ok:#0a8a5f;--ok2:#e3f5ed;--warn:#bf6505;--warn2:#fff2dc;
+  --bad:#d02b2b;--bad2:#fde8e8;--lock:#6a3bd2;--lock2:#efe9ff;--nav:#0e1930;--up:#d8362b;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif;color:var(--tx);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+svg{width:14px;height:14px;fill:currentColor;flex:none;vertical-align:-2px}
+.num,td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.muted{color:var(--tx3)} .sub{color:var(--tx2)} .b{font-weight:600}
+.up{color:var(--up)} .okc{color:var(--ok)} .badc{color:var(--bad)} .lockc{color:var(--lock)} .warnc{color:var(--warn)}
+a.lnk{color:var(--pri);cursor:pointer;text-decoration:none} a.lnk:hover{text-decoration:underline}
+
+/* ---------- top ---------- */
+.top{height:52px;background:var(--nav);color:#fff;display:flex;align-items:center;padding:0 16px;gap:18px;flex:none}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#3b82f6,#1a56cf);display:grid;place-items:center;font-weight:700;font-size:15px}
+.brand b{font-size:15px;display:block;line-height:1.15}.brand small{color:#8fa0c4;font-size:11px}
+.tabs{display:flex;height:100%;gap:2px}
+.tab{height:100%;padding:0 14px;display:flex;align-items:center;gap:6px;color:#b9c5e0;cursor:pointer;border:0;background:none;border-bottom:3px solid transparent;border-top:3px solid transparent;white-space:nowrap}
+.tab:hover{color:#fff}.tab.on{color:#fff;border-bottom-color:#4f8cff;font-weight:600}
+.tab .bd{background:#e5484d;color:#fff;border-radius:9px;font-size:11px;padding:0 6px;line-height:17px;font-weight:600}
+.ticker{flex:1;min-width:0;display:flex;align-items:center;gap:14px;overflow:hidden;font-size:12px;color:#c8d3ea;white-space:nowrap}
+.ticker .hot{background:rgba(229,72,77,.18);color:#ff9a8f;border:1px solid rgba(229,72,77,.45);border-radius:4px;padding:1px 8px;font-weight:600;display:flex;gap:5px;align-items:center}
+.ticker i{font-style:normal;color:#ff7b70;font-weight:600}
+.topr{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.btn-cart{height:32px;border-radius:6px;border:1px solid #3a4c78;background:#182648;color:#fff;padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.btn-cart:hover{background:#21345f}.btn-cart .bd{background:#ff9f1a;color:#1a1200;border-radius:9px;padding:0 6px;font-size:11px;font-weight:700;line-height:17px}
+.user{display:flex;align-items:center;gap:8px;color:#c8d3ea;font-size:12px}
+.avatar{width:26px;height:26px;border-radius:50%;background:#33466f;display:grid;place-items:center;color:#fff;font-size:12px}
+
+/* ---------- common ---------- */
+main{flex:1;min-height:0;display:flex}
+.page{flex:1;min-width:0;display:flex;min-height:0}
+.btn{height:30px;padding:0 12px;border-radius:5px;border:1px solid var(--line);background:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn:hover{border-color:#b8c2d6;background:#fafbfd}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.pri:hover{background:var(--pri-d)}
+.btn.lock{background:var(--lock);border-color:var(--lock);color:#fff}.btn.lock:hover{background:#5a2fc0}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--tx2)}.btn.ghost:hover{background:var(--line2)}
+.btn.sm{height:24px;padding:0 8px;font-size:12px;border-radius:4px}
+.btn.lg{height:36px;padding:0 18px;font-size:14px;font-weight:600}
+.btn.danger{color:var(--bad)} .btn[disabled]{opacity:.45;cursor:not-allowed}
+.in,select.in{height:28px;border:1px solid var(--line);border-radius:4px;padding:0 8px;background:#fff;outline:none;min-width:0}
+.in:focus{border-color:var(--pri);box-shadow:0 0 0 2px rgba(26,86,207,.15)}
+.in.num{text-align:right;font-variant-numeric:tabular-nums}
+.in[disabled],.in[readonly]{background:#f4f6fa;color:var(--tx2)}
+.chip{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:10px;font-size:11.5px;white-space:nowrap;background:var(--line2);color:var(--tx2)}
+.chip.ok{background:var(--ok2);color:var(--ok)}.chip.lock{background:var(--lock2);color:var(--lock)}.chip.warn{background:var(--warn2);color:var(--warn)}
+.chip.bad{background:var(--bad2);color:var(--bad)}.chip.pri{background:var(--pri2);color:var(--pri)}
+.chip svg{width:11px;height:11px}
+.tag{display:inline-block;font-size:11px;padding:0 5px;border-radius:3px;line-height:17px;background:var(--pri2);color:var(--pri);margin-right:4px}
+.tag.pl{background:var(--lock2);color:var(--lock)}
+
+/* ---------- stock page ---------- */
+.side{width:176px;flex:none;background:#fff;border-right:1px solid var(--line);overflow:auto;padding:8px 0}
+.side-h{font-size:11.5px;color:var(--tx3);padding:8px 14px 4px;letter-spacing:.5px}
+.tn{display:flex;align-items:center;gap:4px;padding:5px 14px;cursor:pointer;color:var(--tx2);white-space:nowrap}
+.tn:hover{background:var(--line2)}.tn.on{background:var(--pri2);color:var(--pri);font-weight:600}
+.tn.l2{padding-left:34px}.tn em{margin-left:auto;font-style:normal;font-size:11px;color:var(--tx3)}
+.tn .car{width:12px;height:12px;transition:transform .15s}.tn .car.open{transform:rotate(90deg)}
+.content{flex:1;min-width:0;display:flex;flex-direction:column;padding:10px 12px 0;gap:8px}
+.filter{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex:none}
+.frow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search{flex:1 1 320px;min-width:260px;position:relative}
+.search svg{position:absolute;left:9px;top:8px;color:var(--tx3)}
+.search input{width:100%;height:30px;padding:0 44px 0 30px}
+.search kbd{position:absolute;right:8px;top:6px;font:11px/16px monospace;border:1px solid var(--line);border-radius:3px;padding:0 5px;color:var(--tx3);background:#f6f7fa}
+.rg{display:flex;align-items:center;gap:4px;color:var(--tx2);font-size:12px}.rg .in{width:54px}
+.qchip{height:24px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:12px;color:var(--tx2);display:inline-flex;gap:4px;align-items:center}
+.qchip:hover{border-color:#b8c2d6}.qchip.on{background:var(--pri2);border-color:var(--pri);color:var(--pri);font-weight:600}
+.qchip.lk.on{background:var(--lock2);border-color:var(--lock);color:var(--lock)}
+label.ck{display:inline-flex;align-items:center;gap:4px;color:var(--tx2);font-size:12px;cursor:pointer;white-space:nowrap}
+.alert{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#fff1ef,#fff8ee);border:1px solid #f6cfc8;border-radius:6px;padding:6px 10px;font-size:12.5px;color:#7a2a20;flex:none}
+.alert b{color:var(--up)}
+.tbar{display:flex;align-items:center;gap:8px;flex:none;position:relative}
+.tbar .sp{flex:1}
+.pop{position:absolute;right:0;top:34px;z-index:30;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(16,24,48,.16);padding:10px 12px;width:330px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 10px}
+.pop h5{grid-column:1/-1;margin:0 0 2px;font-size:12px;color:var(--tx3);font-weight:500}
+.twrap{flex:1;min-height:0;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px 8px 0 0}
+table.grid{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
+.grid th,.grid td{padding:0 8px;height:32px;border-bottom:1px solid var(--line2);white-space:nowrap;text-align:left;background:#fff}
+.grid th{position:sticky;top:0;z-index:5;background:#f5f7fb;color:var(--tx2);font-weight:600;border-bottom:1px solid var(--line);cursor:default;user-select:none}
+.grid th.sortable{cursor:pointer}.grid th.sortable:hover{color:var(--pri)}
+.grid th .ar{font-size:10px;color:var(--pri);margin-left:2px}
+.grid tbody tr:hover td{background:#f6f9ff}
+.grid tr.sel td{background:#eaf1ff}
+.grid tr.dim td{color:var(--tx3)}
+.grid .s0{position:sticky;left:0;z-index:3;width:34px;min-width:34px;text-align:center;padding:0}
+.grid .s1{position:sticky;left:34px;z-index:3;border-right:1px solid var(--line)}
+.grid th.s0,.grid th.s1,.grid th.sr{z-index:7}
+.grid .sr{position:sticky;right:0;z-index:3;border-left:1px solid var(--line);text-align:center}
+.grid tr.grp td{background:#f0f4fb;font-weight:600;color:var(--tx2);height:28px}
+.grid tr.exp td{background:#faf8ff;height:auto;padding:8px 12px 10px 46px;white-space:normal}
+.grid tr.exp:hover td{background:#faf8ff}
+.price{font-weight:600;color:#0d6b3f}
+.exbtn{border:0;background:none;cursor:pointer;color:var(--lock);padding:0 2px;display:inline-flex;align-items:center}
+.exbtn svg{width:12px;height:12px;transition:transform .15s}.exbtn.open svg{transform:rotate(90deg)}
+.tfoot{flex:none;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:6px 12px;display:flex;align-items:center;gap:18px;font-size:12.5px;color:var(--tx2);margin-bottom:10px}
+.tfoot b{color:var(--tx);font-variant-numeric:tabular-nums}
+.pager{margin-left:auto;display:flex;align-items:center;gap:6px}.pager span{min-width:22px;height:22px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;padding:0 6px}
+.pager .on{background:var(--pri);color:#fff;border-color:var(--pri)}
+
+/* ---------- selection bar ---------- */
+#selbar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#0f1a33;color:#fff;border-radius:10px;box-shadow:0 12px 34px rgba(10,18,40,.35);padding:9px 12px 9px 16px;display:flex;align-items:center;gap:14px;white-space:nowrap}
+#selbar .st b{color:#ffd27a;font-variant-numeric:tabular-nums}
+#selbar .btn{border-color:#3a4c78;background:#1b2a4f;color:#fff}#selbar .btn.pri{background:var(--pri);border-color:var(--pri)}#selbar .btn.lock{background:var(--lock);border-color:var(--lock)}
+
+/* ---------- allocation bar ---------- */
+.abar{display:flex;height:22px;border-radius:5px;overflow:hidden;background:#e9edf4;border:1px solid var(--line);font-size:11px;color:#fff;line-height:20px}
+.abar.sm{height:8px;border-radius:4px;border:0}
+.abar div{overflow:hidden;text-align:center;white-space:nowrap;min-width:0;padding:0 2px}
+.abar .c0{background:#3b6fe0}.abar .c1{background:#16a37b}.abar .c2{background:#e08a1e}.abar .c3{background:#8a56e2}.abar .c4{background:#d9507c}.abar .c5{background:#2aa3c4}
+.abar .rm{background:transparent;color:var(--tx2)}
+.abar .ls{background:repeating-linear-gradient(45deg,#c9d0dd,#c9d0dd 3px,#e3e7ef 3px,#e3e7ef 6px);color:transparent}
+.abar.over{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad2)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.dot.c0{background:#3b6fe0}.dot.c1{background:#16a37b}.dot.c2{background:#e08a1e}.dot.c3{background:#8a56e2}.dot.c4{background:#d9507c}.dot.c5{background:#2aa3c4}
+.mini{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:18px;align-items:start}
+.mini .kv{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--tx2);margin-bottom:6px}
+.mini .kv b{color:var(--tx)}
+.pl-chips{display:flex;flex-wrap:wrap;gap:6px}
+.plc{border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:#fff;font-size:12px;display:flex;align-items:center;gap:6px}
+
+/* ---------- drawer ---------- */
+.mask{position:fixed;inset:0;background:rgba(12,20,40,.42);z-index:50}
+.mask.m2{z-index:70}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(1120px,96vw);background:#fff;z-index:60;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(10,18,40,.25)}
+.dr-h{height:50px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line)}
+.dr-h b{font-size:15px}.xbtn{margin-left:auto;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--tx3);padding:4px 8px}.xbtn:hover{color:var(--tx)}
+.dr-form{flex:none;padding:10px 16px;display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr 1fr;gap:8px 10px;border-bottom:1px solid var(--line2)}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}.fld>span{font-size:11.5px;color:var(--tx3)}.fld>span i{color:var(--bad);font-style:normal}
+.fld .in{width:100%}
+.credit{grid-column:1/-1;font-size:12px;color:var(--tx2);background:#f6f8fc;border-radius:5px;padding:5px 10px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.credit.over{background:var(--bad2);color:var(--bad)}
+.credit .pg{flex:0 0 140px;height:6px;border-radius:3px;background:#dfe4ee;overflow:hidden}.credit .pg i{display:block;height:100%;background:var(--pri)}.credit.over .pg i{background:var(--bad)}
+.dr-batch{flex:none;padding:7px 16px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);border-bottom:1px solid var(--line2);background:#fbfcfe;flex-wrap:wrap}
+.dr-batch .seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.dr-batch .seg button{border:0;background:#fff;height:22px;padding:0 8px;cursor:pointer;border-right:1px solid var(--line);font-size:12px}
+.dr-batch .seg button:last-child{border-right:0}.dr-batch .seg button:hover{background:var(--pri2);color:var(--pri)}
+.dr-body{flex:1;min-height:0;overflow:auto}
+.cart th,.cart td{height:auto;padding:6px 6px;vertical-align:top}
+.cart th{height:30px;vertical-align:middle}
+.cart td.goods{white-space:normal;min-width:210px}
+.cart .in{height:26px;padding:0 6px}
+.cart tr.err td{background:#fff6f6}.cart tr.err:hover td{background:#fff0f0}
+.cart .msg{font-size:11.5px;margin-top:2px}.cart .msg span{display:block}
+.cart .u{font-size:11px;color:var(--tx3);margin-left:3px}
+.cart .deal{font-weight:600;padding-top:10px}
+.empty{padding:60px 20px;text-align:center;color:var(--tx3)}
+.empty svg{width:42px;height:42px;color:#c6cedd;display:block;margin:0 auto 10px}
+.dr-foot{flex:none;border-top:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:18px;background:#fbfcfe}
+.sumg{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.sumg div{font-size:11.5px;color:var(--tx3)}.sumg b{display:block;font-size:14px;color:var(--tx);font-variant-numeric:tabular-nums}
+.sumg .tot b{font-size:20px;color:var(--bad)}
+.sumg .in{width:84px;height:26px;display:block}
+.dr-foot .acts{margin-left:auto;display:flex;gap:8px}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;background:#fff;border-radius:10px;box-shadow:0 24px 70px rgba(10,18,40,.35);width:min(760px,94vw);max-height:92vh;display:flex;flex-direction:column}
+.modal.w-lg{width:min(980px,96vw)}.modal.w-sm{width:min(440px,92vw)}
+.md-h{flex:none;padding:14px 18px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line2)}
+.md-h b{font-size:15px}.md-h .sub{font-size:12px}
+.md-b{flex:1;min-height:0;overflow:auto;padding:14px 18px}
+.md-f{flex:none;padding:10px 18px;border-top:1px solid var(--line2);display:flex;align-items:center;gap:8px;background:#fbfcfe;border-radius:0 0 10px 10px}
+.md-f .sp{flex:1}
+.fgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 12px}
+.fgrid .w2{grid-column:span 2}.fgrid .w3{grid-column:1/-1}
+.hrs{display:flex;gap:6px;flex-wrap:wrap}
+.hr{height:28px;padding:0 12px;border-radius:5px;border:1px solid var(--line);background:#fff;cursor:pointer}.hr.on{background:var(--lock2);border-color:var(--lock);color:var(--lock);font-weight:600}
+.mini-t{width:100%;border-collapse:collapse;font-size:12.5px}
+.mini-t th,.mini-t td{padding:5px 8px;border-bottom:1px solid var(--line2);text-align:left;white-space:nowrap}
+.mini-t th{color:var(--tx3);font-weight:500;background:#f7f8fb}
+.mini-t td.num,.mini-t th.num{text-align:right}
+.mini-t .in{height:26px}
+.sumline{margin-top:10px;background:var(--lock2);color:#3d2390;border-radius:6px;padding:8px 12px;display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px}
+.sumline b{font-variant-numeric:tabular-nums}
+.tip{font-size:12px;color:var(--tx2);background:#f6f8fc;border-radius:6px;padding:8px 10px;margin-top:10px;line-height:1.6}
+.res{margin-top:12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.res h5{margin:0;padding:7px 10px;background:#f5f7fb;font-size:12.5px;display:flex;gap:8px;align-items:center}
+
+/* ---------- paper ---------- */
+.paper{background:#fff;border:1px solid var(--line);box-shadow:0 2px 12px rgba(16,24,48,.08);padding:28px 34px;font-size:12.5px;color:#111;line-height:1.7}
+.paper h2{text-align:center;margin:0 0 4px;font-size:21px;letter-spacing:6px}
+.paper .pm{display:flex;justify-content:space-between;color:#444;margin-bottom:10px;font-size:12px}
+.paper .pp{display:grid;grid-template-columns:1fr 1fr;gap:2px 24px;margin-bottom:10px}
+.paper table{width:100%;border-collapse:collapse;margin:6px 0 8px;font-size:12px}
+.paper th,.paper td{border:1px solid #777;padding:4px 6px;text-align:center;white-space:nowrap}
+.paper td.l{text-align:left;white-space:normal}.paper td.r{text-align:right}
+.paper th{background:#f3f3f3;font-weight:600}
+.paper h4{margin:8px 0 2px;font-size:12.5px}
+.paper p{margin:0}
+.paper .sign{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px}
+.paper .sign div{border-top:1px dashed #999;padding-top:6px;line-height:2}
+.wm{float:right;border:2px solid var(--bad);color:var(--bad);border-radius:4px;padding:0 8px;font-weight:700;transform:rotate(-6deg);font-size:12px}
+
+/* ---------- lock page ---------- */
+.lkpage{flex:1;min-width:0;display:flex;flex-direction:column;padding:10px 12px;gap:10px}
+.lkhead{flex:none;display:flex;align-items:center;gap:10px}
+.lkhead h3{margin:0;font-size:15px}
+.stats{display:flex;gap:10px;flex:1;margin-left:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 14px;min-width:120px}
+.stat span{font-size:11.5px;color:var(--tx3)}.stat b{display:block;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.25}.stat b small{font-size:11.5px;font-weight:400;color:var(--tx2)}
+.lkbody{flex:1;min-height:0;display:flex;gap:10px}
+.lklist{width:348px;flex:none;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:8px;min-height:0}
+.lkfil{flex:none;padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line2)}
+.lkcards{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:8px}
+.lkc{border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;background:#fff}
+.lkc:hover{border-color:#b8c2d6}.lkc.on{border-color:var(--lock);box-shadow:0 0 0 2px var(--lock2)}
+.lkc .r1{display:flex;align-items:center;gap:6px}.lkc .r1 b{font-size:13px}.lkc .r1 .chip{margin-left:auto}
+.lkc .r2{font-size:12px;color:var(--tx2);margin:2px 0 6px;display:flex;justify-content:space-between;gap:8px}
+.lkc .r3{font-size:11.5px;color:var(--tx3);margin-top:5px;display:flex;justify-content:space-between}
+.lkdetail{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-height:0}
+.dh{flex:none;padding:12px 16px 10px;border-bottom:1px solid var(--line2)}
+.dh .t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dh .t b{font-size:16px}
+.dh .acts{margin-left:auto;display:flex;gap:6px}
+.dh .kv{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:6px;font-size:12.5px;color:var(--tx2)}.dh .kv b{color:var(--tx)}
+.dsum{flex:none;padding:10px 16px;border-bottom:1px solid var(--line2)}
+.dsum .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--tx2);margin-top:6px}
+.dsum .nums{display:flex;gap:22px;margin-bottom:8px;font-size:12px;color:var(--tx3);flex-wrap:wrap}.dsum .nums b{display:block;font-size:15px;color:var(--tx);font-variant-numeric:tabular-nums}
+.dsum .errm{color:var(--bad);font-size:12.5px;margin-top:6px;font-weight:600}
+.dtab{flex:1;min-height:0;overflow:auto}
+.dtab .grid th,.dtab .grid td{padding:0 6px}
+.dtab .in{height:26px;padding:0 6px}
+.dadd{flex:none;padding:8px 16px;border-top:1px solid var(--line2);display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--tx2);background:#fbfcfe}
+.lenchip{height:24px;padding:0 9px;border:1px dashed #b9a6ea;border-radius:4px;background:#fff;color:var(--lock);cursor:pointer;font-size:12px}
+.lenchip:hover{background:var(--lock2)}.lenchip small{color:var(--tx3);margin-left:3px}
+.dfoot{flex:none;padding:10px 16px;border-top:1px solid var(--line);display:flex;align-items:center;gap:18px;border-radius:0 0 8px 8px}
+
+/* ---------- map / docs ---------- */
+.pg2{flex:1;min-width:0;display:flex;flex-direction:column;padding:10px 12px;gap:10px}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.seg2 button{border:0;background:#fff;height:30px;padding:0 14px;cursor:pointer;color:var(--tx2)}.seg2 button.on{background:var(--pri);color:#fff;font-weight:600}
+.mapwrap{flex:1;min-height:0;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+.grid tr.coil td{background:#f6f3ff;font-weight:600;height:36px}
+.grid tr.coil:hover td{background:#f0ebff}
+.grid tr.child td:first-child{padding-left:30px;color:var(--tx3)}
+.grid tr.cust td{background:#eef4ff;font-weight:600;height:32px}
+.src{display:inline-flex;align-items:center;gap:4px;border:1px solid #d6c9f5;background:var(--lock2);color:var(--lock);border-radius:4px;padding:0 6px;font-size:11.5px;line-height:19px;margin-right:4px;cursor:pointer}
+
+/* ---------- notes / toast ---------- */
+.fab{position:fixed;left:14px;bottom:14px;z-index:45;height:30px;border-radius:15px;border:1px solid var(--line);background:#fff;box-shadow:0 4px 14px rgba(16,24,48,.14);padding:0 12px;cursor:pointer;color:var(--tx2);display:flex;gap:5px;align-items:center;font-size:12px}
+.notes{position:fixed;left:14px;bottom:52px;z-index:46;width:430px;max-height:74vh;overflow:auto;background:#fffdf5;border:1px solid #ecdca8;border-radius:10px;box-shadow:0 14px 40px rgba(16,24,48,.22);padding:12px 16px;font-size:12.5px;line-height:1.7}
+.notes h4{margin:8px 0 2px;font-size:13px;color:#7a5a00}.notes ul{margin:0;padding-left:18px}.notes h3{margin:0 0 4px;font-size:14px}
+#toasts{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:99;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:#0f1a33;color:#fff;border-radius:8px;padding:8px 14px;box-shadow:0 10px 28px rgba(10,18,40,.3);font-size:13px;display:flex;gap:8px;align-items:center;animation:tin .18s ease-out;pointer-events:auto}
+.toast.ok svg{color:#4ade80}.toast.warn svg{color:#fbbf24}.toast a{color:#9cc0ff;cursor:pointer;text-decoration:underline}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+
+<main>
+  <!-- ================= 可用库存 ================= -->
+  <section class="page" id="page-stock" hidden>
+    <aside class="side">
+      <div class="side-h">货品分类</div>
+      <div id="tree"></div>
+      <div class="side-h" style="margin-top:8px">仓库组</div>
+      <div id="whg"></div>
+    </aside>
+    <div class="content">
+      <div class="filter">
+        <div class="frow">
+          <div class="search">
+            <svg viewBox="0 0 16 16"><path d="M7 1.5a5.5 5.5 0 014.38 8.82l3.15 3.15-1.06 1.06-3.15-3.15A5.5 5.5 0 117 1.5zM7 3a4 4 0 100 8 4 4 0 000-8z"/></svg>
+            <input class="in" id="kw" data-f="kw" placeholder="搜索 卡号 / 卷号 / 品名 / 规格 / 材质 / 产地 / 锁定客户，空格分隔多条件，如「热轧卷 3.0 1250 沙钢」" autocomplete="off">
+            <kbd>/</kbd>
+          </div>
+          <select class="in" data-f="wh" id="f-wh"></select>
+          <select class="in" data-f="material" id="f-mat"></select>
+          <select class="in" data-f="origin" id="f-origin"></select>
+          <div class="rg">厚<input class="in num" data-f="t1" placeholder="最小">-<input class="in num" data-f="t2" placeholder="最大"></div>
+          <div class="rg">宽<input class="in num" data-f="w1" placeholder="最小">-<input class="in num" data-f="w2" placeholder="最大"></div>
+          <select class="in" data-f="age">
+            <option value="">库龄不限</option><option value="30">≤ 30 天</option><option value="90">31 - 90 天</option><option value="91">＞ 90 天</option>
+          </select>
+          <button class="btn ghost" data-act="resetFilters">重置</button>
+        </div>
+        <div class="frow" id="quickRow"></div>
+      </div>
+      <div class="alert" id="alertBar"></div>
+      <div class="tbar" id="tbar"></div>
+      <div class="twrap" id="stockTable"></div>
+      <div class="tfoot" id="stockFoot"></div>
+    </div>
+  </section>
+
+  <!-- ================= 锁卷 · 开平订货 ================= -->
+  <section class="page" id="page-lock" hidden></section>
+  <!-- ================= 卷板对照 ================= -->
+  <section class="page" id="page-map" hidden></section>
+  <!-- ================= 销售单据 ================= -->
+  <section class="page" id="page-docs" hidden></section>
+</main>
+
+<div id="selbar" hidden></div>
+<div class="mask" id="cmask" data-act="closeCart" hidden></div>
+<aside class="drawer" id="cart" hidden></aside>
+<div class="mask m2" id="mmask" data-act="closeModal" hidden></div>
+<div class="modal" id="modal" hidden></div>
+<aside class="notes" id="notes" hidden></aside>
+<button class="fab" data-act="toggleNotes"><svg viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 110 13 6.5 6.5 0 010-13zm0 1.5a5 5 0 100 10A5 5 0 008 3zm-.75 4h1.5v4.5h-1.5V7zm0-2.25h1.5v1.5h-1.5v-1.5z"/></svg>原型说明</button>
+<div id="toasts"></div>
+
+<script>
+/* =====================================================================
+ * 高保真原型：可用库存 / 暂存清单开单 / 锁卷 / 开平订货 / 卷板对照
+ * 纯前端演示，全部为示例数据，刷新页面即重置。
+ * ===================================================================== */
+
+/* ---------- 工具 ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100, r3=n=>Math.round((n+Number.EPSILON)*1000)/1000;
+const fmt=(n,d=2)=>(n==null||isNaN(n))?'-':Number(n).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const f0=n=>fmt(n,0), f3=n=>fmt(n,3);
+const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?0:n};
+const pad=(n,l=2)=>String(n).padStart(l,'0');
+/* 演示用虚拟时钟：与示例数据的入库日期保持一致 */
+const T0=Date.parse('2026-12-01T10:30:00+08:00'), LOAD=Date.now();
+const now=()=>T0+(Date.now()-LOAD);
+const H=36e5, D=864e5;
+const dstr=t=>{const d=new Date(t+8*H);return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`};
+const dtstr=t=>{const d=new Date(t+8*H);return `${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`};
+const ymd=t=>dstr(t).replace(/-/g,'');
+function remainText(exp){const ms=exp-now();if(ms<=0)return '已到期';const h=Math.floor(ms/H),m=Math.floor(ms%H/6e4);return h>=24?`剩 ${Math.floor(h/24)}天${h%24}小时`:`剩 ${h}小时${pad(m)}分`}
+function rmbUpper(n){
+  const dg='零壹贰叁肆伍陆柒捌玖',u1=['','拾','佰','仟'],u2=['元','万','亿'];
+  let c=Math.round(Math.abs(n)*100),jiao=Math.floor(c/10)%10,fen=c%10,int=Math.floor(c/100),s='';
+  if(jiao)s+=dg[jiao]+'角'; if(fen)s+=(jiao||!int?'':'零')+dg[fen]+'分'; if(!s)s='整';
+  let head='';
+  for(let i=0;i<u2.length&&int>0;i++){let p='';for(let j=0;j<4&&int>0;j++){p=dg[int%10]+u1[j]+p;int=Math.floor(int/10)}
+    p=p.replace(/(零.)*零$/,'').replace(/(零.)+/g,'零');head=(p||'零')+u2[i]+head}
+  head=head.replace(/零(万|亿)/g,'零').replace(/(零)+/g,'零').replace(/零元/,'元')||'零元';
+  return (n<0?'负':'')+head+s;
+}
+const IC={
+  lock:'<svg viewBox="0 0 16 16"><path d="M4.5 7V5a3.5 3.5 0 017 0v2h.5A1.5 1.5 0 0113.5 8.5v4A1.5 1.5 0 0112 14H4a1.5 1.5 0 01-1.5-1.5v-4A1.5 1.5 0 014 7h.5zM6 7h4V5a2 2 0 10-4 0v2z"/></svg>',
+  cart:'<svg viewBox="0 0 16 16"><path d="M1 2h2.2l.5 2H14.5l-1.4 6H5.2L3.9 4.9 3 3.5H1V2zm4.5 9.5a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5zm6 0a1.25 1.25 0 110 2.5 1.25 1.25 0 010-2.5z"/></svg>',
+  plus:'<svg viewBox="0 0 16 16"><path d="M7.25 2.5h1.5v4.75h4.75v1.5H8.75v4.75h-1.5V8.75H2.5v-1.5h4.75z"/></svg>',
+  bolt:'<svg viewBox="0 0 16 16"><path d="M9.5 1L3 9h4l-1 6 6.5-8h-4z"/></svg>',
+  car:'<svg class="car" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5 4.9 11.4 8.3 8 4.9 4.6z"/></svg>',
+  doc:'<svg viewBox="0 0 16 16"><path d="M3.5 1.5h6l3 3v10h-9v-13zm1.5 1.5v10h6V5.5H8.5V3H5zm1 4.5h4V9H6V7.5zm0 2.5h4v1.5H6V10z"/></svg>',
+  ok:'<svg viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 110 13 6.5 6.5 0 010-13zm2.9 4.3L7.2 9.5 5.1 7.4 4 8.5l3.2 3.2L12 6.9z"/></svg>',
+  warn:'<svg viewBox="0 0 16 16"><path d="M8 1.2l7 12.3H1L8 1.2zM7.25 6v4h1.5V6h-1.5zm0 5v1.5h1.5V11h-1.5z"/></svg>',
+  cols:'<svg viewBox="0 0 16 16"><path d="M2 2.5h3.5v11H2v-11zm4.25 0h3.5v11h-3.5v-11zm4.25 0H14v11h-3.5v-11z"/></svg>',
+  dl:'<svg viewBox="0 0 16 16"><path d="M7.25 2h1.5v6.2l2.2-2.2 1.05 1.05L8 11.1 4 7.05 5.05 6l2.2 2.2V2zM2.5 12.5h11V14h-11v-1.5z"/></svg>',
+  layers:'<svg viewBox="0 0 16 16"><path d="M8 1.5l6.5 3.5L8 8.5 1.5 5 8 1.5zm-5 6.3L8 10.5l5-2.7 1.5.8L8 12 1.5 8.6 3 7.8zm0 2.9L8 13.4l5-2.7 1.5.8L8 15l-6.5-3.5 1.5-.8z"/></svg>',
+  box:'<svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5zm0 2.3L5.6 7.8 12 11.3l6.4-3.5L12 4.3zM5 9.5v6.3l6 3.4v-6.4L5 9.5zm14 0l-6 3.3v6.4l6-3.4V9.5z"/></svg>',
+};
+
+/* ---------- 示例数据 ---------- */
+const SUP={马钢:'马鞍山钢铁股份有限公司',莱钢:'山东钢铁股份有限公司莱芜分公司',包钢:'内蒙古包钢钢联股份有限公司',沙钢:'江苏沙钢集团有限公司',日钢:'日照钢铁控股集团有限公司',宝钢:'宝山钢铁股份有限公司',鞍钢:'鞍钢股份有限公司',本钢:'本钢板材股份有限公司',永钢:'江苏永钢集团有限公司',中天:'中天钢铁集团有限公司',友发:'天津友发钢管集团股份有限公司',正大:'唐山正大制管有限公司',津西:'河北津西钢铁集团股份有限公司'};
+const WHG={'现货仓库1':'路边库','现货仓库11':'路边库','现货仓库21':'临调库','九衢库':'临调库','开平加工库':'其他库'};
+const STOCK=[];
+function S(card,cat,sub,spec,mat,origin,wh,loc,pcs,pw,price,inDate,x={}){
+  STOCK.push(Object.assign({id:card,card,cat,sub,spec,material:mat,origin,wh,loc,availPcs:pcs,pieceWt:pw,theoWt:pw,price,inDate,unit:'件',lenM:null,reservedPcs:0,transitPcs:0,isCoil:false,coilNo:'',supplier:SUP[origin]||origin},x));
+}
+function C(card,coilNo,mat,th,w,act,wt,origin,wh,loc,price,inDate,x={}){
+  S(card,'卷材','热轧卷',`${th.toFixed(1)}*${w}*C`,mat,origin,wh,loc,1,wt,price,inDate,Object.assign({unit:'卷',isCoil:true,coilNo,thick:th,actThick:act,width:w,weight:wt},x));
+}
+/* 热轧卷（可锁卷、可开平） */
+C('261118-03','H26B1180312','Q235B',3.0,1250,2.85,25.360,'沙钢','开平加工库','A03',3850,'2026-11-18');
+C('261118-04','H26B1180327','Q235B',3.0,1250,2.86,24.980,'沙钢','开平加工库','A03',3850,'2026-11-18');
+C('261120-01','R26C1200105','Q235B',3.0,1250,2.84,26.120,'日钢','开平加工库','A05',3840,'2026-11-20');
+C('261124-07','H26B1240731','Q235B',3.0,1250,2.85,25.540,'沙钢','开平加工库','A05',3850,'2026-11-24');
+C('261121-02','R26C1210218','Q235B',2.5,1250,2.36,22.640,'日钢','开平加工库','A06',3880,'2026-11-21');
+C('261121-05','G26D1210533','Q235B',2.0,1250,1.88,21.870,'本钢','开平加工库','A06',3920,'2026-11-21');
+C('261112-01','M26A1120408','Q355B',4.0,1500,3.82,27.450,'马钢','开平加工库','B01',4020,'2026-11-12');
+C('261112-02','M26A1120411','Q355B',4.0,1500,3.83,28.060,'马钢','开平加工库','B01',4020,'2026-11-12');
+C('261105-07','B26K1050722','Q355B',6.0,1500,5.78,29.340,'宝钢','开平加工库','B02',4060,'2026-11-05');
+C('261105-08','B26K1050731','Q355B',8.0,1800,7.75,30.120,'宝钢','现货仓库1','D02',4050,'2026-11-05');
+C('261026-03','A26J1026035','Q235B',5.0,1500,4.80,26.780,'鞍钢','开平加工库','B03',3830,'2026-10-26');
+C('261026-04','A26J1026041','Q235B',4.0,1500,3.80,25.940,'鞍钢','开平加工库','B03',3835,'2026-10-26');
+C('261124-02','H26B1240206','Q235B',3.0,1500,2.85,27.310,'沙钢','开平加工库','A08',3855,'2026-11-24');
+C('261124-06','R26C1240619','Q235B',6.0,1500,5.75,28.450,'日钢','开平加工库','A09',3810,'2026-11-24');
+C('260826-09','S26H0826097','SPHC',2.0,1250,1.90,20.560,'沙钢','现货仓库1','D05',3980,'2026-08-26');
+C('261127-01','M26A1270102','Q355B',10.0,1800,9.70,29.880,'马钢','现货仓库1','D03',4040,'2026-11-27');
+C('261130-04','H26B1300411','Q235B',3.0,1250,2.85,25.740,'沙钢','开平加工库','',3860,'2026-11-30',{availPcs:0,transitPcs:1});
+/* 板材 */
+S('261110-01','板材','开平板','3.0*1250*6000','Q235B','沙钢','开平加工库','K01',86,0.1682,3930,'2026-11-10',{unit:'张',theoWt:0.1766,thick:3,width:1250,lenM:6});
+S('261110-02','板材','开平板','4.0*1500*6000','Q235B','鞍钢','开平加工库','K02',54,0.2690,3915,'2026-11-10',{unit:'张',theoWt:0.2826,thick:4,width:1500,lenM:6});
+S('261113-03','板材','开平板','6.0*1500*6000','Q355B','宝钢','开平加工库','K03',30,0.4080,4140,'2026-11-13',{unit:'张',theoWt:0.4239,thick:6,width:1500,lenM:6});
+S('261028-05','板材','中厚板','20*2200*10000','Q355B','沙钢','现货仓库1','P01',12,3.454,3980,'2026-10-28',{unit:'张',thick:20,width:2200,lenM:10});
+S('261028-06','板材','中厚板','14*2000*8000','Q235B','日钢','现货仓库1','P02',9,1.758,3860,'2026-10-28',{unit:'张',thick:14,width:2000,lenM:8});
+S('260818-04','板材','花纹板','3.0*1250*6000','Q235B','日钢','现货仓库11','P05',40,0.1884,3990,'2026-08-18',{unit:'张',thick:3,width:1250,lenM:6});
+/* 型材（与现有 ERP 截图数据口径一致） */
+S('260902-16','型材','H型钢','H498*432*45*70','Q355B','马钢','现货仓库1','C16',5,7.248,4177,'2026-09-02',{theoWt:7.260,lenM:12});
+S('260903-11','型材','H型钢','H498*432*45*70','Q355B','马钢','现货仓库1','M11',1,7.248,4177,'2026-09-03',{theoWt:7.260,lenM:12});
+S('260903-15','型材','H型钢','H498*432*45*70','Q355B','马钢','现货仓库1','C15',3,7.248,4177,'2026-09-03',{theoWt:7.260,lenM:12});
+S('260910-16','型材','H型钢','H498*432*45*70','Q355B','马钢','现货仓库1','C18',4,7.248,4177,'2026-09-10',{theoWt:7.260,lenM:12,reservedPcs:1});
+S('260707-15','型材','H型钢','H498*432*45*70','Q355B','马钢','现货仓库1','C11',2,7.248,4457,'2026-07-07',{theoWt:7.260,lenM:12});
+S('260928-16','型材','H型钢','H498*432*45*70','Q355B','马钢','现货仓库1','C12',0,7.248,4177,'2026-09-28',{theoWt:7.260,lenM:12,reservedPcs:2});
+S('260929-16','型材','H型钢','H1000*300*19*36','Q355B','莱钢','现货仓库1','C16',11,3.720,3700,'2026-09-29',{lenM:12});
+S('260930-16','型材','H型钢','H1000*300*19*36','Q355B','莱钢','现货仓库1','C16',9,3.720,3700,'2026-09-30',{lenM:12});
+S('260501-14','型材','H型钢','H1000*300*19*36','Q355B','莱钢','现货仓库21','中段',3,3.720,3910,'2026-05-01',{lenM:12});
+S('260620-15','型材','H型钢','H1000*300*19*36','Q355B','莱钢','现货仓库11','B9',3,3.720,3950,'2026-06-20',{lenM:12});
+S('261006-16','型材','H型钢','H1000*300*19*36','Q355B','包钢','现货仓库11','G02',7,3.720,3890,'2026-10-06',{lenM:12});
+S('261009-16','型材','H型钢','H1000*300*19*36','Q355B','包钢','现货仓库11','G02',8,3.720,3890,'2026-10-09',{lenM:12});
+S('261104-17','型材','H型钢','H1000*300*19*36','Q355B','莱钢','现货仓库1','B10',5,3.720,4320,'2026-11-04',{lenM:12});
+S('261128-17','型材','H型钢','H1000*300*19*36','Q355B','莱钢','九衢库','',0,3.720,3910,'2026-11-28',{lenM:12,transitPcs:22});
+S('261015-08','型材','工字钢','25#a*12m','Q235B','津西','现货仓库1','E03',46,0.457,3620,'2026-10-15',{unit:'支',lenM:12});
+S('261015-09','型材','槽钢','16#a*9m','Q235B','津西','现货仓库1','E04',80,0.155,3650,'2026-10-15',{unit:'支',lenM:9});
+S('261020-02','型材','角钢','∠50*50*5*6m','Q235B','津西','现货仓库11','E06',12,2.050,3680,'2026-10-20',{unit:'捆',lenM:6});
+/* 管材 */
+S('261101-05','管材','焊管','Φ114*3.75*6m','Q235B','友发','现货仓库11','F02',24,1.836,3760,'2026-11-01',{unit:'捆',lenM:6});
+S('261101-06','管材','镀锌管','DN50*3.5*6m','Q235B','友发','现货仓库11','F03',18,2.104,4380,'2026-11-01',{unit:'捆',lenM:6});
+S('261022-03','管材','方矩管','100*100*4*6m','Q235B','正大','现货仓库11','F05',30,1.728,3790,'2026-10-22',{unit:'捆',lenM:6});
+S('261022-04','管材','方矩管','200*200*8*12m','Q355B','正大','现货仓库21','G01',16,0.566,4150,'2026-10-22',{unit:'支',lenM:12});
+S('260815-02','管材','无缝管','Φ159*8*9m','20#','包钢','现货仓库21','G04',22,0.268,4680,'2026-08-15',{unit:'支',lenM:9});
+S('260722-07','管材','螺旋管','Φ529*8*12m','Q235B','友发','九衢库','L02',6,1.234,3890,'2026-07-22',{unit:'支',lenM:12});
+/* 建材 */
+S('261125-01','建材','螺纹钢','Φ16*9m','HRB400E','永钢','现货仓库1','J01',60,2.558,3420,'2026-11-25',{lenM:9});
+S('261125-02','建材','螺纹钢','Φ20*12m','HRB400E','永钢','现货仓库1','J02',45,2.667,3400,'2026-11-25',{lenM:12});
+S('261126-03','建材','螺纹钢','Φ25*12m','HRB400E','中天','现货仓库1','J03',38,2.772,3390,'2026-11-26',{lenM:12});
+S('261126-04','建材','盘螺','Φ8','HRB400E','中天','现货仓库1','J05',52,2.105,3560,'2026-11-26');
+S('261119-06','建材','线材','Φ6.5','HPB300','永钢','现货仓库1','J06',20,2.086,3580,'2026-11-19');
+
+const CUSTOMERS=[
+  {name:'上海宏钢机械制造有限公司',short:'上海宏钢',credit:2000000,used:1264000,settle:'月结30天',contact:'陈建国',addr:'上海市嘉定区安亭镇园国路 1288 号'},
+  {name:'苏州锦程钢结构工程有限公司',short:'苏州锦程',credit:1500000,used:420000,settle:'款到发货',contact:'周雪梅',addr:'苏州市相城区黄埭镇春秋路 66 号'},
+  {name:'无锡鑫达金属制品有限公司',short:'无锡鑫达',credit:800000,used:735000,settle:'月结15天',contact:'钱志强',addr:'无锡市惠山区洛社镇人民南路 210 号'},
+  {name:'南京江宁重工设备有限公司',short:'南京重工',credit:3000000,used:980000,settle:'银行承兑',contact:'孙立新',addr:'南京市江宁区秣陵街道苏源大道 58 号'},
+  {name:'常州天成钣金加工厂',short:'常州天成',credit:300000,used:60000,settle:'款到发货',contact:'吴天成',addr:'常州市武进区横林镇崔北村'},
+  {name:'杭州恒力建设集团有限公司',short:'杭州恒力',credit:5000000,used:2150000,settle:'月结60天',contact:'郑海波',addr:'杭州市萧山区宁围街道市心北路 857 号'},
+];
+const cust=n=>CUSTOMERS.find(c=>c.name===n);
+const cshort=n=>cust(n)?.short||n;
+const SELLER='华东现货钢铁贸易有限公司（示例）';
+const LOSS=0.005;           /* 开平头尾料/切损预留比例 */
+const DEF_FEE=60;           /* 默认开平加工费 元/吨 */
+const LENS=[2000,2440,2500,3000,4000,6000,8000,9000];
+
+/* ---------- 状态 ---------- */
+let _seq=1; const uid=p=>p+(_seq++);
+const state={
+  tab:'stock',
+  f:{kw:'',cat:'',sub:'',whg:'all',wh:'',material:'',origin:'',t1:'',t2:'',w1:'',w2:'',age:'',quick:'',onlyOk:false,zero:false,transit:true},
+  open:{卷材:true}, sort:{k:'',dir:1}, group:false, colPop:false, cols:new Set(),
+  sel:new Set(), expanded:new Set(),
+  cart:[], cartOpen:false,
+  ch:{customer:'',salesman:'王磊',settle:'款到发货',delivery:'自提',date:dstr(T0+2*D),orderDisc:'',freight:'',note:''},
+  locks:[], activeLock:null, lkFilter:'all',
+  mapView:'coil', mapQ:'',
+  docs:[], seqNo:{合同:0,订单:5},
+  ld:null, dm:null, confirmCb:null, notes:false,
+};
+const item=id=>STOCK.find(s=>s.id===id);
+const age=it=>Math.max(0,Math.floor((T0-Date.parse(it.inDate+'T00:00:00+08:00'))/D));
+const availWt=it=>r3(it.availPcs*it.pieceWt);
+const floorPrice=it=>it.price-30;
+
+/* ---------- 列定义 ---------- */
+const COLS=[
+  {k:'coilNo',t:'卷号 / 捆包号',on:1},{k:'sub',t:'品名',on:1},{k:'spec',t:'规格',on:1},{k:'material',t:'材质',on:1},{k:'origin',t:'产地',on:1},
+  {k:'wh',t:'仓库',on:1},{k:'loc',t:'库位',on:1},
+  {k:'availPcs',t:'可用数量',num:1,on:1},{k:'availWt',t:'可用重量(吨)',num:1,on:1},{k:'price',t:'销售单价(含税)',num:1,on:1},
+  {k:'status',t:'状态',on:1},
+  {k:'pieceWt',t:'件重(吨)',num:1,on:1},{k:'theoWt',t:'理论件重(吨)',num:1,on:0},{k:'actThick',t:'实厚(mm)',num:1,on:1},
+  {k:'age',t:'库龄(天)',num:1,on:1},{k:'inDate',t:'入库日期',on:1},
+  {k:'reservedPcs',t:'销售占用',num:1,on:0},{k:'transitPcs',t:'预入在途',num:1,on:0},{k:'amount',t:'可用金额',num:1,on:0},
+  {k:'lenM',t:'单位长度(米)',num:1,on:0},{k:'supplier',t:'供应商',on:0},
+];
+COLS.forEach(c=>c.on&&state.cols.add(c.k));
+
+/* ---------- 锁卷 / 开平 计算 ---------- */
+const sheetWt=(th,w,len)=>th*w*len*7.85/1e9;                 /* 单张重量(吨) */
+const lockOf=coilId=>state.locks.find(l=>l.coilId===coilId&&l.status==='active');
+const plateTheo=(c,p)=>p.qty*sheetWt(c.thick,c.width,p.len);  /* 理计重量：公称厚度 */
+const plateUse=(c,p)=>p.qty*sheetWt(c.actThick,c.width,p.len);/* 耗卷重量：实际厚度 */
+const plateBase=(c,p)=>p.mode==='磅计'?plateUse(c,p):plateTheo(c,p);
+const plateAmt=(c,p)=>r2(plateBase(c,p)*p.price);
+const usable=c=>c.weight*(1-LOSS);
+const lockUsed=l=>{const c=item(l.coilId);return l.plates.reduce((s,p)=>s+plateUse(c,p),0)};
+const lockRemain=l=>usable(item(l.coilId))-lockUsed(l);
+const maxSheets=(c,remain,len)=>len>0?Math.max(0,Math.floor(remain/sheetWt(c.actThick,c.width,len)+1e-9)):0;
+const plateSpec=(c,p)=>`${c.thick.toFixed(1)}×${c.width}×${p.len}`;
+function phase(l){ if(!l.plates.length)return 'empty'; if(l.plates.every(p=>p.docNo))return 'ordered'; return 'planned'; }
+const soon=l=>phase(l)!=='ordered'&&l.expireAt-now()<6*H;
+function addLock(coilId,customer,lockPrice,fee,hours,o={}){
+  const t=now()-(o.ago||0)*H;
+  const l={id:uid('L'),coilId,customer,lockPrice,fee,lockedAt:t,expireAt:t+hours*H,deposit:o.deposit||0,salesman:'王磊',note:o.note||'',status:'active',plates:[]};
+  state.locks.push(l); return l;
+}
+function newPlate(l,len,qty){return {id:uid('P'),len,qty,mode:'理计',price:l.lockPrice+l.fee,due:dstr(T0+3*D),note:'',docNo:null,inCart:false}}
+
+/* ---------- 库存状态 / 过滤 ---------- */
+function statusOf(it){ if(lockOf(it.id))return 'lock'; if(it.availPcs<=0&&it.transitPcs>0)return 'transit'; if(it.availPcs<=0)return 'zero'; return 'ok'; }
+const canCart=it=>statusOf(it)==='ok';
+const canLock=it=>it.isCoil&&!lockOf(it.id)&&(it.availPcs>0||it.transitPcs>0);
+const selectable=it=>canCart(it)||canLock(it);
+function filtered(){
+  const f=state.f, kws=f.kw.trim().toLowerCase().replace(/×/g,'*').replace(/(\d)x(?=\d)/g,'$1*').split(/\s+/).filter(Boolean);
+  return STOCK.filter(it=>{
+    const st=statusOf(it);
+    if(f.cat&&it.cat!==f.cat)return false; if(f.sub&&it.sub!==f.sub)return false;
+    if(f.whg!=='all'&&WHG[it.wh]!==f.whg)return false;
+    if(f.wh&&it.wh!==f.wh)return false; if(f.material&&it.material!==f.material)return false; if(f.origin&&it.origin!==f.origin)return false;
+    if(f.t1!==''&&!(it.thick>=num(f.t1)))return false; if(f.t2!==''&&!(it.thick<=num(f.t2)))return false;
+    if(f.w1!==''&&!(it.width>=num(f.w1)))return false; if(f.w2!==''&&!(it.width<=num(f.w2)))return false;
+    const a=age(it);
+    if(f.age==='30'&&a>30)return false; if(f.age==='90'&&(a<=30||a>90))return false; if(f.age==='91'&&a<=90)return false;
+    if(f.quick==='coil'&&!canLock(it))return false;
+    if(f.quick==='locked'&&st!=='lock')return false;
+    if(f.quick==='old'&&a<=90)return false;
+    if(f.quick==='new'&&a>7)return false;
+    if(f.quick!=='locked'){ if(st==='zero'&&!f.zero)return false; if(st==='transit'&&!f.transit)return false; if(f.onlyOk&&st!=='ok')return false; }
+    if(kws.length){const lk=lockOf(it.id);const hay=[it.card,it.coilNo,it.cat,it.sub,it.spec,it.material,it.origin,it.wh,it.loc,lk?lk.customer:''].join(' ').toLowerCase();
+      if(!kws.every(k=>hay.includes(k)))return false;}
+    return true;
+  });
+}
+function val(it,k){ if(k==='availWt')return availWt(it); if(k==='age')return age(it); if(k==='amount')return availWt(it)*it.price; if(k==='status')return statusOf(it); return it[k]; }
+function sorted(rows){
+  const {k,dir}=state.sort; if(!k&&!state.group)return rows;
+  const r=[...rows];
+  if(k)r.sort((a,b)=>{const x=val(a,k),y=val(b,k);return (typeof x==='number'&&typeof y==='number'?x-y:String(x??'').localeCompare(String(y??''),'zh-CN'))*dir});
+  if(state.group){const key=it=>[it.sub,it.spec,it.material,it.origin].join('|');const order=[];r.forEach(it=>{if(!order.includes(key(it)))order.push(key(it))});
+    r.sort((a,b)=>order.indexOf(key(a))-order.indexOf(key(b)));}
+  return r;
+}
+
+/* ---------- 顶部 ---------- */
+function renderTop(){
+  const act=state.locks.filter(l=>l.status==='active');
+  const todo=act.filter(l=>phase(l)==='empty'||soon(l)).length;
+  const tabs=[['stock','可用库存',0],['lock','锁卷 · 开平订货',todo],['map','卷板对照',0],['docs','销售单据',0]];
+  $('#top').innerHTML=`
+    <div class="brand"><span class="logo">钢</span><div><b>销售工作台</b><small>ERP Web · 高保真原型</small></div></div>
+    <nav class="tabs">${tabs.map(([k,t,n])=>`<button class="tab ${state.tab===k?'on':''}" data-act="tab" data-tab="${k}">${t}${n?`<span class="bd">${n}</span>`:''}</button>`).join('')}</nav>
+    <div class="ticker"><span class="hot">${IC.bolt}行情快涨</span>
+      <span>热卷 Q235B 3.0 上海 <b>3,850</b> <i>↑60</i></span><span>热卷 Q355B <b>4,020</b> <i>↑50</i></span>
+      <span>HC2701 <b>3,912</b> <i>↑1.8%</i></span><span>螺纹 HRB400E <b>3,420</b> <i>↑30</i></span><span>H型钢 <b>3,700</b> <i>↑20</i></span></div>
+    <div class="topr">
+      <button class="btn-cart" data-act="openCart">${IC.cart}暂存清单${state.cart.length?`<span class="bd">${state.cart.length}</span>`:''}</button>
+      <div class="user"><span class="avatar">王</span>王磊 · 销售一部</div>
+    </div>`;
+}
+
+/* ---------- 可用库存页 ---------- */
+function renderSide(){
+  const f=state.f, cats={};
+  STOCK.forEach(it=>{(cats[it.cat]=cats[it.cat]||{}); cats[it.cat][it.sub]=(cats[it.cat][it.sub]||0)+1});
+  let h=`<div class="tn ${!f.cat?'on':''}" data-act="cat" data-cat="">全部货品<em>${STOCK.length}</em></div>`;
+  ['卷材','板材','型材','管材','建材'].forEach(c=>{ if(!cats[c])return;
+    const n=Object.values(cats[c]).reduce((a,b)=>a+b,0), op=state.open[c];
+    h+=`<div class="tn ${f.cat===c&&!f.sub?'on':''}" data-act="cat" data-cat="${c}">${IC.car.replace('class="car"',`class="car ${op?'open':''}"`)}${c}<em>${n}</em></div>`;
+    if(op)Object.entries(cats[c]).forEach(([s,k])=>{h+=`<div class="tn l2 ${f.sub===s?'on':''}" data-act="cat" data-cat="${c}" data-sub="${s}">${s}<em>${k}</em></div>`});
+  });
+  $('#tree').innerHTML=h;
+  const g={all:STOCK.length}; STOCK.forEach(it=>{g[WHG[it.wh]]=(g[WHG[it.wh]]||0)+1});
+  $('#whg').innerHTML=[['all','所有仓库'],['路边库','路边库'],['临调库','临调库'],['其他库','其他库（含加工库）']].map(([k,t])=>
+    `<div class="tn ${f.whg===k?'on':''}" data-act="whg" data-g="${k}">${t}<em>${g[k]||0}</em></div>`).join('');
+}
+function renderQuick(){
+  const f=state.f, q=(k,t,cls='')=>`<button class="qchip ${cls} ${f.quick===k?'on':''}" data-act="quick" data-q="${k}">${t}</button>`;
+  $('#quickRow').innerHTML=`<span class="muted" style="font-size:12px">常用：</span>
+    ${q('coil',IC.bolt+'可锁卷（热轧卷）','lk')}${q('locked',IC.lock+'已锁定卷','lk')}${q('old','库龄 ＞ 90 天')}${q('new','近 7 天入库')}
+    <span style="flex:1"></span>
+    <label class="ck"><input type="checkbox" data-f="onlyOk" ${f.onlyOk?'checked':''}>仅显示可售库存</label>
+    <label class="ck"><input type="checkbox" data-f="zero" ${f.zero?'checked':''}>包含可用为零的库存</label>
+    <label class="ck"><input type="checkbox" data-f="transit" ${f.transit?'checked':''}>显示预入在途</label>`;
+}
+function coilMini(l){
+  const c=item(l.coilId), used=lockUsed(l), ph=phase(l);
+  return `<div class="mini"><div>
+      <div class="kv"><span>客户 <b>${esc(l.customer)}</b></span><span>锁定价 <b>${f0(l.lockPrice)}</b> 元/吨</span><span>加工费 <b>${f0(l.fee)}</b></span>
+        <span>${ph==='ordered'?'已转订单，锁定至发货':`锁定至 <b>${dtstr(l.expireAt)}</b>（<span data-exp="${l.expireAt}">${remainText(l.expireAt)}</span>）`}</span></div>
+      ${allocBar(l)}
+      <div class="kv" style="margin-top:6px"><span>卷重 <b>${f3(c.weight)}</b> 吨</span><span>已排 <b>${f3(used)}</b> 吨</span><span>余量 <b>${f3(Math.max(0,lockRemain(l)))}</b> 吨</span></div>
+    </div><div>
+      <div class="muted" style="font-size:12px;margin-bottom:4px">此卷将开出的板</div>
+      ${l.plates.length?`<div class="pl-chips">${l.plates.map((p,i)=>`<span class="plc"><i class="dot c${i%6}"></i><b>${plateSpec(c,p)}</b> ${p.qty} 张 · ${f3(plateTheo(c,p))} 吨 ${p.docNo?`<span class="chip ok">${p.docNo}</span>`:p.inCart?'<span class="chip pri">已入暂存</span>':'<span class="chip">待下单</span>'}</span>`).join('')}</div>`
+        :'<span class="chip warn">已锁卷，尚未录入开平板</span>'}
+      <div style="margin-top:8px"><button class="btn sm lock" data-act="goLock" data-id="${l.id}">${IC.layers}${ph==='ordered'?'查看排板':'去录入 / 调整开平板'}</button></div>
+    </div></div>`;
+}
+function allocBar(l,sm){
+  const c=item(l.coilId), W=c.weight, loss=W*LOSS, used=lockUsed(l), over=used>W-loss+1e-6, tot=Math.max(W,used+loss), rem=Math.max(0,W-loss-used);
+  const seg=l.plates.map((p,i)=>{const w=plateUse(c,p);return `<div class="c${i%6}" style="width:${w/tot*100}%" title="${plateSpec(c,p)} × ${p.qty} 张，耗卷 ${f3(w)} 吨">${sm?'':`${p.len}×${p.qty}张`}</div>`}).join('');
+  return `<div class="abar ${sm?'sm':''} ${over?'over':''}">${seg}<div class="rm" style="width:${rem/tot*100}%">${sm||rem/tot<.12?'':`余 ${f3(rem)} 吨`}</div><div class="ls" style="width:${loss/tot*100}%" title="头尾料/切损预留 ${(LOSS*100).toFixed(1)}%"></div></div>`;
+}
+function statusCell(it){
+  const st=statusOf(it), l=lockOf(it.id);
+  if(st==='lock'){const ph=phase(l), op=state.expanded.has(it.id);
+    return `<button class="exbtn ${op?'open':''}" data-act="expand" data-id="${it.id}" title="查看此卷将开出的板">${IC.car.replace(' class="car"','')}</button><span class="chip lock">${IC.lock}${esc(cshort(l.customer))}</span> `+
+      (ph==='empty'?`<span class="chip warn">待录板</span>`:ph==='ordered'?`<span class="chip ok">已转订单</span>`:`<span class="chip pri">已排 ${Math.round(lockUsed(l)/usable(it)*100)}%</span>`)+
+      (ph!=='ordered'?` <span class="${soon(l)?'badc b':'muted'}" style="font-size:11.5px" data-exp="${l.expireAt}">${remainText(l.expireAt)}</span>`:'');}
+  if(st==='transit')return `<span class="chip warn">在途 ${it.transitPcs}${it.unit}</span>${it.isCoil?' <span class="muted" style="font-size:11.5px">可预锁</span>':''}`;
+  if(st==='zero')return `<span class="chip">无可用</span>${it.reservedPcs?` <span class="muted" style="font-size:11.5px">占用 ${it.reservedPcs}${it.unit}</span>`:''}`;
+  return `<span class="chip ok">可售</span>${it.reservedPcs?` <span class="muted" style="font-size:11.5px">占用 ${it.reservedPcs}${it.unit}</span>`:''}${age(it)>90?' <span class="chip warn">超期库存</span>':''}`;
+}
+function cell(it,k){
+  switch(k){
+    case 'coilNo':return it.coilNo?`<span class="sub">${it.coilNo}</span>`:'<span class="muted">-</span>';
+    case 'availPcs':return `<b>${it.availPcs}</b> <span class="muted">${it.unit}</span>`;
+    case 'availWt':return `<b>${f3(availWt(it))}</b>`;
+    case 'price':return `<span class="price">${fmt(it.price)}</span>`;
+    case 'pieceWt':return f3(it.pieceWt); case 'theoWt':return f3(it.theoWt);
+    case 'actThick':return it.actThick?it.actThick.toFixed(2):'<span class="muted">-</span>';
+    case 'age':{const a=age(it);return `<span class="${a>90?'warnc b':''}">${a}</span>`}
+    case 'status':return statusCell(it);
+    case 'reservedPcs':return it.reservedPcs||'<span class="muted">-</span>';
+    case 'transitPcs':return it.transitPcs||'<span class="muted">-</span>';
+    case 'amount':return fmt(availWt(it)*it.price);
+    case 'lenM':return it.lenM?it.lenM.toFixed(3):'<span class="muted">-</span>';
+    case 'loc':return esc(it.loc)||'<span class="muted">-</span>';
+    default:return esc(it[k]);
+  }
+}
+function renderStock(){
+  const rows=sorted(filtered()), cols=COLS.filter(c=>state.cols.has(c.k)), f=state.f;
+  const selable=rows.filter(selectable), allSel=selable.length>0&&selable.every(it=>state.sel.has(it.id));
+  const ar=k=>state.sort.k===k?`<span class="ar">${state.sort.dir>0?'▲':'▼'}</span>`:'';
+  let h=`<table class="grid"><thead><tr><th class="s0"><input type="checkbox" data-act="selAll" ${allSel?'checked':''}></th>
+    <th class="s1 sortable" data-act="sort" data-k="card">卡号${ar('card')}</th>
+    ${cols.map(c=>`<th class="sortable ${c.num?'num':''}" data-act="sort" data-k="${c.k}">${c.t}${ar(c.k)}</th>`).join('')}
+    <th class="sr" style="min-width:128px">操作</th></tr></thead><tbody>`;
+  let lastKey='';
+  rows.forEach(it=>{
+    if(state.group){const key=[it.sub,it.spec,it.material,it.origin].join('|');
+      if(key!==lastKey){lastKey=key;const g=rows.filter(x=>[x.sub,x.spec,x.material,x.origin].join('|')===key);
+        h+=`<tr class="grp"><td class="s0"></td><td colspan="${cols.length+2}">${esc(it.sub)}　${esc(it.spec)}　${esc(it.material)}　${esc(it.origin)}
+          <span class="muted" style="font-weight:400;margin-left:14px">${g.length} 个卡号 · 可用 ${g.reduce((s,x)=>s+x.availPcs,0)} ${it.unit} · ${f3(g.reduce((s,x)=>s+availWt(x),0))} 吨 · 均价 ${f0(g.reduce((s,x)=>s+x.price,0)/g.length)}</span></td></tr>`;}}
+    const st=statusOf(it), sel=state.sel.has(it.id), inCart=state.cart.some(l=>l.itemId===it.id), l=lockOf(it.id);
+    let ops='';
+    if(st==='ok')ops+=inCart?`<span class="chip pri">已在暂存</span>`:`<button class="btn sm" data-act="addOne" data-id="${it.id}">${IC.plus}暂存</button>`;
+    if(canLock(it))ops+=` <button class="btn sm lock" data-act="lockOne" data-id="${it.id}">${IC.lock}锁卷</button>`;
+    if(l)ops+=`<button class="btn sm" data-act="goLock" data-id="${l.id}">${IC.layers}${phase(l)==='ordered'?'排板':'录板'}</button>`;
+    if(!ops)ops='<span class="muted">-</span>';
+    h+=`<tr class="${sel?'sel':''} ${st==='zero'?'dim':''}"><td class="s0"><input type="checkbox" data-act="sel" data-id="${it.id}" ${sel?'checked':''} ${selectable(it)?'':'disabled title="已锁定或无可用库存"'}></td>
+      <td class="s1"><a class="lnk" data-act="cardInfo" data-id="${it.id}">${it.card}</a></td>
+      ${cols.map(c=>`<td class="${c.num?'num':''}">${cell(it,c.k)}</td>`).join('')}<td class="sr">${ops}</td></tr>`;
+    if(l&&state.expanded.has(it.id))h+=`<tr class="exp"><td colspan="${cols.length+3}">${coilMini(l)}</td></tr>`;
+  });
+  if(!rows.length)h+=`<tr><td colspan="${cols.length+3}"><div class="empty">${IC.box}没有符合条件的库存，试试减少筛选条件</div></td></tr>`;
+  $('#stockTable').innerHTML=h+'</tbody></table>';
+
+  const tp=rows.reduce((s,x)=>s+x.availPcs,0), tw=rows.reduce((s,x)=>s+availWt(x),0), ta=rows.reduce((s,x)=>s+availWt(x)*x.price,0);
+  $('#stockFoot').innerHTML=`<span>共 <b>${rows.length}</b> 条</span><span>可用数量合计 <b>${f0(tp)}</b></span><span>可用重量合计 <b>${f3(tw)}</b> 吨</span><span>可用金额合计 <b>¥${fmt(ta)}</b></span>
+    <div class="pager"><span class="muted" style="border:0">示例数据 ${STOCK.length} 条（正式环境分页 / 虚拟滚动）</span><span>‹</span><span class="on">1</span><span>›</span><select class="in" style="height:22px"><option>100 条/页</option></select></div>`;
+
+  const nLockable=STOCK.filter(canLock).length, wLockable=STOCK.filter(canLock).reduce((s,x)=>s+x.weight,0);
+  $('#alertBar').innerHTML=`${IC.bolt}<span><b>行情快涨提示</b>：今日热卷较昨日 <b>↑60 元/吨</b>。可先勾选热轧卷「快速锁卷」（客户 + 锁定时长，两步完成），开平板明细稍后补录。当前可锁 <b>${nLockable}</b> 卷 / <b>${f3(wLockable)}</b> 吨。</span>
+    <span style="flex:1"></span><button class="btn sm lock" data-act="quick" data-q="coil">${f.quick==='coil'?'显示全部库存':'只看可锁卷'}</button>`;
+  $('#tbar').innerHTML=`<b>可用库存</b><span class="muted">${f.cat?esc(f.cat)+(f.sub?' / '+esc(f.sub):''):'全部货品'} · ${f.whg==='all'?'所有仓库':f.whg}</span>
+    <span class="sp"></span>
+    <label class="ck"><input type="checkbox" data-act="toggleGroup" ${state.group?'checked':''}>按规格汇总</label>
+    <button class="btn sm" data-act="colPop">${IC.cols}列设置</button>
+    <button class="btn sm" data-act="mock" data-m="已导出当前筛选结果（演示）">${IC.dl}导出</button>
+    <button class="btn sm lock" data-act="openDemand">${IC.layers}按开平板需求配卷</button>
+    ${state.colPop?`<div class="pop"><h5>显示列（卡号固定显示；成本类字段按权限控制，原型未展示）</h5>${COLS.map(c=>`<label class="ck"><input type="checkbox" data-act="col" data-k="${c.k}" ${state.cols.has(c.k)?'checked':''}>${c.t}</label>`).join('')}</div>`:''}`;
+  renderSelbar();
+}
+function renderSelbar(){
+  const ids=[...state.sel].map(item).filter(Boolean), bar=$('#selbar');
+  if(state.tab!=='stock'||!ids.length){bar.hidden=true;return}
+  const forCart=ids.filter(canCart), forLock=ids.filter(canLock);
+  const w=ids.reduce((s,x)=>s+(x.availPcs>0?availWt(x):x.pieceWt*x.transitPcs),0);
+  bar.hidden=false;
+  bar.innerHTML=`<span class="st">已选 <b>${ids.length}</b> 条 · <b>${f3(w)}</b> 吨</span>
+    <button class="btn pri" data-act="addSel" ${forCart.length?'':'disabled'}>${IC.cart}加入暂存清单（${forCart.length}）</button>
+    <button class="btn lock" data-act="lockSel" ${forLock.length?'':'disabled'}>${IC.lock}快速锁卷（${forLock.length} 卷）</button>
+    <button class="btn" data-act="clearSel">取消选择</button>`;
+}
+
+/* ---------- 暂存清单 ---------- */
+const lineBase=l=>l.mode==='计件'?l.qty:l.weight;
+const dealPrice=l=>l.discType==='pct'?l.price*(1-l.disc/100):l.price-l.disc;
+const lineAmt=l=>l.amtFix!=null?l.amtFix:r2(lineBase(l)*dealPrice(l));
+const priceUnit=l=>l.mode==='计件'?`元/${l.unit}`:'元/吨';
+function calcWeight(l){ l.weight=r3(l.qty*(l.mode==='磅计'?l.pieceWt:l.theoWt)); l.wtManual=false; }
+function stockLine(it){
+  const l={id:uid('C'),type:'stock',itemId:it.id,name:it.sub,spec:it.spec,material:it.material,origin:it.origin,card:it.card,coilNo:it.coilNo,wh:it.wh,unit:it.unit,
+    qty:1,weight:0,mode:it.isCoil?'磅计':'理计',price:it.price,basePrice:it.price,discType:'amt',disc:0,theoWt:it.theoWt,pieceWt:it.pieceWt,floor:floorPrice(it),amtFix:null,wtManual:false};
+  calcWeight(l); return l;
+}
+function plateLine(lk,p){
+  const c=item(lk.coilId);
+  const l={id:uid('C'),type:'plate',itemId:null,lockId:lk.id,plateId:p.id,name:'开平板',spec:plateSpec(c,p).replace(/×/g,'*'),material:c.material,origin:c.origin,card:c.card,coilNo:c.coilNo,wh:c.wh,unit:'张',
+    qty:p.qty,weight:0,mode:p.mode,price:p.price,basePrice:p.price,discType:'amt',disc:0,theoWt:sheetWt(c.thick,c.width,p.len),pieceWt:sheetWt(c.actThick,c.width,p.len),floor:lk.lockPrice+lk.fee-30,amtFix:null,wtManual:false,due:p.due};
+  calcWeight(l); return l;
+}
+function lineMax(l){ if(l.type!=='stock')return null; const it=item(l.itemId); return {pcs:it.availPcs,wt:availWt(it)}; }
+function lineMsgs(l){
+  const m=[], mx=lineMax(l);
+  if(l.qty<=0)m.push(['badc','数量需大于 0']);
+  if(mx&&l.qty>mx.pcs)m.push(['badc',`超出可用数量（可用 ${mx.pcs} ${l.unit}）`]);
+  if(mx&&l.weight>mx.pcs*Math.max(l.theoWt,l.pieceWt)*1.005+1e-6)m.push(['badc',`重量超出该卡号可用上限 ${f3(mx.pcs*Math.max(l.theoWt,l.pieceWt))} 吨`]);
+  const perTon=l.mode==='计件'?(l.theoWt?dealPrice(l)/l.theoWt:0):dealPrice(l);
+  if(perTon<l.floor-1e-6)m.push(['warnc',`成交价低于内部底价 ${f0(l.floor)} 元/吨，提交后需主管审批`]);
+  if(l.mode==='磅计')m.push(['muted','磅计：重量为预估，以出库过磅为准，金额多退少补']);
+  if(l.wtManual)m.push(['muted','重量已手工修改']);
+  if(l.amtFix!=null)m.push(['muted','金额已手工指定，单价按金额反算']);
+  return m;
+}
+const lineErr=l=>lineMsgs(l).some(m=>m[0]==='badc');
+function cartTotals(){
+  let qty=0,wt=0,gross=0,amt=0;
+  let disc=0;
+  state.cart.forEach(l=>{qty+=l.qty;wt+=l.weight;disc+=lineBase(l)*(l.price-dealPrice(l));amt+=lineAmt(l)});
+  const od=num(state.ch.orderDisc), fr=num(state.ch.freight);
+  return {qty,wt:r3(wt),gross:r2(amt+disc),disc:r2(disc),amt:r2(amt),od,fr,final:r2(amt-od+fr)};
+}
+function custOpts(sel,ph='请选择客户'){return `<option value="">${ph}</option>`+CUSTOMERS.map(c=>`<option ${c.name===sel?'selected':''}>${c.name}</option>`).join('')}
+function creditHTML(){
+  const c=cust(state.ch.customer); if(!c)return `<div class="credit">请选择客户后显示信用额度、结算方式与历史成交价参考</div>`;
+  const t=cartTotals(), after=c.used+t.final, over=after>c.credit;
+  return `<div class="credit ${over?'over':''}"><span>信用额度 <b>¥${f0(c.credit)}</b></span><span>已用 <b>¥${f0(c.used)}</b></span>
+    <span class="pg"><i style="width:${Math.min(100,after/c.credit*100)}%"></i></span>
+    <span>本单后占用 <b>¥${f0(after)}</b>（${Math.round(after/c.credit*100)}%）</span>
+    ${over?`<b>超出额度 ¥${f0(after-c.credit)}，提交后进入信用审批</b>`:`<span>默认结算：${c.settle}</span>`}</div>`;
+}
+function cartRow(l,i){
+  const mx=lineMax(l), pl=l.type==='plate', msgs=lineMsgs(l);
+  return `<tr data-line="${l.id}" class="${lineErr(l)?'err':''}">
+    <td class="num muted" style="padding-top:10px">${i+1}</td>
+    <td class="goods"><div><span class="tag ${pl?'pl':''}">${pl?'开平订货':'现货'}</span><b>${esc(l.name)} ${esc(l.spec)}</b> <span class="sub">${esc(l.material)} · ${esc(l.origin)}</span></div>
+      <div class="muted" style="font-size:11.5px">${pl?`来源卷 ${l.coilNo}（卡号 ${l.card}） · 交期 ${l.due}`:`卡号 ${l.card}${l.coilNo?' · 卷号 '+l.coilNo:''} · ${esc(l.wh)}`}</div>
+      <div class="msg" data-r="msg">${msgs.map(m=>`<span class="${m[0]}">${m[1]}</span>`).join('')}</div></td>
+    <td class="num" style="padding-top:8px;font-size:12px">${mx?`${mx.pcs} ${l.unit}<br><span class="muted">${f3(mx.wt)} 吨</span><br><a class="lnk" data-act="cartAll" data-id="${l.id}">全部</a>`:'<span class="muted">按排板</span>'}</td>
+    <td><input class="in num" style="width:58px" data-cart="${l.id}" data-field="qty" value="${l.qty}" ${pl?'readonly title="张数请在「开平订货」中调整"':''}><span class="u">${l.unit}</span></td>
+    <td><input class="in num" style="width:78px" data-cart="${l.id}" data-field="weight" value="${l.weight.toFixed(3)}" ${pl?'readonly':''}></td>
+    <td><select class="in" style="width:70px" data-cart="${l.id}" data-field="mode">${(pl?['理计','磅计']:['理计','磅计','计件']).map(m=>`<option ${m===l.mode?'selected':''}>${m}</option>`).join('')}</select></td>
+    <td><input class="in num" style="width:80px" data-cart="${l.id}" data-field="price" value="${l.price}"><div class="u" style="margin:1px 0 0">${priceUnit(l)}</div></td>
+    <td style="white-space:nowrap"><input class="in num" style="width:54px" data-cart="${l.id}" data-field="disc" value="${l.disc}"><select class="in" style="width:62px;margin-left:3px" data-cart="${l.id}" data-field="discType"><option value="amt" ${l.discType==='amt'?'selected':''}>${priceUnit(l)}</option><option value="pct" ${l.discType==='pct'?'selected':''}>%</option></select></td>
+    <td class="num deal" data-r="deal">${fmt(dealPrice(l))}</td>
+    <td><input class="in num b" style="width:104px" data-cart="${l.id}" data-field="amount" value="${lineAmt(l).toFixed(2)}"></td>
+    <td style="padding-top:8px"><button class="btn sm ghost danger" data-act="cartDel" data-id="${l.id}">移除</button></td></tr>`;
+}
+function renderCart(){
+  const el=$('#cart'); el.hidden=!state.cartOpen; $('#cmask').hidden=!state.cartOpen; if(!state.cartOpen)return;
+  const ch=state.ch, n=state.cart.length, np=state.cart.filter(l=>l.type==='plate').length;
+  el.innerHTML=`
+    <div class="dr-h">${IC.cart}<b>暂存清单</b><span class="muted">${n} 条${n?`（现货 ${n-np} · 开平订货 ${np}）`:''} · 暂存不占用库存，生成销售订单后占用</span><button class="xbtn" data-act="closeCart">×</button></div>
+    <div class="dr-form">
+      <label class="fld"><span>客户 <i>*</i></span><select class="in" data-ch="customer">${custOpts(ch.customer)}</select></label>
+      <label class="fld"><span>业务员</span><input class="in" data-ch="salesman" value="${esc(ch.salesman)}"></label>
+      <label class="fld"><span>结算方式</span><select class="in" data-ch="settle">${['款到发货','月结15天','月结30天','月结60天','银行承兑'].map(s=>`<option ${s===ch.settle?'selected':''}>${s}</option>`).join('')}</select></label>
+      <label class="fld"><span>交货方式</span><select class="in" data-ch="delivery">${['自提','送货上门','代办运输'].map(s=>`<option ${s===ch.delivery?'selected':''}>${s}</option>`).join('')}</select></label>
+      <label class="fld"><span>交货日期</span><input class="in" type="date" data-ch="date" value="${ch.date}"></label>
+      <div id="creditBox" style="grid-column:1/-1">${creditHTML()}</div>
+    </div>
+    <div class="dr-batch"><span>批量设置：</span>
+      <span>计价方式</span><span class="seg"><button data-act="batchMode" data-m="理计">理计</button><button data-act="batchMode" data-m="磅计">磅计</button></span>
+      <span style="margin-left:8px">单价整体调整（元/吨）</span><span class="seg">${[-20,-10,10,20,50].map(d=>`<button data-act="batchPrice" data-d="${d}">${d>0?'+':''}${d}</button>`).join('')}</span>
+      <span style="margin-left:8px">统一折扣</span><input class="in num" id="batchDisc" style="width:60px;height:24px" placeholder="元/吨"><button class="btn sm" data-act="batchDisc">应用</button>
+      <span style="flex:1"></span><button class="btn sm ghost" data-act="batchReset">恢复挂牌价</button>
+    </div>
+    <div class="dr-body">${n?`<table class="grid cart"><thead><tr><th class="num">#</th><th>货品</th><th class="num">可用</th><th>数量</th><th>重量(吨)</th><th>计价方式</th><th>单价(含税)</th><th>折扣</th><th class="num">成交价</th><th>金额(元)</th><th></th></tr></thead>
+      <tbody>${state.cart.map(cartRow).join('')}</tbody></table>`
+      :`<div class="empty">${IC.box}暂存清单为空<br>在「可用库存」勾选货品后点击「加入暂存清单」，或在「锁卷 · 开平订货」中把已排的开平板加入暂存</div>`}</div>
+    <div class="dr-foot">
+      <div class="sumg">
+        <div>数量合计<b id="tQty"></b></div><div>重量合计(吨)<b id="tWt"></b></div><div>货款(折前)<b id="tGross"></b></div><div>折扣合计<b id="tDisc"></b></div>
+        <div>整单优惠<input class="in num" data-ch="orderDisc" value="${esc(ch.orderDisc)}" placeholder="0.00"></div>
+        <div>运费<input class="in num" data-ch="freight" value="${esc(ch.freight)}" placeholder="0.00"></div>
+        <div class="tot">应收合计(元)<b id="tFinal"></b></div>
+      </div>
+      <div class="acts"><button class="btn ghost" data-act="cartClear" ${n?'':'disabled'}>清空</button>
+        <button class="btn lg" data-act="genDoc" data-type="订单" ${n?'':'disabled'}>${IC.doc}生成销售订单</button>
+        <button class="btn lg pri" data-act="genDoc" data-type="合同" ${n?'':'disabled'}>${IC.doc}生成销售合同</button></div>
+    </div>`;
+  patchCartSum();
+}
+function patchCartSum(){
+  const t=cartTotals(); if(!$('#tQty'))return;
+  $('#tQty').textContent=f0(t.qty); $('#tWt').textContent=f3(t.wt); $('#tGross').textContent=fmt(t.gross); $('#tDisc').textContent=t.disc?'-'+fmt(t.disc):'0.00'; $('#tFinal').textContent=fmt(t.final);
+  $('#creditBox').innerHTML=creditHTML();
+}
+function patchCartRow(l,skip){
+  const tr=$(`tr[data-line="${l.id}"]`); if(!tr)return;
+  const set=(f,v)=>{const el=$(`[data-field="${f}"]`,tr); if(el&&el!==skip)el.value=v};
+  set('qty',l.qty); set('weight',l.weight.toFixed(3)); set('price',l.price); set('disc',l.disc); set('amount',lineAmt(l).toFixed(2));
+  $('[data-r="deal"]',tr).textContent=fmt(dealPrice(l));
+  $('[data-r="msg"]',tr).innerHTML=lineMsgs(l).map(m=>`<span class="${m[0]}">${m[1]}</span>`).join('');
+  tr.className=lineErr(l)?'err':'';
+}
+function cartInput(t){
+  const l=state.cart.find(x=>x.id===t.dataset.cart); if(!l)return; const f=t.dataset.field, v=t.value;
+  if(f==='qty'){l.qty=Math.max(0,Math.floor(num(v)));calcWeight(l);l.amtFix=null}
+  else if(f==='weight'){l.weight=Math.max(0,num(v));l.wtManual=true;l.amtFix=null}
+  else if(f==='price'){l.price=Math.max(0,num(v));l.amtFix=null}
+  else if(f==='disc'){l.disc=Math.max(0,num(v));l.amtFix=null}
+  else if(f==='amount'){const a=Math.max(0,num(v)),b=lineBase(l); if(b>0){const d=a/b; l.price=r2(l.discType==='pct'?d/(1-l.disc/100):d+l.disc); l.amtFix=r2(a);}}
+  else if(f==='discType'){l.discType=v;l.disc=0;l.amtFix=null;return keepFocus(renderCart)}
+  else if(f==='mode'){const old=l.mode;l.mode=v;l.amtFix=null;calcWeight(l);
+    if(v==='计件'&&old!=='计件'){l.price=Math.round(l.price*l.theoWt);l.disc=0}
+    if(v!=='计件'&&old==='计件'){l.price=l.basePrice;l.disc=0}
+    return keepFocus(renderCart)}
+  patchCartRow(l,t); patchCartSum();
+}
+function keepFocus(fn){
+  const a=document.activeElement, sel=a&&a.dataset&&(a.dataset.cart?`[data-cart="${a.dataset.cart}"][data-field="${a.dataset.field}"]`:a.dataset.plate?`[data-plate="${a.dataset.plate}"][data-field="${a.dataset.field}"]`:'');
+  fn(); if(sel){const el=$(sel); el&&el.focus()}
+}
+function addToCart(ids){
+  let n=0,skip=0;
+  ids.forEach(id=>{const it=item(id); if(!it||!canCart(it)||state.cart.some(l=>l.itemId===id)){skip++;return} state.cart.push(stockLine(it)); n++});
+  return {n,skip};
+}
+
+/* ---------- 单据 ---------- */
+function draftDoc(type){
+  const ch=state.ch, t=cartTotals();
+  return {no:'',type,date:dstr(now()),customer:ch.customer,salesman:ch.salesman,settle:ch.settle,delivery:ch.delivery,dueDate:ch.date,note:ch.note,status:'待审核',link:'',
+    lines:state.cart.map(l=>({type:l.type,name:l.name,spec:l.spec,material:l.material,origin:l.origin,card:l.card,coilNo:l.coilNo,wh:l.wh,unit:l.unit,qty:l.qty,weight:l.weight,mode:l.mode,
+      price:l.price,deal:r2(dealPrice(l)),amount:lineAmt(l),itemId:l.itemId,lockId:l.lockId,plateId:l.plateId,pu:priceUnit(l)})),totals:t};
+}
+function nextNo(type,t){state.seqNo[type]++;return (type==='合同'?'XSHT':'XSDD')+ymd(t||now())+'-'+pad(state.seqNo[type],3)}
+function commitDoc(d,o={}){
+  d.no=d.no||nextNo(d.type);
+  const occupy=d.type==='订单'||o.withOrder;
+  let order=null;
+  if(d.type==='合同'&&o.withOrder){order=JSON.parse(JSON.stringify(d));order.type='订单';order.no=nextNo('订单');order.link=d.no;d.link=order.no}
+  d.lines.forEach(l=>{
+    if(l.type==='stock'&&occupy){const it=item(l.itemId);it.availPcs=Math.max(0,it.availPcs-l.qty);it.reservedPcs+=l.qty}
+    if(l.type==='plate'){const lk=state.locks.find(x=>x.id===l.lockId),p=lk&&lk.plates.find(x=>x.id===l.plateId);if(p){p.docNo=order?order.no:d.no;p.inCart=false;p.price=l.deal;p.mode=l.mode}}
+  });
+  state.docs.unshift(d); if(order)state.docs.unshift(order);
+  state.cart=[]; state.sel.clear();
+  Object.assign(state.ch,{customer:'',orderDisc:'',freight:'',note:''});
+  return order||d;
+}
+function paperHTML(d,preview){
+  const isC=d.type==='合同', c=cust(d.customer)||{}, t=d.totals, hasPl=d.lines.some(l=>l.type==='plate'), hasBang=d.lines.some(l=>l.mode==='磅计');
+  return `<div class="paper">${preview?'<span class="wm">预览 · 未生成</span>':`<span class="wm" style="border-color:var(--ok);color:var(--ok)">${d.status}</span>`}
+    <h2>${isC?'钢材销售合同':'销售订单'}</h2>
+    <div class="pm"><span>${isC?'合同':'订单'}编号：<b>${d.no||'（确认后自动生成）'}</b>${d.link?`　关联${isC?'订单':'合同'}：${d.link}`:''}</span><span>签订日期：${d.date}　业务员：${esc(d.salesman)}</span></div>
+    <div class="pp"><div>供方：${SELLER}</div><div>需方：${esc(d.customer)}</div><div>结算方式：${d.settle}</div><div>联系人：${esc(c.contact||'-')}</div><div>交货方式：${d.delivery}　交货日期：${d.dueDate}</div><div>收货地址：${esc(c.addr||'-')}</div></div>
+    <table><thead><tr><th>序</th><th>品名</th><th>规格</th><th>材质</th><th>产地</th><th>数量</th><th>重量(吨)</th><th>计价</th><th>单价(含税)</th><th>金额(元)</th><th>卡号 / 来源</th></tr></thead><tbody>
+    ${d.lines.map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.name)}</td><td>${esc(l.spec)}</td><td>${esc(l.material)}</td><td>${esc(l.origin)}</td><td class="r">${l.qty} ${l.unit}</td><td class="r">${f3(l.weight)}</td><td>${l.mode}</td><td class="r">${fmt(l.deal)}</td><td class="r">${fmt(l.amount)}</td><td class="l">${l.type==='plate'?`订货开平 · 来源卷 ${l.coilNo}`:`${l.card}${l.coilNo?' / '+l.coilNo:''}`}</td></tr>`).join('')}
+    <tr><td colspan="5"><b>合计</b></td><td class="r">${f0(t.qty)}</td><td class="r"><b>${f3(t.wt)}</b></td><td colspan="2"></td><td class="r"><b>${fmt(t.amt)}</b></td><td></td></tr>
+    ${t.od?`<tr><td colspan="9" class="r">整单优惠</td><td class="r">-${fmt(t.od)}</td><td></td></tr>`:''}${t.fr?`<tr><td colspan="9" class="r">运费</td><td class="r">${fmt(t.fr)}</td><td></td></tr>`:''}
+    <tr><td colspan="2"><b>应收合计</b></td><td colspan="7" class="l">人民币（大写）：<b>${rmbUpper(t.final)}</b></td><td class="r"><b>¥${fmt(t.final)}</b></td><td></td></tr></tbody></table>
+    ${isC?`<h4>一、质量标准</h4><p>按相应国家标准或钢厂出厂标准执行，随货提供钢厂质量证明书（复印件加盖供方印章）。</p>
+      <h4>二、计重方式</h4><p>理计货品按理论重量结算；${hasBang?'磅计货品以供方仓库出库磅单为准，合同重量为预估，合理磅差 ±3‰ 以内不另行结算，金额多退少补；':''}需方提货时当场验收数量。</p>
+      ${hasPl?`<h4>三、订货开平条款</h4><p>开平板由本合同所列来源卷加工，供方已为需方锁定该卷及锁定价格；长度公差 0～+10mm，对角线公差 ≤ 10mm，平直度按 GB/T 709 执行；理计重量按公称厚度计算，卷尾余料及切损归供方处理。</p>`:''}
+      <h4>${hasPl?'四':'三'}、交货与结算</h4><p>交货方式：${d.delivery}；交货日期：${d.dueDate}；结算方式：${d.settle}。需方逾期付款或逾期提货超过 3 日的，供方有权解除锁定并另行销售。</p>
+      <h4>${hasPl?'五':'四'}、违约责任与争议解决</h4><p>按《中华人民共和国民法典》相关规定执行；履行过程中发生争议，双方协商解决，协商不成由供方所在地人民法院管辖。</p>
+      <div class="sign"><div>供方（盖章）：${SELLER}<br>授权代表：</div><div>需方（盖章）：${esc(d.customer)}<br>授权代表：</div></div>`
+    :`<p class="muted" style="color:#555">说明：订单生成后占用对应卡号库存；审核通过后下推仓库出库通知单${hasPl?'，开平订货明细同步下推开平加工单（按来源卷）':''}。${d.note?'备注：'+esc(d.note):''}</p>`}
+  </div>`;
+}
+function openDocPreview(type){
+  if(!state.cart.length)return toast('暂存清单为空','warn');
+  if(!state.ch.customer){toast('请先选择客户','warn');const s=$('[data-ch="customer"]');s&&s.focus();return}
+  if(state.cart.some(lineErr))return toast('清单中存在数量或重量超出可用库存的明细，请先修正','warn');
+  const bad=state.cart.find(l=>l.type==='plate'&&(state.locks.find(x=>x.id===l.lockId)||{}).customer!==state.ch.customer);
+  if(bad)return toast(`开平订货明细的来源卷 ${bad.coilNo} 是为其他客户锁定的，不能开给当前客户`,'warn',4500);
+  const d=draftDoc(type), low=state.cart.filter(l=>lineMsgs(l).some(m=>m[0]==='warnc')).length, c=cust(d.customer), over=c&&c.used+d.totals.final>c.credit;
+  state.draft=d;
+  openModal(`<div class="md-h">${IC.doc}<b>生成销售${type}</b><span class="sub">确认单据内容，生成后清单清空</span><button class="xbtn" data-act="closeModal">×</button></div>
+    <div class="md-b" style="background:#eef1f6">${paperHTML(d,true)}</div>
+    <div class="md-f">${type==='合同'?`<label class="ck"><input type="checkbox" id="withOrder" checked>同时生成销售订单并占用库存</label>`:'<span class="sub">订单生成后立即占用库存</span>'}
+      ${low?`<span class="chip warn">${low} 条低于底价，将进入价格审批</span>`:''}${over?`<span class="chip bad">超信用额度，将进入信用审批</span>`:''}
+      <span class="sp"></span><button class="btn" data-act="closeModal">返回修改</button><button class="btn pri lg" data-act="confirmDoc">确认生成${type}</button></div>`,'w-lg');
+}
+
+/* ---------- 锁卷弹窗 ---------- */
+function openLockModal(ids){
+  const coils=ids.map(item).filter(canLock); if(!coils.length)return toast('所选货品中没有可锁定的热轧卷','warn');
+  state.ld={ids:coils.map(c=>c.id),customer:'',hours:24,fee:DEF_FEE,deposit:'',note:'',prices:Object.fromEntries(coils.map(c=>[c.id,c.price])),then:true};
+  renderLockModal();
+}
+function ldSum(){const d=state.ld,cs=d.ids.map(item),w=cs.reduce((s,c)=>s+c.weight,0),v=cs.reduce((s,c)=>s+c.weight*num(d.prices[c.id]),0);
+  return `<span>锁定 <b>${cs.length}</b> 卷 / <b>${f3(w)}</b> 吨</span><span>锁定货值 <b>¥${fmt(v)}</b></span><span>到期时间 <b>${dtstr(now()+d.hours*H)}</b></span><span>到期未录板或未转订单将自动释放并提醒业务员</span>`}
+function renderLockModal(){
+  const d=state.ld;
+  openModal(`<div class="md-h">${IC.lock}<b>快速锁卷</b><span class="sub">先锁资源与价格，开平板明细可稍后补录</span><button class="xbtn" data-act="closeModal">×</button></div>
+    <div class="md-b">
+      <table class="mini-t"><thead><tr><th>卷号</th><th>规格</th><th>材质 / 产地</th><th class="num">卷重(吨)</th><th class="num">实厚</th><th class="num">挂牌价</th><th class="num">锁定价(元/吨)</th><th></th></tr></thead><tbody>
+      ${d.ids.map(id=>{const c=item(id);return `<tr><td><b>${c.coilNo}</b>${c.availPcs<=0?' <span class="chip warn">在途预锁</span>':''}</td><td>${c.spec}</td><td>${c.material} · ${c.origin}</td><td class="num">${f3(c.weight)}</td><td class="num">${c.actThick.toFixed(2)}</td><td class="num">${f0(c.price)}</td>
+        <td class="num"><input class="in num" style="width:84px" data-ldp="${id}" value="${d.prices[id]}"></td><td>${d.ids.length>1?`<a class="lnk" data-act="ldRemove" data-id="${id}">移除</a>`:''}</td></tr>`}).join('')}</tbody></table>
+      <div class="fgrid" style="margin-top:12px">
+        <label class="fld w2"><span>锁定客户 <i>*</i></span><select class="in" data-ld="customer" id="ldCust">${custOpts(d.customer)}</select></label>
+        <label class="fld"><span>开平加工费（元/吨）</span><input class="in num" data-ld="fee" value="${d.fee}"></label>
+        <div class="fld w3"><span>锁定时长</span><div class="hrs">${[[2,'2 小时'],[8,'当日有效'],[24,'24 小时'],[48,'48 小时'],[72,'72 小时']].map(([h,t])=>`<button class="hr ${d.hours===h?'on':''}" data-act="ldHours" data-h="${h}">${t}</button>`).join('')}<span class="muted" style="align-self:center;font-size:12px">超过 72 小时需主管审批</span></div></div>
+        <label class="fld"><span>定金（元，选填）</span><input class="in num" data-ld="deposit" value="${esc(d.deposit)}" placeholder="0.00"></label>
+        <label class="fld w2"><span>备注</span><input class="in" data-ld="note" value="${esc(d.note)}" placeholder="如：客户电话确认，先锁 3.0 的料，明天给开平尺寸"></label>
+      </div>
+      <div class="sumline" id="ldSum">${ldSum()}</div>
+    </div>
+    <div class="md-f"><label class="ck"><input type="checkbox" data-ld="then" ${d.then?'checked':''}>锁定后立即录入开平板</label><span class="sp"></span>
+      <button class="btn" data-act="closeModal">取消</button><button class="btn lock lg" data-act="confirmLock">${IC.lock}确认锁卷</button></div>`);
+}
+
+/* ---------- 按开平板需求配卷 ---------- */
+function coilSpecs(){const m={};STOCK.filter(s=>s.isCoil).forEach(c=>{m[c.material]=m[c.material]||{};(m[c.material][c.thick]=m[c.material][c.thick]||new Set()).add(c.width)});return m}
+function openDemand(preCustomer){
+  state.dm={customer:preCustomer||'',hours:24,rows:[{mat:'Q235B',th:3,w:1250,len:6000,qty:150},{mat:'Q235B',th:3,w:1250,len:3000,qty:60}],result:null};
+  renderDemand();
+}
+function allocate(){
+  const d=state.dm, remain={}, res=[];
+  d.rows.forEach(r=>{
+    let need=Math.max(0,Math.floor(num(r.qty))); const len=num(r.len), allocs=[];
+    const cands=STOCK.filter(c=>c.isCoil&&c.material===r.mat&&c.thick===num(r.th)&&c.width===num(r.w)).filter(c=>{const l=lockOf(c.id);return l?(l.customer===d.customer&&phase(l)!=='ordered'):canLock(c)})
+      .sort((a,b)=>{const la=lockOf(a.id)?0:1,lb=lockOf(b.id)?0:1;return la-lb||(b.availPcs-a.availPcs)||age(b)-age(a)});
+    cands.forEach(c=>{ if(need<=0||len<=0)return; const l=lockOf(c.id); if(remain[c.id]==null)remain[c.id]=l?lockRemain(l):usable(c);
+      const cap=maxSheets(c,remain[c.id],len), take=Math.min(need,cap); if(take<=0)return;
+      remain[c.id]-=take*sheetWt(c.actThick,c.width,len); need-=take; allocs.push({coilId:c.id,qty:take,isNew:!l}); });
+    res.push({row:r,allocs,short:need});
+  });
+  d.result=res;
+}
+function renderDemand(){
+  const d=state.dm, sp=coilSpecs();
+  const resH=!d.result?'':`<div class="res"><h5>${IC.layers}配卷结果<span class="muted" style="font-weight:400">规则：优先使用该客户已锁定且有余量的卷 → 现货卷优先于在途卷 → 库龄长的先出；按实厚计算可开张数</span></h5>
+    <table class="mini-t"><thead><tr><th>开平板</th><th class="num">需求张数</th><th>来源卷</th><th class="num">分配张数</th><th class="num">理计重量(吨)</th><th class="num">耗卷(吨)</th><th>卷状态</th></tr></thead><tbody>
+    ${d.result.map(x=>{const r=x.row,spec=`${num(r.th).toFixed(1)}×${r.w}×${r.len}`;
+      const rows=x.allocs.map((a,i)=>{const c=item(a.coilId);return `<tr>${i===0?`<td rowspan="${x.allocs.length+(x.short?1:0)}"><b>${spec}</b> ${r.mat}</td><td class="num" rowspan="${x.allocs.length+(x.short?1:0)}">${r.qty}</td>`:''}
+        <td><b>${c.coilNo}</b> <span class="muted">${f3(c.weight)} 吨 · ${c.origin} · 实厚 ${c.actThick.toFixed(2)}</span></td><td class="num">${a.qty}</td><td class="num">${f3(a.qty*sheetWt(c.thick,c.width,num(r.len)))}</td><td class="num">${f3(a.qty*sheetWt(c.actThick,c.width,num(r.len)))}</td>
+        <td>${a.isNew?`<span class="chip lock">${IC.lock}本次新锁 · ${f0(c.price)} 元/吨</span>`:'<span class="chip ok">已锁 · 用余量</span>'}</td></tr>`}).join('');
+      const sh=x.short?`<tr>${x.allocs.length?'':`<td><b>${spec}</b> ${r.mat}</td><td class="num">${r.qty}</td>`}<td colspan="5" class="badc b">缺口 ${x.short} 张：无匹配的可锁卷，可转采购订货或调整规格</td></tr>`:'';
+      return rows+sh}).join('')}</tbody></table></div>`;
+  openModal(`<div class="md-h">${IC.layers}<b>按开平板需求配卷</b><span class="sub">先录客户要的板，系统推荐并锁定来源卷</span><button class="xbtn" data-act="closeModal">×</button></div>
+    <div class="md-b">
+      <div class="fgrid"><label class="fld w2"><span>客户 <i>*</i></span><select class="in" data-dm="customer">${custOpts(d.customer)}</select></label>
+        <label class="fld"><span>新锁卷的锁定时长</span><select class="in" data-dm="hours">${[[8,'当日有效'],[24,'24 小时'],[48,'48 小时'],[72,'72 小时']].map(([h,t])=>`<option value="${h}" ${d.hours===h?'selected':''}>${t}</option>`).join('')}</select></label></div>
+      <table class="mini-t" style="margin-top:12px"><thead><tr><th>材质</th><th>厚度(mm)</th><th>宽度(mm)</th><th>长度(mm)</th><th>张数</th><th class="num">单张理重(kg)</th><th class="num">理计重量(吨)</th><th></th></tr></thead><tbody>
+      ${d.rows.map((r,i)=>{const ths=Object.keys(sp[r.mat]||{}).map(Number).sort((a,b)=>a-b), ws=[...((sp[r.mat]||{})[r.th]||[])].sort((a,b)=>a-b), sw=sheetWt(num(r.th),num(r.w),num(r.len));
+        return `<tr><td><select class="in" data-dmr="${i}" data-field="mat">${Object.keys(sp).map(m=>`<option ${m===r.mat?'selected':''}>${m}</option>`).join('')}</select></td>
+        <td><select class="in" data-dmr="${i}" data-field="th">${ths.map(t=>`<option value="${t}" ${t===num(r.th)?'selected':''}>${t.toFixed(1)}</option>`).join('')}</select></td>
+        <td><select class="in" data-dmr="${i}" data-field="w">${ws.map(w=>`<option ${w===num(r.w)?'selected':''}>${w}</option>`).join('')}</select></td>
+        <td><input class="in num" style="width:84px" data-dmr="${i}" data-field="len" value="${r.len}" list="lens"></td>
+        <td><input class="in num" style="width:70px" data-dmr="${i}" data-field="qty" value="${r.qty}"></td>
+        <td class="num" data-r="sw${i}">${fmt(sw*1000,1)}</td><td class="num" data-r="tw${i}">${f3(sw*num(r.qty))}</td>
+        <td>${d.rows.length>1?`<a class="lnk" data-act="dmDel" data-i="${i}">删除</a>`:''}</td></tr>`}).join('')}</tbody></table>
+      <datalist id="lens">${LENS.map(l=>`<option value="${l}">`).join('')}</datalist>
+      <div style="margin-top:8px;display:flex;gap:8px"><button class="btn sm" data-act="dmAdd">${IC.plus}添加一行</button><button class="btn sm lock" data-act="dmRun">${IC.bolt}智能配卷</button></div>
+      <div id="dmRes">${resH}</div>
+      <div class="tip">厚度、宽度选项来自当前在库/在途热轧卷。板宽小于卷宽需纵剪分条的场景，正式版在此增加「允许纵剪」开关并计算边丝损耗。</div>
+    </div>
+    <div class="md-f"><span class="sub">确认后：新卷立即锁定，开平板明细写入对应卷的排板</span><span class="sp"></span><button class="btn" data-act="closeModal">取消</button>
+      <button class="btn lock lg" data-act="dmConfirm" ${d.result&&d.result.some(x=>x.allocs.length)?'':'disabled'}>${IC.lock}确认配卷并锁定</button></div>`,'w-lg');
+}
+
+/* ---------- 锁卷 · 开平订货页 ---------- */
+function phaseChip(l){const ph=phase(l);return ph==='empty'?'<span class="chip warn">待录板</span>':ph==='ordered'?'<span class="chip ok">已转订单</span>':'<span class="chip pri">已排板</span>'}
+function lockListHTML(){
+  const act=state.locks.filter(l=>l.status==='active'), fl=state.lkFilter;
+  const list=act.filter(l=>fl==='all'||(fl==='soon'?soon(l):phase(l)===fl)).sort((a,b)=>(phase(a)==='ordered')-(phase(b)==='ordered')||a.expireAt-b.expireAt);
+  if(!list.length)return `<div class="empty">${IC.box}暂无锁卷</div>`;
+  return list.map(l=>{const c=item(l.coilId),ph=phase(l);
+    return `<div class="lkc ${l.id===state.activeLock?'on':''}" data-act="pickLock" data-id="${l.id}">
+      <div class="r1">${IC.lock.replace('<svg','<svg style="color:var(--lock)"')}<b>${c.coilNo}</b>${phaseChip(l)}</div>
+      <div class="r2"><span>${c.material} ${c.thick.toFixed(1)}×${c.width} · ${f3(c.weight)} 吨 · ${c.origin}</span><span class="b">${f0(l.lockPrice)}</span></div>
+      ${allocBar(l,true)}
+      <div class="r3"><span>${esc(cshort(l.customer))} · ${l.plates.length} 种板 / ${l.plates.reduce((s,p)=>s+p.qty,0)} 张</span>
+        <span class="${soon(l)?'badc b':''}">${ph==='ordered'?'锁定至发货':`<span data-exp="${l.expireAt}">${remainText(l.expireAt)}</span>`}</span></div></div>`}).join('');
+}
+function lockSumHTML(l){
+  const c=item(l.coilId), used=lockUsed(l), rem=lockRemain(l), theo=l.plates.reduce((s,p)=>s+plateTheo(c,p),0), amt=l.plates.reduce((s,p)=>s+plateAmt(c,p),0), over=rem<-1e-6;
+  return `<div class="nums"><div>卷重(吨)<b>${f3(c.weight)}</b></div><div>已排耗卷(吨)<b>${f3(used)}</b></div><div>余量(吨)<b class="${over?'badc':'okc'}">${f3(rem)}</b></div>
+      <div>卷利用率<b>${(used/c.weight*100).toFixed(1)}%</b></div><div>开平板理计(吨)<b>${f3(theo)}</b></div><div>开平板金额(元)<b>${fmt(amt)}</b></div>
+      <div>锁价价差 × 卷重(元)<b class="${c.price>=l.lockPrice?'up':''}">${c.price>=l.lockPrice?'+':''}${f0((c.price-l.lockPrice)*c.weight)}</b></div></div>
+    ${allocBar(l)}
+    <div class="lg">${l.plates.map((p,i)=>`<span><i class="dot c${i%6}"></i>${plateSpec(c,p)} × ${p.qty} 张</span>`).join('')}<span><i class="dot" style="background:#c9d0dd"></i>头尾料/切损预留 ${(LOSS*100).toFixed(1)}%</span></div>
+    ${over?`<div class="errm">已排板超出可用卷重 ${f3(-rem)} 吨，请减少张数，或为该客户追加锁卷后把部分板移到新卷</div>`:''}`;
+}
+function lockAddHTML(l){
+  const c=item(l.coilId), rem=lockRemain(l), done=phase(l)==='ordered';
+  return `<span>${IC.plus}添加开平板（点击定尺长度）：</span>${LENS.map(n=>`<button class="lenchip" data-act="plateAdd" data-len="${n}" ${done?'disabled':''}>${n}<small>可开 ${maxSheets(c,rem,n)}</small></button>`).join('')}
+    <button class="lenchip" data-act="plateAdd" data-len="0" ${done?'disabled':''}>自定义长度</button>
+    <span class="muted" style="margin-left:auto">板厚、板宽由卷决定：${c.thick.toFixed(1)} × ${c.width}，可开张数按实厚 ${c.actThick.toFixed(2)} 计算</span>`;
+}
+function lockFootHTML(l){
+  const pend=l.plates.filter(p=>!p.docNo&&!p.inCart&&p.qty>0&&p.len>0).length, over=lockRemain(l)<-1e-6;
+  return `<span class="sub">待下单 <b>${pend}</b> 种板${l.plates.some(p=>p.inCart)?` · 已入暂存 <b>${l.plates.filter(p=>p.inCart).length}</b> 种`:''}</span>
+    <span class="muted">加入暂存清单后可与现货一起生成销售合同 / 销售订单</span><span style="flex:1"></span>
+    <button class="btn lg pri" data-act="platesToCart" ${pend&&!over?'':'disabled'}>${IC.cart}开平板加入暂存清单</button>`;
+}
+function plateRow(l,p,i){
+  const c=item(l.coilId), dis=p.docNo?'disabled':'', sw=sheetWt(c.thick,c.width,p.len);
+  return `<tr data-prow="${p.id}"><td><i class="dot c${i%6}"></i>${c.thick.toFixed(1)} × ${c.width} ×</td>
+    <td><input class="in num" style="width:72px" data-plate="${p.id}" data-field="len" value="${p.len||''}" placeholder="长度" list="lens2" ${dis}></td>
+    <td><input class="in num" style="width:62px" data-plate="${p.id}" data-field="qty" value="${p.qty}" ${dis}> <a class="lnk" data-act="plateFill" data-id="${p.id}" title="按余量排满" ${p.docNo?'hidden':''}>排满</a></td>
+    <td class="num" data-r="sw">${fmt(sw*1000,1)}</td><td class="num b" data-r="theo">${f3(plateTheo(c,p))}</td><td class="num" data-r="use">${f3(plateUse(c,p))}</td>
+    <td><select class="in" style="width:66px" data-plate="${p.id}" data-field="mode" ${dis}><option ${p.mode==='理计'?'selected':''}>理计</option><option ${p.mode==='磅计'?'selected':''}>磅计</option></select></td>
+    <td><input class="in num" style="width:76px" data-plate="${p.id}" data-field="price" value="${p.price}" ${dis}></td>
+    <td class="num b" data-r="amt">${fmt(plateAmt(c,p))}</td>
+    <td><input class="in" type="date" style="width:124px" data-plate="${p.id}" data-field="due" value="${p.due}" ${dis}></td>
+    <td><input class="in" style="width:110px" data-plate="${p.id}" data-field="note" value="${esc(p.note)}" placeholder="包装/公差等" ${dis}></td>
+    <td>${p.docNo?`<a class="lnk" data-act="viewDoc" data-no="${p.docNo}">${p.docNo}</a>`:p.inCart?'<span class="chip pri">已入暂存</span>':'<span class="chip">待下单</span>'}</td>
+    <td>${p.docNo?'':`<button class="btn sm ghost danger" data-act="plateDel" data-id="${p.id}">删除</button>`}</td></tr>`;
+}
+function renderLockDetail(){
+  const l=state.locks.find(x=>x.id===state.activeLock), el=$('#lkDetail'); if(!el)return;
+  if(!l){el.innerHTML=`<div class="empty" style="margin:auto">${IC.box}暂无锁卷。可在「可用库存」勾选热轧卷后点击「快速锁卷」，或使用「按开平板需求配卷」</div>`;return}
+  const c=item(l.coilId), ph=phase(l);
+  el.innerHTML=`<div class="dh"><div class="t">${IC.lock.replace('<svg','<svg style="color:var(--lock);width:18px;height:18px"')}<b>${c.coilNo}</b>${phaseChip(l)}${c.availPcs<=0&&c.transitPcs?'<span class="chip warn">在途预锁</span>':''}${soon(l)?'<span class="chip bad">即将到期</span>':''}
+      <div class="acts">${ph!=='ordered'?`<button class="btn sm" data-act="lockExtend">延期 24 小时</button><button class="btn sm danger" data-act="lockRelease">解锁释放</button>`:''}<button class="btn sm" data-act="mock" data-m="已生成开平加工单预览（演示）">下推开平加工单</button></div></div>
+      <div class="kv"><span>热轧卷 <b>${c.material} ${c.thick.toFixed(1)}×${c.width}</b></span><span>实厚 <b>${c.actThick.toFixed(2)}</b> mm</span><span>产地 <b>${c.origin}</b></span><span>仓库 <b>${c.wh}${c.loc?' / '+c.loc:''}</b></span><span>卡号 <b>${c.card}</b></span></div>
+      <div class="kv"><span>客户 <b>${esc(l.customer)}</b></span><span>锁定价 <b>${f0(l.lockPrice)}</b> + 加工费 <b>${f0(l.fee)}</b> = 板基价 <b class="lockc">${f0(l.lockPrice+l.fee)}</b> 元/吨</span><span>现挂牌价 <b>${f0(c.price)}</b></span>
+        <span>锁定 <b>${dtstr(l.lockedAt)}</b> → ${ph==='ordered'?'<b>已转订单，锁定至发货</b>':`<b>${dtstr(l.expireAt)}</b>（<span class="${soon(l)?'badc b':''}" data-exp="${l.expireAt}">${remainText(l.expireAt)}</span>）`}</span>
+        ${l.deposit?`<span>定金 <b>¥${fmt(l.deposit)}</b></span>`:''}<span>业务员 <b>${l.salesman}</b></span>${l.note?`<span>备注：${esc(l.note)}</span>`:''}</div></div>
+    <div class="dsum" id="lkSum">${lockSumHTML(l)}</div>
+    <div class="dtab">${l.plates.length?`<table class="grid"><thead><tr><th>厚 × 宽 ×</th><th>长度(mm)</th><th>张数</th><th class="num">单张理重(kg)</th><th class="num">理计重量(吨)</th><th class="num">耗卷重量(吨)</th><th>计价</th><th>板单价(元/吨)</th><th class="num">金额(元)</th><th>交货日期</th><th>备注</th><th>状态</th><th></th></tr></thead>
+      <tbody>${l.plates.map((p,i)=>plateRow(l,p,i)).join('')}</tbody></table>`
+      :`<div class="empty">${IC.layers.replace('<svg','<svg style="width:42px;height:42px;color:#c6cedd;display:block;margin:0 auto 10px"')}此卷已锁定，尚未录入开平板<br>点击下方定尺长度开始排板；到期前未录板将自动释放</div>`}
+      <datalist id="lens2">${LENS.map(n=>`<option value="${n}">`).join('')}</datalist></div>
+    <div class="dadd" id="lkAdd">${lockAddHTML(l)}</div>
+    <div class="dfoot" id="lkFoot">${lockFootHTML(l)}</div>`;
+}
+function renderLock(){
+  const act=state.locks.filter(l=>l.status==='active');
+  if(!act.some(l=>l.id===state.activeLock))state.activeLock=(act.find(l=>phase(l)!=='ordered')||act[0]||{}).id||null;
+  const w=act.reduce((s,l)=>s+item(l.coilId).weight,0), used=act.reduce((s,l)=>s+lockUsed(l),0), cnt=k=>act.filter(l=>k==='soon'?soon(l):phase(l)===k).length;
+  const fc=(k,t)=>`<button class="qchip lk ${state.lkFilter===k?'on':''}" data-act="lkFilter" data-k="${k}">${t}</button>`;
+  $('#page-lock').innerHTML=`<div class="lkpage">
+    <div class="lkhead"><h3>锁卷 · 开平订货</h3>
+      <div class="stats"><div class="stat"><span>锁定中</span><b>${act.length} <small>卷 / ${f3(w)} 吨</small></b></div><div class="stat"><span>待录板</span><b class="${cnt('empty')?'warnc':''}">${cnt('empty')} <small>卷</small></b></div>
+        <div class="stat"><span>6 小时内到期</span><b class="${cnt('soon')?'badc':''}">${cnt('soon')} <small>卷</small></b></div><div class="stat"><span>已排板耗卷</span><b>${f3(used)} <small>吨</small></b></div><div class="stat"><span>锁定卷余量</span><b>${f3(Math.max(0,w*(1-LOSS)-used))} <small>吨</small></b></div></div>
+      <button class="btn lock" data-act="goCoils">${IC.bolt}快速锁卷</button><button class="btn" data-act="openDemand">${IC.layers}按开平板需求配卷</button></div>
+    <div class="lkbody"><div class="lklist"><div class="lkfil">${fc('all','全部 '+act.length)}${fc('empty','待录板 '+cnt('empty'))}${fc('planned','已排板 '+cnt('planned'))}${fc('ordered','已转订单 '+cnt('ordered'))}${fc('soon','即将到期 '+cnt('soon'))}</div>
+      <div class="lkcards" id="lkList">${lockListHTML()}</div></div><div class="lkdetail" id="lkDetail"></div></div></div>`;
+  renderLockDetail();
+}
+function patchLock(l){
+  $('#lkSum').innerHTML=lockSumHTML(l); $('#lkAdd').innerHTML=lockAddHTML(l); $('#lkFoot').innerHTML=lockFootHTML(l); $('#lkList').innerHTML=lockListHTML();
+}
+function plateInput(t){
+  const l=state.locks.find(x=>x.id===state.activeLock); if(!l)return; const p=l.plates.find(x=>x.id===t.dataset.plate); if(!p)return;
+  const f=t.dataset.field, c=item(l.coilId);
+  if(f==='len')p.len=Math.max(0,Math.floor(num(t.value))); else if(f==='qty')p.qty=Math.max(0,Math.floor(num(t.value)));
+  else if(f==='price')p.price=Math.max(0,num(t.value)); else p[f]=t.value;
+  if(p.inCart){const cl=state.cart.find(x=>x.plateId===p.id); if(cl){Object.assign(cl,plateLine(l,p),{id:cl.id,disc:cl.disc,discType:cl.discType})}}
+  const tr=$(`tr[data-prow="${p.id}"]`);
+  if(tr){$('[data-r="sw"]',tr).textContent=fmt(sheetWt(c.thick,c.width,p.len)*1000,1);$('[data-r="theo"]',tr).textContent=f3(plateTheo(c,p));$('[data-r="use"]',tr).textContent=f3(plateUse(c,p));$('[data-r="amt"]',tr).textContent=fmt(plateAmt(c,p));}
+  patchLock(l); renderTop();
+}
+
+/* ---------- 卷板对照 ---------- */
+function renderMap(){
+  $('#page-map').innerHTML=`<div class="pg2"><div class="lkhead"><h3>卷板对照</h3><span class="muted">哪个卷会开出哪些板、每种板来自哪些卷，一眼看清</span><span style="flex:1"></span>
+      <div class="search" style="flex:0 0 300px;min-width:0"><svg viewBox="0 0 16 16"><path d="M7 1.5a5.5 5.5 0 014.38 8.82l3.15 3.15-1.06 1.06-3.15-3.15A5.5 5.5 0 117 1.5zM7 3a4 4 0 100 8 4 4 0 000-8z"/></svg><input class="in" id="mapQ" data-mapq placeholder="搜索 卷号 / 客户 / 板规格 / 单据号" value="${esc(state.mapQ)}" style="width:100%;height:30px;padding-left:30px"></div>
+      <div class="seg2"><button class="${state.mapView==='coil'?'on':''}" data-act="mapView" data-v="coil">按卷看</button><button class="${state.mapView==='plate'?'on':''}" data-act="mapView" data-v="plate">按板看</button></div>
+      <button class="btn" data-act="mock" data-m="已导出卷板对照表（演示）">${IC.dl}导出</button></div>
+    <div class="mapwrap" id="mapBody"></div></div>`;
+  renderMapBody();
+}
+function renderMapBody(){
+  const q=state.mapQ.trim().toLowerCase().replace(/\*/g,'×').replace(/(\d)x(?=\d)/g,'$1×'), act=state.locks.filter(l=>l.status==='active');
+  const hit=(l,p)=>{const c=item(l.coilId);return !q||[c.coilNo,c.card,l.customer,c.material,p?plateSpec(c,p):'',p&&p.docNo||''].join(' ').toLowerCase().includes(q)};
+  let h='';
+  if(state.mapView==='coil'){
+    h=`<table class="grid"><thead><tr><th>卷号 / 开平板</th><th>材质 规格</th><th class="num">卷重 / 张数</th><th class="num">理计重量(吨)</th><th class="num">耗卷(吨)</th><th style="min-width:200px">排板占用</th><th>客户</th><th class="num">锁定价 / 板单价</th><th>交期 / 到期</th><th>状态 / 单据</th><th></th></tr></thead><tbody>`;
+    act.forEach(l=>{const c=item(l.coilId), ps=l.plates.filter(p=>hit(l,p)); if(!hit(l)&&!ps.length)return; const show=hit(l)&&!ps.length&&q?[]:(ps.length?ps:l.plates);
+      h+=`<tr class="coil"><td>${IC.lock.replace('<svg','<svg style="color:var(--lock)"')} ${c.coilNo}</td><td>${c.material} ${c.thick.toFixed(1)}×${c.width} · 实厚 ${c.actThick.toFixed(2)} · ${c.origin}</td><td class="num">${f3(c.weight)} 吨</td>
+        <td class="num">${f3(l.plates.reduce((s,p)=>s+plateTheo(c,p),0))}</td><td class="num">${f3(lockUsed(l))}</td><td>${allocBar(l,true)}<span class="muted" style="font-weight:400;font-size:11.5px">余 ${f3(Math.max(0,lockRemain(l)))} 吨</span></td>
+        <td>${esc(cshort(l.customer))}</td><td class="num">${f0(l.lockPrice)}</td><td style="font-weight:400">${phase(l)==='ordered'?'锁定至发货':`<span class="${soon(l)?'badc b':''}" data-exp="${l.expireAt}">${remainText(l.expireAt)}</span>`}</td><td>${phaseChip(l)}</td>
+        <td><a class="lnk" style="font-weight:400" data-act="goLock" data-id="${l.id}">排板</a></td></tr>`;
+      if(!l.plates.length)h+=`<tr class="child"><td colspan="11">└ 已锁卷，尚未录入开平板</td></tr>`;
+      show.forEach((p,i)=>{h+=`<tr class="child"><td>└ <i class="dot c${l.plates.indexOf(p)%6}"></i><b style="color:var(--tx)">${plateSpec(c,p)}</b></td><td>开平板 ${c.material}</td><td class="num">${p.qty} 张</td><td class="num">${f3(plateTheo(c,p))}</td><td class="num">${f3(plateUse(c,p))}</td>
+        <td class="muted">占卷 ${(plateUse(c,p)/c.weight*100).toFixed(1)}%</td><td></td><td class="num">${f0(p.price)}</td><td>${p.due}</td><td>${p.docNo?`<a class="lnk" data-act="viewDoc" data-no="${p.docNo}">${p.docNo}</a>`:p.inCart?'<span class="chip pri">已入暂存</span>':'<span class="chip">待下单</span>'}</td><td></td></tr>`});
+    });
+  }else{
+    const g={}; act.forEach(l=>{const c=item(l.coilId);l.plates.forEach(p=>{if(!hit(l,p))return;const k=l.customer+'|'+c.material+'|'+plateSpec(c,p);(g[k]=g[k]||{customer:l.customer,mat:c.material,spec:plateSpec(c,p),src:[],qty:0,theo:0,docs:new Set(),due:p.due}).src.push({l,c,p});g[k].qty+=p.qty;g[k].theo+=plateTheo(c,p);if(p.docNo)g[k].docs.add(p.docNo);if(p.due>g[k].due)g[k].due=p.due})});
+    h=`<table class="grid"><thead><tr><th>客户 / 开平板规格</th><th>材质</th><th class="num">张数</th><th class="num">理计重量(吨)</th><th>来源卷（点击查看排板）</th><th>最晚交期</th><th>单据</th></tr></thead><tbody>`;
+    const byC={}; Object.values(g).forEach(x=>(byC[x.customer]=byC[x.customer]||[]).push(x));
+    Object.entries(byC).forEach(([cn,arr])=>{
+      h+=`<tr class="cust"><td colspan="2">${esc(cn)}</td><td class="num">${arr.reduce((s,x)=>s+x.qty,0)} 张</td><td class="num">${f3(arr.reduce((s,x)=>s+x.theo,0))}</td><td colspan="3" style="font-weight:400" class="muted">${arr.length} 种规格 · 来自 ${new Set(arr.flatMap(x=>x.src.map(s=>s.c.coilNo))).size} 个卷</td></tr>`;
+      arr.sort((a,b)=>a.spec.localeCompare(b.spec)).forEach(x=>{h+=`<tr><td style="padding-left:26px"><b>${x.spec}</b></td><td>${x.mat}</td><td class="num b">${x.qty}</td><td class="num">${f3(x.theo)}</td>
+        <td>${x.src.map(s=>`<span class="src" data-act="goLock" data-id="${s.l.id}">${IC.lock}${s.c.coilNo} × ${s.p.qty} 张</span>`).join('')}</td><td>${x.due}</td>
+        <td>${x.docs.size?[...x.docs].map(n=>`<a class="lnk" data-act="viewDoc" data-no="${n}">${n}</a>`).join(' '):'<span class="chip">待下单</span>'}</td></tr>`});
+    });
+  }
+  if(!h.includes('<tr class="c')&&!h.includes('<tr><td style'))h+=`<tr><td colspan="11"><div class="empty">${IC.box}没有匹配的锁卷或开平板</div></td></tr>`;
+  $('#mapBody').innerHTML=h+'</tbody></table>';
+}
+
+/* ---------- 销售单据 ---------- */
+function renderDocs(){
+  $('#page-docs').innerHTML=`<div class="pg2"><div class="lkhead"><h3>销售单据</h3><span class="muted">由暂存清单生成的销售合同与销售订单</span></div>
+    <div class="mapwrap"><table class="grid"><thead><tr><th>单据编号</th><th>类型</th><th>客户</th><th>日期</th><th class="num">明细</th><th class="num">重量(吨)</th><th class="num">金额(元)</th><th>结算</th><th>关联单据</th><th>状态</th><th>操作</th></tr></thead><tbody>
+    ${state.docs.length?state.docs.map(d=>`<tr><td><a class="lnk b" data-act="viewDoc" data-no="${d.no}">${d.no}</a></td><td><span class="chip ${d.type==='合同'?'pri':'ok'}">销售${d.type}</span></td><td>${esc(d.customer)}</td><td>${d.date}</td>
+      <td class="num">${d.lines.length} 条${d.lines.some(l=>l.type==='plate')?' <span class="tag pl">含开平</span>':''}</td><td class="num">${f3(d.totals.wt)}</td><td class="num b">${fmt(d.totals.final)}</td><td>${d.settle}</td>
+      <td>${d.link?`<a class="lnk" data-act="viewDoc" data-no="${d.link}">${d.link}</a>`:'<span class="muted">-</span>'}</td><td><span class="chip ${d.status==='已审核'?'ok':'warn'}">${d.status}</span></td>
+      <td><button class="btn sm" data-act="viewDoc" data-no="${d.no}">查看</button> <button class="btn sm" data-act="mock" data-m="已发送打印任务（演示）">打印</button>${d.type==='合同'&&!d.link?` <button class="btn sm pri" data-act="pushOrder" data-no="${d.no}">下推销售订单</button>`:''}</td></tr>`).join('')
+      :`<tr><td colspan="11"><div class="empty">${IC.box}暂无单据</div></td></tr>`}</tbody></table></div></div>`;
+}
+
+/* ---------- 弹窗 / 提示 / 说明 ---------- */
+function openModal(html,cls=''){const m=$('#modal');m.className='modal '+cls;m.innerHTML=html;m.hidden=false;$('#mmask').hidden=false}
+function closeModal(){$('#modal').hidden=true;$('#mmask').hidden=true;state.ld=null;state.dm=null;state.confirmCb=null}
+function confirmBox(title,text,cb,okText='确定',cls='pri'){
+  openModal(`<div class="md-h"><b>${title}</b></div><div class="md-b">${text}</div><div class="md-f"><span class="sp"></span><button class="btn" data-act="closeModal">取消</button><button class="btn ${cls}" data-act="confirmOk">${okText}</button></div>`,'w-sm');
+  state.confirmCb=cb;
+}
+function toast(html,type='ok',ms=3200){const d=document.createElement('div');d.className='toast '+type;d.innerHTML=(type==='warn'?IC.warn:IC.ok)+`<span>${html}</span>`;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),ms)}
+function renderNotes(){
+  const el=$('#notes'); el.hidden=!state.notes; if(!state.notes)return;
+  el.innerHTML=`<h3>原型说明 · 交互与业务规则</h3>
+  <h4>1. 可用库存（快速查询）</h4><ul><li>顶部一个搜索框支持多关键词（空格分隔），覆盖卡号、卷号、品名、规格、材质、产地、锁定客户；按 <b>/</b> 聚焦。</li><li>保留旧版 ERP 的分类树、仓库组、厚/宽区间、库龄、「包含可用为零」「预入在途」等口径；更多列在「列设置」中开启，成本类字段按权限控制。</li><li>「按规格汇总」把同规格多卡号归组并显示小计，替代旧版的汇总模式。</li><li>状态列区分：可售 / 销售占用 / 在途 / 已锁定（显示客户、排板进度、到期倒计时）。</li></ul>
+  <h4>2. 暂存清单（开单）</h4><ul><li>勾选或单行「暂存」加入；暂存不占库存，可跨多次查询累积。</li><li>行内可改：数量、重量、计价方式（理计 / 磅计 / 计件）、单价、折扣（元/吨或 %）、金额；改金额自动反算单价。</li><li>校验：超可用数量/重量标红并禁止生成；低于内部底价提示走价格审批；超信用额度提示走信用审批。</li><li>批量：统一计价方式、整体调价 ±、统一折扣，适合行情波动时快速改价。</li><li>生成销售订单即占用库存；生成销售合同可选择同时生成订单，或稍后在「销售单据」中下推。</li></ul>
+  <h4>3. 锁卷（行情快涨时先锁后录）</h4><ul><li>入口：库存行「锁卷」、多选后底部「快速锁卷」、顶部提示条「只看可锁卷」。必填仅客户 + 锁定时长，锁定价默认取挂牌价。</li><li>锁定后该卷对其他业务员不可售；在途卷可预锁。到期未录板或未转订单自动释放；延期超过 72 小时需主管审批。</li><li>并发：正式版提交时做库存行级校验，卷已被他人锁定则提示并刷新。</li></ul>
+  <h4>4. 订货开平板</h4><ul><li>路径 A「先锁卷后录板」：在锁定的卷上点击定尺长度添加，系统按<b>实厚</b>计算可开张数，「排满」一键按余量填充。</li><li>路径 B「按需求配卷」：先录客户要的板（材质/厚/宽/长/张数），系统优先用该客户已锁卷的余量，再推荐并锁定新卷，一种板可跨多卷。</li><li>理计重量按公称厚度（用于计价），耗卷重量按实厚（用于占卷）；预留 ${(LOSS*100).toFixed(1)}% 头尾料/切损。超卷重即时标红并禁止下单。</li><li>排好的板「加入暂存清单」，与现货合并生成合同/订单，单据上注明来源卷号。</li></ul>
+  <h4>5. 卷板对照（事后查看）</h4><ul><li>「按卷看」：每个卷开出哪些板、占卷比例、余量、单据。</li><li>「按板看」：按客户 + 板规格汇总，显示来自哪些卷各多少张。</li><li>库存表中已锁定卷可直接展开查看同样的信息。</li></ul>
+  <p class="muted" style="margin-top:8px">全部为示例数据，刷新页面重置。</p>`;
+}
+
+/* ---------- 事件 ---------- */
+function goTab(t){state.tab=t;state.colPop=false;render()}
+const A={
+  tab:el=>goTab(el.dataset.tab),
+  cat:el=>{const c=el.dataset.cat,s=el.dataset.sub||'';if(c&&!s)state.open[c]=!(state.open[c]&&state.f.cat===c&&!state.f.sub);state.f.cat=c;state.f.sub=s;renderSide();renderStock()},
+  whg:el=>{state.f.whg=el.dataset.g;renderSide();renderStock()},
+  quick:el=>{const q=el.dataset.q;state.f.quick=state.f.quick===q?'':q;renderQuick();renderStock()},
+  resetFilters:()=>{Object.assign(state.f,{kw:'',cat:'',sub:'',whg:'all',wh:'',material:'',origin:'',t1:'',t2:'',w1:'',w2:'',age:'',quick:'',onlyOk:false,zero:false,transit:true});
+    $$('#page-stock [data-f]').forEach(e=>{if(e.type!=='checkbox')e.value=''});renderSide();renderQuick();renderStock()},
+  sort:el=>{const k=el.dataset.k;if(state.sort.k===k){if(state.sort.dir===1)state.sort.dir=-1;else state.sort={k:'',dir:1}}else state.sort={k,dir:1};renderStock()},
+  toggleGroup:el=>{state.group=el.checked;renderStock()},
+  colPop:()=>{state.colPop=!state.colPop;renderStock()},
+  col:el=>{el.checked?state.cols.add(el.dataset.k):state.cols.delete(el.dataset.k);renderStock()},
+  sel:el=>{el.checked?state.sel.add(el.dataset.id):state.sel.delete(el.dataset.id);renderStock()},
+  selAll:el=>{filtered().filter(selectable).forEach(it=>el.checked?state.sel.add(it.id):state.sel.delete(it.id));renderStock()},
+  clearSel:()=>{state.sel.clear();renderStock()},
+  expand:el=>{const id=el.dataset.id;state.expanded.has(id)?state.expanded.delete(id):state.expanded.add(id);renderStock()},
+  cardInfo:el=>{const it=item(el.dataset.id);toast(`卡号 ${it.card}：${it.sub} ${it.spec} · 入库 ${it.inDate} · ${esc(it.supplier)}（正式版打开存货进出明细帐）`)},
+  addOne:el=>{addToCart([el.dataset.id]);renderTop();renderStock();toast(`已加入暂存清单（共 ${state.cart.length} 条） <a data-act="openCart">打开清单</a>`)},
+  addSel:()=>{const r=addToCart([...state.sel]);state.sel.clear();state.cartOpen=true;render();toast(`已加入 ${r.n} 条到暂存清单${r.skip?`，${r.skip} 条已跳过（已锁定/在途/已在清单）`:''}`)},
+  lockOne:el=>openLockModal([el.dataset.id]),
+  lockSel:()=>openLockModal([...state.sel]),
+  openCart:()=>{state.cartOpen=true;renderCart()},
+  closeCart:()=>{state.cartOpen=false;renderCart();render()},
+  cartDel:el=>{const l=state.cart.find(x=>x.id===el.dataset.id);if(l&&l.type==='plate'){const lk=state.locks.find(x=>x.id===l.lockId),p=lk&&lk.plates.find(x=>x.id===l.plateId);if(p)p.inCart=false}
+    state.cart=state.cart.filter(x=>x.id!==el.dataset.id);renderCart();renderTop()},
+  cartAll:el=>{const l=state.cart.find(x=>x.id===el.dataset.id),mx=lineMax(l);l.qty=mx.pcs;calcWeight(l);l.amtFix=null;patchCartRow(l);patchCartSum()},
+  cartClear:()=>confirmBox('清空暂存清单','确定清空全部暂存明细吗？已排的开平板不会被删除，仅移出清单。',()=>{state.cart.forEach(l=>{if(l.type==='plate'){const lk=state.locks.find(x=>x.id===l.lockId),p=lk&&lk.plates.find(x=>x.id===l.plateId);if(p)p.inCart=false}});state.cart=[];closeModal();render()},'清空','danger'),
+  batchMode:el=>{state.cart.forEach(l=>{if(l.mode==='计件')l.price=l.basePrice;l.mode=el.dataset.m;l.amtFix=null;calcWeight(l)});renderCart();toast(`已全部设为${el.dataset.m}`)},
+  batchPrice:el=>{const d=+el.dataset.d;state.cart.forEach(l=>{if(l.mode!=='计件'){l.price=Math.max(0,l.price+d);l.amtFix=null}});renderCart();toast(`单价已整体${d>0?'上调':'下调'} ${Math.abs(d)} 元/吨`)},
+  batchDisc:()=>{const d=num($('#batchDisc').value);state.cart.forEach(l=>{if(l.mode!=='计件'){l.discType='amt';l.disc=d;l.amtFix=null}});renderCart();toast(`已统一折扣 ${d} 元/吨`)},
+  batchReset:()=>{state.cart.forEach(l=>{l.mode=l.mode==='计件'?'理计':l.mode;l.price=l.basePrice;l.disc=0;l.discType='amt';l.amtFix=null;calcWeight(l)});renderCart();toast('已恢复挂牌价')},
+  genDoc:el=>openDocPreview(el.dataset.type),
+  confirmDoc:()=>{const d=state.draft,wo=$('#withOrder')?$('#withOrder').checked:false,type=d.type;const res=commitDoc(d,{withOrder:wo});closeModal();state.cartOpen=false;state.tab='docs';render();
+    toast(type==='合同'?`销售合同 ${d.no} 已生成${wo?`，并生成销售订单 ${res.no}（已占用库存）`:''}`:`销售订单 ${res.no} 已生成，库存已占用`,'ok',4500)},
+  pushOrder:el=>{const d=state.docs.find(x=>x.no===el.dataset.no);const o=JSON.parse(JSON.stringify(d));o.type='订单';o.no=nextNo('订单');o.link=d.no;o.date=dstr(now());o.status='待审核';d.link=o.no;
+    o.lines.forEach(l=>{if(l.type==='stock'){const it=item(l.itemId);it.availPcs=Math.max(0,it.availPcs-l.qty);it.reservedPcs+=l.qty}
+      if(l.type==='plate'){const lk=state.locks.find(x=>x.id===l.lockId),p=lk&&lk.plates.find(x=>x.id===l.plateId);if(p)p.docNo=o.no}});
+    state.docs.unshift(o);render();toast(`已由合同 ${d.no} 下推销售订单 ${o.no}，库存已占用`)},
+  viewDoc:el=>{const d=state.docs.find(x=>x.no===el.dataset.no);if(!d)return;openModal(`<div class="md-h">${IC.doc}<b>销售${d.type} ${d.no}</b><button class="xbtn" data-act="closeModal">×</button></div><div class="md-b" style="background:#eef1f6">${paperHTML(d)}</div>
+    <div class="md-f"><span class="sp"></span><button class="btn" data-act="mock" data-m="已发送打印任务（演示）">打印</button><button class="btn" data-act="mock" data-m="已导出 PDF（演示）">导出 PDF</button><button class="btn pri" data-act="closeModal">关闭</button></div>`,'w-lg')},
+  /* 锁卷 */
+  ldHours:el=>{state.ld.hours=+el.dataset.h;$$('.hr').forEach(b=>b.classList.toggle('on',b===el));$('#ldSum').innerHTML=ldSum()},
+  ldRemove:el=>{state.ld.ids=state.ld.ids.filter(i=>i!==el.dataset.id);renderLockModal()},
+  confirmLock:()=>{const d=state.ld;if(!d.customer){toast('请选择锁定客户','warn');$('#ldCust').focus();return}
+    const made=d.ids.map(id=>addLock(id,d.customer,num(d.prices[id])||item(id).price,num(d.fee),d.hours,{deposit:num(d.deposit)/d.ids.length,note:d.note}));
+    const w=made.reduce((s,l)=>s+item(l.coilId).weight,0),then=d.then;d.ids.forEach(id=>state.sel.delete(id));closeModal();
+    if(then){state.activeLock=made[0].id;state.lkFilter='all';state.tab='lock'}
+    render();toast(`已为 ${esc(cshort(made[0].customer))} 锁定 ${made.length} 卷 / ${f3(w)} 吨，到期 ${dtstr(made[0].expireAt)}`,'ok',4500)},
+  goLock:el=>{state.activeLock=el.dataset.id;state.lkFilter='all';goTab('lock')},
+  goCoils:()=>{state.f.quick='coil';state.f.cat='';state.f.sub='';state.tab='stock';render();renderQuick();renderSide();toast('已筛选出可锁定的热轧卷，勾选后点击底部「快速锁卷」')},
+  pickLock:el=>{state.activeLock=el.dataset.id;$('#lkList').innerHTML=lockListHTML();renderLockDetail()},
+  lkFilter:el=>{state.lkFilter=el.dataset.k;renderLock()},
+  plateAdd:el=>{const l=state.locks.find(x=>x.id===state.activeLock),c=item(l.coilId),len=+el.dataset.len;const mx=maxSheets(c,lockRemain(l),len);
+    if(len&&mx<=0)return toast('余量不足以再开该长度的板','warn');
+    const p=newPlate(l,len,len?Math.min(mx,50):0);l.plates.push(p);renderLock();renderTop();const inp=$(`[data-plate="${p.id}"][data-field="${len?'qty':'len'}"]`);inp&&(inp.focus(),inp.select())},
+  plateFill:el=>{const l=state.locks.find(x=>x.id===state.activeLock),p=l.plates.find(x=>x.id===el.dataset.id),c=item(l.coilId);if(!p.len)return toast('请先填写长度','warn');
+    const rem=lockRemain(l)+plateUse(c,p);p.qty=maxSheets(c,rem,p.len);const inp=$(`[data-plate="${p.id}"][data-field="qty"]`);inp.value=p.qty;plateInput(inp)},
+  plateDel:el=>{const l=state.locks.find(x=>x.id===state.activeLock);state.cart=state.cart.filter(x=>x.plateId!==el.dataset.id);l.plates=l.plates.filter(p=>p.id!==el.dataset.id);renderLock();renderTop()},
+  platesToCart:()=>{const l=state.locks.find(x=>x.id===state.activeLock);
+    if(state.ch.customer&&state.ch.customer!==l.customer&&state.cart.length)return toast(`暂存清单当前客户为「${esc(cshort(state.ch.customer))}」，与锁卷客户不一致，请先处理清单`,'warn',4500);
+    let n=0;l.plates.forEach(p=>{if(!p.docNo&&!p.inCart&&p.qty>0&&p.len>0){state.cart.push(plateLine(l,p));p.inCart=true;n++}});
+    state.ch.customer=l.customer;const c=cust(l.customer);if(c)state.ch.settle=c.settle;state.cartOpen=true;render();toast(`已将 ${n} 种开平板加入暂存清单，客户已带入`)},
+  lockExtend:()=>{const l=state.locks.find(x=>x.id===state.activeLock);l.expireAt+=24*H;renderLock();renderTop();toast(`已延期 24 小时，新的到期时间 ${dtstr(l.expireAt)}`)},
+  lockRelease:()=>{const l=state.locks.find(x=>x.id===state.activeLock),c=item(l.coilId);if(l.plates.some(p=>p.docNo))return toast('该卷已有开平板转为订单，不能直接解锁','warn');
+    confirmBox('解锁释放',`确定释放卷 <b>${c.coilNo}</b> 吗？释放后该卷恢复可售，已录入的 ${l.plates.length} 种开平板将一并删除。`,()=>{state.cart=state.cart.filter(x=>x.lockId!==l.id);l.status='released';closeModal();render();toast(`卷 ${c.coilNo} 已释放，恢复可售`)},'确认释放','danger')},
+  /* 需求配卷 */
+  openDemand:()=>openDemand(state.tab==='lock'&&state.activeLock?state.locks.find(l=>l.id===state.activeLock).customer:''),
+  dmAdd:()=>{const d=state.dm,last=d.rows[d.rows.length-1];d.rows.push({...last,qty:50});d.result=null;renderDemand()},
+  dmDel:el=>{state.dm.rows.splice(+el.dataset.i,1);state.dm.result=null;renderDemand()},
+  dmRun:()=>{if(!state.dm.customer)return toast('请先选择客户（用于匹配该客户已锁定的卷）','warn');allocate();renderDemand()},
+  dmConfirm:()=>{const d=state.dm;let nNew=0,nPl=0,first=null;
+    d.result.forEach(x=>x.allocs.forEach(a=>{let l=lockOf(a.coilId);if(!l){l=addLock(a.coilId,d.customer,item(a.coilId).price,DEF_FEE,d.hours,{note:'按开平板需求配卷'});nNew++}
+      const ex=l.plates.find(p=>p.len===num(x.row.len)&&!p.docNo&&!p.inCart);if(ex)ex.qty+=a.qty;else l.plates.push(newPlate(l,num(x.row.len),a.qty));nPl++;first=first||l}));
+    const short=d.result.reduce((s,x)=>s+x.short,0);closeModal();state.activeLock=first.id;state.lkFilter='all';state.tab='lock';render();
+    toast(`配卷完成：新锁 ${nNew} 卷，写入 ${nPl} 条排板${short?`；仍有 ${short} 张缺口未满足`:''}`,short?'warn':'ok',5000)},
+  mapView:el=>{state.mapView=el.dataset.v;renderMap()},
+  toggleNotes:()=>{state.notes=!state.notes;renderNotes()},
+  closeModal, confirmOk:()=>state.confirmCb&&state.confirmCb(),
+  mock:el=>toast(el.dataset.m),
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const fn=A[el.dataset.act];if(fn)fn(el,e)});
+function onInput(e){
+  const t=e.target, ds=t.dataset;
+  if(ds.f){state.f[ds.f]=t.type==='checkbox'?t.checked:t.value;renderStock()}
+  else if(ds.cart){ if(e.type==='input'&&t.tagName==='SELECT')return; if(e.type==='change'&&t.tagName!=='SELECT')return; cartInput(t)}
+  else if(ds.ch!==undefined&&ds.ch){state.ch[ds.ch]=t.value;if(ds.ch==='customer'){const c=cust(t.value);if(c){state.ch.settle=c.settle;const s=$('[data-ch="settle"]');if(s)s.value=c.settle}}patchCartSum()}
+  else if(ds.plate){ if(e.type==='change'&&t.tagName!=='SELECT'&&t.type!=='date')return; if(e.type==='input'&&(t.tagName==='SELECT'||t.type==='date'))return; plateInput(t)}
+  else if(ds.ld){state.ld[ds.ld]=t.type==='checkbox'?t.checked:t.value;$('#ldSum').innerHTML=ldSum()}
+  else if(ds.ldp){state.ld.prices[ds.ldp]=t.value;$('#ldSum').innerHTML=ldSum()}
+  else if(ds.dm){state.dm[ds.dm]=ds.dm==='hours'?+t.value:t.value;if(state.dm.result){state.dm.result=null;$('#dmRes').innerHTML=''}}
+  else if(ds.dmr){const r=state.dm.rows[+ds.dmr];r[ds.field]=['mat'].includes(ds.field)?t.value:num(t.value);state.dm.result=null;
+    if(t.tagName==='SELECT'){ if(e.type!=='change')return; const sp=coilSpecs();if(ds.field==='mat'){r.th=+Object.keys(sp[r.mat])[0]}if(ds.field!=='w'){const ws=[...sp[r.mat][r.th]||[]];if(!ws.includes(r.w))r.w=ws[0]}renderDemand()}
+    else{const sw=sheetWt(num(r.th),num(r.w),num(r.len));$(`[data-r="sw${ds.dmr}"]`).textContent=fmt(sw*1000,1);$(`[data-r="tw${ds.dmr}"]`).textContent=f3(sw*num(r.qty));$('#dmRes').innerHTML=''}}
+  else if(ds.mapq!==undefined){state.mapQ=t.value;renderMapBody()}
+}
+document.addEventListener('input',onInput); document.addEventListener('change',onInput);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ if(!$('#modal').hidden)closeModal(); else if(state.cartOpen)A.closeCart(); else if(state.colPop){state.colPop=false;renderStock()} }
+  if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&state.tab==='stock'){e.preventDefault();$('#kw').focus()}
+  if(e.key==='Enter'&&document.activeElement.dataset&&(document.activeElement.dataset.cart||document.activeElement.dataset.plate)){
+    const all=$$('input.in:not([readonly]):not([disabled])',document.activeElement.closest('table'));const i=all.indexOf(document.activeElement);if(all[i+1]){all[i+1].focus();all[i+1].select()}}
+});
+setInterval(()=>$$('[data-exp]').forEach(el=>{el.textContent=remainText(+el.dataset.exp)}),30000);
+
+/* ---------- 渲染入口 ---------- */
+function render(){
+  renderTop();
+  ['stock','lock','map','docs'].forEach(t=>{$('#page-'+t).hidden=state.tab!==t});
+  if(state.tab==='stock')renderStock(); else $('#selbar').hidden=true;
+  if(state.tab==='lock')renderLock();
+  if(state.tab==='map')renderMap();
+  if(state.tab==='docs')renderDocs();
+  renderCart();
+}
+function init(){
+  const opt=(arr,ph)=>`<option value="">${ph}</option>`+arr.map(v=>`<option>${v}</option>`).join('');
+  $('#f-wh').innerHTML=opt([...new Set(STOCK.map(s=>s.wh))],'全部仓库');
+  $('#f-mat').innerHTML=opt([...new Set(STOCK.map(s=>s.material))],'全部材质');
+  $('#f-origin').innerHTML=opt([...new Set(STOCK.map(s=>s.origin))],'全部产地');
+  /* 预置锁卷与开平排板，便于查看卷板对照 */
+  const A1='上海宏钢机械制造有限公司',A2='苏州锦程钢结构工程有限公司',A3='无锡鑫达金属制品有限公司';
+  const L1=addLock('261118-03',A1,3790,60,48,{ago:22,deposit:20000,note:'客户看涨，先锁两卷 3.0'}); L1.plates.push(newPlate(L1,6000,80),newPlate(L1,3000,40));
+  const L2=addLock('261118-04',A1,3790,60,48,{ago:22}); L2.plates.push(newPlate(L2,6000,100));
+  addLock('261112-01',A2,3970,65,24,{ago:20.5,note:'电话锁价，开平尺寸今日下班前给'});
+  const L4=addLock('261121-02',A3,3860,60,48,{ago:30}); L4.plates.push(newPlate(L4,2500,380));
+  state.cart=[plateLine(L4,L4.plates[0])]; Object.assign(state.ch,{customer:A3,settle:'月结15天'});
+  const d=draftDoc('订单'); d.no='XSDD'+ymd(T0-D)+'-002'; d.date=dstr(T0-D); d.status='已审核'; commitDoc(d);
+  Object.assign(state.ch,{settle:'款到发货'});
+  state.expanded.add('261118-03');
+  renderSide(); renderQuick(); render();
+}
+init();
+</script>
+</body>
+</html>
