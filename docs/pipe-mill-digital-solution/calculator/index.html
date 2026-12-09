@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<meta name="format-detection" content="telephone=no">
+<title>钢管厂数字化经济效益测算</title>
+<style>
+:root {
+  --navy: #14213d; --blue: #1a56cf; --gold: #ffd166; --bg: #f3f5fa; --card: #fff;
+  --line: #e3e7f0; --text: #1c2434; --muted: #6b7588; --bad: #d23b3b;
+  --p1: #1a56cf; --p2: #0e9f8a; --p3: #6d4bd8; --p4: #e07a1f;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", "WenQuanYi Micro Hei", sans-serif;
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; cursor: pointer; }
+
+.top { background: var(--navy); color: #fff; padding: 22px 16px 26px; }
+.top-in, .wrap { max-width: 1120px; margin: 0 auto; }
+.top h1 { font-size: 20px; line-height: 1.35; }
+.top .sub { color: #c7d0e6; font-size: 13px; margin-top: 4px; }
+.hero { margin-top: 18px; border-left: 4px solid var(--gold); padding-left: 14px; }
+.hero-l { color: #c7d0e6; font-size: 13px; }
+.hero-n { font-size: 34px; font-weight: 700; line-height: 1.25; color: var(--gold); font-variant-numeric: tabular-nums; }
+.hero-n small { font-size: 14px; font-weight: 400; color: #fff; margin-left: 6px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.tile { background: rgba(255,255,255,.08); border-radius: 10px; padding: 10px 10px 9px; min-width: 0; }
+.tile b { display: block; font-size: 16px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.tile b small { font-size: 11px; font-weight: 400; color: #c7d0e6; margin-left: 2px; }
+.tile i { display: block; font-style: normal; font-size: 11.5px; color: #c7d0e6; margin-top: 2px; line-height: 1.35; }
+
+.wrap { padding: 14px 12px 0; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.sec-title { font-size: 13px; color: var(--muted); margin: 6px 4px 8px; letter-spacing: .04em; }
+
+details.card, .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+details.card > summary {
+  list-style: none; cursor: pointer; padding: 13px 14px; font-weight: 600; font-size: 15.5px;
+  display: flex; align-items: center; gap: 8px; user-select: none;
+}
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary::after {
+  content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg); transition: transform .15s; flex: none;
+}
+details.card[open] > summary::after { transform: rotate(-135deg); }
+details.card > summary .no { width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+details.card > summary .sum { font-weight: 400; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.body { padding: 0 14px 14px; border-top: 1px solid var(--line); }
+.sub-h { font-size: 13px; font-weight: 600; color: var(--blue); margin: 14px 0 0; }
+.note { font-size: 12.5px; color: var(--muted); margin-top: 12px; line-height: 1.55; }
+
+.row { padding-top: 13px; }
+.row-h { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.row-h label, .row-h .lab { font-size: 14px; }
+.tag { font-size: 11px; line-height: 1.5; padding: 0 6px; border-radius: 9px; background: #eef1f7; color: var(--muted); white-space: nowrap; }
+.tag.own { background: #e6f4ee; color: #17794f; }
+.tag.asm { background: #fff3d6; color: #8a5a00; }
+.ins { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.ins.two { grid-template-columns: 1fr 1fr; }
+.in { display: flex; align-items: center; border: 1px solid #cfd6e4; border-radius: 9px; background: #fff; padding: 0 10px; height: 44px; min-width: 0; }
+.in:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(26,86,207,.14); }
+.in .cap { font-size: 12px; color: var(--muted); margin-right: 8px; white-space: nowrap; }
+.in .unit { font-size: 12px; color: var(--muted); margin-left: 6px; white-space: nowrap; }
+.in input {
+  flex: 1; min-width: 0; width: 100%; border: 0; outline: 0; background: transparent; padding: 0;
+  font: inherit; font-size: 16px; color: var(--text); text-align: right; font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.in input::-webkit-outer-spin-button, .in input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.in.chg { border-color: #e0a100; background: #fffaf0; }
+.in.bad { border-color: var(--bad); background: #fff5f5; }
+.hint { font-size: 12.5px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+.msg { font-size: 12.5px; color: var(--bad); margin-top: 5px; }
+.msg:empty { display: none; }
+
+.job { padding: 12px 0; border-bottom: 1px dashed var(--line); display: grid; grid-template-columns: 1fr 148px; gap: 6px 10px; align-items: center; }
+.job .nm { font-size: 14px; line-height: 1.45; }
+.job .by { grid-column: 1 / -1; font-size: 12px; color: var(--muted); line-height: 1.45; }
+.job .ins .in { height: 40px; padding: 0 8px; }
+.job .msg { grid-column: 1 / -1; margin-top: 0; }
+.ph { display: inline-block; font-size: 11px; line-height: 1.5; padding: 0 6px; border-radius: 9px; color: #fff; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+.ph.px { background: #5b6680; } .ph.p1 { background: var(--p1); } .ph.p2 { background: var(--p2); } .ph.p3 { background: var(--p3); } .ph.p4 { background: var(--p4); }
+.job-head { padding: 10px 0 6px; font-size: 12px; color: var(--muted); }
+.job-head .ins span { text-align: right; padding-right: 9px; }
+.job-total { display: flex; justify-content: space-between; padding-top: 12px; font-weight: 600; }
+
+.res { padding: 14px; }
+.res h3 { font-size: 15.5px; }
+.res .lead { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.grp { margin-top: 14px; }
+.grp-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-bottom: 6px; border-bottom: 2px solid var(--navy); }
+.grp-h b { font-size: 14px; }
+.grp-h span { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.grp-h small, .item .v small { font-weight: 400; color: var(--muted); font-size: 11.5px; margin-left: 2px; }
+.item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.item:last-child { border-bottom: 0; }
+.item .l1 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.item .n { font-size: 14px; }
+.item .v { font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.track { height: 6px; background: #edf0f6; border-radius: 3px; margin: 6px 0 5px; position: relative; overflow: hidden; }
+.track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.track .hi { background: #a9c1f3; } .track .lo { background: var(--blue); }
+.item .f { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+.phase { display: grid; grid-template-columns: 6px 1fr; gap: 0 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.phase:last-of-type { border-bottom: 0; }
+.phase .stripe { border-radius: 3px; grid-row: 1 / span 3; }
+.phase .l1 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.phase .n { font-size: 14px; font-weight: 600; }
+.phase .v { font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.phase .v small { font-weight: 400; color: var(--muted); font-size: 11.5px; margin-left: 2px; }
+.phase .d { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+
+.kv { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.kv span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.kv.big { border-bottom: 0; padding-top: 12px; }
+.kv.big span:last-child { color: var(--blue); font-size: 17px; }
+
+table.sens { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.sens th { background: #eef2fb; color: #34405a; font-weight: 600; padding: 7px 6px; text-align: right; white-space: nowrap; }
+table.sens td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+table.sens th:first-child, table.sens td:first-child { text-align: left; }
+table.sens tr.cur td { background: #fff7e0; font-weight: 600; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+ul.plain { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: #3c465a; line-height: 1.65; }
+.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 14px; }
+.btn { height: 44px; border-radius: 10px; border: 1px solid #cfd6e4; background: #fff; color: var(--text); font-size: 14.5px; }
+.btn.pri { background: var(--blue); border-color: var(--blue); color: #fff; grid-column: 1 / -1; }
+.btn:active { opacity: .8; }
+.foot { font-size: 12px; color: var(--muted); text-align: center; padding: 6px 12px 18px; line-height: 1.6; }
+
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--navy); color: #fff;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(20,33,61,.18);
+}
+.bar-in { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.bar .t { font-size: 11.5px; color: #c7d0e6; line-height: 1.3; }
+.bar .n { font-size: 19px; font-weight: 700; color: var(--gold); line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar .n small { font-size: 12px; font-weight: 400; color: #fff; margin-left: 4px; }
+.bar button { margin-left: auto; height: 40px; padding: 0 16px; border-radius: 20px; border: 0; background: var(--gold); color: var(--navy); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.toast { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(20,33,61,.94); color: #fff; padding: 9px 16px; border-radius: 20px; font-size: 13.5px; z-index: 20; opacity: 0; pointer-events: none; transition: opacity .2s; white-space: nowrap; }
+.toast.on { opacity: 1; }
+
+@media (min-width: 960px) {
+  .top { padding: 28px 24px 30px; }
+  .top h1 { font-size: 24px; }
+  .hero-n { font-size: 44px; }
+  .tiles { max-width: 760px; gap: 12px; }
+  .tile b { font-size: 19px; }
+  .wrap { padding: 20px 24px 0; }
+  .cols { grid-template-columns: 440px minmax(0, 1fr); gap: 22px; align-items: start; }
+  .bar-in { padding: 0 10px; }
+  .bar .go { display: none; }
+}
+@media (max-width: 359px) {
+  .hero-n { font-size: 28px; }
+  .job { grid-template-columns: 1fr 132px; }
+}
+@media print {
+  body { background: #fff; padding-bottom: 0; }
+  .bar, .acts, .toast { display: none !important; }
+  .top { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  details.card, .card { break-inside: avoid; }
+  .cols { display: block; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <h1>钢管厂数字化经济效益测算</h1>
+    <p class="sub">方矩管、焊管、镀锌管制造企业 · 填入企业实际数据，结果实时更新</p>
+    <div class="hero">
+      <div class="hero-l">系统上线并达标后的年化经济效益</div>
+      <div class="hero-n"><span id="h-total">—</span><small>万元/年</small></div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><b id="h-ton">—</b><i>折合每吨（元）</i></div>
+      <div class="tile"><b id="h-pct">—</b><i>占年销售额</i></div>
+      <div class="tile"><b id="h-cash">—</b><i>一次性释放库存资金（万元）</i></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="cols">
+    <section id="inputs" aria-label="测算参数">
+      <div class="sec-title">测算参数</div>
+    </section>
+    <section id="results" aria-label="测算结果">
+      <div class="sec-title">测算结果</div>
+      <div id="out"></div>
+      <div class="acts">
+        <button class="btn pri" id="btn-copy" type="button">复制测算结果</button>
+        <button class="btn" id="btn-reset" type="button">恢复方案默认值</button>
+        <button class="btn" id="btn-print" type="button">打印 / 存为 PDF</button>
+      </div>
+      <p class="foot">默认值取自《钢管制造企业数字化运营一体化方案书》v1.0 第 8 章。<br>填写的数据只保存在本机浏览器中，不会上传。</p>
+    </section>
+  </div>
+</main>
+
+<div class="bar">
+  <div class="bar-in">
+    <div>
+      <div class="t">年化经济效益</div>
+      <div class="n"><span id="b-total">—</span><small>万元</small></div>
+    </div>
+    <button type="button" class="go" id="btn-go">查看结果</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORE = 'pipeMillBenefitCalc.v1';
+  var PHASES = [
+    { n: '阶段一', t: '成品库与发货闭环' },
+    { n: '阶段二', t: '业财一体' },
+    { n: '阶段三', t: '生产全流程' },
+    { n: '阶段四', t: 'APS 与产业链协同' }
+  ];
+
+  // d: 方案默认的可释放岗位数 [保守, 乐观]；s: 各阶段分摊 {阶段: [保守, 乐观]}
+  var JOBS = [
+    { n: '销售内勤 / 开单员', by: '系统开单自动校验锁货；客户线上自助下单', d: [3, 5], s: { 1: [2, 3], 4: [1, 2] } },
+    { n: '司磅员（原料磅、成品磅）', by: '无人值守地磅，车牌识别自动称重', d: [4, 6], s: { 1: [2, 3], 3: [2, 3] } },
+    { n: '成品库保管记账、发货核对员', by: '扫码出入库、装车扫码校验', d: [4, 6], s: { 1: [4, 6] } },
+    { n: '发货结算 / 对账员', by: '出磅自动生成结算单，在线对账', d: [3, 4], s: { 1: [1, 2], 2: [2, 2] } },
+    { n: '车间统计员（各机组、各班次）', by: '设备自动采集、称重自动报工', d: [5, 9], s: { 3: [5, 9] } },
+    { n: '计量记录 / 理计点数 / 打包记录员', by: '打包秤实称并自动贴标', d: [3, 5], s: { 3: [3, 5] } },
+    { n: '原料库保管记账员', by: '一卷一码扫码收发', d: [2, 3], s: { 3: [2, 3] } },
+    { n: '财务往来 / 成本 / 开票会计', by: '凭证自动生成、成本日结', d: [2, 4], s: { 2: [1, 2], 3: [1, 2] } },
+    { n: '计件工资核算员', by: '报工数据直接计件', d: [1, 2], s: { 3: [1, 2] } },
+    { n: '计划调度员', by: '系统排程与进度透明', d: [1, 2], s: { 3: [0, 1], 4: [1, 1] } },
+    { n: '质检资料 / 材质书制作员', by: '材质书按捆自动生成', d: [2, 4], s: { 3: [2, 4] } }
+  ];
+
+  var DEF = {
+    vol: 70, pLo: 3300, pHi: 4000, galvPct: 30, invLo: 15000, invHi: 20000,
+    pipeCost: 135, galvCost: 650, zincPct: 45, scrap: 2350, capRate: 4, laborCost: 8,
+    yLo: 0.3, yHi: 0.5, pcLo: 2, pcHi: 5, znLo: 2, znHi: 4, ogLo: 2, ogHi: 5,
+    msLo: 0.05, msHi: 0.1, ivLo: 10, ivHi: 15,
+    erp: 16, sales: 12, wms: 22, days: 30, rate: 2800, hwLo: 15, hwHi: 41
+  };
+  JOBS.forEach(function (j, i) { DEF['j' + i + 'Lo'] = j.d[0]; DEF['j' + i + 'Hi'] = j.d[1]; });
+
+  var MAX = { galvPct: 100, zincPct: 100, pcLo: 100, pcHi: 100, znLo: 100, znHi: 100, ogLo: 100, ogHi: 100, ivLo: 100, ivHi: 100, msLo: 100, msHi: 100, yLo: 100, yHi: 100, capRate: 100 };
+  var ROWS = []; // 每行输入：keys 为该行的字段，ordered 表示左右两个值是“低～高”区间
+
+  var SRC = { own: ['own', '企业提供'], ind: ['', '行业调研，请换成实际值'], asm: ['asm', '假设，待确认'], tgt: ['', '目标值'], quo: ['', '方案报价'], ref: ['', '市场参考'] };
+
+  var SECTIONS = [
+    { id: 'biz', t: '企业经营数据', open: true, rows: [
+      { k: 'vol', l: '年销量', u: '万吨', src: 'own' },
+      { k: ['pLo', 'pHi'], l: '售价区间', u: '元/吨', caps: ['下限', '上限'], src: 'own', hint: 'price' },
+      { k: 'galvPct', l: '镀锌管占销量比例', u: '%', src: 'asm', hint: 'galv' },
+      { k: ['invLo', 'invHi'], l: '日均常备库存', u: '吨', caps: ['下限', '上限'], src: 'own', hint: 'inv' }
+    ] },
+    { id: 'cost', t: '加工成本参数', rows: [
+      { sub: '制管（纵剪、成型焊接，不含带钢）' },
+      { k: 'pipeCost', l: '制管吨加工成本', u: '元/吨', src: 'ind' },
+      { k: 'scrap', l: '废料回收价', u: '元/吨', src: 'asm', hint: 'scrap' },
+      { sub: '镀锌（不含黑管）' },
+      { k: 'galvCost', l: '镀锌吨加工成本', u: '元/吨', src: 'ind' },
+      { k: 'zincPct', l: '其中锌所占比例', u: '%', src: 'ind', hint: 'zinc' },
+      { sub: '资金与人工' },
+      { k: 'capRate', l: '资金成本（年化）', u: '%', src: 'asm' },
+      { k: 'laborCost', l: '岗位人均年人工成本（含社保）', u: '万元', src: 'asm' }
+    ], note: '制管与镀锌分开测算：制管加工成本主要是电、辊具、人工和维修；镀锌加工成本中锌占四到五成，是单项最大的可控成本。' },
+    { id: 'gain', t: '上线后的改善幅度', rows: [
+      { sub: '制管' },
+      { k: ['yLo', 'yHi'], l: '成材率提升', u: '个百分点', caps: ['保守', '乐观'], src: 'tgt' },
+      { k: ['pcLo', 'pcHi'], l: '制管加工成本下降', u: '%', caps: ['保守', '乐观'], src: 'tgt' },
+      { sub: '镀锌' },
+      { k: ['znLo', 'znHi'], l: '锌耗下降', u: '%', caps: ['保守', '乐观'], src: 'tgt' },
+      { k: ['ogLo', 'ogHi'], l: '其他镀锌加工成本下降', u: '%', caps: ['保守', '乐观'], src: 'tgt' },
+      { sub: '计量与库存' },
+      { k: ['msLo', 'msHi'], l: '计量与错发损失减少（占销量）', u: '%', caps: ['保守', '乐观'], src: 'tgt' },
+      { k: ['ivLo', 'ivHi'], l: '库存下降', u: '%', caps: ['保守', '乐观'], src: 'tgt' }
+    ], note: '改善幅度是系统上线并达到验收指标后的目标，不是承诺值。上线前应先测出当前实际水平作为基线。' },
+    { id: 'jobs', t: '可释放岗位', jobs: true, note: '“释放”指该岗位的工作量被系统替代，人员可转到质量、设备、客户服务等岗位，不等于裁员。默认值按同等规模企业的典型编制推算，请按企业实际编制逐项修改。岗位跨阶段时，按方案默认比例分摊到各阶段。' },
+    { id: 'inv1', t: '第一阶段投入', rows: [
+      { sub: '软件与定制研发' },
+      { k: 'erp', l: 'ERP 底座', u: '万元', src: 'quo' },
+      { k: 'sales', l: '销售系统', u: '万元', src: 'quo' },
+      { k: 'wms', l: '仓库 WMS', u: '万元', src: 'quo' },
+      { k: ['days', 'rate'], l: '定制研发', u: ['人天', '元/人天'], caps: ['工作量', '单价'], src: 'quo', hint: 'custom', free: true },
+      { sub: '现场硬件（另计）' },
+      { k: ['hwLo', 'hwHi'], l: 'PDA、标签打印机、地磅改造、吊钩秤、无线网络', u: '万元', caps: ['下限', '上限'], src: 'ref' }
+    ], note: '只测算第一阶段（成品库入库、销售开单、装车、结算、报表看板）的投入回收。第二至第四阶段的投入尚未报价，未纳入。' }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var els = {};      // key -> input
+  var boxes = {};    // key -> .in wrapper
+
+  function fmt(n, d) {
+    if (!isFinite(n)) return '—';
+    d = d || 0;
+    return n.toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function num(n) { return isFinite(n) ? n.toLocaleString('zh-CN', { maximumFractionDigits: 2 }) : '—'; }
+  function range(lo, hi, d) {
+    var a = fmt(lo, d), b = fmt(hi, d);
+    return a === b ? a : a + '～' + b;
+  }
+  function nrange(lo, hi) {
+    var a = num(lo), b = num(hi);
+    return a === b ? a : a + '～' + b;
+  }
+
+  /* ---------- 计算 ---------- */
+  function calc(v) {
+    var avg = (v.pLo + v.pHi) / 2;
+    var diff = Math.max(0, avg - v.scrap);
+    var galv = v.vol * v.galvPct / 100;
+    var zinc = v.galvCost * v.zincPct / 100;
+    var other = v.galvCost - zinc;
+
+    var jobs = { lo: 0, hi: 0, ph: [[0, 0], [0, 0], [0, 0], [0, 0]] };
+    JOBS.forEach(function (j, i) {
+      var lo = v['j' + i + 'Lo'], hi = v['j' + i + 'Hi'];
+      jobs.lo += lo; jobs.hi += hi;
+      Object.keys(j.s).forEach(function (p) {
+        var s = j.s[p];
+        jobs.ph[p - 1][0] += j.d[0] ? lo * s[0] / j.d[0] : 0;
+        jobs.ph[p - 1][1] += j.d[1] ? hi * s[1] / j.d[1] : 0;
+      });
+    });
+
+    var items = [
+      { k: 'yield', g: 'pipe', ph: 3, n: '成材率提升',
+        lo: v.vol * v.yLo / 100 * diff, hi: v.vol * v.yHi / 100 * diff,
+        f: num(v.vol) + ' 万吨 × ' + nrange(v.yLo, v.yHi) + ' 个百分点 × 成品与废料价差 ' + num(diff) + ' 元/吨' },
+      { k: 'pipeCost', g: 'pipe', ph: 3, n: '制管加工成本下降',
+        lo: v.vol * v.pipeCost * v.pcLo / 100, hi: v.vol * v.pipeCost * v.pcHi / 100,
+        f: num(v.vol) + ' 万吨 × ' + num(v.pipeCost) + ' 元/吨 × ' + nrange(v.pcLo, v.pcHi) + '%' },
+      { k: 'zinc', g: 'galv', ph: 3, n: '锌耗下降',
+        lo: galv * zinc * v.znLo / 100, hi: galv * zinc * v.znHi / 100,
+        f: '镀锌量 ' + num(galv) + ' 万吨 × 吨锌成本 ' + num(zinc) + ' 元 × ' + nrange(v.znLo, v.znHi) + '%' },
+      { k: 'otherGalv', g: 'galv', ph: 3, n: '其他镀锌加工成本下降',
+        lo: galv * other * v.ogLo / 100, hi: galv * other * v.ogHi / 100,
+        f: '镀锌量 ' + num(galv) + ' 万吨 × ' + num(other) + ' 元/吨（能源、人工、酸、助镀剂等）× ' + nrange(v.ogLo, v.ogHi) + '%' },
+      { k: 'measure', g: 'ops', ph: 1, n: '计量与错发损失减少',
+        lo: v.vol * v.msLo / 100 * avg, hi: v.vol * v.msHi / 100 * avg,
+        f: num(v.vol) + ' 万吨 × ' + nrange(v.msLo, v.msHi) + '% × 均价 ' + num(avg) + ' 元/吨' },
+      { k: 'inventory', g: 'ops', ph: 4, n: '库存资金成本下降',
+        lo: v.invLo * v.ivLo / 100 * avg * v.capRate / 100 / 1e4, hi: v.invHi * v.ivHi / 100 * avg * v.capRate / 100 / 1e4,
+        f: '库存 ' + nrange(v.invLo, v.invHi) + ' 吨 × 下降 ' + nrange(v.ivLo, v.ivHi) + '% × 均价 ' + num(avg) + ' 元/吨 × 资金成本 ' + num(v.capRate) + '%' },
+      { k: 'labor', g: 'ops', ph: 0, n: '人效提升',
+        lo: jobs.lo * v.laborCost, hi: jobs.hi * v.laborCost,
+        f: '释放 ' + nrange(jobs.lo, jobs.hi) + ' 个岗位的工作量 × ' + num(v.laborCost) + ' 万元/年' }
+    ];
+
+    var total = { lo: 0, hi: 0 }, grp = { pipe: [0, 0], galv: [0, 0], ops: [0, 0] };
+    var phase = [[0, 0], [0, 0], [0, 0], [0, 0]];
+    items.forEach(function (it) {
+      total.lo += it.lo; total.hi += it.hi;
+      grp[it.g][0] += it.lo; grp[it.g][1] += it.hi;
+      if (it.ph) { phase[it.ph - 1][0] += it.lo; phase[it.ph - 1][1] += it.hi; }
+    });
+    jobs.ph.forEach(function (p, i) { phase[i][0] += p[0] * v.laborCost; phase[i][1] += p[1] * v.laborCost; });
+
+    var revenue = v.vol * avg; // 万元
+    var custom = v.days * v.rate / 1e4;
+    var soft = v.erp + v.sales + v.wms + custom;
+    var invest = [soft + v.hwLo, soft + v.hwHi];
+    return {
+      avg: avg, diff: diff, galv: galv, zinc: zinc, other: other, revenue: revenue,
+      items: items, total: total, grp: grp, phase: phase, jobs: jobs,
+      perTon: v.vol > 0 ? [total.lo / v.vol, total.hi / v.vol] : [NaN, NaN],
+      pct: revenue > 0 ? [total.lo / revenue * 100, total.hi / revenue * 100] : [NaN, NaN],
+      cash: [v.invLo * v.ivLo / 100 * avg / 1e4, v.invHi * v.ivHi / 100 * avg / 1e4],
+      galvPerTon: galv > 0 ? [grp.galv[0] / galv, grp.galv[1] / galv] : [NaN, NaN],
+      invDays: v.vol > 0 ? [v.invLo / (v.vol * 1e4 / 365), v.invHi / (v.vol * 1e4 / 365)] : [NaN, NaN],
+      custom: custom, soft: soft, invest: invest,
+      payback: [phase[0][1] > 0 ? invest[0] / phase[0][1] * 12 : NaN, phase[0][0] > 0 ? invest[1] / phase[0][0] * 12 : NaN]
+    };
+  }
+
+  /* ---------- 输入区 ---------- */
+  function inputBox(k, cap, unit) {
+    return '<div class="in" id="box-' + k + '">' + (cap ? '<span class="cap">' + cap + '</span>' : '') +
+      '<input id="f-' + k + '" data-k="' + k + '" type="number" inputmode="decimal" step="any" min="0" autocomplete="off" aria-label="' + (cap || '') + '">' +
+      (unit ? '<span class="unit">' + unit + '</span>' : '') + '</div>';
+  }
+  function srcTag(s) { return s ? '<span class="tag ' + SRC[s][0] + '">' + SRC[s][1] + '</span>' : ''; }
+
+  function buildInputs() {
+    var html = '';
+    SECTIONS.forEach(function (sec, si) {
+      html += '<details class="card" id="sec-' + sec.id + '"' + (sec.open ? ' open' : '') + '><summary><span class="no">' + (si + 1) + '</span>' + sec.t +
+        '<span class="sum" id="sum-' + sec.id + '"></span></summary><div class="body">';
+      if (sec.jobs) {
+        html += '<div class="job job-head"><span>岗位与实现阶段</span><div class="ins two"><span>保守</span><span>乐观</span></div></div>';
+        JOBS.forEach(function (j, i) {
+          var tags = Object.keys(j.s).map(function (p) { return '<span class="ph p' + p + '">' + PHASES[p - 1].n + '</span>'; }).join('');
+          html += '<div class="job"><div class="nm">' + j.n + tags + '</div><div class="ins two">' +
+            inputBox('j' + i + 'Lo', '', '') + inputBox('j' + i + 'Hi', '', '') + '</div>' +
+            '<div class="by">由' + j.by + '替代</div><div class="msg" id="msg-j' + i + 'Lo"></div></div>';
+          ROWS.push({ keys: ['j' + i + 'Lo', 'j' + i + 'Hi'], ordered: true });
+        });
+        html += '<div class="job-total"><span>合计可释放岗位</span><span id="job-total">—</span></div>';
+      } else {
+        sec.rows.forEach(function (r) {
+          if (r.sub) { html += '<div class="sub-h">' + r.sub + '</div>'; return; }
+          var pair = Array.isArray(r.k), k0 = pair ? r.k[0] : r.k;
+          html += '<div class="row"><div class="row-h">' + (pair ? '<span class="lab">' + r.l + '</span>' : '<label for="f-' + k0 + '">' + r.l + '</label>') + srcTag(r.src) + '</div>';
+          if (pair) {
+            var u = Array.isArray(r.u) ? r.u : [r.u, r.u];
+            html += '<div class="ins two">' + inputBox(r.k[0], r.caps[0], u[0]) + inputBox(r.k[1], r.caps[1], u[1]) + '</div>';
+          } else {
+            html += '<div class="ins">' + inputBox(r.k, '', r.u) + '</div>';
+          }
+          if (r.hint) html += '<div class="hint" id="hint-' + r.hint + '"></div>';
+          html += '<div class="msg" id="msg-' + k0 + '"></div></div>';
+          ROWS.push({ keys: pair ? r.k : [r.k], ordered: pair && !r.free });
+        });
+      }
+      if (sec.note) html += '<p class="note">' + sec.note + '</p>';
+      html += '</div></details>';
+    });
+    $('inputs').insertAdjacentHTML('beforeend', html);
+    Object.keys(DEF).forEach(function (k) { els[k] = $('f-' + k); boxes[k] = $('box-' + k); });
+    JOBS.forEach(function (j, i) {
+      els['j' + i + 'Lo'].setAttribute('aria-label', j.n + ' 保守');
+      els['j' + i + 'Hi'].setAttribute('aria-label', j.n + ' 乐观');
+      els['j' + i + 'Lo'].placeholder = '保守'; els['j' + i + 'Hi'].placeholder = '乐观';
+    });
+  }
+
+  function load() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { saved = {}; }
+    Object.keys(DEF).forEach(function (k) {
+      els[k].value = Object.prototype.hasOwnProperty.call(saved, k) ? saved[k] : DEF[k];
+    });
+  }
+  function save() {
+    var o = {};
+    Object.keys(DEF).forEach(function (k) { if (els[k].value !== String(DEF[k])) o[k] = els[k].value; });
+    try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) { /* 隐私模式下无法保存，不影响测算 */ }
+  }
+
+  function read() {
+    var v = {}, err = {}, changed = 0, invalid = 0;
+    Object.keys(DEF).forEach(function (k) {
+      var raw = els[k].value.trim(), n = Number(raw);
+      if (raw === '' || !isFinite(n) || n < 0) { err[k] = '请输入不小于 0 的数字，此项暂按 0 计算。'; n = 0; }
+      else if (MAX[k] !== undefined && n > MAX[k]) { err[k] = '不能超过 ' + MAX[k] + '，此项暂按 ' + MAX[k] + ' 计算。'; n = MAX[k]; }
+      v[k] = n;
+      boxes[k].classList.toggle('bad', !!err[k]);
+      boxes[k].classList.toggle('chg', !err[k] && n !== DEF[k]);
+      if (err[k] || n !== DEF[k]) changed++;
+      if (err[k]) invalid++;
+    });
+    ROWS.forEach(function (row) {
+      var text = [];
+      row.keys.forEach(function (k) { if (err[k] && text.indexOf(err[k]) < 0) text.push(err[k]); });
+      if (row.ordered && v[row.keys[0]] > v[row.keys[1]]) {
+        var t = v[row.keys[0]]; v[row.keys[0]] = v[row.keys[1]]; v[row.keys[1]] = t;
+        text.push('左侧数值大于右侧，已按较小值到较大值计算。');
+      }
+      $('msg-' + row.keys[0]).textContent = text.join(' ');
+    });
+    v._changed = changed; v._invalid = invalid;
+    return v;
+  }
+
+  /* ---------- 输出 ---------- */
+  function itemHtml(it, max) {
+    var w1 = max > 0 ? Math.max(0, it.hi / max * 100) : 0, w0 = max > 0 ? Math.max(0, it.lo / max * 100) : 0;
+    var tag = it.ph ? '<span class="ph p' + it.ph + '">' + PHASES[it.ph - 1].n + '</span>' : '<span class="ph px">阶段一至四</span>';
+    return '<div class="item"><div class="l1"><span class="n">' + it.n + tag + '</span><span class="v">' + range(it.lo, it.hi) + '<small>万元</small></span></div>' +
+      '<div class="track"><i class="hi" style="width:' + w1.toFixed(1) + '%"></i><i class="lo" style="width:' + w0.toFixed(1) + '%"></i></div>' +
+      '<div class="f">' + it.f + '</div></div>';
+  }
+
+  function render() {
+    var v = read(), r = calc(v);
+    var totalTxt = range(r.total.lo, r.total.hi);
+    $('h-total').textContent = totalTxt;
+    $('b-total').textContent = totalTxt;
+    $('h-ton').textContent = range(r.perTon[0], r.perTon[1]);
+    $('h-pct').textContent = isFinite(r.pct[0]) ? range(r.pct[0], r.pct[1], 2) + '%' : '—';
+    $('h-cash').textContent = range(r.cash[0], r.cash[1]);
+
+    $('hint-price').textContent = '测算均价 ' + num(r.avg) + ' 元/吨，年销售额约 ' + fmt(r.revenue / 1e4, 1) + ' 亿元';
+    $('hint-galv').textContent = '镀锌量约 ' + num(r.galv) + ' 万吨/年。这一项对结果影响较大，请按企业实际填写。';
+    $('hint-inv').textContent = isFinite(r.invDays[0]) ? '约相当于 ' + range(r.invDays[0], r.invDays[1], 1) + ' 天的销量' : '';
+    $('hint-scrap').textContent = '成品与废料价差 ' + num(r.diff) + ' 元/吨（均价减废料回收价）' + (r.diff === 0 ? '。废料回收价不低于均价，成材率收益按 0 计算。' : '');
+    $('hint-zinc').textContent = '吨锌成本约 ' + num(r.zinc) + ' 元，其他加工成本约 ' + num(r.other) + ' 元';
+    $('hint-custom').textContent = '定制研发 ' + fmt(r.custom, 1) + ' 万元；软件与定制合计 ' + fmt(r.soft, 1) + ' 万元';
+    $('job-total').textContent = nrange(r.jobs.lo, r.jobs.hi) + ' 个';
+
+    $('sum-biz').textContent = num(v.vol) + ' 万吨 · 均价 ' + num(r.avg);
+    $('sum-cost').textContent = '制管 ' + num(v.pipeCost) + ' · 镀锌 ' + num(v.galvCost) + ' 元/吨';
+    $('sum-gain').textContent = '成材率 +' + nrange(v.yLo, v.yHi) + ' 个百分点';
+    $('sum-jobs').textContent = nrange(r.jobs.lo, r.jobs.hi) + ' 个';
+    $('sum-inv1').textContent = range(r.invest[0], r.invest[1], 1) + ' 万元';
+    $('btn-reset').textContent = v._changed ? '恢复方案默认值（已改 ' + v._changed + ' 项）' : '恢复方案默认值';
+
+    var max = 0;
+    r.items.forEach(function (it) { if (it.hi > max) max = it.hi; });
+    var G = [
+      { k: 'pipe', t: '制管环节', x: '' },
+      { k: 'galv', t: '镀锌环节', x: isFinite(r.galvPerTon[0]) ? '每吨镀锌管 ' + range(r.galvPerTon[0], r.galvPerTon[1], 1) + ' 元' : '' },
+      { k: 'ops', t: '计量、库存与人效', x: '' }
+    ];
+    var h = '<div class="card res"><h3>收益构成</h3><p class="lead">深色为保守值，浅色延伸到乐观值' + (v._invalid ? '；有 ' + v._invalid + ' 项输入无效，请检查标红的输入框' : '') + '</p>';
+    G.forEach(function (g) {
+      h += '<div class="grp"><div class="grp-h"><b>' + g.t + (g.x ? '<small>' + g.x + '</small>' : '') + '</b><span>' + range(r.grp[g.k][0], r.grp[g.k][1]) + '<small>万元</small></span></div>';
+      r.items.forEach(function (it) { if (it.g === g.k) h += itemHtml(it, max); });
+      h += '</div>';
+    });
+    h += '<div class="kv big"><span>合计（年化）</span><span>' + totalTxt + ' 万元</span></div></div>';
+
+    var srcTxt = [
+      '计量与错发损失减少；开单、出厂司磅、成品库、结算岗位释放',
+      '结算与财务岗位释放；回款加快（未计金额）',
+      '成材率、制管与镀锌加工成本；原料司磅、统计、计量、原料库、工资、质检资料岗位释放',
+      '库存资金成本；调度与开单岗位释放；准时交付与线上销售带来的增长（未计金额）'
+    ];
+    var cum = [0, 0];
+    h += '<div class="card res"><h3>分阶段收益</h3><p class="lead">按各项收益主要实现的阶段归集，上一阶段达标后进入下一阶段</p>';
+    r.phase.forEach(function (p, i) {
+      cum[0] += p[0]; cum[1] += p[1];
+      h += '<div class="phase"><div class="stripe" style="background:var(--p' + (i + 1) + ')"></div>' +
+        '<div class="l1"><span class="n">' + PHASES[i].n + ' ' + PHASES[i].t + '</span><span class="v">' + range(p[0], p[1]) + '<small>万元</small></span></div>' +
+        '<div class="d">' + srcTxt[i] + '</div>' +
+        '<div class="d">释放岗位 ' + nrange(r.jobs.ph[i][0], r.jobs.ph[i][1]) + ' 个 · 累计年化 ' + range(cum[0], cum[1]) + ' 万元</div></div>';
+    });
+    h += '</div>';
+
+    var pb = isFinite(r.payback[0]) && isFinite(r.payback[1]) ? '约 ' + range(r.payback[0], r.payback[1], 1) + ' 个月' : '—';
+    h += '<div class="card res"><h3>第一阶段投入与回收</h3><p class="lead">成品库入库、销售开单、装车、结算、报表看板</p>' +
+      '<div class="kv"><span>软件与定制研发</span><span>' + fmt(r.soft, 1) + ' 万元</span></div>' +
+      '<div class="kv"><span>现场硬件（另计）</span><span>' + range(v.hwLo, v.hwHi, 1) + ' 万元</span></div>' +
+      '<div class="kv"><span>总投入</span><span>' + range(r.invest[0], r.invest[1], 1) + ' 万元</span></div>' +
+      '<div class="kv"><span>第一阶段年化收益</span><span>' + range(r.phase[0][0], r.phase[0][1]) + ' 万元</span></div>' +
+      '<div class="kv big"><span>投入回收期</span><span>' + pb + '</span></div>' +
+      '<p class="note" style="margin-top:4px">回收期 = 总投入 ÷ 第一阶段年化收益 × 12。较短值对应“投入下限、收益乐观”，较长值对应“投入上限、收益保守”。未计入次年起的年运维费。</p></div>';
+
+    var list = [0, 20, 30, 40, 50];
+    if (list.indexOf(v.galvPct) < 0) list.push(v.galvPct);
+    list.sort(function (a, b) { return a - b; });
+    h += '<div class="card res"><h3>镀锌管占比的影响</h3><p class="lead">其他参数不变，只改变镀锌管占销量的比例</p><div class="scroll"><table class="sens"><tr><th>占比</th><th>镀锌环节</th><th>合计</th><th>每吨</th></tr>';
+    list.forEach(function (pct) {
+      var vv = Object.assign({}, v, { galvPct: pct }), rr = calc(vv);
+      h += '<tr' + (pct === v.galvPct ? ' class="cur"' : '') + '><td>' + num(pct) + '%</td><td>' +
+        range(rr.grp.galv[0], rr.grp.galv[1]) + '</td><td>' + range(rr.total.lo, rr.total.hi) + '</td><td>' + range(rr.perTon[0], rr.perTon[1]) + '</td></tr>';
+    });
+    h += '</table></div><p class="note">金额单位：万元/年；每吨单位：元。底色行为当前填写的占比。</p></div>';
+
+    h += '<div class="card res"><h3>未计入金额的收益</h3><p class="lead">真实存在，但上线前难以可靠量化</p><ul class="plain">' +
+      '<li>订单可发率和准时交付率提高带来的客户满意度和销量增长</li><li>结算加快带来的回款提速</li><li>质量追溯降低的索赔和客诉处理成本</li>' +
+      '<li>旺季发货能力提升（车辆在厂时间缩短）</li><li>称重数据不可人为干预后堵住的管理漏洞</li><li>经销商渠道稳定性提高</li></ul></div>';
+
+    h += '<div class="card res"><h3>测算口径</h3><ul class="plain">' +
+      '<li>结果是系统上线并达到验收指标后的年化收益，按“保守～乐观”给出区间。</li>' +
+      '<li>标“行业调研”的成本参数来自公开调研数据，与本企业可能有差异，应换成企业实际成本。</li>' +
+      '<li>成材率收益 = 年销量 × 成材率提升百分点 ×（成品均价 − 废料回收价）。</li>' +
+      '<li>库存资金收益 = 库存量 × 下降比例 × 均价 × 资金成本；释放的资金本身是一次性的，不计入年化收益。</li>' +
+      '<li>人效收益 = 释放岗位数 × 人均年人工成本。</li>' +
+      '<li>各项金额四舍五入到万元显示，合计按未舍入的数值计算，与各项直接相加可能相差 1 万元。</li></ul></div>';
+
+    $('out').innerHTML = h;
+    return { v: v, r: r };
+  }
+
+  function summaryText() {
+    var o = render(), v = o.v, r = o.r, L = [];
+    L.push('【钢管厂数字化经济效益测算】');
+    L.push('年销量 ' + num(v.vol) + ' 万吨，均价 ' + num(r.avg) + ' 元/吨，镀锌管占比 ' + num(v.galvPct) + '%（镀锌量 ' + num(r.galv) + ' 万吨）');
+    L.push('制管吨加工成本 ' + num(v.pipeCost) + ' 元，镀锌吨加工成本 ' + num(v.galvCost) + ' 元（锌占 ' + num(v.zincPct) + '%）');
+    L.push('');
+    L.push('年化经济效益：' + range(r.total.lo, r.total.hi) + ' 万元，折合每吨 ' + range(r.perTon[0], r.perTon[1]) + ' 元');
+    r.items.forEach(function (it) { L.push('- ' + it.n + '：' + range(it.lo, it.hi) + ' 万元'); });
+    L.push('一次性释放库存资金：' + range(r.cash[0], r.cash[1]) + ' 万元');
+    L.push('');
+    L.push('分阶段年化收益（万元）：');
+    r.phase.forEach(function (p, i) { L.push('- ' + PHASES[i].n + ' ' + PHASES[i].t + '：' + range(p[0], p[1]) + '，释放岗位 ' + nrange(r.jobs.ph[i][0], r.jobs.ph[i][1]) + ' 个'); });
+    L.push('');
+    L.push('第一阶段总投入 ' + range(r.invest[0], r.invest[1], 1) + ' 万元（软件与定制 ' + fmt(r.soft, 1) + ' 万元，硬件另计），回收期' +
+      (isFinite(r.payback[0]) && isFinite(r.payback[1]) ? '约 ' + range(r.payback[0], r.payback[1], 1) + ' 个月' : '无法计算'));
+    L.push('');
+    L.push('说明：结果为上线达标后的目标区间（保守～乐观），成本参数应以企业实际值为准。');
+    return L.join('\n');
+  }
+
+  var toastTimer;
+  function toast(t) {
+    var el = $('toast'); el.textContent = t; el.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove('on'); }, 2200);
+  }
+  function copy(text) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? '测算结果已复制' : '复制失败，请手动选择文字复制');
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast('测算结果已复制'); }, fallback);
+    } else { fallback(); }
+  }
+
+  /* ---------- 启动 ---------- */
+  buildInputs();
+  load();
+  render();
+
+  $('inputs').addEventListener('input', function (e) {
+    if (e.target && e.target.dataset && e.target.dataset.k) { render(); save(); }
+  });
+  $('btn-copy').addEventListener('click', function () { copy(summaryText()); });
+  $('btn-reset').addEventListener('click', function () {
+    Object.keys(DEF).forEach(function (k) { els[k].value = DEF[k]; });
+    render(); save(); toast('已恢复方案默认值');
+  });
+  $('btn-print').addEventListener('click', function () { window.print(); });
+  $('btn-go').addEventListener('click', function () { $('results').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+  var wasOpen = [];
+  window.addEventListener('beforeprint', function () {
+    wasOpen = [];
+    document.querySelectorAll('details.card').forEach(function (d) { wasOpen.push(d.open); d.open = true; });
+  });
+  window.addEventListener('afterprint', function () {
+    document.querySelectorAll('details.card').forEach(function (d, i) { d.open = wasOpen[i]; });
+  });
+
+})();
+</script>
+</body>
+</html>
