@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>钢管数字化工厂 · 运行场景全景图</title>
+<style>
+:root{--ink:#14213d;--sub:#56627a;--line:#dfe5ee;--blue:#1a56cf;--blue2:#e8efff;--org:#c2560a;--org2:#fff1e3;--ok:#0a7d57;--bg:#f3f5f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:14px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif;color:var(--ink)}
+.page{width:1680px;margin:0 auto;padding:28px 40px 30px}
+h1{margin:0;font-size:30px;letter-spacing:1px}
+.lead{margin:6px 0 16px;color:var(--sub);font-size:15.5px}
+.lead b{color:var(--blue)}
+.scene{position:relative;width:1600px;height:900px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#e9ecf1}
+.scene img{width:100%;height:100%;display:block}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.co{position:absolute;display:flex;align-items:flex-start;gap:7px;background:rgba(255,255,255,.95);border:1px solid #c9d4ea;border-radius:9px;padding:5px 10px 6px 6px;max-width:232px;line-height:1.3}
+.co i{flex:none;font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.co b{display:block;font-size:14px}
+.co span{display:block;font-size:12px;color:var(--sub)}
+.co.cloud{border-color:#f0c49b;background:rgba(255,248,240,.96);max-width:270px}.co.cloud i{background:var(--org);width:auto;padding:0 8px;border-radius:12px}
+.co.org i{background:var(--org)}.co.org{border-color:#f0c49b}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px;width:1600px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px 11px}
+.card h3{margin:0 0 6px;font-size:14.5px;display:flex;align-items:center;gap:7px}
+.card h3 i{font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--blue);color:#fff;font-size:12px;display:grid;place-items:center;font-weight:700}
+.card.org h3 i{background:var(--org)}
+.row{display:grid;grid-template-columns:38px 1fr;gap:6px;font-size:12.5px;line-height:1.45}
+.row+.row{margin-top:3px}
+.row em{font-style:normal;font-size:11.5px;border-radius:4px;text-align:center;height:19px;line-height:19px;margin-top:1px}
+.row.old em{background:#eceff4;color:#6b7588}.row.old{color:#6b7588}
+.row.new em{background:#e1f4ec;color:var(--ok);font-weight:700}
+.foot{margin-top:16px;width:1600px;display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:10px;padding:12px 18px;font-size:16px}
+.foot b{color:#ffd27a}
+.foot small{margin-left:auto;color:#aab6d3;font-size:12px}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>系统上线后的工厂：一卷带钢到一车钢管的全过程</h1>
+  <p class="lead">带钢进厂 → 分条制管 → 镀锌 → 打包入库 → 装车发货 → 结算，<b>每件物料都有标签、每次称重都自动上传、每个环节都由系统校验</b>，人不再抄数、算数、补数。</p>
+
+  <div class="scene" id="scene">
+    <img src="scene-base.jpg" alt="">
+    <svg id="lines" viewBox="0 0 1600 900"></svg>
+  </div>
+
+  <div class="grid" id="cards"></div>
+
+  <div class="foot"><span>一句话看懂：<b>一物一码、一秤为准、一套数据</b>，从订单到结算全程自动流转。</span><small>场景为示意图，设备与产线布局以现场实际为准</small></div>
+</div>
+
+<script>
+/* 标注：t = 指向点，l = 标签左上角（均为 1600×900 坐标） */
+const CO=[
+ {n:1, t:[130,455], l:[14,575],  b:'原料进厂 · 无人值守地磅', s:'车牌识别，自动称重，重量直传系统'},
+ {n:2, t:[250,265], l:[14,118],  b:'原料库 · 一卷一码', s:'每卷带钢贴标签，炉批号、重量可查'},
+ {n:3, t:[412,205], l:[236,26],  b:'行车吊钩秤 · 上料防错', s:'吊起即称重，扫码与工单比对'},
+ {n:4, t:[505,372], l:[330,452], b:'纵剪分条', s:'母卷与分条卷自动关联'},
+ {n:5, t:[735,410], l:[618,512], b:'焊管 / 方矩管机组', s:'APS 排产，机台终端自动报工'},
+ {n:6, t:[985,418], l:[884,548], b:'热镀锌', s:'按班次自动计量锌耗'},
+ {n:7, t:[1118,470],l:[1010,318],b:'打包称重 · 自动贴标', s:'每捆实称，一捆一码'},
+ {n:8, t:[1345,300],l:[1330,34], b:'成品库 · PDA 扫码', s:'库存实时准确，销售随时可查'},
+ {n:9, t:[1160,150],l:[930,40],  b:'吊钩秤装车 · 扫码校验', s:'规格、数量不符装不上车'},
+ {n:10,t:[1478,470],l:[1372,612],b:'出厂一次过磅', s:'磅单、发货单、结算单自动生成'},
+ {n:11,t:[700,690], l:[330,760], b:'经营驾驶舱', s:'成本日结，成材率、交付、库存每天可见'},
+ {n:12,t:[1230,745],l:[870,818], b:'货袋子平台（规划）', s:'客户自助下单、下载材质书，经销商销量库存回传', c:'org'},
+ {n:'平台', t:[800,95], l:[520,22], b:'一体化平台', s:'ERP · MES · WMS · APS · 质检 · 成本 · 财务 · 工资', c:'cloud'},
+];
+const scene=document.getElementById('scene'), svg=document.getElementById('lines');
+CO.forEach(c=>{
+  const d=document.createElement('div'); d.className='co '+(c.c||''); d.style.left=c.l[0]+'px'; d.style.top=c.l[1]+'px';
+  d.innerHTML=`<i>${c.n}</i><div><b>${c.b}</b><span>${c.s}</span></div>`; scene.appendChild(d);
+  const w=d.offsetWidth,h=d.offsetHeight, cx=Math.max(c.l[0]+12,Math.min(c.l[0]+w-12,c.t[0])), cy=c.t[1]<c.l[1]?c.l[1]:c.t[1]>c.l[1]+h?c.l[1]+h:c.l[1]+h/2;
+  const x0=c.t[0]<c.l[0]?c.l[0]:c.t[0]>c.l[0]+w?c.l[0]+w:cx, col=c.c?'#c2560a':'#1a56cf';
+  svg.insertAdjacentHTML('beforeend',`<line x1="${x0}" y1="${cy}" x2="${c.t[0]}" y2="${c.t[1]}" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><line x1="${x0}" y1="${cy}" x2="${c.t[0]}" y2="${c.t[1]}" stroke="${col}" stroke-width="2" stroke-linecap="round"/><circle cx="${c.t[0]}" cy="${c.t[1]}" r="6.5" fill="${col}" stroke="#fff" stroke-width="2.5"/>`);
+});
+const CARDS=[
+ ['1','原料进厂','人工看磅、手写磅单，数据可改','车牌识别自动过磅，重量直传系统，抓拍留痕'],
+ ['2','原料库','靠记忆找料，账实常对不上','每卷带钢一个标签，库位、重量、炉批号一扫即知'],
+ ['3','上料','凭经验领料，用错料、窜料事后才发现','吊钩秤自动称重，扫码与工单不符即报警拦截'],
+ ['4-5','分条与制管','手抄报工、次日汇总，产量按理计估算','机台自动报工，产量、成材率、废品实时可见；APS 自动排产'],
+ ['6','热镀锌','锌耗月底倒推，说不清哪个班多耗','按班次、规格自动计量锌耗和上锌量'],
+ ['7','打包','按理论重量记账，与实际重量有出入','每捆实际称重并自动贴标，可追溯到炉批号、机组、班组'],
+ ['8','成品库','找货靠人，库存靠本子，开了单发不出货','PDA 扫码出入库，库存实时准确，开单即锁定库存'],
+ ['9','装车','人工点数，容易发错规格、发错客户','扫码校验订单，不是这张单的货装不上车'],
+ ['10','出厂结算','反复倒车复磅，发货结算靠人工算','一次过磅，磅单、发货单、结算单自动生成'],
+ ['11','经营管理','月底才知道成本和利润，问题已经过去','每天早上看昨天的成本、成材率、废品率、交付和库存'],
+ ['平台','产销存采财一体','销售、生产、仓库、采购、财务各记各账','一套数据，各部门实时协同，不再反复核对'],
+ ['12','客户与经销商','电话微信下单、纸质材质书、不知道下游卖得怎样','客户线上自助下单、下载材质书；经销商销量库存自动回传','org'],
+];
+document.getElementById('cards').innerHTML=CARDS.map(c=>`<div class="card ${c[4]||''}"><h3><i>${c[0]}</i>${c[1]}</h3><div class="row old"><em>以前</em><span>${c[2]}</span></div><div class="row new"><em>现在</em><span>${c[3]}</span></div></div>`).join('');
+</script>
+</body>
+</html>

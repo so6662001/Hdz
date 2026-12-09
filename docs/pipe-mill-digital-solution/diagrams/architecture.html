@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>钢管制造企业数字化方案 · 总体产品架构图</title>
+<style>
+:root{--ink:#14213d;--sub:#56627a;--line:#d9e0ec;--bg:#f3f5f9;
+ --blue:#1a56cf;--blue2:#eaf0ff;--org:#c2560a;--org2:#fff3e6;--teal:#0b7a7a;--teal2:#e2f4f3;--pur:#6a3bd2;--pur2:#f0eaff;--gry:#4a5568;--gry2:#eef1f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:14px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif;color:var(--ink)}
+.page{width:1760px;margin:0 auto;padding:28px 36px 30px}
+h1{margin:0;font-size:28px}
+.lead{margin:6px 0 18px;color:var(--sub);font-size:15px}
+.wrap{display:grid;grid-template-columns:168px 1fr 190px;gap:16px;align-items:stretch}
+.side{display:flex;flex-direction:column;gap:0}
+.side h4{margin:0 0 8px;font-size:13px;color:var(--sub);font-weight:600;text-align:center;letter-spacing:2px}
+.who{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;justify-content:center}
+.who b{font-size:13.5px;margin-bottom:2px}.who span{color:var(--sub);font-size:12px;line-height:1.5}
+.gapv{flex:none}
+.layer{border-radius:12px;border:1.5px solid;padding:12px 14px 14px;position:relative}
+.layer>h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.layer>h3 small{font-weight:400;font-size:12.5px;color:var(--sub)}
+.tag{font-size:11.5px;font-weight:600;border-radius:10px;padding:1px 9px;color:#fff}
+.boxes{display:grid;gap:8px}
+.bx{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px;text-align:center;display:flex;flex-direction:column;justify-content:center;min-height:44px;line-height:1.35}
+.bx small{display:block;color:var(--sub);font-size:11.5px;margin-top:1px}
+.L5{border-color:#f0b98a;background:var(--org2);border-style:dashed}.L5 .tag{background:var(--org)}.L5>h3{color:var(--org)}
+.L4{border-color:#bfb0ea;background:var(--pur2)}.L4>h3{color:var(--pur)}.L4 .tag{background:var(--pur)}
+.L3{border-color:#a9c1f5;background:var(--blue2)}.L3>h3{color:var(--blue)}.L3 .tag{background:var(--blue)}
+.L2{border-color:#9ed3d1;background:var(--teal2)}.L2>h3{color:var(--teal)}.L2 .tag{background:var(--teal)}
+.L1{border-color:#c5ccd8;background:var(--gry2)}.L1>h3{color:var(--gry)}.L1 .tag{background:var(--gry)}
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mod{background:#fff;border:1px solid #b9cdf6;border-radius:10px;padding:9px 11px 10px}
+.mod b{display:flex;align-items:center;gap:7px;font-size:15px;color:var(--blue)}
+.mod b i{font-style:normal;font-size:11px;font-weight:700;background:var(--blue);color:#fff;border-radius:4px;padding:0 6px;line-height:18px}
+.mod ul{margin:5px 0 0;padding:0;list-style:none;font-size:12.5px;color:#33405c;line-height:1.6}
+.mod li:before{content:"·";margin-right:5px;color:var(--blue);font-weight:700}
+.base{margin-top:10px;background:#fff;border:1px dashed #9db6ee;border-radius:8px;padding:7px 12px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.base b{color:var(--blue)}.base span{background:var(--blue2);border-radius:5px;padding:1px 9px}
+.link{height:54px;display:grid;grid-template-columns:1fr 1fr;align-items:center;font-size:12.5px;color:#33405c;position:relative}
+.link div{display:flex;align-items:center;gap:8px;justify-content:center}
+.link .ar{font-size:22px;line-height:1;font-weight:700}
+.link .dn .ar{color:var(--blue)}.link .up .ar{color:var(--ok,#0a7d57)}
+.link.one{grid-template-columns:1fr}
+.toprow{display:grid;grid-template-columns:36fr 64fr;gap:14px}
+.toplink{grid-template-columns:36fr 64fr;column-gap:14px;height:66px}
+.toplink .two{flex-direction:column;gap:6px;align-items:flex-start;padding-left:40px}
+.toplink .two>span{display:flex;align-items:center;gap:8px}
+.toplink .two .ar{font-size:15px}
+.link .dn .ar{color:var(--blue)}.link .up .ar{color:#0a7d57}
+.ext{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;display:flex;flex-direction:column;justify-content:center;line-height:1.5}
+.ext b{font-size:13.5px}.ext span{color:var(--sub);font-size:12px}
+.legend{margin-top:16px;display:flex;gap:22px;font-size:13px;color:var(--sub);align-items:center;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:1.5px solid;margin-right:6px;vertical-align:-2px}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>总体产品架构图：软件、现场设备与货袋子平台如何衔接</h1>
+  <p class="lead">自下而上：现场设备自动采集 → 物联层汇集与校验 → 一体化业务平台处理 → 对内驾驶舱看结果、对外货袋子平台连接客户与经销商。数据只录一次，全程自动流转。</p>
+
+  <div class="wrap">
+    <!-- 左：使用角色 -->
+    <div class="side" id="left">
+      <h4>谁在用</h4>
+    </div>
+
+    <!-- 中：分层 -->
+    <div id="mid">
+      <div class="toprow" data-k="5">
+        <div class="layer L4">
+          <h3>经营决策层　经营驾驶舱 <small>对内：大屏 / 电脑 / 手机</small></h3>
+          <div class="boxes" style="grid-template-columns:repeat(3,1fr)">
+            <div class="bx">日成本 · 吨管成本</div><div class="bx">成材率 · 废品率</div><div class="bx">订单交付进度</div><div class="bx">库存与资金占用</div><div class="bx">应收与回款</div><div class="bx">异常预警推送</div>
+          </div>
+        </div>
+        <div class="layer L5">
+          <h3><span class="tag">规划 · 支持私有化部署</span>产业链协同层　普讯 · 货袋子平台 <small>对外：微信小程序 / 手机 H5 / 电脑网页</small></h3>
+          <div class="boxes" style="grid-template-columns:repeat(4,1fr)">
+            <div class="bx">现货与价格查询</div><div class="bx">客户自助下单</div><div class="bx">订单与发货跟踪</div><div class="bx">材质书自助下载</div>
+            <div class="bx">在线对账</div><div class="bx">经销商销量 · 库存<small>自动采集</small></div><div class="bx">需求预测<small>补货 / 备产建议</small></div><div class="bx">下游经销商系统对接<small>进销存数据接入</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="link toplink"><div class="up"><span class="ar">↑</span>业务数据每日自动汇总，次日早上出数</div>
+        <div class="two"><span class="dn"><span class="ar">↓</span>客户订单、收货信息；经销商销量与库存</span><span class="up"><span class="ar">↑</span>可售库存、价格、发货进度、磅单、材质书、对账单</span></div></div>
+
+      <div class="layer L3" data-k="3">
+        <h3><span class="tag">已有系统</span>一体化业务平台 <small>一套数据库、一套主数据，模块之间不需要重复录入</small></h3>
+        <div class="mods">
+          <div class="mod"><b><i>ERP</i>产销存采</b><ul><li>销售订单、价格政策、信用</li><li>采购订单、供应商</li><li>库存台账、可售库存</li></ul></div>
+          <div class="mod"><b><i>APS</i>高级排产</b><ul><li>交期答复</li><li>机组排程、换规格优化</li><li>物料齐套检查</li></ul></div>
+          <div class="mod"><b><i>MES</i>生产执行</b><ul><li>工单下达机台</li><li>上料扫码防错</li><li>自动报工、一物一码追溯</li></ul></div>
+          <div class="mod"><b><i>WMS</i>仓储物流</b><ul><li>原料库、成品库、库位</li><li>扫码出入库、盘点</li><li>装车校验、车辆排队</li></ul></div>
+          <div class="mod"><b><i>QMS</i>质检</b><ul><li>来料、过程、成品检验</li><li>不合格品处理</li><li>材质书自动生成</li></ul></div>
+          <div class="mod"><b><i>成本</i>成本管控</b><ul><li>成本日结</li><li>成材率、废品率</li><li>锌耗、能耗、吨管成本</li></ul></div>
+          <div class="mod"><b><i>财务</i>业财一体</b><ul><li>发货即结算、应收应付</li><li>凭证自动生成</li><li>开票、总账</li></ul></div>
+          <div class="mod"><b><i>工资</i>工资核算</b><ul><li>计件工资自动计算</li><li>班组产量与质量考核</li><li>工资日清月结</li></ul></div>
+        </div>
+        <div class="base"><b>统一数据底座</b><span>物料 / 规格 / 客户 / 供应商主数据</span><span>一物一码标签体系</span><span>流程与权限</span><span>消息预警</span><span>开放接口</span></div>
+      </div>
+      <div class="link"><div class="dn"><span class="ar">↓</span>工单、上料清单、装车清单、标签内容、放行指令</div><div class="up"><span class="ar">↑</span>称重数据、扫码记录、产量、设备状态、过磅抓拍</div></div>
+
+      <div class="layer L2" data-k="2">
+        <h3>物联采集层 <small>设备直连，数据不经人手，不可修改，全程留痕</small></h3>
+        <div class="boxes" style="grid-template-columns:repeat(4,1fr)">
+          <div class="bx">称重采集服务<small>仪表直连、稳定后取数、异常报警</small></div><div class="bx">标签打印与识别服务<small>二维码 / 条码，一物一码</small></div>
+          <div class="bx">设备数据采集网关<small>机组 PLC：速度、米数、停机</small></div><div class="bx">车辆识别与门禁控制<small>车牌识别、道闸、排队叫号</small></div>
+        </div>
+      </div>
+      <div class="link one"><div class="up"><span class="ar">↕</span>串口 / 网口 / 无线 / 工业协议</div></div>
+
+      <div class="layer L1" data-k="1">
+        <h3>现场设备层 <small>进厂、上料、报工、入库、装车、出厂 六个关键点全部自动采集</small></h3>
+        <div class="boxes" style="grid-template-columns:repeat(8,1fr)">
+          <div class="bx">无人值守地磅<small>进厂 / 出厂称重</small></div><div class="bx">行车吊钩秤<small>上料 / 装车称重</small></div><div class="bx">打包秤 · 平台秤<small>成品每捆实称</small></div>
+          <div class="bx">标签打印机<small>原料卷 / 成品捆</small></div><div class="bx">PDA 手持终端<small>扫码出入库、装车</small></div><div class="bx">机台工位终端<small>接单、报工、报检</small></div>
+          <div class="bx">机组 PLC · 计米器<small>产量、速度、停机</small></div><div class="bx">摄像头 · LED 屏<small>抓拍留痕、现场提示</small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右：外部对接 -->
+    <div class="side" id="right">
+      <h4>外部连接</h4>
+    </div>
+  </div>
+
+  <div class="legend"><span><i style="border-color:#a9c1f5;background:#eaf0ff"></i>已有系统（ERP + MES + WMS + APS + 质检 + 成本 + 财务 + 工资）</span>
+    <span><i style="border-color:#9ed3d1;background:#e2f4f3"></i>物联采集（随系统上线同步实施）</span><span><i style="border-color:#c5ccd8;background:#eef1f5"></i>现场设备（部分利旧、部分新增）</span>
+    <span><i style="border-color:#f0b98a;background:#fff3e6;border-style:dashed"></i>货袋子平台（后续规划，可私有化部署）</span></div>
+</div>
+
+<script>
+/* 左右两侧的卡片与中间各层等高对齐 */
+const mid=document.getElementById('mid'), top0=mid.getBoundingClientRect().top;
+const pos=k=>{const r=mid.querySelector(`[data-k="${k}"]`).getBoundingClientRect();return [r.top-top0,r.height]};
+function fill(el,items,cls){
+  const head=el.querySelector('h4'), hh=head.offsetHeight+8; head.style.position='absolute'; head.style.top=(-hh)+'px'; head.style.left=0; head.style.right=0;
+  el.style.position='relative'; el.style.height=mid.offsetHeight+'px';
+  items.forEach(([k,title,desc])=>{const [t,h]=pos(k), d=document.createElement('div'); d.className=cls; d.style.cssText=`position:absolute;left:0;right:0;top:${t}px;height:${h}px`;
+    d.innerHTML=`<b>${title}</b><span>${desc}</span>`; el.appendChild(d)});
+}
+fill(document.getElementById('left'),[
+ [5,'老板 · 管理层','每天早上看昨天的成本、成材率、废品率、交付、库存和回款，发现异常当天处理'],
+ [3,'业务与职能部门','销售、计划、采购、仓储、质检、财务、人事：各用各的模块，共用一套数据'],
+ [2,'信息化 / 设备人员','设备联网与日常维护'],
+ [1,'现场一线','磅房、行车工、机台操作工、打包工、仓管与装卸工：扫码、确认，不再手工抄数'],
+],'who');
+fill(document.getElementById('right'),[
+ [5,'客户 · 经销商','线上查货、下单、跟踪发货、下载材质书、对账；经销商销量与库存自动回传'],
+ [3,'税务 · 银行 · 物流','数电发票开具、银企对账与回款、承运车辆与司机信息'],
+ [2,'上游钢厂','带钢质保书、炉批号信息导入'],
+ [1,'利旧设备','现有地磅、行车、机组经改造后联网'],
+],'ext');
+document.querySelector('.wrap').style.marginTop='34px';
+</script>
+</body>
+</html>

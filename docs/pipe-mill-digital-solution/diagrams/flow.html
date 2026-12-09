@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>钢管制造企业数字化方案 · 上线后企业运营总体流程图</title>
+<style>
+:root{--ink:#14213d;--sub:#56627a;--line:#d9e0ec;--bg:#f3f5f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:14px/1.45 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif;color:var(--ink)}
+.page{width:2190px;margin:0 auto;padding:28px 30px 28px}
+h1{margin:0;font-size:28px}
+.lead{margin:6px 0 16px;color:var(--sub);font-size:15px}
+#board{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lane{position:absolute;left:0;right:0;border-bottom:1px solid var(--line)}
+.lane:last-of-type{border-bottom:0}
+.lane .lab{position:absolute;left:0;top:0;bottom:0;width:150px;display:flex;flex-direction:column;justify-content:center;padding:0 12px;border-right:1px solid var(--line)}
+.lane .lab b{font-size:15px}.lane .lab span{font-size:12px;color:var(--sub)}
+.node{position:absolute;border-radius:9px;border:1.5px solid;background:#fff;padding:5px 8px;display:flex;flex-direction:column;justify-content:center;text-align:center;z-index:2}
+.node b{font-size:13.5px;line-height:1.3;white-space:nowrap}.node span{font-size:11.5px;color:var(--sub);line-height:1.35;margin-top:1px}
+.node .bd{position:absolute;top:-10px;right:-6px;display:flex;gap:3px}
+.bd i{font-style:normal;font-size:11px;font-weight:700;color:#fff;border-radius:9px;width:19px;height:19px;line-height:19px;text-align:center}
+.bd .w{background:#d9480f}.bd .s{background:#1a56cf}
+.dia{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:700}
+.dia:before{content:"";position:absolute;inset:0;background:#fff8e1;border:1.5px solid #d9a400;transform:rotate(45deg) scale(.74);border-radius:6px}
+.dia em{position:relative;font-style:normal}
+svg{position:absolute;left:0;top:0;z-index:1}
+.el{position:absolute;z-index:3;font-size:12px;background:#fff;padding:0 5px;border-radius:4px;color:#33405c;white-space:nowrap;transform:translate(-50%,-50%)}
+.el.k{font-weight:700;color:#8a5a00;background:#fff8e1}
+.el.d{color:#0a7d57}
+.legend{margin-top:14px;display:flex;gap:26px;font-size:13.5px;color:#33405c;align-items:center;flex-wrap:wrap}
+.legend i{font-style:normal;display:inline-block;font-size:11px;font-weight:700;color:#fff;border-radius:9px;width:19px;height:19px;line-height:19px;text-align:center;margin-right:6px}
+.legend .ln{display:inline-block;width:34px;height:0;border-top:2px solid #5b6b88;vertical-align:middle;margin-right:6px}
+.legend .ln.dash{border-top:2px dashed #0a7d57}
+.foot{margin-top:12px;background:#14213d;color:#fff;border-radius:10px;padding:11px 18px;font-size:15px}
+.foot b{color:#ffd166}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>上线后企业运营总体流程图：从客户下单到结算复盘</h1>
+  <p class="lead">订单进来后，系统自动判断是发现货还是排生产；进厂、上料、报工、入库、装车、出厂六个环节由秤和扫码自动采集，结算、成本、工资自动算出，经销商数据回流后再指导下一轮排产。</p>
+  <div id="board"></div>
+  <div class="legend">
+    <span><i style="background:#d9480f">秤</i>地磅 / 吊钩秤 / 打包秤自动称重，重量不经人手</span>
+    <span><i style="background:#1a56cf">码</i>扫码校验或自动贴标，一物一码</span>
+    <span><span class="ln"></span>业务流转</span>
+    <span><span class="ln dash"></span>数据自动汇集 / 信息回流</span>
+  </div>
+  <div class="foot">全流程 <b>6 个自动称重点、7 个扫码校验点</b>：用错料、窜料在上料时被拦住，发错货在装车时被拦住，车辆进出各过一次磅即可；所有重量都是实称数据，成材率、废品率、吨管成本每天自动算清。</div>
+</div>
+<script>
+const LW=150, CW=156, NW=140, NH=62, LH=104;
+const LANES=[
+ ['客户 / 经销商','货袋子平台（规划）','#fff3e6','#c2560a'],
+ ['销售','ERP','#eaf0ff','#1a56cf'],
+ ['计划','APS','#f0eaff','#6a3bd2'],
+ ['采购 / 原料仓','ERP · WMS','#e2f4f3','#0b7a7a'],
+ ['生产','MES','#eaf0ff','#1a56cf'],
+ ['质检','QMS','#e9f7ef','#0a7d57'],
+ ['成品仓 / 发货','WMS','#e2f4f3','#0b7a7a'],
+ ['财务 / 成本 / 工资','业财一体','#eef1f5','#4a5568'],
+];
+/* id:[lane,col,标题,说明,徽标,跨列数] */
+const N={
+ n1:[0,0,'线上自助下单','货袋子平台查现货、查价格'],
+ n2:[1,0,'销售开单','系统自动校验库存、信用、价格'],
+ n4:[2,1,'APS 自动排产','分钟级答复交期'],
+ n5:[2,2,'物料齐套检查','带钢、锌锭够不够'],
+ n6:[3,3,'自动生成采购需求','采购下单，跟踪到货'],
+ n7:[3,4,'原料进厂过磅','无人值守，重量直传','w'],
+ n8:[3,5,'来料检验贴标入库','一卷一码','s'],
+ n9:[4,3,'工单下达机台','机台终端接单'],
+ n9b:[4,4,'系统指定用料','按规格、炉批指定卷号'],
+ n10:[4,5,'吊钩秤称重上料','扫码防错，实重自动记录','ws'],
+ n11:[4,6,'纵剪→成型→镀锌','设备自动采集产量'],
+ n12:[4,7,'打包称重贴标','每捆实称，自动报工','ws'],
+ n13:[5,6,'过程检验','首检巡检，不合格拦截','s'],
+ n14:[5,7,'成品检验','自动生成材质书','s'],
+ n15:[6,8,'扫码入库','库存实时更新','s'],
+ n17:[6,9,'发货通知与约车','按订单锁定库存'],
+ n16:[6,10,'空车进厂过磅','车牌识别，自动放行','w'],
+ n18:[6,11,'吊钩秤装车','扫码校验，错货装不上','ws'],
+ n19:[6,12,'重车出厂过磅','一次过磅，自动出发货单','w'],
+ n20:[0,12,'签收与在线对账','材质书自助下载'],
+ n21:[0,11,'销量库存自动回传','经销商数据'],
+ n22:[2,11,'需求预测与备产','提前备料、排产'],
+ n23:[7,12,'自动结算与开票','应收、凭证自动生成'],
+ n24:[7,5,'成本日结 · 计件工资自动核算','成材率、废品率、锌耗、吨管成本、班组计件：次日早 8 点前出数','',3],
+ n25:[7,9,'经营驾驶舱 · 异常预警','当天发现，当天处理','',2],
+};
+const D={d1:[1,1,'现货够吗']};
+const W=LW+13*CW, H=LANES.length*LH, board=document.getElementById('board');
+board.style.width=W+'px'; board.style.height=H+'px';
+LANES.forEach((l,i)=>{const d=document.createElement('div'); d.className='lane'; d.style.cssText=`top:${i*LH}px;height:${LH}px;background:${i%2?'#fff':'#fafbfd'}`;
+ d.innerHTML=`<div class="lab" style="background:${l[2]}"><b style="color:${l[3]}">${l[0]}</b><span>${l[1]}</span></div>`; board.appendChild(d)});
+const box={};
+for(const id in N){const [ln,c,t,s,bd,span=1]=N[id]; const w=NW+(span-1)*CW, x=LW+c*CW+(CW-NW)/2, y=ln*LH+(LH-NH)/2;
+ box[id]={x,y,w,h:NH};
+ const d=document.createElement('div'); d.className='node'; d.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${NH}px;border-color:${LANES[ln][3]}`;
+ d.innerHTML=`<b>${t}</b><span>${s}</span>`+(bd?`<div class="bd">${[...bd].map(k=>`<i class="${k}">${k=='w'?'秤':'码'}</i>`).join('')}</div>`:''); board.appendChild(d)}
+for(const id in D){const [ln,c,t]=D[id]; const s=84, x=LW+c*CW+(CW-s)/2, y=ln*LH+(LH-s)/2; box[id]={x,y,w:s,h:s};
+ const d=document.createElement('div'); d.className='dia'; d.style.cssText=`left:${x}px;top:${y}px;width:${s}px;height:${s}px`; d.innerHTML=`<em>${t}</em>`; board.appendChild(d)}
+
+const cx=id=>box[id].x+box[id].w/2, cy=id=>box[id].y+box[id].h/2;
+const Rt=(id,dy=0)=>[box[id].x+box[id].w,cy(id)+dy], Lf=(id,dy=0)=>[box[id].x,cy(id)+dy];
+const Tp=(id,dx=0)=>[cx(id)+dx,box[id].y], Bt=(id,dx=0)=>[cx(id)+dx,box[id].y+box[id].h];
+const colx=c=>LW+c*CW+CW/2;
+/* 每条边：折线点序列，可带标签 */
+const E=[
+ {p:[Bt('n1'),Tp('n2')]},
+ {p:[Rt('n2'),Lf('d1')]},
+ {p:[Rt('d1'),[colx(9),cy('d1')],Tp('n17')], l:['现货够：直接锁定库存，安排发货',colx(4.2),cy('d1')], k:1},
+ {p:[Bt('d1'),Tp('n4')], l:['不够：转生产',cx('d1')+52,LH*2-2], k:1},
+ {p:[Rt('n4'),Lf('n5')]},
+ {p:[Rt('n5'),[colx(3),cy('n5')],Tp('n6')], l:['缺料',colx(3)-34,cy('n5')], k:1},
+ {p:[Bt('n5'),[cx('n5'),cy('n9')],Lf('n9')], l:['齐套',cx('n5'),LH*3+52], k:1},
+ {p:[Rt('n6'),Lf('n7')]},
+ {p:[Rt('n7'),Lf('n8')]},
+ {p:[Bt('n8'),Tp('n10')], l:['领料出库',cx('n8')+42,LH*4-2]},
+ {p:[Rt('n9'),Lf('n9b')]},
+ {p:[Rt('n9b'),Lf('n10')]},
+ {p:[Rt('n10'),Lf('n11')]},
+ {p:[Rt('n11'),Lf('n12')]},
+ {p:[Bt('n11'),Tp('n13')], two:1},
+ {p:[Bt('n12'),Tp('n14')]},
+ {p:[Rt('n14'),[cx('n15'),cy('n14')],Tp('n15')], l:['合格',cx('n15')-36,cy('n14')]},
+ {p:[Rt('n15'),Lf('n17')]},
+ {p:[Rt('n17'),Lf('n16')]},
+ {p:[Rt('n16'),Lf('n18')]},
+ {p:[Rt('n18'),Lf('n19')]},
+ {p:[Tp('n19'),Bt('n20')], l:['单据自动推送客户',cx('n19'),LH*3+52]},
+ {p:[Bt('n19'),Tp('n23')]},
+ {p:[Lf('n20'),Rt('n21')]},
+ {p:[Bt('n21'),Tp('n22')], d:1, l:['下游真实销量与库存',cx('n21'),LH*1+52], dl:1},
+ {p:[Bt('n22',-30),[cx('n22')-30,LH*3-7],[cx('n4'),LH*3-7],Bt('n4')], d:1, l:['滚动需求预测 → 提前备料、均衡排产，减少供需错配',colx(6.5),LH*3-7], dl:1},
+ {p:[Bt('n10'),Tp('n24',-CW)], d:1, l:['投料实重',cx('n10'),LH*5+52], dl:1},
+ {p:[Bt('n14'),Tp('n24',CW)], d:1, l:['产出实重、合格量',cx('n14'),LH*6+52], dl:1},
+ {p:[Rt('n24'),Lf('n25')], d:1},
+ {p:[Lf('n23'),Rt('n25')], d:1},
+];
+let s=`<svg width="${W}" height="${H}"><defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6b88"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0a7d57"/></marker></defs>`;
+E.forEach(e=>{const m=e.d?'g':'a';
+ s+=`<polyline points="${e.p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${e.d?'#0a7d57':'#5b6b88'}" stroke-width="1.8" ${e.d?'stroke-dasharray="6 4"':''} marker-end="url(#${m})" ${e.two?`marker-start="url(#${m})"`:''} stroke-linejoin="round"/>`});
+board.insertAdjacentHTML('beforeend',s+'</svg>');
+E.forEach(e=>{if(!e.l)return; const d=document.createElement('div'); d.className='el'+(e.k?' k':'')+(e.dl?' d':''); d.textContent=e.l[0]; d.style.left=e.l[1]+'px'; d.style.top=e.l[2]+'px'; board.appendChild(d)});
+</script>
+</body>
+</html>
