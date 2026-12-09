@@ -29,12 +29,24 @@ h1{margin:0;font-size:28px}
 .L3{border-color:#a9c1f5;background:var(--blue2)}.L3>h3{color:var(--blue)}.L3 .tag{background:var(--blue)}
 .L2{border-color:#9ed3d1;background:var(--teal2)}.L2>h3{color:var(--teal)}.L2 .tag{background:var(--teal)}
 .L1{border-color:#c5ccd8;background:var(--gry2)}.L1>h3{color:var(--gry)}.L1 .tag{background:var(--gry)}
-.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mods{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .mod{background:#fff;border:1px solid #b9cdf6;border-radius:10px;padding:9px 11px 10px}
 .mod b{display:flex;align-items:center;gap:7px;font-size:15px;color:var(--blue)}
 .mod b i{font-style:normal;font-size:11px;font-weight:700;background:var(--blue);color:#fff;border-radius:4px;padding:0 6px;line-height:18px}
 .mod ul{margin:5px 0 0;padding:0;list-style:none;font-size:12.5px;color:#33405c;line-height:1.6}
 .mod li:before{content:"·";margin-right:5px;color:var(--blue);font-weight:700}
+.mod b em,.trace b em,.base b em,.layer>h3 em{font-style:normal;font-weight:700;font-size:13px;color:#c2560a;margin-left:auto;letter-spacing:1px}
+.layer>h3 em{margin-left:0}
+.base b em{margin-left:6px}
+.trace{margin-top:10px;background:#fff;border:1.5px solid #1a56cf;border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:14px}
+.trace .tt{flex:none;width:150px}.trace .tt b{display:flex;align-items:center;gap:7px;font-size:15px;color:var(--blue)}
+.trace .tt b i{font-style:normal;font-size:11px;font-weight:700;background:var(--blue);color:#fff;border-radius:4px;padding:0 6px;line-height:18px}
+.trace .tt span{font-size:12px;color:var(--sub)}
+.trace .chain{flex:1;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.trace .chain span{background:var(--blue2);border-radius:7px;padding:4px 10px;font-size:13px;text-align:center;line-height:1.3;min-width:76px}
+.trace .chain span small{display:block;font-size:11px;color:var(--sub)}
+.trace .chain u{text-decoration:none;color:var(--blue);font-weight:700}
+.trace .tr{flex:none;font-size:12.5px;color:#33405c;line-height:1.5;border-left:1px dashed #9db6ee;padding-left:12px}
 .base{margin-top:10px;background:#fff;border:1px dashed #9db6ee;border-radius:8px;padding:7px 12px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .base b{color:var(--blue)}.base span{background:var(--blue2);border-radius:5px;padding:1px 9px}
 .link{height:54px;display:grid;grid-template-columns:1fr 1fr;align-items:center;font-size:12.5px;color:#33405c;position:relative}
@@ -69,13 +81,13 @@ h1{margin:0;font-size:28px}
     <div id="mid">
       <div class="toprow" data-k="5">
         <div class="layer L4">
-          <h3>经营决策层　经营驾驶舱 <small>对内：大屏 / 电脑 / 手机</small></h3>
+          <h3>经营决策层　经营驾驶舱<em>①起</em> <small>对内：大屏 / 电脑 / 手机</small></h3>
           <div class="boxes" style="grid-template-columns:repeat(3,1fr)">
             <div class="bx">日成本 · 吨管成本</div><div class="bx">成材率 · 废品率</div><div class="bx">订单交付进度</div><div class="bx">库存与资金占用</div><div class="bx">应收与回款</div><div class="bx">异常预警推送</div>
           </div>
         </div>
         <div class="layer L5">
-          <h3><span class="tag">规划 · 支持私有化部署</span>产业链协同层　普讯 · 货袋子平台 <small>对外：微信小程序 / 手机 H5 / 电脑网页</small></h3>
+          <h3><span class="tag">支持私有化部署</span>产业链协同层　普讯 · 货袋子平台<em>④</em> <small>对外：微信小程序 / 手机 H5 / 电脑网页</small></h3>
           <div class="boxes" style="grid-template-columns:repeat(4,1fr)">
             <div class="bx">现货与价格查询</div><div class="bx">客户自助下单</div><div class="bx">订单与发货跟踪</div><div class="bx">材质书自助下载</div>
             <div class="bx">在线对账</div><div class="bx">经销商销量 · 库存<small>自动采集</small></div><div class="bx">需求预测<small>补货 / 备产建议</small></div><div class="bx">下游经销商系统对接<small>进销存数据接入</small></div>
@@ -86,18 +98,25 @@ h1{margin:0;font-size:28px}
         <div class="two"><span class="dn"><span class="ar">↓</span>客户订单、收货信息；经销商销量与库存</span><span class="up"><span class="ar">↑</span>可售库存、价格、发货进度、磅单、材质书、对账单</span></div></div>
 
       <div class="layer L3" data-k="3">
-        <h3><span class="tag">已有系统</span>一体化业务平台 <small>一套数据库、一套主数据，模块之间不需要重复录入</small></h3>
+        <h3>一体化业务平台 <small>一套数据库、一套主数据，模块之间不需要重复录入</small></h3>
         <div class="mods">
-          <div class="mod"><b><i>ERP</i>产销存采</b><ul><li>销售订单、价格政策、信用</li><li>采购订单、供应商</li><li>库存台账、可售库存</li></ul></div>
-          <div class="mod"><b><i>APS</i>高级排产</b><ul><li>交期答复</li><li>机组排程、换规格优化</li><li>物料齐套检查</li></ul></div>
-          <div class="mod"><b><i>MES</i>生产执行</b><ul><li>工单下达机台</li><li>上料扫码防错</li><li>自动报工、一物一码追溯</li></ul></div>
-          <div class="mod"><b><i>WMS</i>仓储物流</b><ul><li>原料库、成品库、库位</li><li>扫码出入库、盘点</li><li>装车校验、车辆排队</li></ul></div>
-          <div class="mod"><b><i>QMS</i>质检</b><ul><li>来料、过程、成品检验</li><li>不合格品处理</li><li>材质书自动生成</li></ul></div>
-          <div class="mod"><b><i>成本</i>成本管控</b><ul><li>成本日结</li><li>成材率、废品率</li><li>锌耗、能耗、吨管成本</li></ul></div>
-          <div class="mod"><b><i>财务</i>业财一体</b><ul><li>发货即结算、应收应付</li><li>凭证自动生成</li><li>开票、总账</li></ul></div>
-          <div class="mod"><b><i>工资</i>工资核算</b><ul><li>计件工资自动计算</li><li>班组产量与质量考核</li><li>工资日清月结</li></ul></div>
+          <div class="mod"><b><i>销售</i>销售系统<em>①②</em></b><ul><li>销售开单、库存校验与锁货</li><li>合同、价格政策、信用</li><li>资金往来、发货自动结算</li></ul></div>
+          <div class="mod"><b><i>WMS</i>仓储物流<em>①②</em></b><ul><li>成品库、原料库、库位</li><li>扫码出入库、装车校验</li><li>车辆预约、驾驶员端</li></ul></div>
+          <div class="mod"><b><i>财务</i>业财一体<em>②</em></b><ul><li>应收应付、资金往来</li><li>凭证自动生成、开票</li><li>总账、报表</li></ul></div>
+          <div class="mod"><b><i>采购</i>采购管理<em>③</em></b><ul><li>采购需求、采购订单</li><li>供应商、到货跟踪</li><li>进厂过磅、采购结算</li></ul></div>
+          <div class="mod"><b><i>MES</i>生产执行<em>③</em></b><ul><li>生产排程、工单下达机台</li><li>上料扫码防错</li><li>称重自动报工</li></ul></div>
+          <div class="mod"><b><i>QMS</i>质检<em>③</em></b><ul><li>来料、过程、成品检验</li><li>不合格品处理</li><li>材质书自动生成</li></ul></div>
+          <div class="mod new"><b><i>设备</i>设备系统<em>③</em></b><ul><li>设备台账、点检保养</li><li>故障报修、停机分析</li><li>轧辊模具寿命、备件</li></ul></div>
+          <div class="mod"><b><i>成本</i>成本管控<em>③</em></b><ul><li>成本日结</li><li>成材率、废品率</li><li>锌耗、能耗、吨管成本</li></ul></div>
+          <div class="mod"><b><i>工资</i>工资核算<em>③</em></b><ul><li>计件工资自动计算</li><li>班组产量与质量考核</li><li>工资日清月结</li></ul></div>
+          <div class="mod"><b><i>APS</i>高级排产<em>④</em></b><ul><li>交期答复</li><li>机组排程、换规格优化</li><li>物料齐套检查</li></ul></div>
         </div>
-        <div class="base"><b>统一数据底座</b><span>物料 / 规格 / 客户 / 供应商主数据</span><span>一物一码标签体系</span><span>流程与权限</span><span>消息预警</span><span>开放接口</span></div>
+        <div class="trace">
+          <div class="tt"><b><i>溯源</i>溯源系统<em>①③</em></b><span>贯穿全流程，一物一码</span></div>
+          <div class="chain"><span>带钢卷<small>炉批号</small></span><u>→</u><span>分条卷</span><u>→</u><span>机组 · 班次<small>工单</small></span><u>→</u><span>镀锌批次</span><u>→</u><span>成品捆<small>检验结果</small></span><u>→</u><span>库位</span><u>→</u><span>装车车次<small>磅单</small></span><u>→</u><span>客户<small>材质书</small></span></div>
+          <div class="tr">正向追踪 · 反向追溯<br>扫码即查，1 分钟定位</div>
+        </div>
+        <div class="base"><b>ERP 底座<em>①</em></b><span>物料 / 规格 / 客户 / 供应商主数据</span><span>一物一码标签体系</span><span>组织与权限</span><span>流程引擎</span><span>报表看板</span><span>消息预警</span><span>开放接口</span></div>
       </div>
       <div class="link"><div class="dn"><span class="ar">↓</span>工单、上料清单、装车清单、标签内容、放行指令</div><div class="up"><span class="ar">↑</span>称重数据、扫码记录、产量、设备状态、过磅抓拍</div></div>
 
@@ -126,9 +145,10 @@ h1{margin:0;font-size:28px}
     </div>
   </div>
 
-  <div class="legend"><span><i style="border-color:#a9c1f5;background:#eaf0ff"></i>已有系统（ERP + MES + WMS + APS + 质检 + 成本 + 财务 + 工资）</span>
-    <span><i style="border-color:#9ed3d1;background:#e2f4f3"></i>物联采集（随系统上线同步实施）</span><span><i style="border-color:#c5ccd8;background:#eef1f5"></i>现场设备（部分利旧、部分新增）</span>
-    <span><i style="border-color:#f0b98a;background:#fff3e6;border-style:dashed"></i>货袋子平台（后续规划，可私有化部署）</span></div>
+  <div class="legend"><span><b style="color:#c2560a">① ② ③ ④</b>　落地阶段：① 成品库与发货闭环　② 业财一体　③ 生产全流程　④ APS 与产业链协同</span>
+    <span><i style="border-color:#a9c1f5;background:#eaf0ff"></i>一体化业务平台</span>
+    <span><i style="border-color:#9ed3d1;background:#e2f4f3"></i>物联采集</span><span><i style="border-color:#c5ccd8;background:#eef1f5"></i>现场设备（部分利旧、部分新增）</span>
+    <span><i style="border-color:#f0b98a;background:#fff3e6;border-style:dashed"></i>货袋子平台（可私有化部署）</span></div>
 </div>
 
 <script>
@@ -143,7 +163,7 @@ function fill(el,items,cls){
 }
 fill(document.getElementById('left'),[
  [5,'老板 · 管理层','每天早上看昨天的成本、成材率、废品率、交付、库存和回款，发现异常当天处理'],
- [3,'业务与职能部门','销售、计划、采购、仓储、质检、财务、人事：各用各的模块，共用一套数据'],
+ [3,'业务与职能部门','销售、计划、采购、仓储、生产、质检、设备、财务、人事：各用各的模块，共用一套数据'],
  [2,'信息化 / 设备人员','设备联网与日常维护'],
  [1,'现场一线','磅房、行车工、机台操作工、打包工、仓管与装卸工：扫码、确认，不再手工抄数'],
 ],'who');

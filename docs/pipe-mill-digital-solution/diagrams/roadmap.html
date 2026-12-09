@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>钢管制造企业数字化方案 · 四阶段落地路线图</title>
+<style>
+:root{--ink:#14213d;--sub:#56627a;--line:#d9e0ec;--bg:#f3f5f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:14px/1.5 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif;color:var(--ink)}
+.page{width:1760px;margin:0 auto;padding:28px 36px 30px}
+h1{margin:0;font-size:28px}
+.lead{margin:6px 0 18px;color:var(--sub);font-size:15px}
+.grid{display:grid;grid-template-columns:118px repeat(4,1fr);gap:0 14px}
+.hd{border-radius:12px 12px 0 0;color:#fff;padding:12px 16px 12px;position:relative}
+.hd .no{font-size:13px;opacity:.9;letter-spacing:2px}
+.hd b{display:block;font-size:20px;line-height:1.3}
+.hd span{font-size:13px;opacity:.95}
+.hd:after{content:"";position:absolute;right:-14px;top:50%;margin-top:-13px;border:13px solid transparent;border-left-color:inherit;border-right:0;z-index:2}
+.hd.last:after{display:none}
+.p1{background:#1a56cf;border-color:#1a56cf}.p2{background:#0b7a7a;border-color:#0b7a7a}.p3{background:#6a3bd2;border-color:#6a3bd2}.p4{background:#c2560a;border-color:#c2560a}
+.lab{display:flex;align-items:center;font-weight:700;font-size:14px;color:#33405c;padding:10px 8px 10px 0;border-top:1px solid var(--line);line-height:1.4}
+.lab small{display:block;font-weight:400;font-size:11.5px;color:var(--sub)}
+.cell{background:#fff;border-left:1px solid var(--line);border-right:1px solid var(--line);border-top:1px solid var(--line);padding:10px 16px;font-size:13.5px;line-height:1.6}
+.cell.end{border-bottom:1px solid var(--line);border-radius:0 0 12px 12px}
+.cell ul{margin:0;padding:0;list-style:none}
+.cell li{padding-left:13px;position:relative}
+.cell li:before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:#9aa7bd}
+.goal{font-size:14px;font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{border-radius:6px;padding:1px 9px;font-size:13px}
+.c1 .tags span{background:#eaf0ff;color:#1a56cf}.c2 .tags span{background:#e2f4f3;color:#0b7a7a}.c3 .tags span{background:#f0eaff;color:#6a3bd2}.c4 .tags span{background:#fff3e6;color:#c2560a}
+.kpi li b{font-weight:700}
+.c1 .kpi li:before{background:#1a56cf}.c2 .kpi li:before{background:#0b7a7a}.c3 .kpi li:before{background:#6a3bd2}.c4 .kpi li:before{background:#c2560a}
+.rule{background:#fffaf0}
+.rule li{font-weight:600}
+.foot{margin-top:16px;background:#14213d;color:#fff;border-radius:10px;padding:12px 18px;font-size:15px;line-height:1.7}
+.foot b{color:#ffd166}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>四阶段落地路线图：每一步都先见到结果，再走下一步</h1>
+  <p class="lead">每个阶段都有明确的范围、验收指标和硬规则。上一阶段的验收指标达标后再启动下一阶段，避免"系统上了、人还按老办法干"。</p>
+  <div class="grid" id="g"></div>
+  <div class="foot"><b>过关规则：</b>每阶段设定"旧方式停用日"，停用后纸质单据和手工台账不再作为结算与考核依据；验收指标连续达标后才进入下一阶段。<b>ERP 底座在阶段一建成，后三个阶段在同一底座上扩展，数据不重建、不迁移。</b></div>
+</div>
+<script>
+const P=[
+ {no:'阶段一',t:'先见效',s:'成品库与发货闭环',
+  goal:'销售开得出、仓库发得准、出厂只称一次、当天能结算，让管理层先看到真实结果',
+  todo:['成品贴标入库（一捆一码）','销售开单：实时库存校验、锁货','吊钩秤称重 + 扫码装车','出厂过磅、自动结算','报表看板'],
+  prod:['ERP 底座','销售系统','仓库 WMS','定制研发'],
+  dev:['标签打印机','PDA','行车吊钩秤','出厂地磅'],
+  kpi:['订单可发率 <b>≥ 99%</b>','成品账实相符率 <b>≥ 99.5%</b>','发错货：扫码拦截，<b>目标 0</b>','复磅车次占比 <b>接近 0</b>','出磅 <b>当天</b> 完成结算'],
+  rule:['无码不入库','无扫码不装车','无磅单不结算']},
+ {no:'阶段二',t:'业财一体',s:'完整销售系统与自动结算',
+  goal:'合同、价格、资金、结算、物流在一套系统里闭环，经营数据与财务数据一致',
+  todo:['合同管理','价格政策管理','资金往来（预收、信用、回款）','全自动化结算、凭证自动生成','仓库与物流：驾驶员模块（预约、排队、签收）'],
+  prod:['销售系统（完整）','财务','WMS 物流与驾驶员端'],
+  dev:['车牌识别','道闸','排队叫号屏'],
+  kpi:['价格政策 <b>100%</b> 由系统执行','结算单自动生成率 <b>≥ 95%</b>','月末关账 <b>≤ 3 天</b>','车辆在厂时间 <b>≤ 1 小时</b>','应收余额 <b>实时</b> 可查'],
+  rule:['无合同或价格政策不开单','超信用不发货','手工调价必须审批留痕']},
+ {no:'阶段三',t:'全流程',s:'生产制造与排程',
+  goal:'从带钢进厂到成品入库全程自动采集，投入产出都是实称数据，成本每天算清',
+  todo:['原料进厂过磅、贴标入库（一卷一码）','生产排程、工单下达、上料防错','称重自动报工、质检、全程溯源','设备管理：点检、停机、模具','成本日结、计件工资自动核算'],
+  prod:['采购','MES','质检','溯源系统','设备系统','成本管控','工资核算'],
+  dev:['原料地磅','上料吊钩秤','打包秤','机台终端','机组 PLC'],
+  kpi:['生产数据自动采集率 <b>≥ 95%</b>','用错料、窜料：扫码拦截，<b>目标 0</b>','成本 <b>次日早 8 点前</b> 出数','质量追溯 <b>≤ 1 分钟</b>','计件工资 <b>自动日清</b>'],
+  rule:['无码不上料','无称重不报工','不合格不入库']},
+ {no:'阶段四',t:'智能与协同',s:'APS 与产业链协同',
+  goal:'排产由系统优化，客户与经销商在线协同，按下游真实需求组织生产',
+  todo:['APS 高级排产、交期答复','货袋子平台：自助下单、材质书下载、在线对账','经销商销量与库存自动采集','需求预测、备产与补货建议'],
+  prod:['APS','普讯 · 货袋子平台（可私有化部署）'],
+  dev:['不新增，复用前三阶段设备'],
+  kpi:['排产耗时：<b>分钟级</b>','订单准时交付率 <b>≥ 95%</b>','线上自助下单占比 <b>50%～70%</b>','经销商销量可见率 <b>60%～80%</b>','需求预测准确率 <b>≥ 80%</b>'],
+  rule:['排产以系统结果为准','人工调整必须留痕','线上线下订单同一规则']},
+];
+const g=document.getElementById('g'); let h='<div></div>';
+P.forEach((p,i)=>h+=`<div class="hd p${i+1} ${i==3?'last':''}"><div class="no">${p.no}</div><b>${p.t}</b><span>${p.s}</span></div>`);
+const rows=[['目标','',p=>`<div class="goal">${p.goal}</div>`,''],
+ ['做什么','',p=>`<ul>${p.todo.map(x=>`<li>${x}</li>`).join('')}</ul>`,''],
+ ['用到的产品','',p=>`<div class="tags">${p.prod.map(x=>`<span>${x}</span>`).join('')}</div>`,''],
+ ['现场设备','',p=>`<div class="tags">${p.dev.map(x=>`<span>${x}</span>`).join('')}</div>`,''],
+ ['验收指标','达标后进入下一阶段',p=>`<ul class="kpi">${p.kpi.map(x=>`<li>${x}</li>`).join('')}</ul>`,''],
+ ['三条硬规则','防止人为因素',p=>`<ul>${p.rule.map(x=>`<li>${x}</li>`).join('')}</ul>`,'rule end']];
+rows.forEach(r=>{h+=`<div class="lab"><div>${r[0]}${r[1]?`<small>${r[1]}</small>`:''}</div></div>`; P.forEach((p,i)=>h+=`<div class="cell c${i+1} ${r[3]}">${r[2](p)}</div>`)});
+g.innerHTML=h;
+</script>
+</body>
+</html>
