@@ -2527,8 +2527,9 @@ function apsPegDetail(key){
   const R=AP.R,it=IT[key],ds=R.dm.filter(d=>d.item===key).sort((a,b)=>a.key-b.key||a.seq-b.seq),on=AP.stock[key]||0,used=ds.reduce((s,d)=>s+d.fromStock,0);
   const outQty=o=>it.lvl==='带钢'?o.pat.cuts.filter(c=>c.w===it.w).reduce((s,c)=>s+c.wt,0):o.qty;
   const src=d=>{const a=[];
-    if(d.fromStock>0.01)a.push(`<span class="chip ok">现货 ${f0(d.fromStock)} 吨${d.resv>0?' · 预留':''}</span>`);
-    (d.inn||[]).forEach(t=>a.push(`<span class="chip warn">调入 ${f0(t.qty)} 吨 ← ${R.byId[t.from].cust}${t.src==='stock'?'现货':'在制批次'}</span>`));
+    const own=d.fromStock-(d.inn||[]).filter(t=>t.src==='stock').reduce((s,t)=>s+t.qty,0);
+    if(own>0.01)a.push(`<span class="chip ok">现货 ${f0(own)} 吨${d.resv>0?' · 预留':''}</span>`);
+    (d.inn||[]).forEach(t=>a.push(`<span class="chip warn">调入 ${f0(t.qty)} 吨 ← ${R.byId[t.from].cust}${t.src==='stock'?'现货预留':'在制批次'}</span>`));
     d.fg.forEach(o=>a.push(`<a class="lnk" data-act="apsSel" data-op="${o.id}" data-go="1">${o.code}</a> <span class="sub">${LN[o.line].name} ${f0(d.fg.length>1?outQty(o):d.lot)} 吨 · ${dtstr(o.end)} 完工</span>`));
     (d.out||[]).forEach(t=>a.push(`<span class="chip warn">调出 ${f0(t.qty)} 吨 → ${R.byId[t.to].cust}</span>`));
     return a.join(' ')||'<span class="muted">-</span>'};
