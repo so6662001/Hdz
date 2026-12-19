@@ -475,6 +475,54 @@ table.cmpT td.bst{color:var(--ok);font-weight:700}table.cmpT td.wst{color:var(--
 .top .plan{flex:1;min-width:0;display:flex;align-items:center;gap:14px;overflow:hidden;font-size:12px;color:#c8d3ea;white-space:nowrap}
 .top .plan b{color:#fff}.top .plan .hot{background:rgba(79,140,255,.18);color:#9dc0ff;border:1px solid rgba(79,140,255,.45);border-radius:4px;padding:1px 8px;font-weight:600;display:flex;gap:5px;align-items:center}
 .top .plan .dr{background:rgba(255,159,26,.16);color:#ffc46b;border-color:rgba(255,159,26,.5)}
+/* APS2-BEGIN 订货合同 / 备库计划 / 加工单 / 变更管控 */
+.aps-h{flex-wrap:wrap;row-gap:6px}
+.navg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.navg em{font-style:normal;color:var(--tx3);font-size:11px;margin-left:4px}.navg em:first-child{margin-left:0}
+.navg .seg2 button{padding:0 11px;white-space:nowrap}
+.navg .seg2 button i{font-style:normal;background:#e5484d;color:#fff;border-radius:8px;font-size:10.5px;padding:0 5px;margin-left:5px;font-weight:600}
+.modal.w-md{width:min(700px,94vw)}
+.ap-side.wide{width:430px}
+table.grid tr.on td{background:var(--pri2)!important}
+table.grid tfoot td{position:sticky;bottom:0;background:#f7f8fb;border-top:1px solid var(--line);padding:6px 10px}
+.fbar{display:flex;height:8px;width:110px;border-radius:4px;overflow:hidden;background:var(--line2)}
+.fbar i{display:block;height:100%}.fbar .s{background:#0f9d84}.fbar .w{background:#e08a00}.fbar .p{background:#2f6fe4}.fbar .b{background:#c9ced9}
+.lcard{border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:12.5px;display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.lcard.lt{border-color:#f3c3c3;background:#fffafa}
+.ncf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}
+.dbar{position:relative;display:inline-block;vertical-align:middle;width:84px;height:6px;border-radius:3px;background:var(--line2);margin-right:6px;overflow:hidden}
+.dbar u{display:block;height:100%;text-decoration:none;border-radius:3px}.dbar u.g{background:#0f9d84}.dbar u.w{background:#e08a00}.dbar u.b{background:#e5484d}
+.dbar i{position:absolute;top:0;bottom:0;width:1px;background:#8d96a9}
+.ldg{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;padding:8px 12px;border-bottom:1px solid var(--line2);font-size:12px}
+.ldg div{display:grid;grid-template-columns:92px 1fr 38px;gap:8px;align-items:center}.ldg span{color:var(--tx2);white-space:nowrap}.ldg b{text-align:right;font-variant-numeric:tabular-nums}
+.ldg p{margin:0;height:6px;border-radius:3px;background:var(--line2);overflow:hidden}.ldg u{display:block;height:100%;background:#4f8cff}.ldg u.h{background:#e5853a}.ldg u.f{background:#d8362b}
+.ldg em{grid-column:1/3;font-style:normal;color:var(--tx3);font-size:11.5px}
+.zbar{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--line);border-radius:7px;overflow:hidden;font-size:11.5px;line-height:1.5;color:var(--tx2)}
+.zbar div{padding:6px 10px;border-right:1px solid var(--line);opacity:.5}.zbar div:last-child{border-right:0}.zbar div.on{opacity:1}
+.zbar b{display:block;font-size:12.5px}.zbar .z0{background:#fff5f5}.zbar .z0 b{color:var(--bad)}.zbar .z1{background:#fffaf0}.zbar .z1 b{color:var(--warn)}.zbar .z2{background:#f5fbf8}.zbar .z2 b{color:var(--ok)}
+.zbar .z0.on{box-shadow:inset 0 0 0 2px #e5484d}.zbar .z1.on{box-shadow:inset 0 0 0 2px #e08a00}.zbar .z2.on{box-shadow:inset 0 0 0 2px #0f9d84}
+.zlist{display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.5}
+.zlist div{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:5px 8px;border-radius:6px;border-left:3px solid}.zlist span{color:var(--tx2)}
+.zlist .z0{background:#fff5f5;border-color:#e5484d}.zlist .z0 b{color:var(--bad)}.zlist .z1{background:#fffaf0;border-color:#e08a00}.zlist .z1 b{color:var(--warn)}.zlist .z2{background:#f5fbf8;border-color:#0f9d84}.zlist .z2 b{color:var(--ok)}
+.gate-c{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:7px;margin-bottom:10px;background:#fbfcfe}
+.gcf{position:absolute;top:40px;bottom:0;background:rgba(224,138,0,.035);border-right:1px dashed #e8c88e}.gcf i{position:absolute;right:4px;top:5px;font-style:normal;font-size:10px;color:#b87d1a;white-space:nowrap}
+.gbar.pd{outline:2px dashed #6a3bd2;outline-offset:2px}
+.cks{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.ck-r{display:grid;grid-template-columns:20px 92px 1fr auto;gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line2);font-size:12.5px;line-height:1.5}.ck-r:last-child{border-bottom:0}
+.ck-r i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;background:#0f9d84}
+.ck-r.warn i{background:#e08a00}.ck-r.bad i{background:#e5484d}.ck-r.bad{background:#fff8f8}.ck-r.warn{background:#fffdf6}.ck-r span{color:var(--tx2)}.ck-r.bad span{color:var(--tx)}
+.hb{display:flex;flex-direction:column;gap:5px;font-size:12px}
+.hb div{display:grid;grid-template-columns:150px 1fr 22px;gap:8px;align-items:center}.hb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx2)}
+.hb p{margin:0;height:10px;border-radius:3px;background:var(--line2);overflow:hidden}.hb u{display:block;height:100%;background:#7f93b8}.hb u.a{background:#e08a00}.hb b{text-align:right}
+.wo-doc{flex:1;min-height:0;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.wo-h{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--tx);padding-bottom:8px}
+.wo-h small{display:block;color:var(--tx2);font-size:12px;letter-spacing:2px}.wo-h b{font-size:20px;font-variant-numeric:tabular-nums}
+.stamp{border:2px solid;border-radius:6px;padding:2px 10px;font-weight:700;font-size:13px;transform:rotate(-4deg)}
+.stamp.s-r{color:#bf6505}.stamp.s-l{color:#0e1930}.stamp.s-p{color:#8d96a9;border-style:dashed}
+.wo-doc h6{margin:4px 0 0;font-size:12.5px;color:var(--tx2);border-left:3px solid var(--pri);padding-left:6px}
+.gold{position:absolute;top:3px;height:40px;z-index:1;border:1.5px dashed #7a869f;border-radius:6px;background:repeating-linear-gradient(135deg,rgba(122,134,159,.10) 0 5px,transparent 5px 10px);overflow:hidden;pointer-events:auto}
+.gold i{position:absolute;left:4px;bottom:0;font-style:normal;font-size:9.5px;color:#5b6b8c;white-space:nowrap}
+/* APS2-END */
 </style>
 </head>
 <body>
@@ -1727,6 +1775,16 @@ function renderNotes(){
     <li><b>人工干预</b>：甘特图拖动改时间 / 改派产线，机组作业计划上移 / 下移 / 锁定；生产中、已下达工序冻结。所有调整先进草稿，<b>发布</b>后生效，再<b>下达</b> 24 小时内作业到机台。</li>
     <li><b>插单试算</b>：接单前计算可承诺交期、货源路径以及对现有合同的影响。</li>
     <li>产线、产能、换型时间、成材率、缓冲时间均为示例参数，算法为浏览器内实时计算的启发式规则。</li></ul>
+  <h4>8. 订货合同 · 备库计划 · 生产加工单</h4><ul>
+    <li><b>订货合同</b>：按单生产的入口，可订镀锌带管 / 镀锌带钢 / 镀锌卷。录入时逐行<b>实时试算可承诺交期</b>：做得到直接签；做不到可「按此交期」与客户确认；要挤占别人才能做到的，按<b>插单</b>走审批。合同只占「量」不锁「批」，可标记「专料专用」不参与调剂。</li>
+    <li><b>备库计划</b>：无合同的现货生产。按 可售天数 =（自由现货 + 在排备库）÷ 日均销量 给出建议，低于安全天数标红；勾选后实时试算对合同交期和机组负荷的影响，再批量生成。</li>
+    <li><b>生产加工单</b>：排程结果落到机组的作业指令，含投料、产出、配刀图、工艺要求、关联需求。流程：预排 → 下达（单号固定、进入冻结）→ 生产中 → 报工。也可不经合同直接新建加工单（补产、试制、返修、来料加工），按插单处理。</li></ul>
+  <h4>9. 计划变更管控（随意调整 / 随意插单怎么管）</h4><ul>
+    <li><b>事前 · 少出「考虑不周」</b>：排程自动避让检修、倒推上道供料；<b>发布前体检</b>逐项核对审批、交期、齐套、轧辊 / 模具、换型与小批量、冻结区稳定，有硬伤不能直接发布。示例中 Φ33.7 轧辊在外修磨，人工计划没考虑到，体检会拦下并可一键「纳入约束并重排」。</li>
+    <li><b>事中 · 改之前先看影响</b>：所有人工调整（拖动、调序、改派、改优先级、调剂、合同变更、插单、直接下加工单）都经过同一个<b>变更闸口</b>——先试算对交期、换型、波及工序的影响，再按分区定级：<b>冻结区</b>（24 小时内）或造成合同新增延期 → 生产经理审批，通过前计划不变；<b>确认区</b>（24–72 小时）→ 必须填原因；<b>自由区</b> → 直接生效、自动留痕。系统重排时<b>冻结区作业原位不动、已占用的原料不被后来的需求挤占</b>，新合同、备库、插单只能排进剩余产能。</li>
+    <li><b>插单</b>：接单时即判定是否属于插单；每周有额度；超额、要动冻结区或造成其他合同延期的必须审批；系统优先建议用现货 / 在制批次<b>调剂</b>解决，而不是改计划。</li>
+    <li><b>事后 · 把原因变成规则</b>：变更台账记录谁、何时、改了什么、为什么、影响多大；统计计划稳定率、冻结区变更、可事前避免的变更；重复出现的原因（如轧辊未就绪）可一键沉淀为排产约束。</li>
+    <li>草稿状态下，排产看板可「对比已发布版本」，用虚线框显示被挪动工序的原位置。</li></ul>
   <p class="muted" style="margin-top:8px">全部为示例数据，刷新页面重置。</p>`;
 }
 
@@ -2018,7 +2076,7 @@ const stripOf=it=>iStrip(it.t,it.sw,it.zn).key;
 
 /* ---------- 期初库存（吨）、在途 ---------- */
 const APS_STOCK0=()=>{const s={};
-  [[P.f40,180],[P.y48,40],[P.j64,60],[P.y60,0],[P.f50,0]].forEach(([it,q])=>s[it.key]=q);
+  [[P.f40,180],[P.y48,40],[P.j64,60],[P.y60,0],[P.f50,0],[P.f20,30],[P.y26,20]].forEach(([it,q])=>s[it.key]=q);
   [[1.5,157,150],[1.5,117,135],[3.0,144,250],[3.0,392,210],[2.0,195,250],[2.5,100,230],[3.0,182,160]].forEach(([t,w,q])=>s[iStrip(t,w).key]=q);
   [[1.5,300],[2.0,400],[2.5,300],[3.0,700]].forEach(([t,q])=>s[iGI(t).key]=q);
   [[1.0,310],[1.2,150],[1.5,200],[2.0,260],[2.5,100],[3.0,300]].forEach(([t,q])=>s[iCR(t).key]=q);
@@ -2078,7 +2136,9 @@ const APS_PINS0=()=>({
   'JG:G03':{line:'KP2',start:AT('12-01 08:30'),status:'生产中'},
 });
 const PSHIFT={紧急:-48,高:-24,普通:0,低:24};
-const KINDN={MTO:'合同订单',MTS:'备库计划',JG:'加工单',BC:'调剂补产',MIX:'合批'};
+const KINDN={MTO:'合同订单',MTS:'备库计划',JG:'加工单',NB:'加工单',BC:'调剂补产',MIX:'合批'};
+/* 轧辊 / 模具就绪日历（示例）：启用后作为排产约束 */
+const APS_TOOLS=[{line:'TM1',dim:'圆33.7',name:'Φ33.7 圆管轧辊',ready:AT('12-03 08:00'),why:'辊面修磨，外协返厂中'}];
 
 /* ---------- 排产策略 ---------- */
 const STRATS={
@@ -2148,11 +2208,16 @@ function apsRun(inp,S){
   const now=inp.now,opts=inp.opts||{},ops=[],R={ops,S,now,nests:[],short:[],surplus:[],bal:{},warn:[]};
   const stock={...inp.stock},arr={};Object.keys(inp.arrive||{}).forEach(k=>arr[k]=inp.arrive[k].map(a=>({...a})));
   const bal=k=>R.bal[k]||(R.bal[k]={key:k,on:inp.stock[k]||0,gross:0,used:0,net:0});
-  const take=(k,q)=>{const b=bal(k);b.gross+=q;let x=Math.min(q,stock[k]||0);if(q-x<4&&x>0)x=q;   /* 4 吨以内的零头缺口按库存溢短处理，不单独开批 */
-    if(x>0){stock[k]=Math.max(0,stock[k]-x);b.used+=x}b.net+=q-x;return x};
-  const mkOp=o=>{o.preds=[];o.succs=[];o.dem=new Set(o.dem||[]);o.lines=apsElig(o.proc,o.fam);o.durMin=o.qty/Math.max(...o.lines.map(l=>LN[l].rate));o.rel=now;o.key=o.key??Infinity;o.due=o.due??Infinity;o.seq=o.seq??1e9;ops.push(o);return o};
+  /* 用料锁定：冻结区 / 已下达作业所属需求已占用的库存先行保留，新需求只能分配剩余部分 */
+  const RS={},takes=R.takes={};
+  const take=(k,q,id)=>{const b=bal(k);b.gross+=q;let x;const rs=id&&RS[id];
+    if(rs&&rs.k===k){delete RS[id];x=Math.min(q,rs.x);if(rs.x>x)stock[k]=(stock[k]||0)+rs.x-x;if(q-x<4&&x>0)x=q;if(x>0)b.used+=x}
+    else{x=Math.min(q,stock[k]||0);if(q-x<4&&x>0)x=q;   /* 4 吨以内的零头缺口按库存溢短处理，不单独开批 */
+      if(x>0){stock[k]=Math.max(0,stock[k]-x);b.used+=x}}
+    b.net+=q-x;if(id)takes[id]={k,q:x};return x};
+  const mkOp=o=>{o.preds=[];o.succs=[];o.dem=new Set(o.dem||[]);o.lines=apsElig(o.proc,o.fam);o.durMin=o.qty/Math.max(...o.lines.map(l=>LN[l].rate));o.rel=now;o.key=o.key??Infinity;o.nk=o.key;o.due=o.due??Infinity;o.seq=o.seq??1e9;ops.push(o);return o};
   const link=(a,b)=>{if(!a.succs.includes(b)){a.succs.push(b);b.preds.push(a)}};
-  const up=(o,r)=>{o.key=Math.min(o.key,r.key);o.due=Math.min(o.due,r.due);o.seq=Math.min(o.seq,r.seq)};
+  const up=(o,r)=>{o.key=Math.min(o.key,r.key);o.nk=Math.min(o.nk,r.nk??r.key);o.due=Math.min(o.due,r.due);o.seq=Math.min(o.seq,r.seq)};
 
   /* 1. 需求 + 调剂（调剂 = 把 A 的现货预留 / 在制批次改配给 B，并为 A 生成补产需求） */
   const dm=inp.demands.map(d=>({...d,resv:d.resv||0,ext:[],extOps:[],given:0,giveLot:0,fromStock:0,auto:0,lot:0,fg:[],kids:[]})),byId={};dm.forEach(d=>byId[d.id]=d);
@@ -2164,13 +2229,18 @@ function apsRun(inp,S){
     dm.push(c);byId[c.id]=c;a.kids.push(c)});
   dm.forEach(d=>{d.key=d.due+PSHIFT[d.pri]*H+(d.kind==='MTS'?S.mts*H:0)});
   const ord=[...dm].sort((a,b)=>a.key-b.key||a.seq-b.seq);
+  /* 围栏（冻结区内已排好的作业）原地不动；轧辊未就绪、或数量已被改动的作业不受围栏保护，需重新排 */
+  const pins=inp.pins||{},hold0=inp.hold||{};
+  const toolT=(ln,o)=>{let t=0;(inp.tools||[]).forEach(x=>{if(x.line===ln&&o.fam.dim===x.dim)t=Math.max(t,x.ready+(LN[ln].chg||0)*H)});return t};
+  const pinOf=o=>{const p=pins[o.id];return p&&o.lines.includes(p.line)&&!(p.su!=null&&p.status==='计划'&&(toolT(p.line,o)>p.start||Math.abs(o.qty-p.q)>1))?p:null};
 
   /* 2. 成品净需求：先扣已预留现货，再按优先级分配自由现货 */
   dm.forEach(d=>{if(d.kind!=='JG'&&d.resv>0)d.fromStock=take(d.item,d.resv)});
+  Object.keys(inp.lock||{}).forEach(id=>{const l=inp.lock[id];if(!l.d.some(x=>byId[x]))return;const x=Math.min(l.q,stock[l.k]||0);stock[l.k]=(stock[l.k]||0)-x;RS[id]={k:l.k,x}});
   ord.forEach(d=>{if(d.kind==='JG')return;
     let need=d.qty-d.given-d.fromStock-d.ext.reduce((s,x)=>s+x.qty,0);
-    if(d.kind==='MTS'){bal(d.item).gross+=need;bal(d.item).net+=need}
-    else if(need>0){const x=opts.useStock===false?(bal(d.item).gross+=need,bal(d.item).net+=need,0):take(d.item,need);d.fromStock+=x;d.auto=x;need-=x}
+    if(d.kind==='MTS'||d.kind==='NB'){bal(d.item).gross+=need;bal(d.item).net+=need}
+    else if(need>0){const x=opts.useStock===false?(bal(d.item).gross+=need,bal(d.item).net+=need,0):take(d.item,need,'D:'+d.id);d.fromStock+=x;d.auto=x;need-=x}
     d.lot=r1(Math.max(0,need)+d.giveLot)});
 
   /* 3. 工艺路线展开 */
@@ -2188,18 +2258,21 @@ function apsRun(inp,S){
 
   /* 4. 带钢净需求 + 按交期窗口分批套裁 */
   const bySort=(a,b)=>a.key-b.key||a.seq-b.seq;
-  sreq.sort(bySort).forEach(r=>{r.fromStock=take(r.item,r.qty);r.net=r1(r.qty-r.fromStock);r.sl=[];r.d.sreq=r});
+  sreq.sort(bySort).forEach(r=>{r.fromStock=take(r.item,r.qty,'S:'+r.d.id);r.net=r1(r.qty-r.fromStock);r.sl=[];r.d.sreq=r});
   const groups={};sreq.filter(r=>r.net>0.01).forEach(r=>(groups[r.t+'|'+r.zn]=groups[r.t+'|'+r.zn]||[]).push(r));
   const fillBy={};Object.values(IT).forEach(it=>{if(it.lvl==='管')(fillBy[it.t+'|'+it.zn]=fillBy[it.t+'|'+it.zn]||new Set()).add(it.sw)});
   Object.keys(groups).forEach(g=>{
-    const rs=groups[g],buckets=[];let cur=null;
-    rs.forEach(r=>{if(!cur||r.key-cur.k0>S.bucket*H||cur.wt+r.net>S.bmax){cur={k0:r.key,wt:0,rs:[]};buckets.push(cur)}cur.rs.push(r);cur.wt+=r.net});
+    const rs=groups[g],buckets=[],hold=hold0,hb={};let cur=null;
+    /* 已进入冻结区的批次保持原有组成：新需求不并入，只与未冻结的需求合批 */
+    rs.forEach(r=>{const h=hold[r.d.id];
+      if(h){let b=hb[h];if(!b){b=hb[h]={k0:r.key,wt:0,rs:[]};buckets.push(b)}b.rs.push(r);b.wt+=r.net;cur=null;return}
+      if(!cur||r.key-cur.k0>S.bucket*H||cur.wt+r.net>S.bmax){cur={k0:r.key,wt:0,rs:[]};buckets.push(cur)}cur.rs.push(r);cur.wt+=r.net});
     buckets.forEach((b,bi)=>{
-      const [t,zn]=g.split('|'),T=+t,smart=apsNest(b.rs,'smart',[...(fillBy[g]||[])]),naive=apsNest(b.rs,'single'),pats=S.nest==='single'?naive:smart;
+      const bk=b.rs[0].d.id,[t,zn]=g.split('|'),T=+t,smart=apsNest(b.rs,'smart',[...(fillBy[g]||[])]),naive=apsNest(b.rs,'single'),pats=S.nest==='single'?naive:smart;
       const pool={};b.rs.forEach(r=>(pool[r.w]=pool[r.w]||[]).push({r,left:r.net}));
-      const nest={id:g+':'+bi,g,t:T,zn,bi,reqs:b.rs,pats,ops:[],coils:0,used:0,coils0:naive.reduce((s,p)=>s+p.coils,0),used0:naive.reduce((s,p)=>s+p.coils*p.used,0),coilsS:smart.reduce((s,p)=>s+p.coils,0),usedS:smart.reduce((s,p)=>s+p.coils*p.used,0)};
+      const nest={id:g+':'+bi,g,bk,t:T,zn,bi,reqs:b.rs,pats,ops:[],coils:0,used:0,coils0:naive.reduce((s,p)=>s+p.coils,0),used0:naive.reduce((s,p)=>s+p.coils*p.used,0),coilsS:smart.reduce((s,p)=>s+p.coils,0),usedS:smart.reduce((s,p)=>s+p.coils*p.used,0)};
       pats.forEach((p,pi)=>{
-        const o=mkOp({id:`SL:${g}:${bi}:${pi}`,proc:'分剪',qty:r1(p.coils*COILT*p.used/COILW*YLD.分剪),qin:p.coils*COILT,item:iGI(T,zn).key,fam:{t:T,zn,pat:T+'|'+p.sig},pat:p,nest});
+        const o=mkOp({id:`SL:${g}:${bk}:${pi}`,proc:'分剪',qty:r1(p.coils*COILT*p.used/COILW*YLD.分剪),qin:p.coils*COILT,item:iGI(T,zn).key,fam:{t:T,zn,pat:T+'|'+p.sig},pat:p,nest});
         p.op=o;nest.ops.push(o);nest.coils+=p.coils;nest.used+=p.coils*p.used;
         p.cuts.forEach(c=>{let out=c.n*p.coils*stripWt(c.w);c.wt=r1(out);c.for=[];
           if(!c.stock)(pool[c.w]||[]).forEach(x=>{if(out<=0.01||x.left<=0.01)return;const q=Math.min(out,x.left);x.left-=q;out-=q;c.for.push({d:x.r.d,qty:r1(q)});x.r.sl.push(o);o.dem.add(x.r.d.id);
@@ -2207,38 +2280,38 @@ function apsRun(inp,S){
           if(out>0.05){c.rest=r1(out);R.surplus.push({key:iStrip(T,c.w,zn).key,qty:r1(out),nest:nest.id,stock:!!c.stock})}});
       });
       R.nests.push(nest);
-      greq.push({t:T,zn,qty:nest.coils*COILT,key:Math.min(...nest.ops.map(o=>o.key-o.durMin*H))-LAG.镀锌*H,due:0,seq:Math.min(...nest.ops.map(o=>o.seq)),nest,id:'B:'+g+':'+bi});
+      greq.push({t:T,zn,qty:nest.coils*COILT,key:Math.min(...nest.ops.map(o=>o.key-o.durMin*H))-LAG.镀锌*H,due:0,seq:Math.min(...nest.ops.map(o=>o.seq)),nest,id:'B:'+g+':'+bk});
     });
   });
 
   /* 5. 镀锌卷净需求 → 镀锌批次；6. 冷硬卷净需求 → 酸轧批次；7. 热轧原料齐套 */
   const creq=[];
   greq.sort(bySort).forEach(r=>{const k=iGI(r.t,r.zn).key;let need=0;const cons=[];
-    if(r.nest)r.nest.ops.slice().sort(bySort).forEach(o=>{const x=take(k,o.qin);o.matStock=r1(x);if(x<o.qin-0.01){need+=o.qin-x;cons.push(o)}});
+    if(r.nest)r.nest.ops.slice().sort(bySort).forEach(o=>{const x=take(k,o.qin,o.id);o.matStock=r1(x);if(x<o.qin-0.01){need+=o.qin-x;cons.push(o)}});
     else need=r.qty;
     if(need<=0.01)return;
     const o=mkOp({id:'GL:'+r.id,proc:'镀锌',qty:r1(need),item:k,fam:{t:r.t,zn:r.zn}});
     if(r.nest){cons.forEach(c=>link(o,c));r.nest.gl=o}else{o.dem.add(r.d.id);up(o,r);r.d.fg.push(o)}
     creq.push({t:r.t,qty:r1(need/YLD.镀锌),op:o,id:r.id,key:r.key,seq:r.seq})});
   /* 反向推算各工序的最晚完工（沿工艺路线倒排） */
-  const back=()=>ops.forEach(o=>{o.succs.forEach(s=>{const lag=LAG[o.proc]*H;up(o,{key:Math.min(s.key,s.pinStart??Infinity)-s.durMin*H-lag,due:s.due-s.durMin*H-lag,seq:s.seq});s.dem.forEach(x=>o.dem.add(x))})});
-  const pins=inp.pins||{};ops.forEach(o=>{const p=pins[o.id];if(p&&o.lines.includes(p.line))o.pinStart=p.start});
+  const back=()=>ops.forEach(o=>{o.succs.forEach(s=>{const lag=LAG[o.proc]*H;up(o,{key:Math.min(s.key,s.pinStart??Infinity)-s.durMin*H-lag,nk:s.nk-s.durMin*H-lag,due:s.due-s.durMin*H-lag,seq:s.seq});s.dem.forEach(x=>o.dem.add(x))})});
+  ops.forEach(o=>{const p=pinOf(o);if(p)o.pinStart=p.start});
   back();
   const hreq=[];
-  creq.sort((a,b)=>a.op.key-b.op.key||a.seq-b.seq).forEach(r=>{const k=iCR(r.t).key,x=take(k,r.qty);r.op.matStock=r1(x);const rest=r.qty-x;if(rest<=0.01)return;
+  creq.sort((a,b)=>a.op.nk-b.op.nk||a.seq-b.seq).forEach(r=>{const k=iCR(r.t).key,x=take(k,r.qty,r.op.id);r.op.matStock=r1(x);const rest=r.qty-x;if(rest<=0.01)return;
     const o=mkOp({id:'PL:'+r.id,proc:'酸轧',qty:r1(rest),item:k,fam:{t:r.t}});link(o,r.op);hreq.push({t:r.t,qty:r1(rest/YLD.酸轧),op:o})});
-  ops.forEach(o=>{const p=pins[o.id];if(p&&o.lines.includes(p.line))o.pinStart=p.start});
+  ops.forEach(o=>{const p=pinOf(o);if(p)o.pinStart=p.start});
   back();
-  hreq.sort((a,b)=>a.op.key-b.op.key).forEach(r=>{const k=iHR(r.t).key;let rest=r.qty-take(k,r.qty);r.op.hr=k;r.op.hrQty=r.qty;
+  hreq.sort((a,b)=>a.op.nk-b.op.nk).forEach(r=>{const k=iHR(r.t).key;let rest=r.qty-take(k,r.qty,r.op.id);r.op.hr=k;r.op.hrQty=r.qty;
     (arr[k]||[]).forEach(a=>{if(rest<=0.01||a.qty<=0)return;const q=Math.min(rest,a.qty);a.qty-=q;rest-=q;bal(k).net-=q;bal(k).transit=(bal(k).transit||0)+q;r.op.rel=Math.max(r.op.rel,a.t);r.op.wait=`在途热轧卷 ${dtstr(a.t)} 到货`});
     if(rest>0.01){R.short.push({key:k,qty:r1(rest),op:r.op});r.op.rel=Math.max(r.op.rel,now+72*H);r.op.wait=`热轧原料缺 ${f0(rest)} 吨，按采购提前期 3 天估算`}});
-  R.stockLeft=stock;
+  Object.values(RS).forEach(r=>stock[r.k]=(stock[r.k]||0)+r.x);R.stockLeft=stock;
 
   /* 8. 有限产能排程（串行调度：在前瞻窗口内按「交期 + 换型 + 不阻塞紧急件」综合评分选工序与产线） */
   const L={};LINES.forEach(l=>L[l.id]={cur:now,last:l.init?{fam:l.init,end:now}:null,seq:[],bars:[],bi:0});
-  ops.forEach(o=>{const p=pins[o.id];if(p&&o.lines.includes(p.line)){o.pin=p;L[p.line].bars.push(o)}});
+  ops.forEach(o=>{const p=pinOf(o);if(p){o.pin=p;L[p.line].bars.push(o)}});
   LINES.forEach(l=>{const st=L[l.id];st.bars.sort((a,b)=>a.pin.start-b.pin.start);let pe=-Infinity;
-    st.bars.forEach(o=>{o.line=l.id;o.s0=Math.max(o.pin.start,pe);const sm=o.pin.start<now?0:(l.chg||MAXSU[l.proc]);o.end=wAdd(l.id,wAdd(l.id,o.s0,sm),o.qty/l.rate);pe=o.end;o.placed=true});
+    st.bars.forEach(o=>{o.line=l.id;o.s0=Math.max(o.pin.start,pe);const sm=o.pin.start<now?0:o.pin.su!=null?o.pin.su:(l.chg||MAXSU[l.proc]);o.end=wAdd(l.id,wAdd(l.id,o.s0,sm),o.qty/l.rate);pe=o.end;o.placed=true});
     while(st.bi<st.bars.length&&st.bars[st.bi].s0<=now){const b=st.bars[st.bi++];st.last=b;st.cur=Math.max(st.cur,b.end)}});
   const tryPlace=(ln,o,e)=>{const st=L[ln],rate=LN[ln].rate;let prev=st.last,avail=st.cur,i=st.bi;
     for(;;){const su=apsSetup(prev,o,ln),s0=wNext(ln,Math.max(avail,e-su.h*H,now));let start=wAdd(ln,s0,su.h);if(start<e)start=wNext(ln,e);const end=wAdd(ln,start,o.qty/rate),b=st.bars[i];
@@ -2248,7 +2321,7 @@ function apsRun(inp,S){
   while(guard++<3000){
     const U=ops.filter(o=>!o.placed);if(!U.length)break;
     const memo={},est=o=>{if(memo[o.id]!=null)return memo[o.id];let t=Math.max(o.rel,now);o.preds.forEach(p=>{t=Math.max(t,(p.placed?p.end:est(p)+p.durMin*H)+LAG[p.proc]*H)});return memo[o.id]=t};
-    const cands=[];U.filter(o=>o.preds.every(p=>p.placed)).forEach(o=>{const e=est(o);o.lines.forEach(ln=>cands.push({o,ln,...tryPlace(ln,o,e)}))});
+    const cands=[];U.filter(o=>o.preds.every(p=>p.placed)).forEach(o=>{const e=est(o);o.lines.forEach(ln=>cands.push({o,ln,...tryPlace(ln,o,Math.max(e,toolT(ln,o)))}))});
     cands.forEach(c=>{c.blk=0;if(S.fifo)return;   /* 若先排它会让更紧急的后到工序延期，则记阻塞代价；代价过大时让线等待 */
       U.forEach(u=>{if(u===c.o||u.key>=c.o.key||!u.lines.includes(c.ln))return;const eu=est(u),d0=u.qty/LN[c.ln].rate*H;
         c.blk+=(Math.max(0,Math.max(eu,c.end)+d0-u.due)-Math.max(0,Math.max(eu,L[c.ln].cur)+d0-u.due))/H/u.lines.length})});
@@ -2263,18 +2336,18 @@ function apsRun(inp,S){
   }
   R.lines={};
   LINES.forEach(l=>{const all=[...L[l.id].bars,...L[l.id].seq].sort((a,b)=>a.s0-b.s0);let prev=l.init?{fam:l.init}:null;
-    all.forEach((o,i)=>{if(o.pin){o.setup=o.pin.start<now?{h:0,type:''}:apsSetup(prev,o,l.id);o.start=wAdd(l.id,o.s0,o.setup.h);o.end=wAdd(l.id,o.start,o.qty/l.rate)}
+    all.forEach((o,i)=>{if(o.pin){o.setup=o.pin.start<now?{h:0,type:''}:o.pin.su!=null?{h:o.pin.su,type:o.pin.sut||''}:apsSetup(prev,o,l.id);o.start=wAdd(l.id,o.s0,o.setup.h);o.end=wAdd(l.id,o.start,o.qty/l.rate)}
       o.idx=i;o.status=o.pin?o.pin.status:'计划';prev=o});
     R.lines[l.id]=all});
   ops.forEach(o=>{let m=o.rel>now?o.rel:0;o.preds.forEach(p=>{m=Math.max(m,p.end+LAG[p.proc]*H)});o.matT=m;o.conflict=o.start<m-6e4&&!(o.pin&&o.pin.status==='生产中');
-    const ks=new Set([...o.dem].map(id=>byId[id].kind));o.kind=ks.size===1?[...ks][0]:ks.has('BC')&&ks.size===2&&ks.has('MTO')?'MTO':'MIX';o.lateH=Math.max(0,(o.end-o.due)/H)});
+    const ks=new Set([...o.dem].map(id=>byId[id].kind));o.kind=ks.size===1?[...ks][0]:ks.has('BC')&&ks.size===2&&ks.has('MTO')?'MTO':'MIX';if(o.kind==='NB')o.kind='JG';o.lateH=Math.max(0,(o.end-o.due)/H)});
 
   /* 9. 需求达成与指标 */
   dm.forEach(d=>{const fg=d.fg.concat(d.extOps);d.est=fg.length?Math.max(...fg.map(o=>o.end+LAG[o.proc]*H)):now;
     d.chain=ops.filter(o=>o.dem.has(d.id)).sort((a,b)=>a.start-b.start);
     d.state=!fg.length?'现货':d.chain.some(o=>o.status==='生产中')?'生产中':d.chain.every(o=>o.status==='已下达'||o.status==='生产中')?'已下达':'已排产'});
   dm.forEach(d=>{d.estAll=Math.max(d.est,...d.kids.map(k=>k.est));d.lateH=(d.estAll-d.due)/H;d.late=d.lateH>0.01});
-  const PFX={酸轧:'SZ',镀锌:'DX',分剪:'FJ',制管:'ZG',开平:'KP',纵剪:'ZJ'},cn={};ops.slice().sort((a,b)=>a.start-b.start).forEach(o=>{cn[o.proc]=(cn[o.proc]||0)+1;o.code=PFX[o.proc]+'1201-'+pad(cn[o.proc])});
+  const PFX={酸轧:'SZ',镀锌:'DX',分剪:'FJ',制管:'ZG',开平:'KP',纵剪:'ZJ'},cn={},usedC=new Set(ops.map(o=>o.pin&&o.pin.code).filter(Boolean));ops.slice().sort((a,b)=>a.start-b.start).forEach(o=>{if(o.pin&&o.pin.code){o.code=o.pin.code;return}let c;do{cn[o.proc]=(cn[o.proc]||0)+1;c=PFX[o.proc]+'1201-'+pad(cn[o.proc])}while(usedC.has(c));o.code=c});
   R.dm=dm;R.byId=byId;R.opById={};ops.forEach(o=>R.opById[o.id]=o);
   const mto=dm.filter(d=>d.kind!=='MTS'&&d.kind!=='BC'),mts=dm.filter(d=>d.kind==='MTS'),hz=APS_H0+APS_DAYS*D,span=Math.max(now+D,...ops.map(o=>o.end));
   const K=R.kpi={n:mto.length,late:mto.filter(d=>d.late).length,lateH:mto.reduce((s,d)=>s+Math.max(0,d.lateH),0),mtsLate:mts.filter(d=>d.late).length,
@@ -2292,7 +2365,7 @@ function apsRun(inp,S){
 function apsSuggest(inp,S,R){
   const out=[];
   R.dm.filter(d=>d.late&&(d.kind==='MTO')&&d.lot>0.01).forEach(b=>{let best=null;
-    R.dm.filter(a=>a.id!==b.id&&a.item===b.item&&a.kind!=='BC'&&a.kind!=='JG'&&(a.due>b.due||a.kind==='MTS')).forEach(a=>{
+    R.dm.filter(a=>a.id!==b.id&&a.item===b.item&&a.kind!=='BC'&&a.kind!=='JG'&&a.kind!=='NB'&&!a.noswap&&(a.due>b.due||a.kind==='MTS')).forEach(a=>{
       const tries=[];if(a.fromStock>0.01)tries.push({src:'stock',qty:Math.min(b.lot,a.fromStock)});
       if(a.fg[0]&&a.fg[0].end+LAG[a.fg[0].proc]*H<b.est-H)tries.push({src:'lot',qty:Math.min(b.lot,a.lot)});
       tries.forEach(t=>{const tr={id:'X',from:a.id,to:b.id,qty:r1(t.qty),src:t.src},R2=apsRun({...inp,transfers:[...inp.transfers,tr]},S);
@@ -2307,18 +2380,19 @@ function apsSuggest(inp,S,R){
    ===================================================================== */
 const APS_NOW=T0;
 const AP=state.aps={view:'board',shop:'all',gview:'line',dw:132,strat:'manual',custom:null,ver:12,draft:false,sel:null,scrollTo:null,line:'TM2',item:P.f40.key,
-  demands:APS_DEMANDS(),jg:APS_JG0(),stock:APS_STOCK0(),arrive:APS_ARRIVE(),pins:APS_PINS0(),transfers:[],trSeq:0,dSeq:20,opts:{useStock:true},pushed:{},
+  demands:APS_DEMANDS(),jg:APS_JG0(),stock:APS_STOCK0(),arrive:APS_ARRIVE(),pins:APS_PINS0(),transfers:[],trSeq:0,dSeq:20,opts:{useStock:true,tools:false},pushed:{},hold:{},fence:{},lock:{},
   dq:'',dkind:'all',seqNo:0,R:null,pub:null,sug:[],wz:null,ctp:null,tr:null};
-const apsInp=()=>({now:APS_NOW,demands:[...AP.demands,...AP.jg],stock:AP.stock,arrive:AP.arrive,pins:AP.pins,transfers:AP.transfers,opts:AP.opts});
+const apsInp=()=>({now:APS_NOW,demands:[...AP.demands,...AP.jg],stock:AP.stock,arrive:AP.arrive,pins:{...AP.fence,...AP.pins},transfers:AP.transfers,opts:AP.opts,tools:AP.opts.tools?APS_TOOLS:[],hold:AP.hold,lock:AP.lock});
 const apsS=()=>AP.custom||STRATS[AP.strat];
 function apsCalc(){AP.R=apsRun(apsInp(),apsS());AP.sug=apsSuggest(apsInp(),apsS(),AP.R);if(AP.sel&&!AP.R.opById[AP.sel])AP.sel=null}
 function apsChanged(){AP.draft=true;apsCalc();render()}
-const apsSnap=()=>JSON.stringify({strat:AP.strat,custom:AP.custom,pins:AP.pins,transfers:AP.transfers,trSeq:AP.trSeq,dSeq:AP.dSeq,demands:AP.demands,jg:AP.jg,opts:AP.opts,pushed:AP.pushed});
-function apsPub(by,at){AP.draft=false;AP.pub={ver:AP.ver,at,by,kpi:AP.R.kpi,name:apsS().name,snap:apsSnap()}}
+const apsSnap=()=>JSON.stringify({strat:AP.strat,custom:AP.custom,pins:AP.pins,transfers:AP.transfers,trSeq:AP.trSeq,dSeq:AP.dSeq,demands:AP.demands,jg:AP.jg,opts:AP.opts,pushed:AP.pushed,cons:AP.cons,seqNo:AP.seqNo,hold:AP.hold,fence:AP.fence,lock:AP.lock});
+function apsPub(by,at){AP.draft=false;AP.cmpPub=false;AP.pub={ver:AP.ver,at,by,kpi:AP.R.kpi,name:apsS().name,snap:apsSnap(),pos:Object.fromEntries(AP.R.ops.map(o=>[o.id,{l:o.line,s:o.start,e:o.end,c:o.code}]))}}
+const apsMoved=o=>{const p=AP.pub.pos[o.id];return p&&(p.l!==o.line||Math.abs(p.s-o.start)>18e5)?p:null};
 
 const md=t=>dtstr(t).slice(0,5), pct=v=>Math.round(v*100)+'%', pct1=v=>(v*100).toFixed(1)+'%';
 const lateTxt=h=>{h=Math.abs(h);return h>=48?r1(h/24)+' 天':Math.max(1,Math.round(h))+' 小时'};
-const KC={MTO:'pri',MTS:'ok',JG:'lock',BC:'warn',MIX:''}, KCOL={MTO:'#2f6fe4',MTS:'#0f9d84',JG:'#7a4ce0',BC:'#e08a00',MIX:'#5b6b8c'};
+const KC={MTO:'pri',MTS:'ok',JG:'lock',NB:'lock',BC:'warn',MIX:''}, KCOL={MTO:'#2f6fe4',MTS:'#0f9d84',JG:'#7a4ce0',NB:'#7a4ce0',BC:'#e08a00',MIX:'#5b6b8c'};
 const PRIC={紧急:'bad',高:'warn',普通:'',低:''};
 const PDESC={酸轧:'热轧卷 → 冷硬卷',镀锌:'冷硬卷 → 镀锌卷',分剪:'镀锌卷 → 镀锌带钢',制管:'镀锌带钢 → 镀锌带管',开平:'加工中心 · 卷 → 板',纵剪:'加工中心 · 卷 → 条'};
 const STC={生产中:'warn',已下达:'',锁定:'lock',计划:'pri'};
@@ -2341,17 +2415,18 @@ function apsChain(o){const s=new Set();(function up(x){if(s.has(x))return;s.add(
 function apsTopHTML(){const K=AP.R.kpi,np=Object.values(AP.pins).filter(p=>p.status==='锁定').length;
   return `<div class="plan"><span class="hot ${AP.draft?'dr':''}">${IC.layers}${AP.draft?'草稿计划 · 未发布':`计划 V${AP.ver} · 已发布`}</span>
     <span>排产方案 <b>${apsS().name}</b></span><span>上次发布 <b>V${AP.pub.ver}</b> ${dtstr(AP.pub.at)} ${AP.pub.by}</span>
-    <span>工序 <b>${K.ops}</b> 道</span><span>调剂 <b>${AP.transfers.length}</b> 笔</span><span>人工锁定 <b>${np}</b> 道</span></div>`}
+    <span>工序 <b>${K.ops}</b> 道</span><span>调剂 <b>${AP.transfers.length}</b> 笔</span><span>人工锁定 <b>${np}</b> 道</span>${AP.pend.length?`<span>变更待审批 <b style="color:#ffc46b">${AP.pend.length}</b> 项</span>`:''}</div>`}
 const apsBadge=()=>AP.R?AP.R.kpi.late:0;
 
 /* ---------- 页面 ---------- */
 function renderAps(){
   const el=$('#page-aps'),g0=$('#apsGt');if(g0){AP.sx=g0.scrollLeft;AP.sy=g0.scrollTop}
-  const views=[['board','排产看板'],['pool','需求池'],['peg','供需与调剂'],['line','机组作业计划'],['nest','分剪配刀']];
-  const body={board:apsBoardHTML,pool:apsPoolHTML,peg:apsPegHTML,line:apsLineHTML,nest:apsNestHTML}[AP.view]();
+  const nav=[['需求',[['con','订货合同'],['mts','备库计划'],['pool','需求池']]],['排程',[['board','排产看板'],['peg','供需与调剂'],['nest','分剪配刀']]],['执行',[['line','机组作业计划'],['wo','生产加工单']]],['管控',[['chg','变更管控',AP.pend.length]]]];
+  AP.mk={pd:new Set(AP.pend.flatMap(p=>p.c.ops||[])),tl:new Set(apsToolIssues().map(i=>i.o.id))};
+  const body={board:apsBoardHTML,pool:apsPoolHTML,peg:apsPegHTML,line:apsLineHTML,nest:apsNestHTML,con:apsConHTML,mts:apsMtsHTML,wo:apsWoHTML,chg:apsChgHTML}[AP.view]();
   el.innerHTML=`<div class="aps">
-    <div class="aps-h"><h3>生产排程</h3><span class="seg2">${views.map(([k,t])=>`<button class="${AP.view===k?'on':''}" data-act="apsView" data-v="${k}">${t}</button>`).join('')}</span>
-      <span class="muted">计划区间 12-01 ～ 12-15 · 排产时刻 ${dtstr(APS_NOW)}</span><span class="sp"></span>
+    <div class="aps-h"><div class="navg">${nav.map(([g,vs])=>`<em>${g}</em><span class="seg2">${vs.map(([k,t,n])=>`<button class="${AP.view===k?'on':''}" data-act="apsView" data-v="${k}">${t}${n?`<i>${n}</i>`:''}</button>`).join('')}</span>`).join('')}</div>
+      <span class="sp" title="计划区间 12-01 ～ 12-15 · 排产时刻 ${dtstr(APS_NOW)}"></span>
       <button class="btn" data-act="apsCtp">${IC.plus}插单试算</button>
       <button class="btn lock" data-act="apsWz">${IC.bolt}智能排产</button>
       ${AP.draft?`<button class="btn" data-act="apsDiscard">放弃草稿</button><button class="btn pri" data-act="apsPublish">${IC.ok}发布计划 V${AP.ver+1}</button>`:`<button class="btn" data-act="apsRelease">下达 24 小时内作业</button>`}
@@ -2384,14 +2459,14 @@ function apsGtHead(G,label){let h='';
   return `<div class="gr gh"><div class="gl">${label}</div><div class="gb" style="width:${G.W}px">${h}</div></div>`}
 function apsBar(o,G,chain,byProc){
   const x0=Math.max(0,G.x(o.s0)),x1=Math.max(0,G.x(o.start)),x2=G.x(o.end),w=Math.max(4,x2-x1);
-  const cls=['gbar',byProc?'p-'+PROCS.indexOf(o.proc):'k-'+o.kind.toLowerCase(),o.status==='生产中'?'run':o.status==='已下达'?'rel':o.status==='锁定'?'pin':'',apsOpLate(o)?'late':'',o.conflict?'cf':'',chain&&!chain.has(o)?'dim':'',AP.sel===o.id?'sel':''].join(' ');
+  const cls=['gbar',byProc?'p-'+PROCS.indexOf(o.proc):'k-'+o.kind.toLowerCase(),o.status==='生产中'?'run':o.status==='已下达'?'rel':o.status==='锁定'?'pin':'',apsOpLate(o)?'late':'',o.conflict?'cf':'',chain&&!chain.has(o)?'dim':'',AP.sel===o.id?'sel':'',AP.mk.pd.has(o.id)?'pd':'',AP.mk.tl.has(o.id)?'cf':''].join(' ');
   const prog=o.status==='生产中'?`<u style="width:${Math.max(0,Math.min(w,G.x(APS_NOW)-x1))}px"></u>`:'';
   const su=o.setup&&o.setup.h>0&&x1-x0>1?`<div class="gsu ${chain&&!chain.has(o)?'dim':''}" style="left:${x0}px;width:${x1-x0}px" title="${o.setup.type} ${o.setup.h} 小时"></div>`:'';
   const t=byProc?`${o.proc} · ${LN[o.line].name}`:apsOpT(o);
   return su+`<div class="${cls}" data-op="${o.id}" data-act="apsSel" style="left:${x1}px;width:${w}px">${prog}<b>${o.status==='锁定'?IC.lock:''}${t}</b><span>${f0(o.qty)} 吨 · ${apsOpCust(o)}</span></div>`;
 }
 function apsOverlay(G,y,arrows){const xn=G.x(APS_NOW);
-  return `<div class="gov" style="left:190px;width:${G.W}px;height:${y}px"><div class="gfz" style="left:${xn}px;width:${G.dw}px"><i>24 小时冻结区</i></div><div class="gnow" style="left:${xn}px"><i>现在 ${dtstr(APS_NOW).slice(6)}</i></div><svg width="${G.W}" height="${y}">${arrows}</svg></div>`}
+  return `<div class="gov" style="left:190px;width:${G.W}px;height:${y}px"><div class="gfz" style="left:${xn}px;width:${G.dw*RULE.frz/24}px"><i>冻结区 ${RULE.frz}h · 改动需审批</i></div><div class="gcf" style="left:${xn+G.dw*RULE.frz/24}px;width:${G.dw*(RULE.slush-RULE.frz)/24}px"><i>确认区 · 改动需填原因</i></div><div class="gnow" style="left:${xn}px"><i>现在 ${dtstr(APS_NOW).slice(6)}</i></div><svg width="${G.W}" height="${y}">${arrows}</svg></div>`}
 function apsGanttLine(){
   const R=AP.R,G=apsGeo(),pos={},chain=AP.sel?apsChain(R.opById[AP.sel]):null,tEnd=G.t0+G.days*D;let y=40,h=apsGtHead(G,'产线 / 机组');
   PROCS.forEach(pr=>{const ls=LINES.filter(l=>l.proc===pr&&(AP.shop==='all'||l.shop===AP.shop));if(!ls.length)return;
@@ -2399,6 +2474,7 @@ function apsGanttLine(){
     ls.forEach(l=>{const ld=R.kpi.load[l.id];let b='';
       OFF[l.id].forEach(([s,e])=>{if(e<=G.t0||s>=tEnd)return;const m=MAINT.find(m=>m.line===l.id&&m.s===s),x1=Math.max(0,G.x(s)),x2=Math.min(G.W,G.x(e));
         b+=m?`<div class="gmt" style="left:${x1}px;width:${x2-x1}px" title="${m.name} ${dtstr(m.s)} ～ ${dtstr(m.e)}">${m.name}</div>`:`<div class="goff" style="left:${x1}px;width:${x2-x1}px"></div>`});
+      if(AP.draft&&AP.cmpPub)R.ops.forEach(o=>{const p=apsMoved(o);if(p&&p.l===l.id)b+=`<div class="gold" style="left:${Math.max(0,G.x(p.s))}px;width:${Math.max(4,G.x(p.e)-G.x(p.s))}px" title="V${AP.pub.ver} 原位置：${p.c} ${apsOpT(o)} ${dtstr(p.s)} → 现 ${LN[o.line].name} ${dtstr(o.start)}"><i>原 ${apsOpT(o)}</i></div>`});
       R.lines[l.id].forEach(o=>{b+=apsBar(o,G,chain);pos[o.id]={x1:Math.max(0,G.x(o.s0)),x2:G.x(o.end),y:y+23}});
       h+=`<div class="gr" data-line="${l.id}"><div class="gl"><b>${l.name}</b><small>${l.rate} 吨/时 · ${l.cal==='24'?'三班连续':'白班 08–20'} · 负荷 ${pct(ld)}</small><span class="ld"><u class="${ld>.95?'f':ld>.8?'h':''}" style="width:${ld*100}%"></u></span></div><div class="gb" style="width:${G.W}px">${b}</div></div>`;y+=46})});
   let ar='';if(chain)chain.forEach(o=>o.succs.forEach(s=>{const a=pos[o.id],c=pos[s.id];if(!chain.has(s)||!a||!c)return;const k=Math.max(18,Math.min(60,Math.abs(c.x1-a.x2)/2));ar+=`<path d="M${a.x2} ${a.y} C${a.x2+k} ${a.y},${c.x1-k} ${c.y},${c.x1} ${c.y}"/>`}));
@@ -2421,7 +2497,7 @@ function apsBoardHTML(){
   return `<div class="ap-main"><div class="ap-bar">
       ${seg('shop',AP.shop,[['all','全部'],['pipe','制管产业链'],['jg','加工中心']])}${seg('gview',AP.gview,[['line','按产线'],['order','按订单']])}
       <span class="lg">${lgd.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}<span><i style="background:repeating-linear-gradient(90deg,#c9ced9 0 3px,#eceff5 3px 6px)"></i>换型</span><span><i style="background:#fff;box-shadow:0 0 0 2px #e5484d"></i>延期</span><span><i style="background:repeating-linear-gradient(135deg,#8fb0f0 0 3px,#2f6fe4 3px 6px)"></i>生产中</span><span><i style="background:#2f6fe4;border:1.5px solid #0e1930"></i>已下达</span></span>
-      <span class="sp"></span><span class="muted">${AP.gview==='line'?'拖动色块可改时间 / 改派产线':'◆ 预计可交付　▏交期'}</span>${seg('dw',String(AP.dw),[['84','紧凑'],['132','标准'],['240','放大']])}</div>
+      <span class="sp"></span>${AP.draft&&AP.gview==='line'?`<button class="qchip ${AP.cmpPub?'on':''}" data-act="apsCmp" title="用虚线框显示这些工序在已发布计划里的位置">对比已发布 V${AP.pub.ver} · 挪动 ${AP.R.ops.filter(apsMoved).length} 道</button>`:`<span class="muted">${AP.gview==='line'?'拖动色块可改时间 / 改派产线':'◆ 预计可交付　▏交期'}</span>`}${seg('dw',String(AP.dw),[['84','紧凑'],['132','标准'],['240','放大']])}</div>
     <div class="gt" id="apsGt">${AP.gview==='line'?apsGanttLine():apsGanttOrder()}</div></div>
     <aside class="ap-side">${apsSideHTML()}</aside>`;
 }
@@ -2431,6 +2507,8 @@ function apsSugHTML(s){const R=AP.R,a=R.byId[s.from],b=R.byId[s.to];
 function apsSideHTML(){
   const R=AP.R;if(AP.sel)return apsOpPanel(R.opById[AP.sel]);
   let h='',n=0;
+  if(AP.pend.length){n+=AP.pend.length;h+=`<div class="al sug"><div class="t">${IC.warn}${AP.pend.length} 项变更待审批</div>${AP.pend.map(p=>{const e=AP.log.find(x=>x.id===p.id);return `${e.type} · ${e.obj}`}).join('<br>')}<br><span class="muted">审批通过前计划保持不变</span><div class="acts"><button class="btn sm lock" data-act="apsView" data-v="chg">去审批</button></div></div>`}
+  apsToolIssues().forEach(i=>{n++;h+=`<div class="al bad"><div class="t">${IC.warn}轧辊未就绪 · ${i.o.code}</div>${apsOpT(i.o)} 计划 ${dtstr(i.o.s0)} 上 ${LN[i.o.line].name}，但 ${i.x.name}${i.x.why}，<b>${dtstr(i.x.ready)}</b> 才就绪。<br><span class="muted">这类问题以往到开工前才发现，只能临时调计划。</span><div class="acts"><button class="btn sm" data-act="apsSel" data-op="${i.o.id}" data-stay="1">定位</button><button class="btn sm lock" data-act="apsToolOn">纳入约束并重排</button></div></div>`});
   R.dm.filter(d=>d.late&&d.kind!=='BC').sort((a,b)=>a.due-b.due).forEach(d=>{n++;
     h+=`<div class="al ${d.kind==='MTS'?'warn':'bad'}"><div class="t">${IC.warn}${d.cust} 预计晚 ${lateTxt(d.lateH)}</div>${d.no} · ${dSpecS(d)} ${f0(d.qty)} 吨<br>交期 ${md(d.due)} 18:00，预计 ${dtstr(d.estAll)} 可交付${d.note?`<br><span class="muted">${d.note}</span>`:''}
       <div class="acts"><button class="btn sm" data-act="apsFocusD" data-id="${d.id}">定位工序</button>${d.kind==='MTO'?`<button class="btn sm" data-act="apsTr" data-to="${d.id}">调剂</button>`:''}</div></div>`});
@@ -2466,10 +2544,11 @@ function apsOpPanel(o){
     <div class="kvl"><span>工序 / 产线</span><b>${o.proc} · ${l.name}</b><span>产出</span><b>${apsOpT(o)}</b><span>数量</span><b>${f0(o.qty)} 吨<span class="muted" style="font-weight:400">（${r1(o.qty/l.rate)} 小时，${l.rate} 吨/时）</span></b>
       <span>计划时间</span><b>${dtstr(o.start)} → ${dtstr(o.end)}</b><span>换型</span><div>${o.setup.h?`${o.setup.type} ${o.setup.h} 小时（${dtstr(o.s0)} 起）`:'与上一批同规格，无需换型'}</div>
       <span>最晚完工</span><div>${o.due<1e15?`${dtstr(o.due)}　${slack>=0?`<span class="okc">余量 ${lateTxt(slack)}</span>`:`<span class="badc">超 ${lateTxt(slack)}</span>`}`:'-'}</div>
-      <span>物料齐套</span><div>${apsMatText(o)}</div></div>
+      <span>物料齐套</span><div>${apsMatText(o)}</div><span>管控区域</span><div>${apsOpZone(o)}${fx?'':` <span class="muted">${['改动需审批','改动需填原因','可自由调整'][zoneOf(o.s0)]}</span>`}</div></div>
     ${o.pat?`<div><div class="muted" style="font-size:12px;margin-bottom:3px">配刀方案 × ${o.pat.coils} 卷 · 利用率 ${pct1(o.pat.util)}</div><div class="pat" style="display:block;border:0;padding:0">${apsPatHTML(o.pat,o.nest.pats.flatMap(p=>p.cuts.map(c=>c.w)).filter((w,i,a)=>a.indexOf(w)===i))}</div></div>`:''}
-    <div class="apsrow">${acts}</div>
-    <div><div class="b" style="margin-bottom:4px">关联需求（${ds.length}）</div><div class="chn">${ds.map(d=>`<a data-act="apsPoolD" data-id="${d.id}"><span class="chip ${KC[d.kind]}">${KINDN[d.kind].slice(0,2)}</span>${d.cust}<span class="muted">${d.no}</span><i class="${d.late?'badc':''}">交 ${md(d.due)}${d.late?' 晚':''}</i></a>`).join('')}</div></div>
+    <div class="apsrow">${acts}<button class="btn sm" data-act="apsWoGo" data-op="${o.id}">加工单</button></div>
+    ${(lg=>lg.length?`<div><div class="b" style="margin-bottom:4px">变更记录</div><div class="chn">${lg.map(e=>`<a data-act="apsView" data-v="chg"><span class="chip ${e.status==='待审批'?'lock':''}">${e.type}</span><span style="white-space:normal">${e.reason}${e.status==='待审批'?' · 待审批':''}</span><i>${dtstr(e.at)}</i></a>`).join('')}</div></div>`:'')(AP.log.filter(e=>(e.ops||[]).includes(o.id)).slice(0,3))}
+    <div><div class="b" style="margin-bottom:4px">关联需求（${ds.length}）</div><div class="chn">${ds.map(d=>`<a data-act="${d.kind==='MTO'||d.kind==='BC'?'apsConGo':'apsPoolD'}" data-id="${d.id}"><span class="chip ${KC[d.kind]}">${KINDN[d.kind].slice(0,2)}</span>${d.cust}<span class="muted">${d.no}</span><i class="${d.late?'badc':''}">交 ${md(d.due)}${d.late?' 晚':''}</i></a>`).join('')}</div></div>
     <div><div class="b" style="margin-bottom:4px">工艺链（上下游工序）</div><div class="chn">${ch.map(x=>`<a class="${x===o?'me':''}" data-act="apsSel" data-op="${x.id}" data-go="1"><span class="chip ${STC[x.status]}">${x.proc}</span>${LN[x.line].name}<i>${dtstr(x.start)}</i></a>`).join('')}</div></div>
   </div>`;
 }
@@ -2485,7 +2564,7 @@ function apsRoute(d){
 const apsStChip=d=>d.state==='现货'?'<span class="chip ok">现货满足</span>':`<span class="chip ${d.state==='生产中'?'warn':d.state==='已下达'?'':'pri'}">${d.state}</span>`;
 function apsPoolRows(){
   const R=AP.R,q=AP.dq.trim().toLowerCase(),k=AP.dkind;
-  const tops=R.dm.filter(d=>d.kind!=='BC'&&(k==='all'||k===d.kind||(k==='late'&&d.late)||(k==='tr'&&(d.given||d.inn)))&&(!q||[d.no,d.cust,dSpec(d),d.note||''].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.due-b.due||a.seq-b.seq),rows=[];
+  const tops=R.dm.filter(d=>d.kind!=='BC'&&(k==='all'||k===d.kind||(k==='JG'&&d.kind==='NB')||(k==='late'&&d.late)||(k==='tr'&&(d.given||d.inn)))&&(!q||[d.no,d.cust,dSpec(d),d.note||''].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.due-b.due||a.seq-b.seq),rows=[];
   tops.forEach(d=>{rows.push(d);d.kids.forEach(x=>rows.push(x))});
   if(!rows.length)return `<tr><td colspan="15"><div class="empty">${IC.box}没有符合条件的需求</div></td></tr>`;
   return rows.map(d=>{const inn=(d.inn||[]).reduce((s,x)=>s+x.qty,0),jg=d.kind==='JG';
@@ -2497,16 +2576,16 @@ function apsPoolRows(){
       <td class="num">${jg?fmt(d.qty,1):d.lot>0.01?f0(d.lot):'<span class="muted">0</span>'}</td><td>${apsRoute(d)}</td>
       <td>${md(d.due)}</td><td>${d.chain.length||d.kids.length?dtstr(d.estAll):'<span class="okc">现货</span>'}</td>
       <td>${d.late?`<b class="badc">晚 ${lateTxt(d.lateH)}</b>`:`<span class="okc">早 ${lateTxt(d.lateH)}</span>`}</td><td>${apsStChip(d)}</td>
-      <td>${d.chain.length?`<a class="lnk" data-act="apsFocusD" data-id="${d.id}">甘特</a>`:''}${!jg&&d.kind!=='BC'?` <a class="lnk" data-act="apsPegD" data-id="${d.id}">供需</a>${d.kind==='MTO'&&d.lot>0.01?` <a class="lnk" data-act="apsTr" data-to="${d.id}">调剂</a>`:''}`:''}${d.sales?` <a class="lnk" data-act="apsGoJob" data-id="${d.sales}">加工订货单</a>`:''}</td></tr>`}).join('');
+      <td>${d.chain.length?`<a class="lnk" data-act="apsFocusD" data-id="${d.id}">甘特</a>`:''}${d.kind==='MTO'?` <a class="lnk" data-act="apsConGo" data-id="${d.id}">合同</a>`:''}${!jg&&d.kind!=='BC'?` <a class="lnk" data-act="apsPegD" data-id="${d.id}">供需</a>${d.kind==='MTO'&&d.lot>0.01?` <a class="lnk" data-act="apsTr" data-to="${d.id}">调剂</a>`:''}`:''}${d.sales?` <a class="lnk" data-act="apsGoJob" data-id="${d.sales}">加工订货单</a>`:''}</td></tr>`}).join('');
 }
 function apsPoolHTML(){
-  const R=AP.R,all=R.dm.filter(d=>d.kind!=='BC'),cnt=f=>all.filter(f).length,sum=k=>all.filter(d=>d.kind===k).reduce((s,d)=>s+d.qty,0);
-  const fs=[['all','全部',all.length],['MTO','合同订单',cnt(d=>d.kind==='MTO')],['MTS','备库计划',cnt(d=>d.kind==='MTS')],['JG','加工单',cnt(d=>d.kind==='JG')],['tr','有调剂',cnt(d=>d.given||d.inn)],['late','预计延期',cnt(d=>d.late)]];
+  const R=AP.R,all=R.dm.filter(d=>d.kind!=='BC'),cnt=f=>all.filter(f).length,sum=k=>all.filter(d=>d.kind===k||(k==='JG'&&d.kind==='NB')).reduce((s,d)=>s+d.qty,0);
+  const fs=[['all','全部',all.length],['MTO','合同订单',cnt(d=>d.kind==='MTO')],['MTS','备库计划',cnt(d=>d.kind==='MTS')],['JG','加工单',cnt(d=>d.kind==='JG'||d.kind==='NB')],['tr','有调剂',cnt(d=>d.given||d.inn)],['late','预计延期',cnt(d=>d.late)]];
   return `<div class="ap-main"><div class="ap-bar">
       ${fs.map(([k,t,n])=>`<button class="qchip ${AP.dkind===k?'on':''}" data-act="apsSet" data-k="dkind" data-v="${k}">${t} ${n}</button>`).join('')}
       <input class="in" style="width:220px" data-aps="dq" value="${esc(AP.dq)}" placeholder="搜索 单号 / 客户 / 规格"><span class="sp"></span>
       <span class="muted">合同 ${f0(sum('MTO'))} 吨 · 备库 ${f0(sum('MTS'))} 吨 · 加工 ${f0(sum('JG'))} 吨</span>
-      <button class="btn sm" data-act="apsMts">${IC.plus}新增备库计划</button></div>
+      <button class="btn sm" data-act="apsNc">${IC.plus}订货合同</button><button class="btn sm" data-act="apsView" data-v="mts">${IC.plus}备库计划</button><button class="btn sm" data-act="apsNw">${IC.plus}加工单</button></div>
     <div class="twrap" style="flex:1;min-height:0;overflow:auto"><table class="grid"><thead><tr><th>优先级</th><th>需求单号</th><th>类型</th><th>客户</th><th>品名规格</th><th class="num">需求(吨)</th><th class="num">现货满足</th><th class="num">调剂</th><th class="num">需排产</th><th>工艺进度</th><th>交期</th><th>预计可交付</th><th>偏差</th><th>状态</th><th>操作</th></tr></thead>
       <tbody id="apsPoolT">${apsPoolRows()}</tbody></table></div>
     <div class="tfoot" style="padding:6px 12px 6px 120px;border-top:1px solid var(--line2);font-size:12px;color:var(--tx2)">工艺进度：<span class="rt"><i class="st">库存满足跳过</i> <i class="pl">已排产</i> <i class="rl">已下达</i> <i class="rn">生产中</i></span>　合同订单与备库计划共用同一条产线能力；备库计划在合同紧张时自动让路。合同不与批次硬绑定，可随时调剂。</div></div>`;
@@ -2609,7 +2688,7 @@ function apsNestHTML(){
 
 /* ---------- 调剂 ---------- */
 function apsTrCands(b){const R=AP.R,out=[];
-  R.dm.filter(a=>a.id!==b.id&&a.item===b.item&&a.kind!=='BC'&&a.kind!=='JG').sort((x,y)=>y.due-x.due).forEach(a=>{
+  R.dm.filter(a=>a.id!==b.id&&a.item===b.item&&a.kind!=='BC'&&a.kind!=='JG'&&a.kind!=='NB'&&!a.noswap).sort((x,y)=>y.due-x.due).forEach(a=>{
     if(a.fromStock>0.01)out.push({a,src:'stock',max:r1(a.fromStock)});
     if(a.fg[0]&&a.lot-a.giveLot>0.01)out.push({a,src:'lot',max:r1(a.lot-a.giveLot),op:a.fg[0]})});
   return out}
@@ -2669,7 +2748,7 @@ function apsWzRender(){
         <div class="bx" style="margin-top:12px"><h5>约束与规则</h5>
           ${ck('fix','冻结生产中 / 已下达工序','已开工和已下达到机台的作业不重排',1)}${ck('keep','保留人工锁定的工序','计划员拖动或锁定过的工序保持原时间')}
           ${ck('smart','分剪智能套裁','多规格组合配刀，余宽搭配常用规格带钢入库')}${ck('stock','自由现货优先满足合同','未预留的成品现货按优先级自动分配给合同')}
-          ${ck('mts','备库计划为合同让路','合同紧张时备库顺延，产能富余时提前生产',1)}</div></div></div>`;
+          ${ck('mts','备库计划为合同让路','合同紧张时备库顺延，产能富余时提前生产',1)}${ck('tools','轧辊 / 模具就绪日历','轧辊未返厂的规格不排到对应机组（来自变更原因沉淀）')}</div></div></div>`;
     foot=`<span class="muted">本次运算不影响已发布计划，结果先生成草稿</span><span class="sp"></span><button class="btn" data-act="closeModal">取消</button><button class="btn lock lg" data-act="apsWzRun">${IC.bolt}开始智能排产</button>`;
   }else if(w.step===1){
     body=`<div class="run"><div class="pbar"><u style="width:${w.p/w.log.length*100}%"></u></div>${w.log.map((s,i)=>`<div class="st ${i<w.p?'dn':i===w.p?'on':''}"><i>${i<w.p?'✓':''}</i><div><b>${s[0]}</b><span>${i<w.p?s[1]:i===w.p?'运算中…':''}</span></div></div>`).join('')}</div>`;
@@ -2703,7 +2782,7 @@ function apsWzRender(){
 }
 const apsOpLateR=(o,R)=>o.lateH>0.01&&[...o.dem].some(id=>R.byId[id].late);
 function apsWzCalc(){
-  const w=AP.wz,pins=w.keep?AP.pins:Object.fromEntries(Object.entries(AP.pins).filter(([k,p])=>p.status!=='锁定')),inp={...apsInp(),pins,opts:{useStock:w.stock}};
+  const w=AP.wz,pins=w.keep?AP.pins:Object.fromEntries(Object.entries(AP.pins).filter(([k,p])=>p.status!=='锁定')),inp={...apsInp(),pins,opts:{useStock:w.stock,tools:w.tools},tools:w.tools?APS_TOOLS:[],hold:{},lock:{}};
   const mk=k=>{const S={...STRATS[k],nest:w.smart?'smart':'single'};if(k==='bal'){S.cK=STRATS.bal.cK*(0.4+w.w.due/50*0.6);S.cS=STRATS.bal.cS*(0.4+w.w.chg/30*0.6)}return S};
   const rs=w.res=[{id:'cur',name:'当前计划',desc:apsS().id==='manual'?STRATS.manual.desc:`${apsS().name}${AP.draft?'（草稿）':`（已发布 V${AP.ver}）`}`,S:apsS(),R:AP.R},...['due','bal','chg'].map(k=>({id:k,name:STRATS[k].name,desc:STRATS[k].desc,S:mk(k),R:apsRun(inp,mk(k))}))];
   /* 各指标在 3 套新方案之间归一化（最好 = 1，最差 = 0），当前计划按同一标尺折算 */
@@ -2725,14 +2804,14 @@ function apsWzTick(){const w=AP.wz;if(!w||w.step!==1||$('#modal').hidden)return;
 /* ---------- 插单试算（CTP） ---------- */
 function apsCtpCalc(){
   const c=AP.ctp,R=AP.R,q=num(c.qty);if(!(q>0))return toast('请输入数量','warn');
-  const due=new Date(c.due+'T18:00:00+08:00').getTime(),one=pri=>{const d={id:'CTP',no:'（试算）',kind:'MTO',cust:c.cust,item:c.item,qty:q,due,pri,seq:900},R2=apsRun({...apsInp(),demands:[...AP.demands,...AP.jg,d]},apsS()),x=R2.byId.CTP;
+  const due=new Date(c.due+'T18:00:00+08:00').getTime(),one=pri=>{const d={id:'CTP',no:'（试算）',kind:'MTO',cust:c.cust,item:c.item,qty:q,due,pri,seq:901+APS_UID},R2=apsRun({...apsInpX(),demands:[...AP.demands,...AP.jg,d]},apsS()),x=R2.byId.CTP;
     const hit=R2.dm.filter(y=>y.id!=='CTP'&&R.byId[y.id]&&y.kind!=='MTS'&&y.estAll-R.byId[y.id].estAll>H).map(y=>({d:y,dh:(y.estAll-R.byId[y.id].estAll)/H,newLate:y.late&&!R.byId[y.id].late}));
     return {pri,x,R2,hit,mts:R2.dm.filter(y=>y.kind==='MTS'&&R.byId[y.id]&&y.estAll-R.byId[y.id].estAll>H).length}};
   c.res=[one(c.pri)];if(c.pri!=='紧急')c.res.push(one('紧急'));c.due0=due;apsCtpRender()}
 function apsCtpRender(){
   const c=AP.ctp,items=Object.values(P).filter((x,i,a)=>a.indexOf(x)===i),custs=[...new Set([...CUSTOMERS.map(x=>x.short),...AP.demands.map(d=>d.cust).filter(x=>x!=='现货备库')])];
   const card=(r,i)=>{const x=r.x,late=x.estAll>c.due0,nl=r.hit.filter(h=>h.newLate);
-    return `<div class="al ${late?'warn':'ok'}" style="margin-bottom:10px"><div class="apsrow"><span class="chip ${PRIC[r.pri]||'pri'}">按「${r.pri}」优先级插入</span><span style="flex:1"></span><button class="btn sm pri" data-act="apsCtpAdd" data-i="${i}">加入需求池并重排</button></div>
+    return `<div class="al ${late?'warn':'ok'}" style="margin-bottom:10px"><div class="apsrow"><span class="chip ${PRIC[r.pri]||'pri'}">按「${r.pri}」优先级插入</span><span style="flex:1"></span><button class="btn sm ${r.hit.length||r.pri==='紧急'?'lock':'pri'}" data-act="apsCtpAdd" data-i="${i}">${r.hit.length||r.pri==='紧急'?'按插单提交（需填原因）':'直接接单并排产'}</button></div>
       <div class="apsrow" style="margin:6px 0"><span class="sub">可承诺交期</span><span class="big ${late?'warnc':'okc'}">${dtstr(x.estAll)}</span>${late?`<span class="chip warn">比期望晚 ${lateTxt((x.estAll-c.due0)/H)}</span>`:`<span class="chip ok">满足期望交期，富余 ${lateTxt((c.due0-x.estAll)/H)}</span>`}</div>
       <div class="sub">货源：${x.fromStock>0.01?`现货 <b>${f0(x.fromStock)}</b> 吨可立即发货；`:''}${x.lot>0.01?`排产 <b>${f0(x.lot)}</b> 吨`:'无需排产'}${x.sreq&&x.sreq.fromStock>0.01?`（带钢库存可用 ${f0(x.sreq.fromStock)} 吨）`:''}</div>
       ${x.chain.length?`<div class="rt" style="margin:6px 0;flex-wrap:wrap;gap:4px">${x.chain.map(o=>`<i class="pl">${o.proc} ${LN[o.line].name} ${dtstr(o.start).slice(0,8)}→${dtstr(o.end).slice(0,8)}</i>`).join('<u>›</u>')}</div>`:''}
@@ -2745,7 +2824,7 @@ function apsCtpRender(){
         <label class="fld"><span>客户期望交期</span><input class="in" type="date" data-aps="ctp" data-k="due" value="${c.due}"></label>
         <label class="fld"><span>优先级</span><select class="in" data-aps="ctp" data-k="pri">${['高','普通','低'].map(x=>`<option ${x===c.pri?'selected':''}>${x}</option>`).join('')}</select></label>
         <button class="btn lock lg" style="width:100%;justify-content:center;margin-top:4px" data-act="apsCtpRun">${IC.bolt}试算交期</button>
-        <div class="tip">试算不改动当前计划。算法与智能排产一致：先扣现货和各级在制库存，再按当前排产方案把新需求插入产线。${apsS().fifo?'<br><b class="warnc">当前为人工经验排程</b>：按接单先后排，只有「紧急」会插队；采用智能排产方案后按交期与优先级综合排入。':''}</div></div>
+        <div class="tip">本周插单已用 <b>${apsQuotaUsed()}</b> / ${RULE.quota} 次。挤占其他合同或进入冻结区的插单需审批。<br>试算不改动当前计划。算法与智能排产一致：先扣现货和各级在制库存，再按当前排产方案把新需求插入产线。${apsS().fifo?'<br><b class="warnc">当前为人工经验排程</b>：按接单先后排，只有「紧急」会插队；采用智能排产方案后按交期与优先级综合排入。':''}</div></div>
       <div>${c.res?c.res.map(card).join(''):`<div class="empty" style="padding:90px 20px">${IC.box}填写需求后点击「试算交期」<br>系统给出可承诺交期、货源路径和对现有合同的影响</div>`}</div></div></div>
     <div class="md-f"><span class="sp"></span><button class="btn" data-act="closeModal">关闭</button></div>`,'w-lg');
 }
@@ -2784,16 +2863,19 @@ function apsFocus(id){const d=AP.R.byId[id];if(!d)return;const o=d.fg[0]||d.chai
 function apsMove(id,line,t){
   const o=AP.R.opById[id];if(!o)return;
   if(!o.lines.includes(line)){toast(`${LN[line].name} 不能生产 ${apsOpT(o)}（超出机组能力范围）`,'warn');render();return}
-  AP.pins[id]={line,start:Math.max(t,APS_NOW),status:'锁定'};AP.sel=id;apsChanged();
-  const o2=AP.R.opById[id];if(!o2)return;
-  toast(o2.conflict?`已移动并锁定，但上道工序 ${dtstr(o2.matT)} 才能供料，存在齐套冲突`:`已排到 ${LN[line].name} ${dtstr(o2.start)} 并锁定，其余工序自动顺排`,o2.conflict?'warn':'ok',4500);
+  const st=Math.max(t,APS_NOW);
+  apsGate({type:line!==o.line?'改派机组':'改时间',obj:`${o.code} ${apsOpT(o)}`,ops:[id],sel:id,
+    desc:(R0,R2)=>{const b=R2.opById[id];return `${LN[o.line].name} ${dtstr(o.start)} 开工 → <b>${LN[line].name} ${b?dtstr(b.start):dtstr(st)} 开工</b>（${f0(o.qty)} 吨，${apsOpCust(o)}）`},
+    apply:()=>{AP.pins[id]={line,start:st,status:'锁定'}},
+    done:(R,e)=>{const o2=R.opById[id];if(!o2)return;toast(o2.conflict?`已移动并锁定，但上道工序 ${dtstr(o2.matT)} 才能供料，存在齐套冲突`:`已排到 ${LN[line].name} ${dtstr(o2.start)} 并锁定，其余工序自动顺排；已记入变更台账`,o2.conflict?'warn':'ok',4500)}});
 }
-function apsRelease(ops){let n=0;ops.forEach(o=>{if(apsFixed(o))return;AP.pins[o.id]={line:o.line,start:o.s0,status:'已下达'};n++});apsCalc();AP.pub.snap=apsSnap();AP.pub.kpi=AP.R.kpi;render();return n}
+function apsRelease(ops){let n=0;ops.forEach(o=>{if(apsFixed(o))return;AP.pins[o.id]={line:o.line,start:o.s0,status:'已下达',code:o.code,su:o.setup.h,sut:o.setup.type};n++});apsCalc();AP.pub.snap=apsSnap();AP.pub.kpi=AP.R.kpi;render();return n}
 
 /* ---------- 事件 ---------- */
 let apsSkip=false;
 Object.assign(A,{
-  apsView:el=>{AP.view=el.dataset.v;renderAps()},
+  apsView:el=>{AP.view=el.dataset.v;if(!$('#modal').hidden)closeModal();if(state.tab!=='aps')return goTab('aps');renderAps()},
+  apsCmp:()=>{AP.cmpPub=!AP.cmpPub;renderAps()},
   apsSet:el=>{const k=el.dataset.k,v=el.dataset.v;AP[k]=k==='dw'?+v:v;if(k==='shop'||k==='gview'){AP.sx=0}renderAps()},
   apsSel:el=>{if(apsSkip)return;const id=el.dataset.op;if(el.dataset.go){AP.view='board';AP.gview='line';AP.shop='all';AP.scrollTo=id;AP.sel=id}else if(el.dataset.stay)AP.sel=id;else AP.sel=AP.sel===id?null:id;renderAps()},
   apsUnsel:()=>{AP.sel=null;renderAps()},
@@ -2809,51 +2891,65 @@ Object.assign(A,{
     if(n)apsChanged();toast(n?`已下推 ${n} 张加工单到生产排程。<a class="lnk" data-act="apsGoD" data-id="S${last.id}">查看排程 ›</a>`:last?`加工单已在生产排程中。<a class="lnk" data-act="apsGoD" data-id="S${last.id}">查看排程 ›</a>`:'该订单的加工明细不进入开平 / 纵剪排程',n||last?'ok':'warn',6000)},
   apsPin:el=>{const o=AP.R.opById[el.dataset.op];if(!o||apsFixed(o))return;if(o.status==='锁定'){delete AP.pins[o.id];apsChanged();toast(`${o.code} 已解除锁定，重新参与自动排程`)}else{AP.pins[o.id]={line:o.line,start:o.s0,status:'锁定'};apsChanged();toast(`${o.code} 已锁定在 ${LN[o.line].name} ${dtstr(o.start)}，重排时保持不动`)}},
   apsShift:el=>{const o=AP.R.opById[el.dataset.op],ops=AP.R.lines[o.line],i=ops.indexOf(o),d=+el.dataset.d,a=d<0?o:ops[i+1],b=d<0?ops[i-1]:o;if(!a||!b||apsFixed(a)||apsFixed(b))return;
-    delete AP.pins[b.id];AP.pins[a.id]={line:o.line,start:b.s0,status:'锁定'};AP.sel=o.id;apsChanged();toast(`已调整顺序：${a.code} 排到 ${b.code} 之前并锁定，后续工序自动顺排`)},
+    const aid=a.id,bid=b.id,ln=o.line,t=b.s0;apsGate({type:'调整顺序',obj:`${a.code} ${apsOpT(a)}`,ops:[aid,bid],sel:o.id,desc:`${LN[ln].name}：${a.code}（${apsOpT(a)}）提到 ${b.code}（${apsOpT(b)}）之前`,
+      apply:()=>{delete AP.pins[bid];AP.pins[aid]={line:ln,start:t,status:'锁定'}},done:()=>toast(`已调整顺序：${a.code} 排到 ${b.code} 之前并锁定，后续工序自动顺排；已记入变更台账`)})},
   apsRel1:el=>{const o=AP.R.opById[el.dataset.op];if(AP.draft)return toast('当前为草稿计划，请先发布再下达','warn');apsRelease([o]);toast(`${o.code} 已下达到 ${LN[o.line].name}，进入冻结`)},
-  apsUnrel:el=>{const o=AP.R.opById[el.dataset.op];delete AP.pins[o.id];apsCalc();if(!AP.draft){AP.pub.snap=apsSnap();AP.pub.kpi=AP.R.kpi}render();toast(`${o.code} 已撤回下达`)},
+  apsUnrel:el=>{const o=AP.R.opById[el.dataset.op];delete AP.pins[o.id];apsCalc();if(!AP.draft){AP.pub.snap=apsSnap();AP.pub.kpi=AP.R.kpi}
+    apsLog({type:'撤回下达',obj:`${o.code} ${apsOpT(o)}`,text:`${LN[o.line].name} 已下达作业撤回为预排`,ops:[o.id],zone:zoneOf(o.s0),reason:'其他',imp:{late:0,fixed:0,chgH:0,ops:1,frz:zoneOf(o.s0)===0?1:0},lv:0});render();toast(`${o.code} 已撤回下达；已记入变更台账`)},
   apsRelLine:()=>{const n=apsRelease(AP.R.lines[AP.line].filter(o=>o.s0<APS_NOW+24*H));toast(`已下达 ${LN[AP.line].name} 未来 24 小时内 ${n} 道作业`)},
   apsRelease:()=>{const os=AP.R.ops.filter(o=>!apsFixed(o)&&o.s0<APS_NOW+24*H);if(!os.length)return toast('未来 24 小时内没有待下达的作业');
     confirmBox('下达作业计划',`将未来 24 小时内开工的 <b>${os.length}</b> 道工序下达到各机组（${[...new Set(os.map(o=>LN[o.line].name))].join('、')}）。下达后进入冻结区，重排时保持不动。`,()=>{closeModal();const n=apsRelease(os);toast(`已下达 ${n} 道工序到机台`)},'确认下达')},
-  apsPublish:()=>{const K=AP.R.kpi,K0=AP.pub.kpi,cf=AP.R.ops.filter(o=>o.conflict).length;
-    confirmBox(`发布计划 V${AP.ver+1}`,`排产方案：<b>${apsS().name}</b><br>合同准交率 ${pct(K0.otd)} → <b>${pct(K.otd)}</b>，延期 ${K0.late} → <b>${K.late}</b> 单<br>换型 ${r1(K0.chgH)} → <b>${r1(K.chgH)}</b> 小时，分剪母卷 ${K0.coils} → <b>${K.coils}</b> 卷<br>调剂 ${AP.transfers.length} 笔${cf?`<br><b class="badc">仍有 ${cf} 处齐套冲突，建议处理后再发布</b>`:''}<div class="tip">发布后通知车间、仓库与相关业务员；销售侧可看到最新预计交期。</div>`,
-      ()=>{closeModal();AP.ver++;apsPub('赵敏',now());render();toast(`计划 V${AP.ver} 已发布，可下达 24 小时内作业`)},'发布')},
-  apsDiscard:()=>confirmBox('放弃草稿','恢复到已发布的计划 V'+AP.pub.ver+'，本次调整（排产方案、拖动、调剂、插单）全部丢弃。',()=>{closeModal();Object.assign(AP,JSON.parse(AP.pub.snap));AP.draft=false;AP.sel=null;apsCalc();render();toast('已恢复到已发布计划')},'放弃草稿','danger'),
+  apsPublish:()=>apsPubRender(),
+  apsDiscard:()=>confirmBox('放弃草稿','恢复到已发布的计划 V'+AP.pub.ver+'，本次调整（排产方案、拖动、调剂、插单）全部丢弃。',()=>{closeModal();Object.assign(AP,JSON.parse(AP.pub.snap));AP.draft=false;AP.sel=null;AP.log.forEach(e=>{if(e.ver===AP.ver+1&&(e.status==='已生效'||e.status==='待审批'))e.status='已放弃'});AP.pend=[];apsCalc();render();toast('已恢复到已发布计划；本版变更在台账中标记为已放弃')},'放弃草稿','danger'),
   apsMts:()=>{AP.mts={item:P.f50.key,qty:200,due:dstr(APS_NOW+12*D)};apsMtsRender()},
-  apsMtsOk:()=>{const m=AP.mts,q=num(m.qty);if(!(q>0))return toast('请输入备库数量','warn');const n=AP.demands.filter(d=>d.kind==='MTS').length+1,no='BK2612-'+pad(n);
-    AP.demands.push({id:'M'+pad(n)+'x',no,kind:'MTS',cust:'现货备库',item:m.item,qty:q,due:new Date(m.due+'T18:00:00+08:00').getTime(),pri:'低',seq:400+n,note:'计划员新增'});AP.mts=null;closeModal();AP.dkind='MTS';AP.dq='';apsChanged();
-    toast(`${no} 已加入需求池并排产，预计 ${dtstr(AP.R.dm.find(d=>d.no===no).estAll)} 入库`,'ok',5000)},
+  apsMtsOk:()=>{const m=AP.mts,q=num(m.qty);if(!(q>0))return toast('请输入备库数量','warn');AP.mts=null;closeModal();apsAddMts([{item:m.item,qty:q,due:dueT(m.due),note:'计划员手工新增'}])},
   /* 调剂 */
   apsTr:el=>apsTrOpen(el.dataset.to,el.dataset.from,el.dataset.src),
   apsTrPick:el=>{const t=AP.tr,b=AP.R.byId[t.to];t.from=el.dataset.from;t.src=el.dataset.src;const c=apsTrCands(b).find(x=>x.a.id===t.from&&x.src===t.src);t.qty=Math.min(r1(b.lot),c.max);apsTrRender()},
   apsTrOk:()=>{const t=AP.tr;if(!t||!t.ok)return toast('请先修正调剂数量','warn');const a=AP.R.byId[t.from],b=AP.R.byId[t.to],tr={id:'T'+(++AP.trSeq),from:t.from,to:t.to,qty:num(t.qty),src:t.src,reason:t.reason,at:now()};
-    AP.transfers.push(tr);AP.tr=null;closeModal();AP.view='peg';AP.item=b.item;apsChanged();const c=AP.R.byId['BC'+tr.id];
-    toast(`已调剂 ${f0(tr.qty)} 吨：${a.cust} → ${b.cust}；补产计划 ${c.no} 已排入${c.fg[0]?' '+LN[c.fg[0].line].name+'，'+dtstr(c.est)+' 完工':''}`,'ok',6000)},
-  apsTrUndo:el=>{AP.transfers=AP.transfers.filter(t=>t.id!==el.dataset.id);apsChanged();toast('已撤销调剂，补产计划同步取消')},
+    AP.tr=null;closeModal();const rs=RSN[tr.reason]?tr.reason:tr.reason==='质量异议补货'?'质量异常 / 返修':tr.reason==='其他'?'其他':'客户催交';
+    apsGate({type:'调剂',obj:`${a.cust} → ${b.cust}`,desc:`${itName(b.item)} ${tr.src==='stock'?'现货预留':'在制批次'} ${f0(tr.qty)} 吨先给 ${b.cust}（${b.no}），${a.cust}（${a.no}）自动补产`,dem:[tr.from,tr.to],reason:rs,min:1,
+      apply:()=>{AP.trSeq=Math.max(AP.trSeq,+tr.id.slice(1));AP.transfers.push(tr)},
+      done:R=>{AP.view='peg';AP.item=b.item;renderAps();const c=R.byId['BC'+tr.id];toast(`已调剂 ${f0(tr.qty)} 吨：${a.cust} → ${b.cust}；补产计划 ${c.no} 已排入${c.fg[0]?' '+LN[c.fg[0].line].name+'，'+dtstr(c.est)+' 完工':''}`,'ok',6000)}})},
+  apsTrUndo:el=>{const id=el.dataset.id,t=AP.transfers.find(x=>x.id===id),R=AP.R;apsGate({type:'撤销调剂',obj:`${R.byId[t.from].cust} → ${R.byId[t.to].cust}`,desc:`撤销 ${f0(t.qty)} 吨调剂，补产计划同步取消`,dem:[t.from,t.to],apply:()=>{AP.transfers=AP.transfers.filter(x=>x.id!==id)},done:()=>toast('已撤销调剂，补产计划同步取消')})},
   /* 智能排产 */
-  apsWz:()=>{AP.wz={step:0,w:{due:50,chg:30,mat:20},keep:true,smart:true,stock:true,p:0};apsWzRender()},
+  apsWz:()=>{AP.wz={step:0,w:{due:50,chg:30,mat:20},keep:true,smart:true,stock:true,tools:!!AP.opts.tools,p:0};apsWzRender()},
   apsWzRun:()=>{const w=AP.wz;apsWzCalc();w.step=1;w.p=0;apsWzRender();setTimeout(apsWzTick,w.fast?30:520)},
   apsWzPick:el=>{AP.wz.pick=el.dataset.id;apsWzRender()},
   apsWzBack:()=>{AP.wz.step=0;apsWzRender()},
-  apsWzApply:()=>{const w=AP.wz,r=w.res.find(x=>x.id===w.pick);AP.strat=r.id;AP.custom=r.S;AP.pins=w.inp.pins;AP.opts=w.inp.opts;AP.wz=null;closeModal();AP.sel=null;AP.view='board';apsChanged();
+  apsWzApply:()=>{const w=AP.wz,r=w.res.find(x=>x.id===w.pick),df=apsDiff(AP.R,r.R);AP.strat=r.id;AP.custom=r.S;AP.pins=w.inp.pins;AP.opts=w.inp.opts;AP.hold={};AP.fence={};AP.lock={};AP.wz=null;closeModal();AP.sel=null;AP.view='board';
+    apsLog({type:'智能排产',obj:`采用「${r.name}」方案`,text:'滚动重排未冻结的工序；生产中 / 已下达作业保持不动',zone:2,reason:'滚动排产',imp:apsImp(df),lv:0});apsChanged();
     toast(`已按「${r.name}」生成草稿计划：准交率 ${pct(AP.R.kpi.otd)}，延期 ${AP.R.kpi.late} 单。确认无误后点击「发布计划」`,'ok',6000)},
   /* 插单试算 */
   apsCtp:()=>{AP.ctp={cust:'苏州锦程',item:P.f50.key,qty:100,due:dstr(APS_NOW+5*D),pri:'普通',res:null};apsCtpRender()},
   apsCtpRun:()=>apsCtpCalc(),
-  apsCtpAdd:el=>{const c=AP.ctp,r=c.res[+el.dataset.i],no='HT'+ymd(APS_NOW).slice(2)+'-'+pad(++AP.dSeq-20);
-    AP.demands.push({id:'D'+AP.dSeq,no,kind:'MTO',cust:c.cust,item:c.item,qty:num(c.qty),due:c.due0,pri:r.pri,seq:300+AP.dSeq,note:'插单试算后加入'});AP.ctp=null;closeModal();apsChanged();
-    toast(`${no} 已加入需求池并重排，预计 ${dtstr(AP.R.byId['D'+AP.dSeq].estAll)} 可交付`,'ok',5000);AP.view='pool';AP.dq=no;AP.dkind='all';renderAps()},
+  apsCtpAdd:el=>{const c=AP.ctp,r=c.res[+el.dataset.i],rush=r.hit.length>0||r.pri==='紧急';AP.ctp=null;closeModal();
+    apsAddContract({cust:c.cust,pri:r.pri,swap:'1',lines:[{item:c.item,qty:c.qty,due:c.due0}],rush,note:rush?'插单':'插单试算后接单',remark:'插单试算后接单'})},
 });
 function apsInput(t,e,skip){
   const k=t.dataset.aps;
   if(k==='dq'){if(skip)return;AP.dq=t.value;$('#apsPoolT').innerHTML=apsPoolRows()}
-  else if(k==='pri'){if(skip)return;const d=AP.demands.find(x=>x.id===t.dataset.id);if(!d)return;d.pri=t.value;apsChanged();toast(`${d.no} 优先级调整为「${d.pri}」，已按当前方案重排`)}
+  else if(k==='pri'){if(skip)return;const d=AP.demands.find(x=>x.id===t.dataset.id);if(!d)return;const id=d.id,p0=d.pri,p1=t.value;
+    apsGate({type:'改优先级',obj:`${d.no} ${d.cust}`,desc:`${dSpec(d)} ${f0(d.qty)} 吨：优先级 ${p0} → <b>${p1}</b>`,dem:[id],apply:()=>{AP.demands.find(x=>x.id===id).pri=p1},done:()=>toast(`${d.no} 优先级调整为「${p1}」，已按当前方案重排；已记入变更台账`)})}
   else if(k==='reline'){if(skip)return;const o=AP.R.opById[t.dataset.op];if(t.value!==o.line)apsMove(o.id,t.value,Math.max(APS_NOW,o.matT||0))}
   else if(k==='wzw'){AP.wz.w[t.dataset.k]=+t.value;$(`[data-r="wz${t.dataset.k}"]`).textContent=t.value}
   else if(k==='wzc'){if(e.type!=='change')return;AP.wz[t.dataset.k]=t.checked}
   else if(k==='ctp'){if(skip)return;AP.ctp[t.dataset.k]=t.value;if(AP.ctp.res){AP.ctp.res=null;apsCtpRender()}}
   else if(k==='mts'){if(skip)return;AP.mts[t.dataset.k]=t.value;if(t.dataset.k==='item')apsMtsRender()}
-    else if(k==='trq'){if(skip)return;AP.tr.qty=t.value;$('#apsTrImp').innerHTML=apsTrImpact()}
+  else if(k==='gr'){if(skip)return;const g=AP.gate;g.reason=t.value;$('#apsGrD').innerHTML=g.reason?`责任归属：${RSN[g.reason].dept}${RSN[g.reason].avoid?' · <span class="warnc">可事前避免</span>':''}`:''}
+  else if(k==='gn'){AP.gate.note=t.value}
+  else if(k==='pubrisk'){$('#apsPubBtn').disabled=!t.checked}
+  else if(k==='conq'){if(skip)return;AP.conQ=t.value;$('#apsConT').innerHTML=apsConRows(apsCons())}
+  else if(k==='woq'){if(skip)return;AP.woQ=t.value;$('#apsWoT').innerHTML=apsWoRows(apsWoList())}
+  else if(k==='nc'){if(skip)return;AP.nc[t.dataset.k]=t.value;if(t.dataset.k!=='remark')apsNcRender()}
+  else if(k==='ncl'){if(skip)return;const l=AP.nc.lines[+t.dataset.i],f=t.dataset.k;l[f]=t.value;if(f==='lvl'){const it=apsItemsOf(l.lvl)[0];l.item=it.key;l.price=apsPrice(it.key)}if(f==='item')l.price=apsPrice(l.item);if(f==='qty'||f==='price')apsNcFill();else apsNcRender()}
+  else if(k==='ce'){if(skip)return;AP.ce[t.dataset.k]=t.value}
+  else if(k==='nw'){if(skip)return;AP.nw[t.dataset.k]=t.value}
+  else if(k==='rp'){if(skip)return;AP.rp[t.dataset.k]=t.value}
+  else if(k==='mtsck'){if(skip)return;const key=t.dataset.k;if(t.checked)AP.mtsSel[key]=apsMtsData().find(r=>r.k===key).sug;else delete AP.mtsSel[key];renderAps()}
+  else if(k==='mtsq'){if(skip)return;AP.mtsSel[t.dataset.k]=t.value;apsMtsTrial();$('#apsMtsFoot').innerHTML=apsMtsFoot()}
+  else if(k==='mtsdue'){if(skip)return;AP.mtsDue=t.value;renderAps()}
+  else if(k==='trq'){if(skip)return;AP.tr.qty=t.value;$('#apsTrImp').innerHTML=apsTrImpact()}
   else if(k==='trr'){if(skip)return;AP.tr.reason=t.value}
 }
 
@@ -2874,6 +2970,544 @@ document.addEventListener('mousemove',e=>{const tp=apsTip();if(tp&&!tp.hidden){t
 document.addEventListener('mouseup',e=>{const d=apsDrag;if(!d)return;apsDrag=null;if(!d.moved)return;d.g.remove();apsSkip=true;setTimeout(()=>apsSkip=false,0);
   const hit=document.elementFromPoint(e.clientX,e.clientY),row=hit&&hit.closest('.gr[data-line]');if(!row){renderAps();return}
   const G=apsGeo(),x=e.clientX-d.dx-row.querySelector('.gb').getBoundingClientRect().left;apsMove(d.o.id,row.dataset.line,Math.round((G.t0+x/G.dw*D)/6e5)*6e5)});
+
+
+/* =====================================================================
+   计划变更管控：分区分级 + 影响分析 + 原因 + 审批 + 台账
+   设计要点：离开工越近，改计划的代价越高、门槛越高；每次人工调整先看影响再生效，并留痕归因
+   ===================================================================== */
+const RULE={frz:24,slush:72,quota:3,chgH:2,later:3};
+const ZN=['冻结区','确认区','自由区'],ZC=['bad','warn','ok'];
+const ZDESC=[`${RULE.frz} 小时内开工：车间已备料、备辊。系统重排时原位不动、用料不被后来的需求挤占；已下达作业不可拖动，其余调整须生产经理审批`,`${RULE.frz}–${RULE.slush} 小时：计划员可调，必须填写原因`,`${RULE.slush} 小时以后：自由调整，系统自动留痕`];
+const zoneOf=t=>t<APS_NOW+RULE.frz*H?0:t<APS_NOW+RULE.slush*H?1:2;
+/* 原因编码：[原因, 责任归属, 是否可事前避免] */
+const REASONS=[['客户催交','销售',0],['客户变更规格 / 数量','销售',0],['领导 / 业务指令','销售',0],['设备故障 / 检修','设备',0],['质量异常 / 返修','质量',0],['原料未到 / 不齐套','采购',1],['轧辊 / 模具未就绪','计划',1],['计划考虑不周','计划',1],['合并同规格 / 减少换型','计划',0],['其他','其他',0]];
+const RSN={};REASONS.forEach(r=>RSN[r[0]]={dept:r[1],avoid:r[2]});
+const LVN=['直接生效','需填写原因','需审批'];
+/* 正常业务（不属于「改计划」）：只留痕，不计入变更统计 */
+const ROUT=new Set(['智能排产','新签合同','新增备库','取消备库']);
+const ME='赵敏 · 计划员',BOSS='周建国 · 生产经理';
+
+const APS_LOG0=()=>{let n=0;const e=(at,by,type,obj,text,zone,reason,imp,status,appr,note)=>({id:'H'+(++n),at:AT(at),by,type,obj,text,zone,reason,imp:Object.assign({late:0,fixed:0,chgH:0,ops:0,frz:0},imp),status:status||'已生效',appr:appr||'',note:note||'',ops:[],dem:[],ver:0,lv:appr?2:zone===2?0:1});
+  return [
+  e('12-01 08:55','李娜 · 销售二部','插单','JG261201-011 常州天成','纵剪 3.0×1250 → 400×3，48.2 吨，要求 12-03 交货',2,'客户催交',{ops:2}),
+  e('12-01 08:40','赵敏 · 计划员','改优先级','HT261130-01 苏州锦程','优先级 普通 → 高',2,'客户催交',{ops:5}),
+  e('11-30 16:40','孙建平 · 制管车间','改时间','ZG1130-07 Φ32 制管机组','矩 40×20 顺延 6 小时，先做 Φ26.9',0,'轧辊 / 模具未就绪',{chgH:2,ops:3,frz:3},'已生效',BOSS,'轧辊修磨未返厂，开工前才发现'),
+  e('11-30 15:10','王磊 · 销售一部','插单','HT261130-06 南通四建','方 100×100×3.0 追加 200 吨，交期 12-06',2,'客户催交',{ops:4}),
+  e('11-30 10:20','赵敏 · 计划员','调整顺序','ZG1130-03 Φ76 制管机组','圆 Φ60.3 与 方 50×50 对调',1,'计划考虑不周',{chgH:2.5,ops:3},'已生效','','排程时未核对带钢到位时间'),
+  e('11-29 14:30','李娜 · 销售二部','插单','HT261129-08 常州天成','方 40×40×1.5 120 吨，工地停工待料，要求 12-02 交货',1,'客户催交',{late:1,ops:6,frz:1},'已生效',BOSS+'、许峰 · 销售经理','接单时未做交期试算'),
+  e('11-29 09:05','孙建平 · 制管车间','改时间','ZG1129-05 Φ50 制管机组','圆 Φ48.3 停机 3 小时处理焊缝',0,'质量异常 / 返修',{ops:2,frz:2},'已生效',BOSS),
+  e('11-28 13:15','陈涛 · 销售一部','合同变更','HT261122-01 宁波甬固','数量 300 → 380 吨',2,'客户变更规格 / 数量',{ops:2}),
+  e('11-28 08:50','赵敏 · 计划员','改时间','DX1128-02 1# 镀锌线','避开锌锅捞渣，顺延 8 小时',1,'计划考虑不周',{chgH:1,ops:4},'已生效','','排程时漏看检修计划'),
+  e('11-27 11:40','赵敏 · 计划员','调剂','杭州恒力 → 常州天成','方 40×40×1.5 现货预留 60 吨',2,'客户催交',{fixed:1,ops:1}),
+  e('11-27 11:02','王磊 · 销售一部','插单','（口头）常州天成 方 40×40×1.5 60 吨','要求当天下午上线生产',0,'领导 / 业务指令',{late:1,chgH:5,ops:7,frz:4},'已驳回',BOSS,'冻结区插单需换辊两次；改用现货调剂解决'),
+  e('11-27 09:30','孙建平 · 制管车间','调整顺序','ZG1127-02 Φ76 制管机组','方 80×80 推后，先做 矩 60×40',0,'轧辊 / 模具未就绪',{late:1,chgH:3,ops:5,frz:4},'已生效',BOSS,'方 80×80 轧辊在修'),
+  e('11-26 16:45','赵敏 · 计划员','改时间','FJ1126-04 2# 分剪线','等镀锌卷下线，顺延 5 小时',0,'原料未到 / 不齐套',{ops:3,frz:2},'已生效',BOSS),
+  e('11-26 10:18','李娜 · 销售二部','插单','HT261126-07 南京重工','镀锌卷 2.0×1250 Z275 360 吨，交期 12-06',1,'客户催交',{ops:7},'已生效'),
+  e('11-25 14:22','赵敏 · 计划员','改派机组','ZG1125-09 Φ50 → Φ76 制管机组','圆 Φ60.3 改到 Φ76 机组',1,'设备故障 / 检修',{chgH:3,ops:5}),
+  e('11-25 08:05','孙建平 · 制管车间','改时间','ZG1125-03 Φ32 制管机组','圆 Φ33.7 推后一个班',0,'轧辊 / 模具未就绪',{chgH:2,ops:4,frz:3},'已生效',BOSS),
+  e('11-24 13:12','赵敏 · 计划员','调整顺序','ZG1124-06 Φ50 制管机组','方 40×40 两批合并连续生产',1,'合并同规格 / 减少换型',{chgH:-2.5,ops:3}),
+]};
+AP.log=APS_LOG0();AP.pend=[];AP.gate=null;let APS_LSEQ=0,APS_UID=0,APS_CNO=0;
+
+/* ---------- 两版排程结果对比 ---------- */
+function apsDiff(R0,R2){
+  const mv=[],zn=[0,0,0];
+  R2.ops.forEach(o=>{const p=R0.opById[o.id];if(!p)return;if(p.line!==o.line||Math.abs(p.start-o.start)>18e5){mv.push({o,p});zn[zoneOf(Math.min(p.s0,o.s0))]++}});
+  const dm=[];R2.dm.forEach(d=>{const p=R0.byId[d.id];if(!p||d.kind==='BC')return;const dh=(d.estAll-p.estAll)/H;if(Math.abs(dh)>1||d.late!==p.late)dm.push({d,p,dh,newLate:d.late&&!p.late,fixed:!d.late&&p.late})});
+  const con=x=>x.d.kind!=='MTS';
+  return {mv,zn,dm,added:R2.ops.filter(o=>!R0.opById[o.id]),gone:R0.ops.filter(o=>!R2.opById[o.id]),
+    newLate:dm.filter(x=>x.newLate&&con(x)),fixed:dm.filter(x=>x.fixed&&con(x)),later:dm.filter(x=>x.dh>1&&con(x)),sooner:dm.filter(x=>x.dh<-1&&con(x)),mtsLate:dm.filter(x=>x.newLate&&!con(x)),
+    cf:R2.ops.filter(o=>o.conflict&&!(R0.opById[o.id]||{}).conflict),K0:R0.kpi,K2:R2.kpi};
+}
+const apsImp=df=>({late:df.newLate.length,fixed:df.fixed.length,chgH:r1(df.K2.chgH-df.K0.chgH),ops:df.mv.length+df.added.length,frz:df.zn[0],dem:df.later.length});
+function apsImpTxt(m){const a=[];
+  if(m.late)a.push(`<b class="badc">新增延期 ${m.late} 单</b>`);if(m.fixed)a.push(`<span class="okc">解除延期 ${m.fixed} 单</span>`);
+  if(m.chgH)a.push(`换型 ${m.chgH>0?'<span class="warnc">+'+m.chgH+'</span>':'<span class="okc">'+m.chgH+'</span>'} h`);
+  if(m.ops)a.push(`波及 ${m.ops} 道`);if(m.frz)a.push(`<span class="warnc">冻结区 ${m.frz} 道</span>`);
+  return a.join(' · ')||'<span class="muted">无</span>'}
+const apsWeek0=()=>{const d=new Date(APS_NOW+8*H),wd=(d.getUTCDay()+6)%7;return APS_H0-wd*D};
+const apsQuotaUsed=()=>AP.log.filter(e=>e.type==='插单'&&e.status==='已生效'&&e.at>=apsWeek0()).length;
+function apsLog(e){e=Object.assign({id:'L'+(++APS_LSEQ),at:now(),by:ME,ops:[],dem:[],note:'',appr:'',status:'已生效',ver:AP.ver+1},e);AP.log.unshift(e);return e}
+function apsZoneBar(z){return `<div class="zbar">${ZN.map((n,i)=>`<div class="z${i} ${i===z?'on':''}"><b>${n}${i===z?' · 本次变更所在区':''}</b>${ZDESC[i]}</div>`).join('')}</div>`}
+
+/* ---------- 变更闸口：试算 → 定级 → 直接生效 / 填原因 / 提交审批 ----------
+   c = {type, obj, desc, apply(), ops:[工序 id], dem:[需求 id], min:最低级别, reason:已给定的原因, sel, done(R,logEntry)} */
+/* 冻结区内（或已下达 / 在产）的分剪批次及其上道镀锌、酸轧批次：组成不再变化，新需求不并入 */
+function apsHold(R){const h={},lim=APS_NOW+RULE.frz*H,fz=o=>apsFixed(o)||o.s0<lim;
+  R.nests.forEach(n=>{const os=[...n.ops];if(n.gl)os.push(n.gl,...n.gl.preds);if(os.some(fz))n.reqs.forEach(r=>h[r.d.id]=n.bk)});return h}
+const apsHoldNow=()=>({...AP.hold,...apsHold(AP.R)});
+/* 时间围栏：冻结区内已排好的作业原地不动，系统重排不会挪它们；只有人工直接改动（并经审批）才会变 */
+function apsFence(R){const f={},lim=APS_NOW+RULE.frz*H;R.ops.forEach(o=>{if(o.status==='计划'&&o.s0<lim)f[o.id]={line:o.line,start:o.s0,status:'计划',su:o.setup.h,sut:o.setup.type,q:o.qty}});return f}
+const apsFenceNow=()=>({...AP.fence,...apsFence(AP.R)});
+/* 用料锁定：冻结区 / 已下达作业所属需求，其各级库存占用保持不变，不被后来的需求挤占 */
+function apsLockNow(){const R=AP.R,L={...AP.lock},lim=APS_NOW+RULE.frz*H,pd=new Set();
+  R.ops.forEach(o=>{if(AP.pins[o.id]||o.s0<lim)o.dem.forEach(x=>pd.add(x))});
+  Object.keys(R.takes).forEach(id=>{const t=R.takes[id],m=/^[DS]:(.*)$/.exec(id),ds=m?[m[1]]:[...((R.opById[id]||{}).dem||[])];if(ds.some(x=>pd.has(x)))L[id]={k:t.k,q:t.q,d:ds}});
+  return L}
+const apsGuard=()=>{AP.fence=apsFenceNow();AP.hold=apsHoldNow();AP.lock=apsLockNow()};
+const apsInpX=()=>({...apsInp(),hold:apsHoldNow(),lock:apsLockNow(),pins:{...apsFenceNow(),...AP.pins}});
+/* 定级：只有「已排好的作业被挪动 / 取消」才算改动该区；新需求排进空闲产能不算改动冻结区，但 24 小时内新增作业要通知车间 */
+function apsJudge(c,R0,R2,df){
+  let z=2,nz=2;const mvd=(p,o)=>p.line!==o.line||Math.abs(p.start-o.start)>18e5;
+  (c.ops||[]).forEach(id=>[R0.opById[id],R2.opById[id]].forEach(o=>{if(o)z=Math.min(z,zoneOf(o.s0))}));
+  (c.dem||[]).forEach(id=>{const d=R2.byId[id],d0=R0.byId[id];
+    if(d)d.chain.forEach(o=>{const p=R0.opById[o.id];if(!p)nz=Math.min(nz,zoneOf(o.s0));else if(mvd(p,o))z=Math.min(z,zoneOf(Math.min(p.s0,o.s0)))});
+    else if(d0)d0.chain.forEach(o=>{if(!R2.opById[o.id])z=Math.min(z,zoneOf(o.s0))})});
+  const why=[],dC=df.K2.chgH-df.K0.chgH;let lv=c.min||0;
+  if(z===0){lv=2;why.push(`直接改动冻结区（${RULE.frz} 小时内开工）的作业，车间已备料、备辊`)}
+  else if(df.zn[0]&&c.force){lv=Math.max(lv,1);why.push(`${c.force}，冻结区 ${df.zn[0]} 道作业只能调整，需通知车间`)}
+  else if(df.zn[0]){lv=2;why.push(`连带挪动冻结区 ${df.zn[0]} 道已排好的工序`)}
+  const goneF=df.gone.filter(o=>zoneOf(o.s0)===0).length;
+  if(df.newLate.length){lv=2;why.push(`造成 ${df.newLate.length} 个合同新增延期：${df.newLate.map(x=>x.d.cust).join('、')}`)}
+  if(c.type==='插单'&&(z<2||nz<2||df.later.length)&&apsQuotaUsed()>=RULE.quota){lv=2;why.push(`本周插单额度（${RULE.quota} 次）已用完`)}
+  if(lv<2){
+    if(z===1){lv=1;why.push(`改动确认区（${RULE.frz}–${RULE.slush} 小时）的作业`)}
+    if(nz===0){lv=1;why.push(`新增作业排进 ${RULE.frz} 小时内，需通知车间备料`)}
+    if(goneF){lv=1;why.push(`取消冻结区内 ${goneF} 道作业，需通知车间`)}
+    if(dC>=RULE.chgH){lv=1;why.push(`换型时间增加 ${r1(dC)} 小时`)}
+    if(df.later.length>=RULE.later){lv=1;why.push(`${df.later.length} 个合同的预计交付被推后（未延期）`)}
+    if(df.mtsLate.length){lv=1;why.push(`${df.mtsLate.length} 笔备库计划晚于期望入库`)}
+    if(lv===1&&!why.length)why.push(`${c.type}须记录原因`)}
+  return {z:df.zn[0]?0:Math.min(z,nz===0||goneF?1:2),lv,why}}
+function apsGate(c){
+  const snap=apsSnap(),R0=AP.R;let R2;
+  try{apsGuard();c.apply();R2=apsRun(apsInp(),apsS())}finally{Object.assign(AP,JSON.parse(snap))}
+  const df=apsDiff(R0,R2),{z,lv,why}=apsJudge(c,R0,R2,df);
+  c.text=typeof c.desc==='function'?c.desc(R0,R2):c.desc;
+  if(lv===0||(lv===1&&c.reason))return apsCommit(c,df,z,lv,c.reason||'常规调整','');
+  AP.gate={c,df,z,lv,why,reason:RSN[c.reason]?c.reason:'',note:''};apsGateRender();
+}
+function apsCommit(c,df,z,lv,reason,note,appr){
+  apsGuard();c.apply();const e=apsLog({type:c.type,obj:c.obj,text:c.text,ops:c.ops||[],dem:c.dem||[],zone:z,reason,note,imp:apsImp(df),lv,appr:appr||''});
+  if(c.sel)AP.sel=c.sel;apsChanged();if(c.done)c.done(AP.R,e);return e}
+function apsGateRender(){
+  const g=AP.gate,{c,df,z,lv}=g,K0=df.K0,K2=df.K2,dC=r1(K2.chgH-K0.chgH),used=apsQuotaUsed();
+  const names=(a,n=4)=>a.slice(0,n).map(x=>`${x.d.cust}（${x.dh>0?'+':'−'}${lateTxt(x.dh)}）`).join('、')+(a.length>n?` 等 ${a.length} 单`:'');
+  openModal(`<div class="md-h"><b>计划变更确认</b><span class="chip ${ZC[z]}">${ZN[z]}</span><span class="chip ${lv===2?'bad':'warn'}">${LVN[lv]}</span><span class="sub">先看影响、写明原因，再决定是否变更</span></div>
+    <div class="md-b">
+      <div class="gate-c"><span class="chip pri">${c.type}</span><div><b>${c.obj}</b><div class="sub">${c.text||''}</div></div></div>
+      ${apsZoneBar(z)}
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0">
+        <div class="al ${df.newLate.length?'bad':df.fixed.length?'ok':''}"><div class="t">对交期的影响</div>合同准交率 ${pct(K0.otd)} → <b class="${K2.otd<K0.otd?'badc':K2.otd>K0.otd?'okc':''}">${pct(K2.otd)}</b>，延期 ${K0.late} → <b>${K2.late}</b> 单
+          ${df.newLate.length?`<br><b class="badc">新增延期：${names(df.newLate)}</b>`:''}${df.fixed.length?`<br><span class="okc">解除延期：${df.fixed.map(x=>x.d.cust).join('、')}</span>`:''}
+          ${df.later.length-df.newLate.length>0?`<br>推后但不延期：${names(df.later.filter(x=>!x.newLate),3)}`:''}${df.sooner.length?`<br><span class="okc">提前：${names(df.sooner,3)}</span>`:''}
+          ${!df.newLate.length&&!df.later.length&&!df.fixed.length&&!df.sooner.length?'<br><span class="okc">不影响任何合同的预计交付</span>':''}${df.mtsLate.length?`<br>备库计划延后 ${df.mtsLate.length} 笔`:''}</div>
+        <div class="al ${dC>=RULE.chgH?'warn':''}"><div class="t">对效率的影响</div>换型 ${K0.chgN} → <b>${K2.chgN}</b> 次，${r1(K0.chgH)} → <b class="${dC>0?'warnc':dC<0?'okc':''}">${r1(K2.chgH)}</b> 小时<br>制管换辊 ${K0.rollN} → <b>${K2.rollN}</b> 次<br>分剪母卷 ${K0.coils} → <b>${K2.coils}</b> 卷
+          ${df.cf.length?`<br><b class="warnc">新增齐套冲突 ${df.cf.length} 处</b>（上道工序来不及供料）`:''}</div>
+        <div class="al ${df.zn[0]?'warn':''}"><div class="t">波及范围</div>连带移动工序 <b>${df.mv.length}</b> 道${df.added.length?`，新增 ${df.added.length} 道`:''}${df.gone.length?`，取消 ${df.gone.length} 道`:''}
+          <br>冻结区 <b class="${df.zn[0]?'warnc':''}">${df.zn[0]}</b> · 确认区 <b>${df.zn[1]}</b> · 自由区 <b>${df.zn[2]}</b>
+          <br>涉及机组：${[...new Set(df.mv.map(x=>LN[x.o.line].name).concat(df.added.map(o=>LN[o.line].name)))].slice(0,4).join('、')||'-'}</div></div>
+      <div class="tip" style="margin:0 0 10px"><b class="${lv===2?'badc':'warnc'}">${lv===2?'需要审批':'需要填写原因'}</b>：${g.why.join('；')}。${lv===2?`提交后由 ${BOSS}${df.newLate.length?'、许峰 · 销售经理':''} 审批，通过前计划保持不变。`:'确认后进入草稿计划，并记入变更台账。'}${c.type==='插单'?`　本周插单已用 <b>${used}</b> / ${RULE.quota} 次。`:''}</div>
+      <div class="apsrow"><span>变更原因 <b class="badc">*</b></span><select class="in" style="width:190px" data-aps="gr"><option value="">请选择</option>${REASONS.map(r=>`<option ${r[0]===g.reason?'selected':''}>${r[0]}</option>`).join('')}</select>
+        <span id="apsGrD" class="sub">${g.reason?`责任归属：${RSN[g.reason].dept}${RSN[g.reason].avoid?' · <span class="warnc">可事前避免</span>':''}`:''}</span>
+        <input class="in" style="flex:1;min-width:160px" data-aps="gn" value="${esc(g.note)}" placeholder="补充说明（选填），例如：客户工地 12-02 吊装"></div>
+    </div>
+    <div class="md-f"><span class="muted">所有人工调整都会留痕，用于计划稳定性分析和规则沉淀</span><span class="sp"></span><button class="btn" data-act="apsGateNo">取消变更</button><button class="btn ${lv===2?'lock':'pri'}" data-act="apsGateOk">${lv===2?'提交审批':'确认变更'}</button></div>`,'w-lg');
+}
+Object.assign(A,{
+  apsGateNo:()=>{AP.gate=null;closeModal();render()},
+  apsGateOk:()=>{const g=AP.gate;if(!g)return;if(!g.reason)return toast('请选择变更原因','warn');AP.gate=null;closeModal();
+    if(g.lv<2)return apsCommit(g.c,g.df,g.z,g.lv,g.reason,g.note);
+    const e=apsLog({type:g.c.type,obj:g.c.obj,text:g.c.text,ops:g.c.ops||[],dem:g.c.dem||[],zone:g.z,reason:g.reason,note:g.note,imp:apsImp(g.df),lv:2,status:'待审批',appr:BOSS+(g.df.newLate.length?'、许峰 · 销售经理':'')});
+    AP.pend.push({id:e.id,c:g.c,df:g.df,z:g.z,why:g.why});render();
+    toast(`变更申请已提交 ${BOSS} 审批，通过前计划保持不变。<a class="lnk" data-act="apsView" data-v="chg">查看 ›</a>`,'ok',6000)},
+  apsAppr:el=>{const i=AP.pend.findIndex(p=>p.id===el.dataset.id);if(i<0)return;const p=AP.pend.splice(i,1)[0],e=AP.log.find(x=>x.id===p.id),ok=el.dataset.ok==='1';
+    if(!ok){e.status='已驳回';e.apprAt=now();e.note=(e.note?e.note+'；':'')+'驳回：影响过大，请改用调剂或顺排';render();return toast(`已驳回「${e.obj}」的${e.type}申请，计划未变`)}
+    try{apsGuard();p.c.apply()}catch(err){e.status='已失效';render();return toast('计划已变化，该申请已失效，请重新发起','warn')}
+    e.status='已生效';e.apprAt=now();if(p.c.sel)AP.sel=p.c.sel;apsChanged();if(p.c.done)p.c.done(AP.R,e);else toast(`审批通过，「${e.obj}」${e.type}已进入草稿计划`)},
+});
+
+/* ---------- 轧辊 / 模具就绪检查 ---------- */
+function apsToolIssues(R){R=R||AP.R;const out=[];if(AP.opts.tools)return out;
+  APS_TOOLS.forEach(x=>R.lines[x.line].forEach(o=>{if(o.fam.dim===x.dim&&o.status!=='生产中'&&o.s0<x.ready)out.push({x,o})}));return out}
+
+/* ---------- 发布前体检 ---------- */
+function apsChecks(){
+  const R=AP.R,K=R.kpi,out=[],late=R.dm.filter(d=>d.late&&d.kind!=='MTS'&&d.kind!=='BC'),tl=apsToolIssues(),cf=R.ops.filter(o=>o.conflict);
+  out.push(AP.pend.length?{lv:'warn',t:'变更审批',x:`${AP.pend.length} 项变更待审批，未计入本版计划；审批通过后会产生新的草稿`,act:['apsView','chg','去审批']}:{lv:'ok',t:'变更审批',x:'没有待审批的变更'});
+  out.push(late.length?{lv:'warn',t:'合同交期',x:`${late.length} 单预计延期：${late.map(d=>`${d.cust}（晚 ${lateTxt(d.lateH)}）`).join('、')}`,act:['apsView','con','看合同']}:{lv:'ok',t:'合同交期',x:`${K.n} 单合同 / 加工单全部可按期交付`});
+  out.push(cf.length||R.short.length?{lv:cf.length?'bad':'warn',t:'物料齐套',x:[cf.length?`${cf.length} 道工序开工时间早于上道供料（${cf.map(o=>o.code).join('、')}）`:'',R.short.length?`热轧原料缺口 ${f0(R.short.reduce((s,x)=>s+x.qty,0))} 吨，已按采购提前期顺延`:''].filter(Boolean).join('；')}:{lv:'ok',t:'物料齐套',x:'各工序开工前上道均可供料；热轧原料无缺口'});
+  out.push(tl.length?{lv:'bad',t:'轧辊 / 模具',x:tl.map(i=>`${i.o.code} ${apsOpT(i.o)} 计划 ${dtstr(i.o.s0)} 上 ${LN[i.o.line].name}，但${i.x.name}${i.x.why}，${dtstr(i.x.ready)} 才就绪`).join('；'),act:['apsToolOn','','纳入约束并重排']}:{lv:'ok',t:'轧辊 / 模具',x:AP.opts.tools?'已按轧辊就绪日历排产':'计划用到的轧辊均已就绪'});
+  const roll=[];LINES.filter(l=>l.proc==='制管').forEach(l=>{const a=R.lines[l.id].filter(o=>o.setup.type==='换辊'&&o.s0>=APS_NOW);for(let i=2;i<a.length;i++)if(a[i].s0-a[i-2].s0<24*H){roll.push(l.name);break}});
+  const small=R.ops.filter(o=>o.proc==='制管'&&o.qty<40&&!apsFixed(o));
+  out.push(roll.length||small.length?{lv:'warn',t:'换型与批量',x:[roll.length?`${roll.join('、')} 24 小时内换辊 3 次以上`:'',small.length?`${small.length} 个制管批次不足 40 吨（${small.map(o=>o.code).join('、')}）`:''].filter(Boolean).join('；')}:{lv:'ok',t:'换型与批量',x:`无机组 24 小时内换辊 3 次以上；无低于 40 吨的制管小批量`});
+  const fz=AP.log.filter(e=>e.ver===AP.ver+1&&e.status==='已生效'&&e.zone===0).length;
+  out.push(fz?{lv:'warn',t:'冻结区稳定',x:`本版含 ${fz} 项冻结区变更（均已审批），发布后请通知对应机组`}:{lv:'ok',t:'冻结区稳定',x:'本版没有改动冻结区内的作业'});
+  return out}
+function apsPubRender(){
+  const ck=apsChecks(),K=AP.R.kpi,K0=AP.pub.kpi,bad=ck.filter(c=>c.lv==='bad').length,lg=AP.log.filter(e=>e.ver===AP.ver+1&&e.status==='已生效');
+  openModal(`<div class="md-h"><b>发布计划 V${AP.ver+1}</b><span class="sub">发布前体检：把「事后才发现」的问题拦在发布之前</span></div>
+    <div class="md-b">
+      <div class="cks">${ck.map(c=>`<div class="ck-r ${c.lv}"><i>${c.lv==='ok'?'✓':'!'}</i><b>${c.t}</b><span>${c.x}</span>${c.act?`<button class="btn sm" data-act="${c.act[0]}" data-v="${c.act[1]}" data-close="1">${c.act[2]}</button>`:''}</div>`).join('')}</div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px;margin-top:12px">
+        <div><div class="b" style="margin-bottom:6px">与已发布 V${AP.pub.ver} 相比</div><div class="kvl" style="grid-template-columns:96px 1fr"><span>排产方案</span><b>${apsS().name}</b><span>合同准交率</span><div>${pct(K0.otd)} → <b>${pct(K.otd)}</b></div><span>延期合同</span><div>${K0.late} → <b>${K.late}</b> 单</div><span>换型</span><div>${r1(K0.chgH)} → <b>${r1(K.chgH)}</b> 小时</div><span>分剪母卷</span><div>${K0.coils} → <b>${K.coils}</b> 卷</div><span>调剂</span><div>${AP.transfers.length} 笔</div></div></div>
+        <div><div class="b" style="margin-bottom:6px">本版包含的变更（${lg.length}）</div>${lg.length?`<table class="mini-t"><thead><tr><th>变更</th><th>区域</th><th>原因</th><th>影响</th></tr></thead><tbody>${lg.slice(0,8).map(e=>`<tr><td style="white-space:normal;min-width:150px"><b>${e.type}</b><div class="sub">${e.obj}</div></td><td><span class="chip ${ZC[e.zone]}">${ZN[e.zone]}</span></td><td>${e.reason}</td><td style="white-space:normal;min-width:130px">${apsImpTxt(e.imp)}</td></tr>`).join('')}</tbody></table>`:'<div class="tip" style="margin:0">本版没有变更。</div>'}</div></div>
+      ${bad?`<label class="tip" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-aps="pubrisk"><span><b class="badc">有 ${bad} 项必须处理的问题。</b>建议先处理；如确需带风险发布，请勾选确认，系统将记入变更台账。</span></label>`:'<div class="tip">发布后通知车间、仓库与相关业务员；销售侧可看到最新预计交期。</div>'}
+    </div>
+    <div class="md-f"><span class="sp"></span><button class="btn" data-act="closeModal">返回处理</button><button class="btn pri" id="apsPubBtn" data-act="apsPubOk" ${bad?'disabled':''}>发布 V${AP.ver+1}</button></div>`,'w-lg');
+}
+Object.assign(A,{
+  apsPubOk:()=>{const bad=apsChecks().filter(c=>c.lv==='bad');if(bad.length)apsLog({type:'带风险发布',obj:`计划 V${AP.ver+1}`,text:bad.map(c=>c.t).join('、')+' 未处理',zone:0,reason:'其他',imp:{late:0,fixed:0,chgH:0,ops:0,frz:0},lv:2,appr:BOSS});
+    closeModal();AP.ver++;apsPub('赵敏',now());render();toast(`计划 V${AP.ver} 已发布，可下达 24 小时内作业`)},
+  apsToolOn:()=>{if(!$('#modal').hidden)closeModal();apsGate({type:'规则变更',obj:'轧辊 / 模具就绪日历',desc:'纳入排产约束：轧辊未就绪的规格不排到对应机组',reason:'轧辊 / 模具未就绪',min:1,force:'轧辊未就绪',apply:()=>{AP.opts.tools=true},
+    done:R=>toast(`已把轧辊就绪日历纳入约束并重排：${APS_TOOLS.map(x=>x.name+' '+dtstr(x.ready)+' 后才排产').join('；')}。准交率 ${pct(R.kpi.otd)}`,'ok',7000)})},
+});
+
+/* =====================================================================
+   订货合同（按单生产：订镀锌带管 / 镀锌带钢 / 镀锌卷）
+   ===================================================================== */
+const SALESMEN=['王磊 · 销售一部','李娜 · 销售二部','陈涛 · 销售一部','刘洋 · 销售二部'];
+const PAYS=['款到发货','月结30天','银行承兑','预付30% · 发货前结清'],DLVS=['送货到厂','客户自提','送货到工地'];
+const LVS=[['管','镀锌带管'],['带钢','镀锌带钢'],['镀锌卷','镀锌卷']];
+const apsItemsOf=lvl=>Object.values(IT).filter(x=>x.lvl===lvl).sort((a,b)=>a.t-b.t||(a.w||a.sw||0)-(b.w||b.sw||0));
+const apsPrice=k=>{const it=IT[k];return it.lvl==='管'?4480+(it.t<=1.5?120:it.t<=2?60:0)+(it.shape==='圆'?0:40):it.lvl==='带钢'?4260+(it.t<=1.5?80:0):4150+(it.zn==='Z120'?60:it.zn==='Z275'?180:0)+(it.t<=1.2?90:0)};
+const dueT=s=>new Date(s+'T18:00:00+08:00').getTime();
+AP.cons=(()=>{const m={};AP.demands.filter(d=>d.kind==='MTO').forEach((d,i)=>{m[d.no]={sign:'2026-'+d.no.slice(4,6)+'-'+d.no.slice(6,8),sales:SALESMEN[i%4],pay:PAYS[i%4],dlv:DLVS[i%3],swap:d.id!=='D05',price:{[d.id]:apsPrice(d.item)},remark:d.id==='D05'?'电力铁塔项目，指定批次，专料专用':(d.note||'')}});return m})();
+AP.demands.find(d=>d.id==='D05').noswap=true;
+Object.assign(AP,{conSel:null,conQ:'',conF:'all',nc:null,ce:null});
+
+function apsCons(){
+  const R=AP.R,m={};
+  R.dm.filter(d=>d.kind==='MTO').forEach(d=>{const no=d.con||d.no;(m[no]||(m[no]={no,cust:d.cust,ds:[],meta:AP.cons[no]||{price:{},swap:true,sales:'-',sign:'',pay:'-',dlv:'-'}})).ds.push(d)});
+  return Object.values(m).map(c=>{const ds=c.ds,S=f=>ds.reduce((s,d)=>s+f(d),0);
+    c.qty=S(d=>d.qty);c.amt=S(d=>d.qty*(c.meta.price[d.id]||apsPrice(d.item)));c.due=Math.min(...ds.map(d=>d.due));c.est=Math.max(...ds.map(d=>d.estAll));c.late=ds.some(d=>d.late);c.lateH=Math.max(...ds.map(d=>d.lateH));
+    c.tr=ds.some(d=>d.given||d.inn);c.pri=ds.map(d=>d.pri).sort((a,b)=>PSHIFT[a]-PSHIFT[b])[0];
+    c.state=ds.every(d=>d.state==='现货'&&!d.kids.length)?'现货可发':ds.some(d=>d.state==='生产中')?'生产中':ds.every(d=>d.state==='已下达'||d.state==='现货')?'已下达':'已排产';
+    c.stk=S(d=>d.fromStock);c.bc=S(d=>d.given);const rest=S(d=>Math.max(0,d.qty-d.fromStock-d.given)),wip=S(d=>d.state==='生产中'||d.state==='已下达'?Math.max(0,d.qty-d.fromStock-d.given):0);c.wip=wip;c.plan=rest-wip;
+    return c}).sort((a,b)=>a.due-b.due||(a.no<b.no?-1:1))}
+const apsConSt=c=>`<span class="chip ${c.state==='现货可发'?'ok':c.state==='生产中'?'warn':c.state==='已下达'?'':'pri'}">${c.state}</span>`;
+const apsFbar=c=>`<div class="fbar" title="现货 ${f0(c.stk)} 吨 · 在制 ${f0(c.wip)} 吨 · 已排产 ${f0(c.plan)} 吨${c.bc?' · 调出待补 '+f0(c.bc)+' 吨':''}">${[['s',c.stk],['w',c.wip],['p',c.plan],['b',c.bc]].map(([k,v])=>v>0.01?`<i class="${k}" style="width:${v/c.qty*100}%"></i>`:'').join('')}</div>`;
+function apsConRows(cs){
+  const q=AP.conQ.trim().toLowerCase(),F={all:()=>1,late:c=>c.late,run:c=>c.state==='生产中',stock:c=>c.state==='现货可发',tr:c=>c.tr}[AP.conF];
+  const rows=cs.filter(c=>F(c)&&(!q||[c.no,c.cust,c.meta.sales,c.ds.map(dSpec).join(' ')].join(' ').toLowerCase().includes(q)));
+  if(!rows.length)return `<tr><td colspan="14"><div class="empty">${IC.box}没有符合条件的合同</div></td></tr>`;
+  return rows.map(c=>{const d0=c.ds[0],out=c.ds.reduce((s,d)=>s+d.given,0),inn=c.ds.reduce((s,d)=>s+(d.inn||[]).reduce((x,t)=>x+t.qty,0),0);
+    return `<tr class="${c.late?'lt':''} ${AP.conSel===c.no?'on':''}" data-act="apsConSel" data-no="${c.no}" style="cursor:pointer">
+      <td><b>${c.no}</b>${c.meta.swap===false?' <span class="chip" title="专料专用，不参与调剂">专料</span>':''}</td><td>${c.cust}</td><td>${c.meta.sales.split(' · ')[0]}</td><td>${(c.meta.sign||'').slice(5)}</td>
+      <td>${dSpec(d0)}${c.ds.length>1?` <span class="muted">等 ${c.ds.length} 项</span>`:''}</td><td class="num b">${f0(c.qty)}</td><td class="num">${fmt(c.amt/1e4,1)}</td>
+      <td><span class="chip ${PRIC[c.pri]}">${c.pri}</span></td><td>${md(c.due)}</td><td>${apsFbar(c)}</td>
+      <td>${c.state==='现货可发'?'<span class="okc">现货</span>':dtstr(c.est)}</td><td>${c.late?`<b class="badc">晚 ${lateTxt(c.lateH)}</b>`:`<span class="okc">早 ${lateTxt(c.lateH)}</span>`}</td>
+      <td>${out?`<span class="chip warn">调出 ${f0(out)}</span>`:''}${inn?`<span class="chip ok">调入 ${f0(inn)}</span>`:''}${!out&&!inn?'<span class="muted">-</span>':''}</td><td>${apsConSt(c)}</td></tr>`}).join('');
+}
+function apsConPanel(c){
+  const m=c.meta,R=AP.R,ids=new Set(c.ds.map(d=>d.id)),lg=AP.log.filter(e=>(e.dem||[]).some(id=>ids.has(id))||e.obj.includes(c.no)).slice(0,5),trs=AP.transfers.filter(t=>ids.has(t.from)||ids.has(t.to));
+  const line=d=>{const own=d.fromStock-(d.inn||[]).filter(t=>t.src==='stock').reduce((s,t)=>s+t.qty,0),src=[];
+    if(own>0.01)src.push(`<span class="chip ok">现货 ${f0(own)} 吨${d.resv>0?' · 预留':''}</span>`);
+    (d.inn||[]).forEach(t=>src.push(`<span class="chip warn">调入 ${f0(t.qty)} 吨 ← ${R.byId[t.from].cust}</span>`));
+    d.fg.forEach(o=>src.push(`<a class="lnk" data-act="apsWoGo" data-op="${o.id}">${o.code}</a> <span class="sub">${LN[o.line].name} · ${dtstr(o.end)} 完工</span>`));
+    (d.out||[]).forEach(t=>src.push(`<span class="chip warn">调出 ${f0(t.qty)} 吨 → ${R.byId[t.to].cust}</span>`));
+    return `<div class="lcard ${d.late?'lt':''}"><div class="apsrow"><b>${itName(d.item)}</b><span class="chip ${PRIC[d.pri]}">${d.pri}</span><span style="flex:1"></span><span><b>${f0(d.qty)}</b> 吨 × ${f0(m.price[d.id]||apsPrice(d.item))} 元</span></div>
+      <div class="apsrow"><span class="sub">交期 <b>${md(d.due)}</b></span><span class="sub">预计可交付 <b>${d.chain.length||d.kids.length?dtstr(d.estAll):'现货'}</b></span>${d.late?`<span class="chip bad">晚 ${lateTxt(d.lateH)}</span>`:`<span class="chip ok">早 ${lateTxt(d.lateH)}</span>`}</div>
+      <div class="apsrow">${apsRoute(d)}</div><div style="line-height:1.9">${src.join(' ')||'<span class="muted">-</span>'}</div>
+      ${d.kids.map(k=>`<div class="sub">└ 补产 <b>${k.no}</b> ${f0(k.qty)} 吨，${k.fg[0]?LN[k.fg[0].line].name+' ':''}${dtstr(k.est)} 完工</div>`).join('')}
+      <div class="apsrow">${d.chain.length?`<button class="btn sm" data-act="apsFocusD" data-id="${d.id}">看甘特</button>`:''}<button class="btn sm" data-act="apsPegD" data-id="${d.id}">看供需</button>${d.lot>0.01?`<button class="btn sm" data-act="apsTr" data-to="${d.id}">调剂货源</button>`:''}<button class="btn sm" data-act="apsConEdit" data-id="${d.id}">合同变更</button></div></div>`};
+  return `<h4>${c.no}${apsConSt(c)}${c.late?'<span class="chip bad">预计延期</span>':''}<span class="sp"></span><button class="xbtn" data-act="apsConSel" data-no="" style="padding:0 4px">×</button></h4>
+  <div class="bd2">
+    <div class="kvl"><span>客户</span><b>${c.cust}</b><span>业务员</span><div>${m.sales}</div><span>签订日期</span><div>${m.sign||'-'}</div><span>结算 / 交货</span><div>${m.pay} · ${m.dlv}</div>
+      <span>合同金额</span><div><b>${fmt(c.amt/1e4,1)}</b> 万元（${f0(c.qty)} 吨）</div><span>调剂策略</span><div>${m.swap===false?'<span class="chip">专料专用</span> 不参与调剂':'<span class="chip ok">允许调剂</span> 货源可临时让给更急的客户，系统自动补产'}</div>
+      ${m.remark?`<span>备注</span><div>${esc(m.remark)}</div>`:''}</div>
+    <div><div class="b">产品行（${c.ds.length}）<span class="muted" style="font-weight:400;margin-left:6px">订什么就排到哪道工序为止</span></div>${c.ds.map(line).join('')}</div>
+    <div><div class="b" style="margin-bottom:4px">调剂与变更记录</div>${trs.length||lg.length?`<div class="chn">${trs.map(t=>`<a data-act="apsPegD" data-id="${t.to}"><span class="chip warn">调剂</span>${R.byId[t.from].cust} → ${R.byId[t.to].cust} ${f0(t.qty)} 吨<i>${esc(t.reason||'')}</i></a>`).join('')}${lg.map(e=>`<a data-act="apsView" data-v="chg"><span class="chip ${e.status==='待审批'?'lock':e.status==='已驳回'?'bad':''}">${e.type}</span><span style="white-space:normal">${e.text||e.obj}</span><i>${dtstr(e.at)}</i></a>`).join('')}</div>`:'<div class="muted" style="font-size:12px">暂无</div>'}</div>
+  </div>`;
+}
+function apsConHTML(){
+  const cs=apsCons(),n=f=>cs.filter(f).length;if(AP.conSel&&!cs.some(c=>c.no===AP.conSel))AP.conSel=null;const sel=cs.find(c=>c.no===AP.conSel);
+  const fs=[['all','全部',cs.length],['late','预计延期',n(c=>c.late)],['run','生产中',n(c=>c.state==='生产中')],['stock','现货可发',n(c=>c.state==='现货可发')],['tr','有调剂',n(c=>c.tr)]];
+  return `<div class="ap-main"><div class="ap-bar">
+      ${fs.map(([k,t,x])=>`<button class="qchip ${AP.conF===k?'on':''}" data-act="apsSet" data-k="conF" data-v="${k}">${t} ${x}</button>`).join('')}
+      <input class="in" style="width:220px" data-aps="conq" value="${esc(AP.conQ)}" placeholder="搜索 合同号 / 客户 / 规格 / 业务员"><span class="sp"></span>
+      <span class="muted">${cs.length} 份 · ${f0(cs.reduce((s,c)=>s+c.qty,0))} 吨 · ${fmt(cs.reduce((s,c)=>s+c.amt,0)/1e4,0)} 万元</span>
+      <button class="btn pri" data-act="apsNc">${IC.plus}新建订货合同</button></div>
+    <div class="twrap" style="flex:1;min-height:0;overflow:auto;border:0;border-radius:0"><table class="grid"><thead><tr><th>合同号</th><th>客户</th><th>业务员</th><th>签订</th><th>产品</th><th class="num">数量(吨)</th><th class="num">金额(万元)</th><th>优先级</th><th>交期</th><th>履约构成</th><th>预计可交付</th><th>偏差</th><th>调剂</th><th>状态</th></tr></thead>
+      <tbody id="apsConT">${apsConRows(cs)}</tbody></table></div>
+    <div class="tfoot" style="margin:0;border:0;border-top:1px solid var(--line2);border-radius:0;padding-left:120px">履约构成：<span class="lg"><span><i style="background:#0f9d84"></i>现货已占</span><span><i style="background:#e08a00"></i>在制 / 已下达</span><span><i style="background:#2f6fe4"></i>已排产</span><span><i style="background:#c9ced9"></i>调出待补</span></span>合同签订即进入需求池参与排产；合同只占「量」不锁「批」，可随时调剂。</div></div>
+    ${sel?`<aside class="ap-side wide">${apsConPanel(sel)}</aside>`:''}`;
+}
+
+/* ---------- 新建订货合同：逐行试算可承诺交期，挤占他人即按插单走审批 ---------- */
+const apsNcLine=lvl=>{const it=lvl==='管'?P.f50:apsItemsOf(lvl)[0];return {lvl,item:it.key,qty:100,price:apsPrice(it.key),due:dstr(APS_NOW+10*D)}};
+function apsNcCalc(){
+  const n=AP.nc,ls=n.lines.filter(l=>num(l.qty)>0);n.res=null;if(!ls.length)return;
+  const ds=ls.map((l,i)=>({id:'NC'+i,no:'（新合同）',kind:'MTO',cust:n.cust,item:l.item,qty:num(l.qty),due:dueT(l.due),pri:n.pri,seq:901+APS_UID+i,noswap:!n.swap}));
+  const R2=apsRun({...apsInpX(),demands:[...AP.demands,...AP.jg,...ds]},apsS()),df=apsDiff(AP.R,R2),by=new Map(ls.map((l,i)=>[l,R2.byId['NC'+i]]));
+  const j=apsJudge({type:'新签合同',dem:ds.map(d=>d.id)},AP.R,R2,df),lateL=ls.filter(l=>by.get(l).late);
+  const jump=df.later.length>=RULE.later;   /* 推后 3 个以上合同 = 插队 */
+  n.res={df,by,z:j.z,why:j.why,lateL,appr:j.lv===2||(jump&&apsQuotaUsed()>=RULE.quota),v:j.lv===2||jump?'rush':lateL.length?'late':'ok'};
+}
+function apsNcCell(l){const x=AP.nc.res&&AP.nc.res.by.get(l);if(!x)return '<span class="muted">-</span>';
+  const e=x.chain.length?dtstr(x.estAll):'现货可发';
+  return `<b class="${x.late?'badc':'okc'}">${e}</b> ${x.late?`<span class="chip bad">晚 ${lateTxt(x.lateH)}</span> <a class="lnk" data-act="apsNcDue" data-i="${AP.nc.lines.indexOf(l)}">按此交期</a>`:`<span class="chip ok">富余 ${lateTxt(x.lateH)}</span>`}
+    <div class="sub">${x.fromStock>0.01?`现货 ${f0(x.fromStock)} 吨`:''}${x.fromStock>0.01&&x.lot>0.01?' + ':''}${x.lot>0.01?`排产 ${f0(x.lot)} 吨：${x.chain.map(o=>o.proc).filter((p,i,a)=>a.indexOf(p)===i).join(' → ')}`:''}</div>`}
+function apsNcSum(){
+  const n=AP.nc,r=n.res;if(!r)return '<div class="tip" style="margin:0">填写产品行后，系统自动试算每一行的可承诺交期。</div>';
+  const df=r.df,used=apsQuotaUsed(),oth=df.later.filter(x=>!x.newLate);
+  if(r.v==='ok')return `<div class="al ok"><div class="t okc">${IC.ok}评审结论：可按期交付，可直接签订</div>各行均能在期望交期前交付${oth.length?`；${oth.length} 个现有合同的预计交付会推后但不延期（${oth.slice(0,3).map(x=>x.d.cust+' +'+lateTxt(x.dh)).join('、')}）`:'，不影响现有合同'}。保存后进入需求池并排入草稿计划。</div>`;
+  if(r.v==='late')return `<div class="al warn"><div class="t">${IC.warn}评审结论：期望交期做不到</div>${r.lateL.map(l=>`第 ${n.lines.indexOf(l)+1} 行最早 <b>${dtstr(r.by.get(l).estAll)}</b> 可交付，比期望晚 ${lateTxt(r.by.get(l).lateH)}`).join('；')}。可点「按此交期」与客户确认；如客户坚持原交期，把优先级改为「紧急」后走插单审批。</div>`;
+  return `<div class="al ${r.appr?'bad':'warn'}"><div class="t">${IC.warn}评审结论：属于插单，${r.appr?'需审批':'需填写原因并占用插单额度'}</div>${df.newLate.length?`按此交期接单会使 <b class="badc">${df.newLate.map(x=>`${x.d.cust}（晚 ${lateTxt(x.d.lateH)}）`).join('、')}</b> 延期`:`要排进去需把 ${df.later.length} 个现有合同的预计交付推后（不延期）：${df.later.slice(0,4).map(x=>x.d.cust+' +'+lateTxt(x.dh)).join('、')}`}${r.lateL.length?`；且第 ${r.lateL.map(l=>n.lines.indexOf(l)+1).join('、')} 行仍晚于期望交期`:''}。
+    换型 ${r1(df.K0.chgH)} → ${r1(df.K2.chgH)} 小时，连带移动 ${df.mv.length} 道工序。本周插单已用 <b>${used}</b> / ${RULE.quota} 次。<br>建议：放宽交期；或先查同规格现货 / 在制批次能否调剂。</div>`;
+}
+function apsNcFoot(){const r=AP.nc.res;return `<span class="muted">合同保存后进入需求池；交期以发布的计划为准回写销售</span><span class="sp"></span><button class="btn" data-act="closeModal">取消</button>
+  ${!r?'<button class="btn pri" disabled>保存合同并排产</button>':r.v==='rush'?`<button class="btn lock lg" data-act="apsNcOk">${r.appr?'提交插单申请':'按插单保存（填写原因）'}</button>`:`<button class="btn pri lg" data-act="apsNcOk" ${r.v==='late'?'disabled title="请先调整交期"':''}>保存合同并排产</button>`}`}
+function apsNcFill(){const n=AP.nc;apsNcCalc();n.lines.forEach((l,i)=>{const a=$('#nc-a-'+i),e=$('#nc-e-'+i);if(a)a.textContent=fmt(num(l.qty)*num(l.price)/1e4,2);if(e)e.innerHTML=apsNcCell(l)});
+  $('#apsNcSum').innerHTML=apsNcSum();$('#apsNcFoot').innerHTML=apsNcFoot();$('#apsNcTot').innerHTML=apsNcTot()}
+const apsNcTot=()=>{const n=AP.nc;return `合计 <b>${f0(n.lines.reduce((s,l)=>s+num(l.qty),0))}</b> 吨 · <b>${fmt(n.lines.reduce((s,l)=>s+num(l.qty)*num(l.price),0)/1e4,2)}</b> 万元`};
+function apsNcRender(){
+  const n=AP.nc,custs=[...new Set([...AP.demands.map(d=>d.cust).filter(x=>x!=='现货备库'),...CUSTOMERS.map(x=>x.short)])];apsNcCalc();
+  const sel=(k,arr,w)=>`<select class="in" ${w?`style="width:${w}px"`:''} data-aps="nc" data-k="${k}">${arr.map(x=>{const [v,t]=Array.isArray(x)?x:[x,x];return `<option value="${v}" ${String(n[k])===String(v)?'selected':''}>${t}</option>`}).join('')}</select>`;
+  openModal(`<div class="md-h"><b>新建订货合同</b><span class="sub">按单生产：订镀锌带管、镀锌带钢或镀锌卷；录入时即试算可承诺交期</span></div>
+    <div class="md-b">
+      <div class="ncf"><label class="fld"><span>客户</span>${sel('cust',custs)}</label><label class="fld"><span>业务员</span>${sel('sales',SALESMEN)}</label><label class="fld"><span>结算方式</span>${sel('pay',PAYS)}</label><label class="fld"><span>交货方式</span>${sel('dlv',DLVS)}</label>
+        <label class="fld"><span>优先级</span>${sel('pri',['普通','高','紧急'])}</label><label class="fld"><span>调剂策略</span>${sel('swap',[['1','允许调剂（推荐）'],['','专料专用，不参与调剂']])}</label><label class="fld" style="grid-column:span 2"><span>备注</span><input class="in" data-aps="nc" data-k="remark" value="${esc(n.remark)}" placeholder="项目名称、包装、定尺等特殊要求"></label></div>
+      <table class="mini-t" style="margin-top:12px"><thead><tr><th>#</th><th>产品类别</th><th>规格</th><th class="num">数量(吨)</th><th class="num">单价(元/吨)</th><th class="num">金额(万元)</th><th>客户期望交期</th><th style="width:300px">可承诺交期（实时试算）</th><th></th></tr></thead><tbody>
+        ${n.lines.map((l,i)=>`<tr><td>${i+1}</td><td><select class="in" data-aps="ncl" data-i="${i}" data-k="lvl">${LVS.map(([v,t])=>`<option value="${v}" ${v===l.lvl?'selected':''}>${t}</option>`).join('')}</select></td>
+          <td><select class="in" style="width:200px" data-aps="ncl" data-i="${i}" data-k="item">${apsItemsOf(l.lvl).map(x=>`<option value="${x.key}" ${x.key===l.item?'selected':''}>${x.spec}${x.zn&&x.lvl!=='管'?' '+x.zn:''}${x.shape?' '+x.shape+'管':''}</option>`).join('')}</select></td>
+          <td class="num"><input class="in num" style="width:80px" data-aps="ncl" data-i="${i}" data-k="qty" value="${l.qty}"></td><td class="num"><input class="in num" style="width:80px" data-aps="ncl" data-i="${i}" data-k="price" value="${l.price}"></td>
+          <td class="num b" id="nc-a-${i}">${fmt(num(l.qty)*num(l.price)/1e4,2)}</td><td><input class="in" type="date" data-aps="ncl" data-i="${i}" data-k="due" value="${l.due}"></td>
+          <td id="nc-e-${i}" style="white-space:normal">${apsNcCell(l)}</td><td>${n.lines.length>1?`<a class="lnk" data-act="apsNcDel" data-i="${i}">删除</a>`:''}</td></tr>`).join('')}</tbody></table>
+      <div class="apsrow" style="margin:8px 0 12px"><button class="btn sm" data-act="apsNcAdd" data-l="管">${IC.plus}加镀锌带管</button><button class="btn sm" data-act="apsNcAdd" data-l="带钢">${IC.plus}加镀锌带钢</button><button class="btn sm" data-act="apsNcAdd" data-l="镀锌卷">${IC.plus}加镀锌卷</button><span style="flex:1"></span><span id="apsNcTot">${apsNcTot()}</span></div>
+      <div id="apsNcSum">${apsNcSum()}</div>
+    </div>
+    <div class="md-f" id="apsNcFoot">${apsNcFoot()}</div>`,'w-xl');
+}
+/* 合同 / 插单落地：生成需求 + 合同档案，统一走变更闸口 */
+function apsAddContract(o){
+  const con='HT'+ymd(APS_NOW).slice(2)+'-'+pad(++APS_CNO),ls=o.lines,ids=ls.map(()=>'D'+(100+ ++APS_UID)),price={};ls.forEach((l,i)=>price[ids[i]]=num(l.price)||apsPrice(l.item));
+  apsGate({type:o.rush?'插单':'新签合同',obj:`${con} ${o.cust}`,desc:ls.map(l=>`${itName(l.item)} ${f0(num(l.qty))} 吨，交期 ${md(l.due)}`).join('；')+`（${o.pri}）`,dem:ids,min:o.rush?1:0,reason:o.rush?'':'新签合同',
+    apply:()=>{ls.forEach((l,i)=>AP.demands.push({id:ids[i],no:ls.length>1?con+'/'+(i+1):con,con,kind:'MTO',cust:o.cust,item:l.item,qty:num(l.qty),due:l.due,pri:o.pri,seq:800+(+ids[i].slice(1)),noswap:!o.swap,note:o.note||''}));
+      AP.cons[con]={sign:dstr(APS_NOW),sales:o.sales||SALESMEN[0],pay:o.pay||PAYS[0],dlv:o.dlv||DLVS[0],swap:!!o.swap,price,remark:o.remark||''}},
+    done:R=>{AP.view='con';AP.conSel=con;AP.conF='all';AP.conQ='';renderAps();const est=Math.max(...ids.map(id=>R.byId[id].estAll));toast(`${con} 已进入需求池并排产，预计 ${dtstr(est)} 可交付`,'ok',5000)}});
+}
+function apsConEditRender(){
+  const e=AP.ce,d=AP.R.byId[e.id];
+  openModal(`<div class="md-h"><b>合同变更</b><span class="sub">${d.no} ${d.cust} · ${itName(d.item)}</span></div>
+    <div class="md-b"><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 14px">
+      <label class="fld"><span>数量（吨）　原 ${f0(d.qty)}</span><input class="in num" data-aps="ce" data-k="qty" value="${e.qty}"></label>
+      <label class="fld"><span>交期　原 ${md(d.due)}</span><input class="in" type="date" data-aps="ce" data-k="due" value="${e.due}"></label>
+      <label class="fld"><span>优先级　原 ${d.pri}</span><select class="in" data-aps="ce" data-k="pri">${['紧急','高','普通','低'].map(p=>`<option ${p===e.pri?'selected':''}>${p}</option>`).join('')}</select></label></div>
+      <div class="tip">客户改量、改期都按「合同变更」处理：下一步先看对其他合同和冻结区的影响，再决定是否变更。${d.given?`该合同已调出 ${f0(d.given)} 吨，数量不能低于此值。`:''}</div></div>
+    <div class="md-f"><span class="sp"></span><button class="btn" data-act="closeModal">取消</button><button class="btn pri" data-act="apsConEditOk">下一步：影响分析</button></div>`,'w-md');
+}
+Object.assign(A,{
+  apsConSel:el=>{AP.conSel=AP.conSel===el.dataset.no?null:el.dataset.no||null;renderAps()},
+  apsNc:()=>{AP.nc={cust:'苏州锦程',sales:SALESMEN[0],pay:PAYS[0],dlv:DLVS[0],pri:'普通',swap:'1',remark:'',lines:[apsNcLine('管')],res:null};apsNcRender()},
+  apsNcAdd:el=>{AP.nc.lines.push(apsNcLine(el.dataset.l));apsNcRender()},
+  apsNcDel:el=>{AP.nc.lines.splice(+el.dataset.i,1);apsNcRender()},
+  apsNcDue:el=>{const l=AP.nc.lines[+el.dataset.i],x=AP.nc.res.by.get(l);l.due=dstr(x.estAll+6*H);apsNcRender()},
+  apsNcOk:()=>{const n=AP.nc,r=n.res;if(!r||r.v==='late')return;const ls=n.lines.filter(l=>num(l.qty)>0).map(l=>({item:l.item,qty:l.qty,price:l.price,due:dueT(l.due)}));AP.nc=null;closeModal();
+    apsAddContract({cust:n.cust,pri:n.pri,sales:n.sales,pay:n.pay,dlv:n.dlv,swap:n.swap,remark:n.remark,lines:ls,rush:r.v==='rush'})},
+  apsConEdit:el=>{const d=AP.R.byId[el.dataset.id];AP.ce={id:d.id,qty:d.qty,due:dstr(d.due),pri:d.pri};apsConEditRender()},
+  apsConEditOk:()=>{const e=AP.ce,d=AP.R.byId[e.id],q=num(e.qty),due=dueT(e.due);if(!(q>0)||q<d.given)return toast('数量不合法','warn');
+    const ch=[];if(q!==d.qty)ch.push(`数量 ${f0(d.qty)} → ${f0(q)} 吨`);if(due!==d.due)ch.push(`交期 ${md(d.due)} → ${md(due)}`);if(e.pri!==d.pri)ch.push(`优先级 ${d.pri} → ${e.pri}`);if(!ch.length)return toast('没有改动');
+    AP.ce=null;closeModal();apsGate({type:'合同变更',obj:`${d.no} ${d.cust}`,desc:ch.join('；'),dem:[d.id],min:1,apply:()=>{const x=AP.demands.find(y=>y.id===d.id);x.qty=q;x.due=due;x.pri=e.pri;if((x.resv||0)>q)x.resv=q},
+      done:R=>toast(`${d.no} 已变更并重排，预计 ${dtstr(R.byId[d.id].estAll)} 可交付`,'ok',5000)})},
+});
+
+/* =====================================================================
+   备库计划（无合同，补现货库存）：按可售天数给建议，选中即试算对合同和机组的影响
+   ===================================================================== */
+const SALES30={f40:24,f50:14,j64:20,y48:18,y60:15,y33:6,f20:10,j42:5,f80:8,f100:12,y88:5,y114:16,y26:7};   /* 近 30 天日均现货销量（吨/天，示例） */
+const SAFE_D=5,TGT_D=10;
+Object.assign(AP,{season:1,mtsSel:{},mtsDue:dstr(APS_NOW+10*D),mtsT:null});
+function apsMtsData(){
+  const R=AP.R;return Object.keys(SALES30).map(n=>{const it=P[n],k=it.key,on=AP.stock[k]||0,free=R.stockLeft[k]||0,ms=R.dm.filter(d=>d.item===k&&d.kind==='MTS'),mts=ms.reduce((s,d)=>s+d.qty-d.given,0),avg=SALES30[n]*AP.season;
+    const avail=free+mts,days=avail/avg,tgt=avg*TGT_D,safe=avg*SAFE_D,sug=Math.max(0,Math.ceil((tgt-avail)/20)*20);
+    return {n,k,it,on,free,occ:on-free,mts,avg,avail,days,tgt,safe,sug,st:avail<safe?0:avail<tgt?1:days>25?3:2,lines:apsElig('制管',{t:it.t,sw:it.sw}).map(l=>LN[l].name.replace(' 制管机组',''))}}).sort((a,b)=>a.st-b.st||a.days-b.days)}
+function apsMtsTrial(){
+  const ks=Object.keys(AP.mtsSel).filter(k=>num(AP.mtsSel[k])>0);AP.mtsT=null;if(!ks.length)return;
+  const ds=ks.map((k,i)=>({id:'MT'+i,no:'（试算）',kind:'MTS',cust:'现货备库',item:k,qty:num(AP.mtsSel[k]),due:dueT(AP.mtsDue),pri:'低',seq:901+APS_UID+i}));
+  const R2=apsRun({...apsInpX(),demands:[...AP.demands,...AP.jg,...ds]},apsS());AP.mtsT={ks,R2,df:apsDiff(AP.R,R2),est:Math.max(...ds.map(d=>R2.byId[d.id].estAll)),lateN:ds.filter(d=>R2.byId[d.id].late).length,tons:ds.reduce((s,d)=>s+d.qty,0)};
+}
+function apsMtsFoot(){
+  const t=AP.mtsT;if(!t)return `<span class="muted">勾选建议行（可改数量），系统实时试算对合同交期和机组负荷的影响</span><span class="sp"></span><button class="btn pri" disabled>生成备库计划</button>`;
+  const K0=AP.R.kpi,K2=t.R2.kpi,ld=LINES.filter(l=>l.proc==='制管'&&K2.load[l.id]-K0.load[l.id]>0.005).map(l=>`${l.name.replace(' 制管机组','')} ${pct(K0.load[l.id])}→${pct(K2.load[l.id])}`).join('、');
+  return `<span>已选 <b>${t.ks.length}</b> 项 / <b>${f0(t.tons)}</b> 吨</span><span>试算：${t.df.newLate.length?`<b class="badc">会使 ${t.df.newLate.map(x=>x.d.cust).join('、')} 延期</b>`:t.df.later.length?`${t.df.later.length} 个合同推后但不延期`:'<span class="okc">不影响合同交期</span>'}</span>
+    ${ld?`<span>机组负荷 ${ld}</span>`:''}<span>最晚 <b class="${t.lateN?'warnc':''}">${dtstr(t.est)}</b> 入库${t.lateN?`（${t.lateN} 项晚于期望）`:''}</span><span class="sp"></span><button class="btn pri" data-act="apsMtsGen">生成备库计划（${t.ks.length}）</button>`;
+}
+function apsMtsHTML(){
+  const R=AP.R,K=R.kpi,rows=apsMtsData(),ms=R.dm.filter(d=>d.kind==='MTS').sort((a,b)=>a.due-b.due||a.seq-b.seq);apsMtsTrial();
+  const STT=[['bad','低于安全库存'],['warn','低于目标库存'],['ok','充足'],['','偏高']],tm=LINES.filter(l=>l.proc==='制管');
+  const T=f=>rows.reduce((s,r)=>s+f(r),0);
+  return `<div class="ap-main" style="flex:1.55"><div class="ap-bar"><b>备库建议</b><span class="muted">可售天数 = (自由现货 + 在排备库) ÷ 日均销量</span><span class="sp"></span>
+      <span class="sub">销售季节</span><span class="seg2 sm">${[[0.8,'淡季 ×0.8'],[1,'平季'],[1.3,'旺季 ×1.3']].map(([v,t])=>`<button class="${AP.season===v?'on':''}" data-act="apsSeason" data-v="${v}">${t}</button>`).join('')}</span>
+      <span class="sub">安全 ${SAFE_D} 天 · 目标 ${TGT_D} 天 · 按 20 吨取整</span></div>
+    <div class="twrap" style="flex:1;min-height:0;overflow:auto;border:0;border-radius:0"><table class="grid"><thead><tr><th></th><th>规格</th><th>可产机组</th><th class="num">现货</th><th class="num">合同占用</th><th class="num">自由可用</th><th class="num">在排备库</th><th class="num">日均销量</th><th>可售天数</th><th class="num">目标库存</th><th>状态</th><th class="num">建议备库(吨)</th></tr></thead><tbody>
+      ${rows.map(r=>{const on=AP.mtsSel[r.k]!=null;return `<tr class="${on?'on':''}"><td><input type="checkbox" data-aps="mtsck" data-k="${r.k}" ${on?'checked':''} ${r.sug||on?'':'disabled'}></td><td><b>${itShort(r.k)}</b></td><td class="muted">${r.lines.join(' / ')}</td>
+        <td class="num">${f0(r.on)}</td><td class="num">${r.occ>0.01?f0(r.occ):'<span class="muted">0</span>'}</td><td class="num b">${f0(r.free)}</td><td class="num">${r.mts>0.01?f0(r.mts):'<span class="muted">0</span>'}</td><td class="num">${r1(r.avg)}</td>
+        <td><div class="dbar"><u class="${['b','w','g','g'][r.st]}" style="width:${Math.min(100,r.days/20*100)}%"></u><i style="left:${SAFE_D/20*100}%"></i><i style="left:${TGT_D/20*100}%"></i></div><span class="${r.st===0?'badc b':''}">${r1(r.days)} 天</span></td>
+        <td class="num">${f0(r.tgt)}</td><td><span class="chip ${STT[r.st][0]}">${STT[r.st][1]}</span></td>
+        <td class="num">${on?`<input class="in num" style="width:72px;height:24px" data-aps="mtsq" data-k="${r.k}" value="${AP.mtsSel[r.k]}">`:r.sug?`<b>${r.sug}</b>`:'<span class="muted">-</span>'}</td></tr>`}).join('')}</tbody>
+      <tfoot><tr><td></td><td class="b">合计</td><td></td><td class="num b">${f0(T(r=>r.on))}</td><td class="num">${f0(T(r=>r.occ))}</td><td class="num b">${f0(T(r=>r.free))}</td><td class="num">${f0(T(r=>r.mts))}</td><td class="num">${r1(T(r=>r.avg))}</td><td></td><td class="num">${f0(T(r=>r.tgt))}</td><td></td><td class="num b">${f0(T(r=>r.sug))}</td></tr></tfoot></table></div>
+    <div class="tfoot" style="margin:0;border:0;border-top:1px solid var(--line2);border-radius:0;padding:8px 12px 8px 120px"><span class="sub">期望入库</span><input class="in" type="date" style="height:24px" data-aps="mtsdue" value="${AP.mtsDue}"><span id="apsMtsFoot" style="display:contents">${apsMtsFoot()}</span></div></div>
+  <div class="ap-main" style="flex:1"><div class="ap-bar"><b>备库计划</b><span class="muted">${ms.length} 笔 · ${f0(ms.reduce((s,d)=>s+d.qty,0))} 吨；与合同共用产线，合同紧张时自动让路</span><span class="sp"></span><button class="btn sm" data-act="apsMts">${IC.plus}手工新增</button></div>
+    <div class="ldg">${tm.map(l=>{const v=K.load[l.id];return `<div><span>${l.name}</span><p><u class="${v>.95?'f':v>.8?'h':''}" style="width:${v*100}%"></u></p><b>${pct(v)}</b></div>`}).join('')}<em>负荷低的机组适合安排备库；满负荷机组新增备库会排到合同之后</em></div>
+    <div class="twrap" style="flex:1;min-height:0;overflow:auto;border:0;border-radius:0"><table class="grid"><thead><tr><th>计划号 / 规格</th><th class="num">数量(吨)</th><th>期望 → 预计入库</th><th>机组</th><th>状态</th><th></th></tr></thead><tbody>
+      ${ms.map(d=>{const o=d.fg[0],fx=d.state==='生产中'||d.state==='已下达';return `<tr class="${d.late?'lt':''}"><td><b>${d.no}</b><div>${itShort(d.item)}</div></td><td class="num b">${f0(d.qty)}${d.given?`<div class="warnc" style="font-weight:400;font-size:11.5px">调出 ${f0(d.given)}</div>`:''}</td>
+        <td>${md(d.due)} → ${dtstr(d.estAll)}<div>${d.late?`<span class="warnc">晚 ${lateTxt(d.lateH)}</span>`:`<span class="okc">早 ${lateTxt(d.lateH)}</span>`}</div></td><td>${o?LN[o.line].name.replace(' 制管机组',''):'-'}<div class="muted">${o?o.code:''}</div></td><td>${apsStChip(d)}</td>
+        <td>${o?`<a class="lnk" data-act="apsFocusD" data-id="${d.id}">甘特</a>`:''} ${fx||d.given?'':`<a class="lnk" data-act="apsMtsDel" data-id="${d.id}">取消</a>`}</td></tr>`}).join('')||`<tr><td colspan="6"><div class="empty">${IC.box}暂无备库计划</div></td></tr>`}</tbody></table></div></div>`;
+}
+function apsAddMts(list,reason){
+  const n0=Math.max(0,...AP.demands.filter(d=>d.kind==='MTS').map(d=>+d.no.split('-')[1]||0)),ids=list.map(()=>'M'+(100+ ++APS_UID)),nos=list.map((x,i)=>'BK2612-'+pad(n0+i+1));
+  apsGate({type:'新增备库',obj:list.length>1?`${nos[0]} 等 ${list.length} 笔`:`${nos[0]} ${itShort(list[0].item)}`,desc:list.map(x=>`${itShort(x.item)} ${f0(x.qty)} 吨`).join('、')+`，期望 ${md(list[0].due)} 入库`,dem:ids,reason:reason||'常规调整',
+    apply:()=>list.forEach((x,i)=>AP.demands.push({id:ids[i],no:nos[i],kind:'MTS',cust:'现货备库',item:x.item,qty:x.qty,due:x.due,pri:'低',seq:800+(+ids[i].slice(1)),note:x.note||'按可售天数补库'})),
+    done:R=>{AP.mtsSel={};AP.view='mts';renderAps();toast(`已生成 ${list.length} 笔备库计划并排产，最晚 ${dtstr(Math.max(...ids.map(id=>R.byId[id].estAll)))} 入库`,'ok',5000)}});
+}
+Object.assign(A,{
+  apsSeason:el=>{AP.season=+el.dataset.v;AP.mtsSel={};renderAps()},
+  apsMtsGen:()=>{const t=AP.mtsT;if(!t)return;apsAddMts(t.ks.map(k=>({item:k,qty:num(AP.mtsSel[k]),due:dueT(AP.mtsDue)})))},
+  apsMtsDel:el=>{const d=AP.R.byId[el.dataset.id];confirmBox('取消备库计划',`取消 <b>${d.no}</b>（${itShort(d.item)} ${f0(d.qty)} 吨）？已排的工序将释放产能给其他需求。`,()=>{closeModal();
+    apsGate({type:'取消备库',obj:`${d.no} ${itShort(d.item)}`,desc:`取消 ${f0(d.qty)} 吨备库计划`,dem:[d.id],apply:()=>{AP.demands=AP.demands.filter(x=>x.id!==d.id)},done:()=>toast(`${d.no} 已取消，产能已释放`)})},'取消计划','danger')},
+});
+
+/* =====================================================================
+   生产加工单：排程结果下达到机组的作业指令（投料 / 产出 / 工艺要求 / 报工）
+   ===================================================================== */
+Object.assign(AP,{woP:'all',woS:'all',woQ:'',woSel:null,rep:{},nw:null,rp:null});
+const apsDone=o=>o.status!=='生产中'?0:AP.rep[o.id]!=null?Math.min(o.qty,AP.rep[o.id]):r1(o.qty*Math.max(0,Math.min(.98,(APS_NOW-o.start)/(o.end-o.start))));
+const apsOpZone=o=>apsFixed(o)?`<span class="chip">${o.status==='生产中'?'在产':'已冻结'}</span>`:`<span class="chip ${ZC[zoneOf(o.s0)]}">${ZN[zoneOf(o.s0)]}</span>`;
+function apsWoList(){
+  const q=AP.woQ.trim().toLowerCase();
+  return AP.R.ops.filter(o=>(AP.woP==='all'||o.proc===AP.woP)&&(AP.woS==='all'||(AP.woS==='plan'?!apsFixed(o):o.status===AP.woS))&&(!q||[o.code,apsOpT(o),LN[o.line].name,apsOpCust(o)].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.start-b.start)}
+function apsWoRows(os){
+  if(!os.length)return `<tr><td colspan="10"><div class="empty">${IC.box}没有符合条件的加工单</div></td></tr>`;
+  return os.map(o=>{const dn=apsDone(o);return `<tr class="${apsOpLate(o)?'lt':''} ${AP.woSel===o.id?'on':''}" data-act="apsWoSel" data-op="${o.id}" style="cursor:pointer"><td><b>${o.code}</b></td><td>${o.proc}</td><td>${LN[o.line].name}</td><td>${apsOpT(o)}</td><td class="num b">${f0(o.qty)}</td>
+    <td>${dtstr(o.start)} → ${dtstr(o.end)}</td><td>${apsOpZone(o)}</td><td style="max-width:180px;overflow:hidden;text-overflow:ellipsis">${apsOpCust(o)}</td>
+    <td><span class="chip ${STC[o.status]}">${o.status==='锁定'?IC.lock:''}${o.status==='计划'||o.status==='锁定'?'预排':o.status}</span></td>
+    <td>${o.status==='生产中'?`<div class="dbar" style="width:70px"><u class="g" style="width:${dn/o.qty*100}%"></u></div>${Math.round(dn/o.qty*100)}%`:o.conflict?'<span class="chip bad">供料冲突</span>':o.wait?'<span class="chip warn">待到货</span>':'<span class="muted">-</span>'}</td></tr>`}).join('')}
+function apsWoMat(o){
+  const R=AP.R,pre=o.preds.map(p=>`<a class="lnk" data-act="apsWoSel" data-op="${p.id}">${p.code}</a>`).join('、'),src=(st,wh)=>[st>0.01?`${wh} ${f0(st)} 吨`:'',pre?`上道 ${pre}`:''].filter(Boolean).join(' + ')||wh;
+  if(o.proc==='制管'){const it=IT[o.item],d=[...o.dem].map(id=>R.byId[id]).find(d=>d.sreq&&d.sreq.op===o);return [[`镀锌带钢 ${t1(it.t)}×${it.sw} ${it.zn}`,r1(o.qty/YLD.制管),src(d?d.sreq.fromStock:0,'带钢库')]]}
+  if(o.proc==='分剪')return [[`镀锌卷 ${t1(o.fam.t)}×1250 ${o.fam.zn}`,o.qin,`${o.pat.coils} 卷 · `+src(o.matStock,'镀锌卷库')]];
+  if(o.proc==='镀锌')return [[`冷硬卷 ${t1(o.fam.t)}×1250`,r1(o.qty/YLD.镀锌),src(o.matStock,'冷硬卷库')]];
+  if(o.proc==='酸轧')return [[`热轧卷 ${t1(HRT[o.fam.t])}×1250 Q195`,o.hrQty||r1(o.qty/YLD.酸轧),o.wait||'原料库']];
+  const d=R.byId[[...o.dem][0]];return [[`来料卷 ${t1(d.t)}×${d.w}`,d.qty,`${d.coils} 卷，已锁定在加工库`]]}
+function apsWoOut(o){
+  const R=AP.R,to=[...o.dem].map(id=>R.byId[id]),cs=to.map(d=>d.kind==='MTS'?'现货备库':d.cust).filter((x,i,a)=>a.indexOf(x)===i).join('、'),nx=o.succs.map(s=>s.code).join('、');
+  if(o.proc==='制管'){const it=IT[o.item],kg=it.sw*it.t*7.85/1000*6;return [[itName(o.item),o.qty,`约 ${f0(o.qty*1000/kg)} 支 · 定尺 6 米 · ${r1(kg)} kg/支`,cs]]}
+  if(o.proc==='分剪')return o.pat.cuts.map(c=>[`镀锌带钢 ${t1(o.fam.t)}×${c.w}`,c.wt,`${c.n} 条 × ${o.pat.coils} 卷`,c.stock||!c.for.length?'备用带钢入库':c.for.map(f=>f.d.kind==='MTS'?'现货备库':f.d.cust).filter((x,i,a)=>a.indexOf(x)===i).join('、')+(c.rest?`，余 ${f0(c.rest)} 吨入库`:'')]);
+  if(o.proc==='镀锌')return [[`镀锌卷 ${t1(o.fam.t)}×1250 ${o.fam.zn}`,o.qty,`约 ${Math.round(o.qty/COILT)} 卷`,nx?'下道 '+nx:cs]];
+  if(o.proc==='酸轧')return [[`冷硬卷 ${t1(o.fam.t)}×1250`,o.qty,`约 ${Math.round(o.qty/COILT)} 卷`,'下道 '+nx]];
+  return [[o.text,o.qty,'',cs]]}
+function apsWoTech(o){
+  if(o.proc==='制管'){const it=IT[o.item];return `外形 ${it.dim.replace(/^(.)/,'$1 ')}，壁厚 ${t1(it.t)} mm，定尺 6000 mm（+20 / 0）；锌层 ${it.zn}；焊缝内外毛刺清除，在线涡流探伤；首件三检合格后批量生产。`}
+  if(o.proc==='分剪')return `按配刀图排刀，切边每侧 5 mm；毛刺 ≤ 0.05 mm，镰刀弯 ≤ 2 mm/m；带钢卷内径 508 mm，按去向分垛贴签。`;
+  if(o.proc==='镀锌')return `锌层 ${o.fam.zn}（双面 g/m²），钝化处理，表面 FB 级；规格过渡卷单独标识。`;
+  if(o.proc==='酸轧'){const h=HRT[o.fam.t];return `来料 ${t1(h)} mm → 轧制 ${t1(o.fam.t)} mm，总压下率 ${Math.round((1-o.fam.t/h)*100)}%；酸洗后表面无欠洗、过洗。`}
+  return `按加工订货单明细执行；首张 / 首条尺寸确认后批量加工，余料随货回库。`}
+function apsWoDoc(o){
+  const R=AP.R,l=LN[o.line],ds=[...o.dem].map(id=>R.byId[id]).sort((a,b)=>a.due-b.due),dn=apsDone(o),pre=!apsFixed(o),lg=AP.log.filter(e=>(e.ops||[]).includes(o.id)).slice(0,4),slack=(o.due-o.end)/H;
+  const acts=o.status==='生产中'?`<button class="btn sm pri" data-act="apsRp" data-op="${o.id}">报工</button>`:o.status==='已下达'?`<button class="btn sm" data-act="apsUnrel" data-op="${o.id}">撤回下达</button>`:`<button class="btn sm pri" data-act="apsRel1" data-op="${o.id}">下达到机组</button>`;
+  return `<div class="wo-doc">
+    <div class="wo-h"><div><small>生产加工单${pre?'（预排）':''}</small><b>${o.code}</b></div><span class="stamp s-${o.status==='生产中'?'r':o.status==='已下达'?'l':'p'}">${pre?'预排 · 未下达':o.status}</span></div>
+    <div class="kvl" style="grid-template-columns:72px 1fr 72px 1fr"><span>工序</span><b>${o.proc}</b><span>机组</span><b>${l.name}</b><span>计划开工</span><div>${dtstr(o.start)}</div><span>计划完工</span><div>${dtstr(o.end)}</div>
+      <span>换型</span><div>${o.setup.h?`${o.setup.type} ${o.setup.h} 小时`:'无'}</div><span>加工时长</span><div>${r1(o.qty/l.rate)} 小时</div><span>最晚完工</span><div>${o.due<1e15?dtstr(o.due)+(slack>=0?` <span class="okc">余 ${lateTxt(slack)}</span>`:` <span class="badc">超 ${lateTxt(slack)}</span>`):'-'}</div><span>所在区域</span><div>${apsOpZone(o)}</div></div>
+    ${o.status==='生产中'?`<div class="apsrow"><span class="sub">报工进度</span><div class="dbar" style="flex:1;height:8px"><u class="g" style="width:${dn/o.qty*100}%"></u></div><b>${f0(dn)} / ${f0(o.qty)} 吨</b></div>`:''}
+    <h6>投料</h6><table class="mini-t"><thead><tr><th>物料</th><th class="num">数量(吨)</th><th>来源</th></tr></thead><tbody>${apsWoMat(o).map(r=>`<tr><td>${r[0]}</td><td class="num b">${fmt(r[1],1)}</td><td style="white-space:normal">${r[2]}${o.conflict?' <b class="badc">供料晚于开工</b>':''}</td></tr>`).join('')}</tbody></table>
+    <h6>产出</h6><table class="mini-t"><thead><tr><th>产品</th><th class="num">数量(吨)</th><th>折算</th><th>去向</th></tr></thead><tbody>${apsWoOut(o).map(r=>`<tr><td>${r[0]}</td><td class="num b">${fmt(r[1],1)}</td><td style="white-space:normal">${r[2]}</td><td style="white-space:normal">${r[3]}</td></tr>`).join('')}</tbody></table>
+    ${o.pat?`<div class="pat" style="display:block;border:0;padding:6px 0 0">${apsPatHTML(o.pat,o.nest.pats.flatMap(p=>p.cuts.map(c=>c.w)).filter((w,i,a)=>a.indexOf(w)===i))}<div class="sub" style="margin-top:3px">配刀 ${o.pat.sig} · × ${o.pat.coils} 卷 · 利用率 ${pct1(o.pat.util)}</div></div>`:''}
+    <h6>工艺与质量要求</h6><div style="font-size:12.5px;line-height:1.7">${apsWoTech(o)}</div>
+    <h6>关联需求（${ds.length}）</h6><div class="chn">${ds.map(d=>`<a data-act="${d.kind==='MTO'?'apsConGo':'apsPoolD'}" data-id="${d.id}"><span class="chip ${KC[d.kind]}">${KINDN[d.kind].slice(0,2)}</span>${d.cust}<span class="muted">${d.no}</span><i class="${d.late?'badc':''}">交 ${md(d.due)}${d.late?' 晚':''}</i></a>`).join('')}</div>
+    ${lg.length?`<h6>变更记录</h6><div class="chn">${lg.map(e=>`<a data-act="apsView" data-v="chg"><span class="chip ${e.status==='待审批'?'lock':''}">${e.type}</span><span style="white-space:normal">${e.reason} · ${e.by.split(' · ')[0]}</span><i>${dtstr(e.at)}</i></a>`).join('')}</div>`:''}
+    <div class="apsrow" style="margin-top:4px">${acts}<button class="btn sm" data-act="apsSel" data-op="${o.id}" data-go="1">看甘特</button><button class="btn sm" data-act="mock" data-m="已发送到机组终端并打印（演示）">打印</button></div>
+    ${pre?'<div class="tip" style="margin:0">预排加工单在下达前，单号和时间会随重排变化；下达后单号固定并进入冻结，机组按单领料、生产、报工。</div>':''}
+  </div>`;
+}
+function apsWoHTML(){
+  const R=AP.R,os=apsWoList(),cnt=p=>R.ops.filter(o=>o.proc===p).length;if(!R.opById[AP.woSel])AP.woSel=null;
+  const sel=R.opById[AP.woSel]||os.find(o=>o.status==='生产中'&&o.proc==='制管')||os[0];if(sel)AP.woSel=sel.id;
+  return `<div class="ap-main"><div class="ap-bar">
+      <button class="qchip ${AP.woP==='all'?'on':''}" data-act="apsSet" data-k="woP" data-v="all">全部 ${R.ops.length}</button>${PROCS.map(p=>`<button class="qchip ${AP.woP===p?'on':''}" data-act="apsSet" data-k="woP" data-v="${p}">${p} ${cnt(p)}</button>`).join('')}
+      <span class="seg2 sm">${[['all','全部'],['plan','预排'],['已下达','已下达'],['生产中','生产中']].map(([k,t])=>`<button class="${AP.woS===k?'on':''}" data-act="apsSet" data-k="woS" data-v="${k}">${t}</button>`).join('')}</span>
+      <input class="in" style="width:190px" data-aps="woq" value="${esc(AP.woQ)}" placeholder="搜索 单号 / 规格 / 机组 / 客户"><span class="sp"></span>
+      <button class="btn pri" data-act="apsNw">${IC.plus}新建加工单</button></div>
+    <div class="twrap" style="flex:1;min-height:0;overflow:auto;border:0;border-radius:0"><table class="grid"><thead><tr><th>加工单号</th><th>工序</th><th>机组</th><th>产出规格</th><th class="num">计划量(吨)</th><th>计划开工 → 完工</th><th>区域</th><th>关联需求</th><th>状态</th><th>进度 / 物料</th></tr></thead>
+      <tbody id="apsWoT">${apsWoRows(os)}</tbody></table></div>
+    <div class="tfoot" style="margin:0;border:0;border-top:1px solid var(--line2);border-radius:0;padding-left:120px">加工单由排程结果生成：合同 / 备库 / 加工订货 → 排程 → 预排加工单 → 下达 → 机组执行报工。开平、纵剪加工单来自销售侧「锁卷 · 加工订货」。</div></div>
+    <aside class="ap-side wide">${sel?apsWoDoc(sel):`<div class="empty">${IC.box}选择一张加工单</div>`}</aside>`;
+}
+function apsNwRender(){
+  const n=AP.nw,chain={制管:'管',分剪:'带钢',镀锌:'镀锌卷'}[n.proc],custs=[...new Set([...CUSTOMERS.map(x=>x.short),...AP.demands.map(d=>d.cust).filter(x=>x!=='现货备库')])];
+  const f=(t,k,x)=>`<label class="fld"><span>${t}</span>${x||`<input class="in ${k==='spec'?'':'num'}" data-aps="nw" data-k="${k}" value="${esc(n[k])}">`}</label>`;
+  openModal(`<div class="md-h"><b>新建加工单</b><span class="sub">不经合同 / 备库计划，直接给机组下作业：补产、试制、返修或来料加工</span></div>
+    <div class="md-b"><div class="apsrow" style="margin-bottom:12px"><span>工序</span><span class="seg2">${['制管','分剪','镀锌','开平','纵剪'].map(p=>`<button class="${n.proc===p?'on':''}" data-act="apsNwP" data-v="${p}">${p}</button>`).join('')}</span><span class="sub">${PDESC[n.proc]}</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 14px">
+      ${chain?f('产出产品','item',`<select class="in" data-aps="nw" data-k="item">${apsItemsOf(chain).map(x=>`<option value="${x.key}" ${x.key===n.item?'selected':''}>${itName(x.key)}</option>`).join('')}</select>`)+f('数量（吨）','qty')+f('用途','use',`<select class="in" data-aps="nw" data-k="use">${['补产','试制打样','返修改制','内部调拨'].map(x=>`<option ${x===n.use?'selected':''}>${x}</option>`).join('')}</select>`)
+        :f('客户','cust',`<select class="in" data-aps="nw" data-k="cust">${custs.map(x=>`<option ${x===n.cust?'selected':''}>${x}</option>`).join('')}</select>`)+f('来料厚度（mm）','t')+f('来料宽度（mm）','w')+f('卷数','coils')+f('重量（吨）','qty')+f(n.proc==='开平'?'成品规格（厚×宽×长）':'成品条宽 × 条数','spec')}
+      ${f('要求完工','due',`<input class="in" type="date" data-aps="nw" data-k="due" value="${n.due}">`)}</div>
+      <div class="tip">${chain?'产业链加工单会自动向上游展开（带钢 → 镀锌卷 → 冷硬卷），库存够就不排上道。':'来料加工单进入开平 / 纵剪机组排程；销售侧的加工订货单请在「锁卷 · 加工订货」下推。'}直接下加工单等同于插单：保存前先做影响分析，并记入变更台账。</div></div>
+    <div class="md-f"><span class="sp"></span><button class="btn" data-act="closeModal">取消</button><button class="btn pri" data-act="apsNwOk">下一步：影响分析</button></div>`,'w-md');
+}
+function apsRpRender(){
+  const r=AP.rp,o=AP.R.opById[r.id],dn=apsDone(o);
+  openModal(`<div class="md-h"><b>报工</b><span class="sub">${o.code} · ${LN[o.line].name} · ${apsOpT(o)}</span></div>
+    <div class="md-b"><div class="apsrow" style="margin-bottom:10px"><span class="sub">计划 <b>${f0(o.qty)}</b> 吨</span><span class="sub">已报 <b>${f0(dn)}</b> 吨</span><span class="sub">剩余 <b>${f0(o.qty-dn)}</b> 吨</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 14px"><label class="fld"><span>班次</span><select class="in"><option>12-01 白班（08–20）</option><option>12-01 夜班（20–08）</option></select></label>
+        <label class="fld"><span>本次合格量（吨）</span><input class="in num" data-aps="rp" data-k="qty" value="${r.qty}"></label><label class="fld"><span>次品 / 废品（吨）</span><input class="in num" data-aps="rp" data-k="bad" value="${r.bad}"></label></div>
+      <div class="tip">报工量回写排程：实际进度慢于计划时，下一次滚动排产会顺延后续作业并重新评估交期。正式版可由机组终端或 MES 自动采集。</div></div>
+    <div class="md-f"><span class="sp"></span><button class="btn" data-act="closeModal">取消</button><button class="btn pri" data-act="apsRpOk">提交报工</button></div>`,'w-md');
+}
+Object.assign(A,{
+  apsWoSel:el=>{AP.woSel=el.dataset.op;renderAps()},
+  apsWoGo:el=>{AP.view='wo';AP.woP='all';AP.woS='all';AP.woQ='';AP.woSel=el.dataset.op;if(!$('#modal').hidden)closeModal();renderAps()},
+  apsConGo:el=>{const d=AP.R.byId[el.dataset.id];AP.view='con';AP.conF='all';AP.conQ='';AP.conSel=d.con||(d.parent?AP.R.byId[d.parent].no:d.no);renderAps()},
+  apsNw:()=>{AP.nw={proc:'制管',item:P.f50.key,qty:60,due:dstr(APS_NOW+5*D),use:'补产',cust:'苏州锦程',t:'2.0',w:'1250',coils:'2',spec:'2.0×1250×3000'};apsNwRender()},
+  apsNwP:el=>{const n=AP.nw;n.proc=el.dataset.v;const lv={制管:'管',分剪:'带钢',镀锌:'镀锌卷'}[n.proc];if(lv)n.item=lv==='管'?P.f50.key:apsItemsOf(lv)[0].key;n.spec=n.proc==='纵剪'?'300×4':'2.0×1250×3000';apsNwRender()},
+  apsNwOk:()=>{const n=AP.nw,q=num(n.qty),due=dueT(n.due),chain={制管:1,分剪:1,镀锌:1}[n.proc];if(!(q>0))return toast('请输入数量','warn');
+    const id=(chain?'N':'G')+(100+ ++APS_UID);let apply,obj,desc;
+    if(chain){const no='NB2612-'+pad(AP.demands.filter(d=>d.kind==='NB').length+1);obj=`${no} ${n.use}`;desc=`${n.proc}：${itName(n.item)} ${f0(q)} 吨，要求 ${md(due)} 完工`;
+      apply=()=>AP.demands.push({id,no,kind:'NB',cust:'内部 · '+n.use,item:n.item,qty:q,due,pri:'普通',seq:900+APS_UID,note:'直接下达的加工单'})}
+    else{const t=num(n.t),w=num(n.w);if(!apsElig(n.proc,{t,w}).length)return toast(`没有可加工 ${t} mm 厚度的${n.proc}机组`,'warn');
+      const no='JG'+ymd(APS_NOW).slice(2)+'-'+pad(30+APS_UID,3),ds=n.proc==='纵剪'?`${t1(t)}×${w} → ${n.spec} · ${n.coils} 卷`:`${n.spec} · ${n.coils} 卷`;obj=`${no} ${n.cust}`;desc=`${n.proc}：${ds}，${fmt(q,1)} 吨，要求 ${md(due)} 完工`;
+      apply=()=>AP.jg.push({id,no,kind:'JG',jt:n.proc,cust:n.cust,t,w,coils:num(n.coils)||1,qty:q,due,pri:'普通',seq:900+APS_UID,desc:ds,note:'计划员直接下达'})}
+    AP.nw=null;closeModal();apsGate({type:'插单',obj,desc,dem:[id],min:1,apply,done:R=>{const d=R.byId[id],o=d.fg[0]||d.chain[0];AP.view='wo';AP.woP='all';AP.woS='all';AP.woQ='';if(o)AP.woSel=o.id;renderAps();toast(`${obj} 已排产${o?`：${LN[o.line].name}，预计 ${dtstr(d.est)} 完工`:''}`,'ok',5000)}})},
+  apsRp:el=>{const o=AP.R.opById[el.dataset.op];AP.rp={id:o.id,qty:Math.min(r1(o.qty-apsDone(o)),r1(LN[o.line].rate*4)),bad:0};apsRpRender()},
+  apsRpOk:()=>{const r=AP.rp,o=AP.R.opById[r.id],q=num(r.qty);if(!(q>0))return toast('请输入本次合格量','warn');AP.rep[o.id]=r1(apsDone(o)+q);AP.rp=null;closeModal();renderAps();
+    toast(`${o.code} 报工 ${fmt(q,1)} 吨，累计 ${f0(AP.rep[o.id])} / ${f0(o.qty)} 吨${AP.rep[o.id]>=o.qty-0.01?'，已报完工、待检验入库':''}`)},
+});
+
+/* =====================================================================
+   变更管控页：待审批、台账、原因分析、规则沉淀
+   ===================================================================== */
+AP.chgF='all';
+function apsChgHTML(){
+  const t7=APS_NOW-7*D,eff=AP.log.filter(e=>e.at>=t7&&e.status==='已生效'&&!ROUT.has(e.type)),all7=AP.log.filter(e=>e.at>=t7),rs=e=>RSN[e.reason]||{dept:'计划',avoid:0};
+  const frz=eff.filter(e=>e.zone===0),rush=all7.filter(e=>e.type==='插单'),avoid=eff.filter(e=>rs(e).avoid),chgH=eff.reduce((s,e)=>s+Math.max(0,e.imp.chgH||0),0),frzOps=eff.reduce((s,e)=>s+(e.imp.frz||0),0),stab=1-frzOps/96,used=apsQuotaUsed();
+  const by={};eff.forEach(e=>{(by[e.reason]=by[e.reason]||{n:0,h:0}).n++;by[e.reason].h+=Math.max(0,e.imp.chgH||0)});const top=Object.entries(by).sort((a,b)=>b[1].n-a[1].n),mx=Math.max(1,...top.map(x=>x[1].n));
+  const who={};eff.forEach(e=>{const d=(e.by.split(' · ')[1]||'计划').replace(/[一二]部/,'');who[d]=(who[d]||0)+1});
+  const F={all:()=>1,pend:e=>e.status==='待审批',frz:e=>e.zone===0,rush:e=>e.type==='插单',avoid:e=>rs(e).avoid,draft:e=>e.ver===AP.ver+1}[AP.chgF],rows=AP.log.filter(F);
+  const fs=[['all','全部',AP.log.length],['pend','待审批',AP.pend.length],['frz','冻结区',AP.log.filter(e=>e.zone===0).length],['rush','插单',AP.log.filter(e=>e.type==='插单').length],['avoid','可事前避免',AP.log.filter(e=>rs(e).avoid).length],['draft','本版草稿',AP.log.filter(e=>e.ver===AP.ver+1).length]];
+  const stc={已生效:'ok',待审批:'lock',已驳回:'bad',已放弃:'',已失效:''};
+  const pend=AP.pend.map(p=>{const e=AP.log.find(x=>x.id===p.id);return `<div class="al sug"><div class="t">${IC.warn}待审批 · ${e.type} · ${e.obj}<span class="chip ${ZC[e.zone]}">${ZN[e.zone]}</span></div>${e.text||''}<br>影响：${apsImpTxt(e.imp)}　原因：<b>${e.reason}</b>${e.note?'（'+esc(e.note)+'）':''}　申请人：${e.by}<br><span class="muted">触发审批：${p.why.join('；')}</span>
+      <div class="acts"><button class="btn sm pri" data-act="apsAppr" data-id="${p.id}" data-ok="1">审批通过</button><button class="btn sm danger" data-act="apsAppr" data-id="${p.id}" data-ok="0">驳回</button><span class="muted">演示：以「${BOSS}」身份审批；通过后才改动计划</span></div></div>`}).join('');
+  const rules=[
+    {n:by['轧辊 / 模具未就绪']?.n||0,t:'轧辊 / 模具未就绪',x:'把轧辊就绪日历纳入排产约束：未返厂的规格不排到该机组',on:AP.opts.tools,act:'apsToolOn',bt:'启用并重排'},
+    {n:by['计划考虑不周']?.n||0,t:'计划考虑不周（漏看检修、带钢到位）',x:'排程自动避让检修、倒推上道供料时间；发布前体检逐项核对',on:true},
+    {n:by['客户催交']?.n||0,t:'客户催交 / 临时插单',x:`接单即试算可承诺交期；挤占他人合同或进冻结区须审批，每周额度 ${RULE.quota} 次`,on:true},
+    {n:by['原料未到 / 不齐套']?.n||0,t:'原料未到 / 不齐套',x:'热轧卷在途到货已纳入；建议把外购镀锌卷、带钢的到货计划也接进来',on:false,act:'mock',bt:'加入待办',m:'已加入实施待办（演示）'}];
+  return `<div class="ap-main"><div class="ap-bar" style="gap:8px">
+      <div class="cmp" style="flex:1;grid-template-columns:repeat(6,minmax(0,1fr))">
+        <div class="kp"><span>近 7 天人工变更</span><b>${eff.length} 次<small>日均 ${r1(eff.length/7)}</small></b><em>${Object.entries(who).map(([k,v])=>k+' '+v).join(' · ')}</em></div>
+        <div class="kp ${frz.length>3?'bad':''}"><span>其中冻结区变更</span><b>${frz.length} 次<small>${pct(frz.length/Math.max(1,eff.length))}</small></b><em>波及已备料作业 ${frzOps} 道</em></div>
+        <div class="kp"><span>计划稳定率</span><b>${pct(stab)}</b><em>冻结区作业按原计划执行的比例</em></div>
+        <div class="kp"><span>插单（本周额度）</span><b>${used} / ${RULE.quota}<small>近 7 天申请 ${rush.length}</small></b><em>驳回 ${rush.filter(e=>e.status==='已驳回').length} 次，改用调剂解决</em></div>
+        <div class="kp ${avoid.length?'bad':'good'}"><span>可事前避免的变更</span><b>${avoid.length} 次<small>${pct(avoid.length/Math.max(1,eff.length))}</small></b><em>轧辊未就绪、考虑不周、原料未齐</em></div>
+        <div class="kp"><span>变更增加的换型</span><b>${r1(chgH)} 小时</b><em>约合制管产量 ${f0(chgH*8)} 吨</em></div></div></div>
+    <div class="ap-det" style="padding:10px 12px">
+      ${pend?`<div><h5>待审批（${AP.pend.length}）<span class="muted">审批前计划保持不变</span></h5><div style="display:flex;flex-direction:column;gap:8px">${pend}</div></div>`:''}
+      <div><h5>变更台账<span class="muted">每一次拖动、插单、调剂、合同变更都留痕：谁、改了什么、为什么、影响多大；新签合同、备库、智能排产只留痕不计入统计</span></h5>
+        <div class="apsrow" style="margin-bottom:6px">${fs.map(([k,t,n])=>`<button class="qchip ${AP.chgF===k?'on':''}" data-act="apsSet" data-k="chgF" data-v="${k}">${t} ${n}</button>`).join('')}</div>
+        <table class="mini-t"><thead><tr><th>时间</th><th>类型</th><th>对象 / 内容</th><th>区域</th><th>原因</th><th>影响</th><th>申请人</th><th>审批</th><th>状态</th></tr></thead><tbody>
+        ${rows.map(e=>`<tr><td>${dtstr(e.at)}</td><td><b>${e.type}</b></td><td style="white-space:normal;min-width:220px"><b>${e.obj}</b><div class="sub">${e.text||''}${e.note?` <span class="muted">· ${esc(e.note)}</span>`:''}</div></td><td><span class="chip ${ZC[e.zone]}">${ZN[e.zone]}</span></td>
+          <td>${e.reason}${rs(e).avoid?' <span class="chip warn">可避免</span>':''}</td><td>${apsImpTxt(e.imp)}</td><td>${e.by.split(' · ').join('<div class="muted">')}${e.by.includes(' · ')?'</div>':''}</td><td>${e.appr?e.appr.split('、').map(x=>x.split(' · ')[0]).join('、'):'<span class="muted">免审</span>'}</td><td><span class="chip ${stc[e.status]}">${e.status}</span></td></tr>`).join('')||`<tr><td colspan="9"><div class="empty" style="padding:30px">${IC.box}没有记录</div></td></tr>`}</tbody></table></div>
+    </div></div>
+  <aside class="ap-side wide"><h4>管控规则与改进<span class="sp"></span><button class="btn sm" data-act="mock" data-m="正式版可按机组分别设置冻结时长、审批人和插单额度（演示）">设置</button></h4><div class="bd2">
+    <div><div class="b" style="margin-bottom:4px">分区管控：离开工越近，门槛越高</div><div class="zlist">${ZN.map((n,i)=>`<div class="z${i}"><b>${n}</b><span>${ZDESC[i]}</span></div>`).join('')}</div>
+      <div class="sub" style="margin-top:6px">另外两种情况也要审批：造成合同新增延期；本周插单超过 ${RULE.quota} 次。</div>
+      <div class="sub" style="margin-top:4px"><b style="color:var(--tx)">现场执行：</b>机组终端只显示已下达的加工单，按下达顺序开工、报工；车间要换顺序，同样走「调整顺序」申请，不能在现场直接改。</div></div>
+    <div><div class="b" style="margin-bottom:4px">近 7 天变更原因<span class="muted" style="font-weight:400;margin-left:6px">橙色 = 可事前避免</span></div><div class="hb">${top.map(([k,v])=>`<div><span title="${k}">${k}</span><p><u class="${(RSN[k]||{}).avoid?'a':''}" style="width:${v.n/mx*100}%"></u></p><b>${v.n}</b></div>`).join('')}</div></div>
+    <div><div class="b" style="margin-bottom:4px">把重复出现的原因变成排产规则</div>${rules.map(r=>`<div class="al ${r.on?'ok':r.n?'warn':''}" style="margin-bottom:6px"><div class="t" style="color:inherit">${r.t}<span class="chip ${r.n?'warn':''}">近 7 天 ${r.n} 次</span><span style="flex:1"></span>${r.on?'<span class="chip ok">已启用</span>':`<button class="btn sm lock" data-act="${r.act}" ${r.m?`data-m="${r.m}"`:''}>${r.bt}</button>`}</div>${r.x}</div>`).join('')}</div>
+  </div></aside>`;
+}
 
 /* ---------- 启动 ---------- */
 apsCalc();apsPub('赵敏',APS_NOW-2.5*H);
