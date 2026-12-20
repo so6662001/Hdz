@@ -25,7 +25,7 @@ const filter = useFilterStore()
 const meta = useMetaStore()
 const R = computed(() => meta.rules)
 
-const { data, loading, error, reload, params } = usePageData(getReferralSummary)
+const { data, loading, error, reload, params, filterKey } = usePageData(getReferralSummary)
 const open = computed(() => data.value.open)
 const eff = computed(() => data.value.effect)
 const period = computed(() => data.value.period)
@@ -519,6 +519,7 @@ const respNote = computed(() => {
           </template>
           <DataTable
             ref="repTable"
+            :key="filterKey"
             clickable
             row-key="repId"
             :columns="repCols"
@@ -557,6 +558,7 @@ const respNote = computed(() => {
           </template>
           <DataTable
             ref="csTable"
+            :key="filterKey"
             row-key="csId"
             :columns="csCols"
             :rows="data.byCs"

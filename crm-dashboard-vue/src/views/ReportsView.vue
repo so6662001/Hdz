@@ -28,7 +28,12 @@ const page = ref(1)
 const sort = ref(null)
 const subscribing = ref(false)
 
-const reportId = computed(() => route.params.id || (catalog.value && catalog.value.defaultId))
+/* 地址里没有报表编号，或编号不在目录里（写错、报表已下线）时，显示默认报表 */
+const reportId = computed(() => {
+  if (!catalog.value) return null
+  const id = route.params.id
+  return id && catalog.value.groups.some((g) => g.reports.some((x) => x.id === id)) ? id : catalog.value.defaultId
+})
 const sortQuery = () => ({
   sortBy: sort.value ? sort.value.key : undefined,
   order: sort.value ? sort.value.order : undefined,

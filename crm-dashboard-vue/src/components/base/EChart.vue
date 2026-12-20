@@ -17,6 +17,8 @@ let ro = null
 
 function render() {
   if (!chart.value || !props.option) return
+  // 先清空再画：原地更新会保留旧图形的绘制顺序，重叠的图形（如雷达图的多个面）谁压着谁会和首次渲染不一样
+  chart.value.clear()
   chart.value.setOption({ ...BASE_OPTION, ...props.option }, true)
 }
 

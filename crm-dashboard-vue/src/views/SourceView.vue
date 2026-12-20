@@ -19,7 +19,7 @@ const meta = useMetaStore()
 const R = computed(() => meta.rules)
 const colorOf = (source) => (meta.source(source) || {}).color
 
-const { data, loading, error, reload, params } = usePageData(getSourceSummary)
+const { data, loading, error, reload, params, filterKey } = usePageData(getSourceSummary)
 const period = computed(() => data.value.period)
 const mkt = computed(() => data.value.sources.find((x) => x.source === 'MKT'))
 
@@ -304,7 +304,7 @@ const fitSummary = computed(() => {
         </div>
       </div>
       <div class="card" style="margin-bottom: 14px">
-        <DataTable ref="channelTable" row-key="sub" :columns="channelCols" :rows="data.channels">
+        <DataTable ref="channelTable" :key="filterKey" row-key="sub" :columns="channelCols" :rows="data.channels">
           <template #cell-sourceName="{ row }"><SourceTag :source="row.source" /></template>
           <template #cell-validRate="{ row }">
             <HeatCell :value="row.validRate" :max="1" :text="fmt.pct(row.validRate, 0)" />
@@ -392,7 +392,7 @@ const fitSummary = computed(() => {
           span="6"
           flush
         >
-          <DataTable row-key="repId" :columns="fitCols" :rows="fitRows" :summary="fitSummary">
+          <DataTable :key="filterKey" row-key="repId" :columns="fitCols" :rows="fitRows" :summary="fitSummary">
             <template #cell-repName="{ row }">
               {{ row.repName }} <span class="m">{{ row.teamName }}</span>
             </template>

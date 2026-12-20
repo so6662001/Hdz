@@ -67,16 +67,16 @@ export const columnDto = (c) => ({
 
 const TIME = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/
 
-/* 导出文件里的单元格：数值保持为数字（比率为百分数，不带 %），便于在表格软件里二次计算 */
+/* 导出文件里的单元格：与页面上显示的文字一致（比率带 %，算不出来的比率、时长为「—」） */
 export function exportValue(c, v) {
-  if (v == null) return ''
+  if (v == null) return c.type === 'rate' || c.type === 'duration' ? '—' : ''
   if (c.type === 'bool') return v ? '是' : '否'
   if (typeof v === 'string') {
     if (c.type === 'date' && TIME.test(v)) return v.slice(0, 10)
     if (c.type === 'datetime' && TIME.test(v)) return v.slice(0, 16)
     return v
   }
-  if (c.type === 'rate') return Number((v * 100).toFixed(c.digits))
+  if (c.type === 'rate') return fmt.pct(v, c.digits)
   if (c.type === 'duration') return fmt.dur(v)
   if (c.type === 'ratio') return '1 : ' + v.toFixed(c.digits)
   return v

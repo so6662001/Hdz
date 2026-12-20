@@ -15,7 +15,7 @@ const detail = useDetailStore()
 const meta = useMetaStore()
 const R = computed(() => meta.rules)
 
-const { data, loading, error, reload } = usePageData(getDashboardSummary)
+const { data, loading, error, reload, filterKey } = usePageData(getDashboardSummary)
 const period = computed(() => data.value.period)
 const kpi = computed(() => data.value.kpi)
 const pipe = computed(() => data.value.pipeline)
@@ -339,7 +339,13 @@ const activityOption = computed(() => {
         </PanelCard>
         <PanelCard title="三类来源对比" sub="线索指标按线索创建日，成交指标按赢单日" span="7" flush>
           <template #extra><router-link to="/source">来源分析 →</router-link></template>
-          <DataTable row-key="source" :columns="srcCols" :rows="data.bySource.rows" :summary="srcSummary">
+          <DataTable
+            :key="filterKey"
+            row-key="source"
+            :columns="srcCols"
+            :rows="data.bySource.rows"
+            :summary="srcSummary"
+          >
             <template #cell-sourceName="{ row }"><SourceTag :source="row.source" /></template>
             <template #cell-winRate="{ row }">
               <HeatCell :value="row.winRate" :max="0.6" :text="pct0(row.winRate)" />

@@ -23,7 +23,7 @@ const detail = useDetailStore()
 const meta = useMetaStore()
 const touch = computed(() => meta.rules.custTouch || {})
 
-const { data, loading, error, reload, params } = usePageData(getFollowupSummary)
+const { data, loading, error, reload, params, filterKey } = usePageData(getFollowupSummary)
 const k = computed(() => data.value.kpi)
 const period = computed(() => data.value.period)
 const won = computed(() => data.value.outcome.won)
@@ -84,9 +84,8 @@ const overdueParams = computed(() => ({
 }))
 const table = useRemoteTable(getOverdueCustomers, overdueParams, { size: 10 })
 
-/* 与原型一致：切换全局筛选后，三张表都回到默认排序和第一页。
+/* 切换全局筛选后，三张表都回到默认排序和第一页。
  * 本地排序的两张表用 filterKey 重建；后端分页的清单在这里复位（团队 / 销售变化时 useRemoteTable 已自行回到第一页重新请求） */
-const filterKey = computed(() => JSON.stringify(params.value))
 watch(filterKey, () => {
   if (table.sort.value || table.page.value !== 1) table.onChange({ page: 1, sort: null })
 })
