@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { useFilterStore } from '@/stores/filter'
+import { useDetailStore } from '@/stores/detail'
 
 /* 路由 meta：
  * title / desc  页头标题与说明
@@ -147,6 +148,14 @@ router.beforeEach((to) => {
   const range = patch.range || filter.range
   if (ranges && !ranges.includes(range)) patch.range = ranges[0]
   if (Object.keys(patch).length) filter.set(patch)
+})
+
+// 换页面时关掉全局的明细抽屉和改派弹窗（浏览器前进 / 后退时它们不会自己关）
+router.afterEach((to, from) => {
+  if (to.name === from.name) return
+  const detail = useDetailStore()
+  detail.close()
+  detail.closeAssign()
 })
 
 export default router
