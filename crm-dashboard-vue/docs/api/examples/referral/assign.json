@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/referrals/L06408/assign",
+    "body": {
+      "repId": "U05",
+      "reason": "超时未首联"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": "L06408",
+      "ownerId": "U05",
+      "ownerName": "孙浩",
+      "slaRestarted": false
+    }
+  }
+}

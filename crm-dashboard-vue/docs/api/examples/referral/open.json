@@ -1,0 +1,79 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/referrals/open",
+    "query": {
+      "tag": "hi",
+      "page": 1,
+      "size": 12,
+      "sortBy": "risk",
+      "order": "desc"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "list": [
+        {
+          "id": "L06408",
+          "company": "绍兴正力供应链管理有限公司",
+          "sub": "售后服务发现增购",
+          "isOldCustomer": true,
+          "referrerId": "K2",
+          "referrerName": "周婷",
+          "createdAt": "2026-11-11 09:30:46",
+          "ageDays": 39,
+          "ownerId": "U01",
+          "ownerName": "陈磊",
+          "status": "OPP_OPEN",
+          "statusName": "商机推进中",
+          "oppId": "O01486",
+          "stageId": "S1",
+          "stageName": "需求确认",
+          "amount": 62.9,
+          "amountEstimated": false,
+          "lastFollowAt": "2026-11-30 09:57:20",
+          "noFollowDays": 20.34,
+          "risk": 3,
+          "riskName": "高风险",
+          "reasons": [
+            "商机停滞：「需求确认」已停留 24 天",
+            "20 天无跟进"
+          ],
+          "urgedAt": null
+        },
+        {
+          "id": "L07061",
+          "company": "宁波鑫隆贸易有限公司",
+          "sub": "续约 / 到期提醒",
+          "isOldCustomer": true,
+          "referrerId": "K1",
+          "referrerName": "李雪",
+          "createdAt": "2026-12-18 17:01:49",
+          "ageDays": 2,
+          "ownerId": null,
+          "ownerName": null,
+          "status": "UNASSIGNED",
+          "statusName": "待分配",
+          "oppId": null,
+          "stageId": null,
+          "stageName": null,
+          "amount": 56.8,
+          "amountEstimated": true,
+          "lastFollowAt": null,
+          "noFollowDays": 2.04,
+          "risk": 3,
+          "riskName": "高风险",
+          "reasons": [
+            "提交 2.0 天仍未分配"
+          ],
+          "urgedAt": null
+        }
+      ],
+      "total": 41,
+      "page": 1,
+      "size": 12
+    }
+  }
+}

@@ -16,11 +16,11 @@
 | 成交分析 | `/deals` | [deal.md](./deal.md) | `src/api/deal.js` | `src/mock/handlers/deal.js` |
 | 团队与个人 | `/team` | [team.md](./team.md) | `src/api/team.js` | `src/mock/handlers/team.js` |
 | 复盘报告 | `/review` | [review.md](./review.md) | `src/api/review.js` | `src/mock/handlers/review.js` |
-| 报表中心 | `/reports` | [report.md](./report.md) | `src/api/report.js` | `src/mock/handlers/report.js` |
+| 报表中心 | `/reports` | [report.md](./report.md)、[report-catalog.md](./report-catalog.md)（18 张报表的列清单） | `src/api/report.js` | `src/mock/handlers/report.js` |
 
 「指标口径」页面是静态说明，只用到 `/meta` 里的规则参数。
 
-每个接口的完整返回示例见 [`examples/`](./examples)（由 `npm run api:examples` 从模拟后端实际返回生成，数组只保留前 2 项）。也可以在命令行里直接调用任意接口查看返回：
+每个接口的完整返回示例见 [`examples/`](./examples)（由 `npm run api:examples` 从模拟后端实际返回生成，数组只保留前 2 项；同一命令还会核对各模块文档是否漏写了返回里的字段）。也可以在命令行里直接调用任意接口查看返回：
 
 ```bash
 node scripts/call-mock.mjs GET /referrals/summary range=q teamId=T3
@@ -50,7 +50,7 @@ node scripts/call-mock.mjs POST /referrals/urge ids=L06408,L05437
 | `range` | 统计区间 | `m` 本月、`pm` 上月、`q` 本季度、`d90` 近 90 天、`y` 今年 |
 | `teamId` | 团队 | `/meta` 返回的 `teams[].id` |
 | `repId` | 销售 | `/meta` 返回的 `reps[].id` |
-| `source` | 来源 | `SELF` 销售自拓、`MKT` 线上营销、`CS` 客服转介绍 |
+| `source` | 来源 | `SELF` 销售自开发、`MKT` 线上营销、`CS` 客服转介绍 |
 
 数据权限由后端按登录人判断：例如销售主管只能看到本团队的数据，此时即使不传 `teamId` 也只返回其权限范围内的数据。
 
@@ -117,7 +117,7 @@ node scripts/call-mock.mjs POST /referrals/urge ids=L06408,L05437
 
 | 名称 | 取值 |
 | --- | --- |
-| 来源 `source` | `SELF` 销售自拓、`MKT` 线上营销、`CS` 客服转介绍 |
+| 来源 `source` | `SELF` 销售自开发、`MKT` 线上营销、`CS` 客服转介绍 |
 | 商机阶段 `stageId` | `S1` 需求确认、`S2` 方案报价、`S3` 商务谈判、`S4` 合同审批（以 `/meta` 的 `stages` 为准） |
 | 商机状态 `status` | `OPEN` 在手、`WON` 已赢单、`LOST` 已输单 |
 | 风险等级 `risk` | `1` 正常、`2` 需关注、`3` 高风险 |

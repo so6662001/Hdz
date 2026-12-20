@@ -1,0 +1,292 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/dashboard/summary",
+    "query": {
+      "range": "m"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "period": {
+        "key": "m",
+        "label": "本月（12 月 1 日 – 20 日）",
+        "short": "12 月",
+        "compareLabel": "对比上月同期",
+        "start": "2026-12-01 00:00:00",
+        "end": "2026-12-20 18:00:00",
+        "progress": 0.637097,
+        "closed": false,
+        "hasPrev": true
+      },
+      "scopeName": "全公司",
+      "kpi": {
+        "wonAmount": 515,
+        "wonAmountPrev": 402.6,
+        "target": 703,
+        "achieveRate": 0.732575,
+        "wonCount": 37,
+        "wonCountPrev": 20,
+        "lostCount": 57,
+        "closedCount": 94,
+        "winRate": 0.393617,
+        "winRatePrev": 0.25641,
+        "avgAmount": 13.9189,
+        "avgAmountPrev": 20.13,
+        "leads": 321,
+        "leadsPrev": 342,
+        "validRate": 0.530686,
+        "newOpps": 91,
+        "newOppsPrev": 81,
+        "newOppAmount": 1623.6,
+        "cycleDays": 59.6515,
+        "cycleDaysPrev": 60.0189
+      },
+      "pipeline": {
+        "openCount": 176,
+        "openAmount": 3177,
+        "weightedAmount": 1210.465,
+        "stalledCount": 41,
+        "stalledAmount": 838.8,
+        "stalledAmountRate": 0.264023,
+        "overdueCount": 41,
+        "unhealthyRate": 0.465909,
+        "approvalCount": 12,
+        "approvalAmount": 209.3,
+        "stages": [
+          {
+            "stageId": "S1",
+            "stageName": "需求确认",
+            "count": 47,
+            "amount": 850.1
+          },
+          {
+            "stageId": "S2",
+            "stageName": "方案报价",
+            "count": 62,
+            "amount": 1076.7
+          }
+        ]
+      },
+      "referral": {
+        "total": 160,
+        "amount": 2724.6,
+        "highRisk": 41,
+        "waiting": 18,
+        "leadFollowing": 66,
+        "oppOpen": 76,
+        "top": [
+          {
+            "id": "L06408",
+            "company": "绍兴正力供应链管理有限公司",
+            "ownerId": "U01",
+            "ownerName": "陈磊",
+            "amount": 62.9,
+            "reasons": [
+              "商机停滞：「需求确认」已停留 24 天",
+              "20 天无跟进"
+            ]
+          },
+          {
+            "id": "L07061",
+            "company": "宁波鑫隆贸易有限公司",
+            "ownerId": null,
+            "ownerName": null,
+            "amount": 56.8,
+            "reasons": [
+              "提交 2.0 天仍未分配"
+            ]
+          }
+        ]
+      },
+      "lateLeads": {
+        "total": 22,
+        "mkt": 7,
+        "cs": 15
+      },
+      "overdueCustomers": {
+        "total": 85,
+        "tierA": 13,
+        "tierB": 35,
+        "tierC": 37
+      },
+      "monthly": {
+        "months": [
+          {
+            "label": "26年1月",
+            "current": false
+          },
+          {
+            "label": "2月",
+            "current": false
+          }
+        ],
+        "series": [
+          {
+            "source": "SELF",
+            "sourceName": "销售自开发",
+            "data": [
+              274.1,
+              354.6
+            ]
+          },
+          {
+            "source": "MKT",
+            "sourceName": "线上营销",
+            "data": [
+              86.4,
+              21.1
+            ]
+          }
+        ],
+        "targets": [
+          620,
+          620
+        ]
+      },
+      "goal": {
+        "teams": [
+          {
+            "teamId": "T1",
+            "teamName": "销售一部",
+            "leader": "周建国",
+            "wonAmount": 211.6,
+            "target": 288,
+            "achieveRate": 0.734722
+          },
+          {
+            "teamId": "T2",
+            "teamName": "销售二部",
+            "leader": "李卫东",
+            "wonAmount": 206.9,
+            "target": 249,
+            "achieveRate": 0.830924
+          }
+        ],
+        "gapAmount": 188,
+        "commitRate": 0.85,
+        "commitAmount": 177.905,
+        "forecastRate": 0.98564
+      },
+      "funnel": {
+        "steps": [
+          {
+            "key": "LEADS",
+            "name": "新增线索",
+            "value": 321,
+            "rateName": null,
+            "rate": null
+          },
+          {
+            "key": "CONTACTED",
+            "name": "已联系",
+            "value": 303,
+            "rateName": "联系率",
+            "rate": 0.943925
+          }
+        ],
+        "wonAmount": 0,
+        "pending": 182
+      },
+      "bySource": {
+        "rows": [
+          {
+            "source": "SELF",
+            "sourceName": "销售自开发",
+            "leads": 133,
+            "validRate": 0.581967,
+            "convRate": 0.090226,
+            "winRate": 0.386364,
+            "wonAmount": 293.9,
+            "wonShare": 0.57068,
+            "avgAmount": 17.2882,
+            "cycleDays": 58.422
+          },
+          {
+            "source": "MKT",
+            "sourceName": "线上营销",
+            "leads": 114,
+            "validRate": 0.326733,
+            "convRate": 0.096491,
+            "winRate": 0.28,
+            "wonAmount": 59.9,
+            "wonShare": 0.116311,
+            "avgAmount": 8.5571,
+            "cycleDays": 62.2146
+          }
+        ],
+        "total": {
+          "leads": 321,
+          "validRate": 0.530686,
+          "convRate": 0.121495,
+          "winRate": 0.393617,
+          "wonAmount": 515,
+          "avgAmount": 13.9189,
+          "cycleDays": 59.6515
+        }
+      },
+      "ranking": [
+        {
+          "rank": 1,
+          "repId": "U01",
+          "repName": "陈磊",
+          "teamId": "T1",
+          "teamName": "销售一部",
+          "wonAmount": 96.9,
+          "achieveRate": 1.345833
+        },
+        {
+          "rank": 2,
+          "repId": "U06",
+          "repName": "张伟",
+          "teamId": "T2",
+          "teamName": "销售二部",
+          "wonAmount": 81.5,
+          "achieveRate": 1.336066
+        }
+      ],
+      "insights": [
+        {
+          "level": "good",
+          "text": "全公司目标达成 **73%**，时间进度 64%，领先 **10** 个百分点；距目标还差 188 万元，在手加权 1,210 万元，管道可以覆盖。",
+          "link": null
+        },
+        {
+          "level": "acc",
+          "text": "**客服转介绍**以 23% 的线索量贡献了 **31%** 的成交额，赢单率 52%（三类来源最高）——这是单位产出最高的来源，每流失一条都比其他来源更贵。",
+          "link": null
+        }
+      ],
+      "activity": {
+        "weeks": [
+          {
+            "label": "10-12",
+            "current": false
+          },
+          {
+            "label": "10-19",
+            "current": false
+          }
+        ],
+        "series": [
+          {
+            "type": "电话",
+            "data": [
+              511,
+              457
+            ]
+          },
+          {
+            "type": "微信",
+            "data": [
+              302,
+              285
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

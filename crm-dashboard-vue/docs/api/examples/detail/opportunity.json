@@ -1,0 +1,98 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/opportunities/O01486"
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": "O01486",
+      "company": "绍兴正力供应链管理有限公司",
+      "product": "标准产品",
+      "ownerId": "U01",
+      "ownerName": "陈磊",
+      "amount": 62.9,
+      "source": "CS",
+      "sourceName": "客服转介绍",
+      "sub": "售后服务发现增购",
+      "status": "OPEN",
+      "statusName": "需求确认",
+      "stageId": "S1",
+      "stageName": "需求确认",
+      "createdAt": "2026-11-26 09:36:43",
+      "closedAt": null,
+      "expectAt": "2027-01-16 23:36:18",
+      "isOldCustomer": true,
+      "industry": "物流运输",
+      "region": "浙江",
+      "contact": "黄采购",
+      "track": [
+        {
+          "stageId": "S1",
+          "stageName": "需求确认",
+          "stdDays": 7,
+          "enteredAt": "2026-11-26 09:36:43",
+          "stayDays": 24,
+          "state": "cur",
+          "level": "stall"
+        },
+        {
+          "stageId": "S2",
+          "stageName": "方案报价",
+          "stdDays": 10,
+          "enteredAt": null,
+          "stayDays": null,
+          "state": "todo",
+          "level": null
+        }
+      ],
+      "lostStageName": null,
+      "lostReason": null,
+      "health": {
+        "level": "stall",
+        "levelName": "停滞",
+        "dwellDays": 24.35,
+        "stdDays": 7,
+        "noFollowDays": 20.34,
+        "planLate": true,
+        "reasons": [
+          "「需求确认」已停留 24 天（标准 7 天）",
+          "20 天无跟进"
+        ]
+      },
+      "advice": "建议：主管本周内与销售一对一过单，确认卡点（价格 / 决策人 / 竞品），约定 3 天内的下一步动作；两周仍无进展则降级或关闭，避免虚胖管道。",
+      "followupTotal": 2,
+      "followups": [
+        {
+          "id": "F047277",
+          "at": "2026-11-30 09:57:20",
+          "ownerId": "U01",
+          "ownerName": "陈磊",
+          "type": "会议",
+          "note": "对方比价中，价格高约 3%，申请特价",
+          "hasNext": true,
+          "nextAt": "2026-12-06 09:57:20"
+        },
+        {
+          "id": "F046817",
+          "at": "2026-11-27 01:54:42",
+          "ownerId": "U01",
+          "ownerName": "陈磊",
+          "type": "微信",
+          "note": "方案演示，技术负责人认可",
+          "hasNext": true,
+          "nextAt": "2026-12-04 01:54:42"
+        }
+      ],
+      "lead": {
+        "id": "L06408",
+        "source": "CS",
+        "createdAt": "2026-11-11 09:30:46",
+        "respHours": 0.84,
+        "referrerName": "周婷",
+        "convertDays": 15
+      }
+    }
+  }
+}

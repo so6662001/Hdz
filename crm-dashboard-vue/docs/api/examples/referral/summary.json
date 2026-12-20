@@ -1,0 +1,234 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/referrals/summary",
+    "query": {
+      "range": "m"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "period": {
+        "key": "m",
+        "label": "本月（12 月 1 日 – 20 日）",
+        "short": "12 月",
+        "compareLabel": "对比上月同期",
+        "start": "2026-12-01 00:00:00",
+        "end": "2026-12-20 18:00:00",
+        "progress": 0.637097,
+        "closed": false,
+        "hasPrev": true
+      },
+      "scopeName": "全公司",
+      "open": {
+        "total": 160,
+        "amount": 2724.6,
+        "highRisk": 41,
+        "highRiskAmount": 775.7,
+        "attention": 54,
+        "timeout": 18,
+        "unassigned": 3,
+        "uncontacted": 15,
+        "noFollow7": 36,
+        "noFollow14": 23,
+        "aged30": 66,
+        "aged30Rate": 0.4125,
+        "urged": 0,
+        "tags": [
+          {
+            "key": "all",
+            "name": "全部",
+            "count": 160
+          },
+          {
+            "key": "hi",
+            "name": "高风险",
+            "count": 41
+          }
+        ],
+        "ageMatrix": {
+          "ages": [
+            "0–7 天",
+            "8–14 天"
+          ],
+          "series": [
+            {
+              "status": "UNASSIGNED",
+              "statusName": "待分配",
+              "data": [
+                3,
+                0
+              ]
+            },
+            {
+              "status": "UNCONTACTED",
+              "statusName": "待首联",
+              "data": [
+                3,
+                6
+              ]
+            }
+          ]
+        },
+        "reasons": [
+          {
+            "name": "超时未分配",
+            "level": 3,
+            "count": 3
+          },
+          {
+            "name": "超时未首联",
+            "level": 3,
+            "count": 15
+          }
+        ]
+      },
+      "effect": {
+        "leads": 74,
+        "leadsPrev": 70,
+        "validRate": 0.796296,
+        "assignOnTimeRate": 0.824324,
+        "firstContactRate": 0.591549,
+        "firstContactRatePrev": 0.857143,
+        "medianRespHours": 9.5983,
+        "wonAmount": 161.2,
+        "wonAmountPrev": 106,
+        "wonCount": 13,
+        "wonShare": 0.31301,
+        "winRate": 0.52,
+        "winRatePrev": 0.333333,
+        "otherWinRate": 0.347826,
+        "feedbackRate": 0.516667
+      },
+      "flow": {
+        "submitted": 74,
+        "waiting": 14,
+        "leadFollowing": 33,
+        "oppOpen": 15,
+        "oppOpenAmount": 217.5,
+        "won": 0,
+        "wonAmount": 0,
+        "wonRate": 0,
+        "lost": 1,
+        "unconverted": 0,
+        "invalid": 11,
+        "recycled": 0
+      },
+      "respEffect": {
+        "buckets": [
+          {
+            "name": "4 小时内",
+            "count": 238,
+            "convRate": 0.558824,
+            "wonRate": 0.231092
+          },
+          {
+            "name": "4–24 小时",
+            "count": 415,
+            "convRate": 0.448193,
+            "wonRate": 0.2
+          }
+        ],
+        "within24WonRate": 0.211332,
+        "over24WonRate": 0.082278
+      },
+      "trend": [
+        {
+          "label": "26年1月",
+          "current": false,
+          "leads": 65,
+          "wonCount": 10,
+          "firstContactRate": 0.846
+        },
+        {
+          "label": "2月",
+          "current": false,
+          "leads": 53,
+          "wonCount": 13,
+          "firstContactRate": 0.717
+        }
+      ],
+      "byRep": [
+        {
+          "repId": "U01",
+          "repName": "陈磊",
+          "teamId": "T1",
+          "teamName": "销售一部",
+          "received": 2,
+          "firstContactRate": 1,
+          "medianRespHours": 13.1775,
+          "convRate": 0.5,
+          "wonCount": 0,
+          "wonAmount": 0,
+          "feedbackRate": 1,
+          "recycled": 0,
+          "open": 14,
+          "highRisk": 3
+        },
+        {
+          "repId": "U02",
+          "repName": "王芳",
+          "teamId": "T1",
+          "teamName": "销售一部",
+          "received": 6,
+          "firstContactRate": 0.5,
+          "medianRespHours": 4.751,
+          "convRate": 0.166667,
+          "wonCount": 0,
+          "wonAmount": 0,
+          "feedbackRate": 0.8,
+          "recycled": 0,
+          "open": 15,
+          "highRisk": 3
+        }
+      ],
+      "byCs": [
+        {
+          "csId": "K1",
+          "csName": "李雪",
+          "referred": 17,
+          "validRate": 0.7,
+          "convRate": 0.294118,
+          "wonCount": 0,
+          "wonAmount": 0,
+          "feedbackRate": 0.538462,
+          "open": 41,
+          "highRisk": 8
+        },
+        {
+          "csId": "K2",
+          "csName": "周婷",
+          "referred": 20,
+          "validRate": 0.714286,
+          "convRate": 0.2,
+          "wonCount": 0,
+          "wonAmount": 0,
+          "feedbackRate": 0.533333,
+          "open": 35,
+          "highRisk": 12
+        }
+      ],
+      "lost": {
+        "total": 57,
+        "avoidable": 4,
+        "avoidableAmount": 48,
+        "kinds": [
+          {
+            "key": "RECYCLED",
+            "name": "超期回收",
+            "count": 1,
+            "amount": 4
+          },
+          {
+            "key": "LOST_SLOW",
+            "name": "输单：跟进不及时",
+            "count": 3,
+            "amount": 44
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/followups/recent",
+    "query": {
+      "range": "m"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "limit": 60,
+      "list": [
+        {
+          "id": "F050181",
+          "at": "2026-12-20 17:47:54",
+          "ownerId": "U11",
+          "ownerName": "朱婷",
+          "targetType": "CUSTOMER",
+          "targetTypeName": "客户",
+          "targetId": "C0008",
+          "company": "昆山恒润电气科技有限公司",
+          "type": "微信",
+          "note": "了解下季度采购计划，有增购可能",
+          "hasNext": true,
+          "nextAt": "2027-01-15 17:47:54"
+        },
+        {
+          "id": "F050180",
+          "at": "2026-12-20 17:42:35",
+          "ownerId": "U08",
+          "ownerName": "吴强",
+          "targetType": "OPP",
+          "targetTypeName": "商机",
+          "targetId": "O01559",
+          "company": "宁波瑞科供应链管理有限公司",
+          "type": "微信",
+          "note": "发送正式报价，等待反馈",
+          "hasNext": false,
+          "nextAt": null
+        }
+      ]
+    }
+  }
+}

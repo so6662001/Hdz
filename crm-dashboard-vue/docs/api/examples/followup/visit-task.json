@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/followups/visit-tasks",
+    "body": {
+      "customerId": "C0628"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "customerId": "C0628",
+      "company": "昆山华科机械制造有限公司",
+      "ownerId": "U06",
+      "ownerName": "张伟",
+      "dueDays": 3,
+      "createdAt": "2026-12-20 12:37:12"
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/reports/R1",
+    "query": {
+      "page": 1,
+      "size": 15
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": "R1",
+      "group": "转介绍",
+      "name": "转介绍未成交清单",
+      "description": "所有已提交、还没成交也没关闭的客服转介绍，带风险等级和原因。这是转介绍管理最核心的一张表。",
+      "scope": "当前快照",
+      "audience": "销售总监、销售主管、客服主管",
+      "frequency": "每日",
+      "period": null,
+      "detailType": "referral",
+      "columns": [
+        {
+          "key": "riskName",
+          "title": "风险",
+          "type": "text",
+          "digits": null,
+          "align": "left",
+          "description": null
+        },
+        {
+          "key": "id",
+          "title": "线索编号",
+          "type": "text",
+          "digits": null,
+          "align": "left",
+          "description": null
+        }
+      ],
+      "list": [
+        {
+          "id": "L06408",
+          "riskName": "高风险",
+          "company": "绍兴正力供应链管理有限公司",
+          "sub": "售后服务发现增购",
+          "referrerName": "周婷",
+          "createdAt": "2026-11-11 00:00:00",
+          "ageDays": 39,
+          "ownerName": "孙浩",
+          "teamName": "销售一部",
+          "statusName": "商机推进中",
+          "stageName": "需求确认",
+          "amount": 62.9,
+          "lastFollowAt": "2026-11-30 00:00:00",
+          "noFollowDays": 20,
+          "riskReason": "商机停滞：「需求确认」已停留 24 天；20 天无跟进；跟进计划已逾期"
+        },
+        {
+          "id": "L07061",
+          "riskName": "高风险",
+          "company": "宁波鑫隆贸易有限公司",
+          "sub": "续约 / 到期提醒",
+          "referrerName": "李雪",
+          "createdAt": "2026-12-18 00:00:00",
+          "ageDays": 2,
+          "ownerName": "未分配",
+          "teamName": null,
+          "statusName": "待分配",
+          "stageName": null,
+          "amount": 56.8,
+          "lastFollowAt": "无",
+          "noFollowDays": 2,
+          "riskReason": "提交 2.0 天仍未分配"
+        }
+      ],
+      "total": 160,
+      "page": 1,
+      "size": 15,
+      "subscription": null,
+      "subscriptionDefaults": {
+        "frequency": "每日",
+        "time": "09:00",
+        "channel": "企业微信",
+        "recipients": "销售总监、销售主管、客服主管"
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/review/actions/reset",
+    "body": {
+      "range": "m"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "suggested": true,
+      "list": [
+        {
+          "id": "S-m-all-1",
+          "content": "处理 41 条高风险转介绍，郭鹏 名下 10 条优先：3 天内完成首联 / 跟进，否则改派",
+          "assignee": "何志刚",
+          "dueDate": "2026-12-23",
+          "status": "TODO",
+          "statusName": "未开始"
+        },
+        {
+          "id": "S-m-all-2",
+          "content": "逐单过停滞商机（41 个、839 万元）：每单明确推进动作或关闭，清掉管道水分",
+          "assignee": "各部门负责人",
+          "dueDate": "2026-12-27",
+          "status": "TODO",
+          "statusName": "未开始"
+        }
+      ],
+      "statuses": [
+        {
+          "key": "TODO",
+          "name": "未开始"
+        },
+        {
+          "key": "DOING",
+          "name": "进行中"
+        }
+      ]
+    }
+  }
+}

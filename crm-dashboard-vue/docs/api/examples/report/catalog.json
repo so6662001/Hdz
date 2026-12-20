@@ -1,0 +1,79 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/reports"
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "defaultId": "R1",
+      "groups": [
+        {
+          "name": "线索",
+          "reports": [
+            {
+              "id": "L1",
+              "group": "线索",
+              "name": "线索来源转化报表",
+              "description": "按来源和渠道看线索的量、质量和最终成交，用来决定下一期把资源投到哪个渠道。",
+              "scope": "期间 · 同期群",
+              "audience": "营销负责人、销售总监",
+              "frequency": "每周一",
+              "subscribed": false
+            },
+            {
+              "id": "L2",
+              "group": "线索",
+              "name": "线索响应时效报表",
+              "description": "谁接线索接得快、谁拖。营销线索要求 2 小时首响，客服转介绍要求 24 小时首联。",
+              "scope": "期间",
+              "audience": "销售主管",
+              "frequency": "每日",
+              "subscribed": false
+            }
+          ]
+        },
+        {
+          "name": "商机",
+          "reports": [
+            {
+              "id": "O1",
+              "group": "商机",
+              "name": "商机阶段推进报表",
+              "description": "管道在各阶段的分布和健康度：每个阶段有多少、停了多久、多少已经超期或停滞。",
+              "scope": "当前快照",
+              "audience": "销售总监、销售主管",
+              "frequency": "每周一",
+              "subscribed": false
+            },
+            {
+              "id": "O2",
+              "group": "商机",
+              "name": "商机停滞与超期明细",
+              "description": "需要主管介入的商机清单。周会上逐单过：推进、降级还是关闭。",
+              "scope": "当前快照",
+              "audience": "销售主管",
+              "frequency": "每周一、周四",
+              "subscribed": false
+            }
+          ]
+        }
+      ],
+      "subscriptionOptions": {
+        "frequencies": [
+          "每日",
+          "每周一"
+        ],
+        "times": [
+          "08:30",
+          "09:00"
+        ],
+        "channels": [
+          "企业微信",
+          "钉钉"
+        ]
+      }
+    }
+  }
+}

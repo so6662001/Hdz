@@ -1,0 +1,219 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/followups/summary",
+    "query": {
+      "range": "m"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "period": {
+        "key": "m",
+        "label": "本月（12 月 1 日 – 20 日）",
+        "short": "12 月",
+        "compareLabel": "对比上月同期",
+        "start": "2026-12-01 00:00:00",
+        "end": "2026-12-20 18:00:00",
+        "progress": 0.637097,
+        "closed": false,
+        "hasPrev": true
+      },
+      "scopeName": "全公司",
+      "kpi": {
+        "followups": 2815,
+        "followupsPrev": 2678,
+        "workdays": 14,
+        "perRepWorkday": 15.467033,
+        "visitRate": 0.196448,
+        "visitRatePrev": 0.183346,
+        "nextPlanRate": 0.756306,
+        "nextPlanRatePrev": 0.76475,
+        "openOpps": 176,
+        "oppCoverRate": 0.721591,
+        "oppUncovered": 49,
+        "customers": 512,
+        "customerOnTimeRate": 0.833984,
+        "overdueCustomers": 85,
+        "mktRespRate": 0.508772,
+        "mktRespRatePrev": 0.507937,
+        "mktMedianRespHours": 1.90764,
+        "csRespRate": 0.591549,
+        "csRespRatePrev": 0.857143,
+        "csMedianRespHours": 9.59829
+      },
+      "trend": {
+        "weeks": [
+          {
+            "label": "09-28",
+            "current": false
+          },
+          {
+            "label": "10-05",
+            "current": false
+          }
+        ],
+        "byTarget": [
+          {
+            "targetType": "LEAD",
+            "name": "线索",
+            "data": [
+              560,
+              559
+            ]
+          },
+          {
+            "targetType": "OPP",
+            "name": "商机",
+            "data": [
+              307,
+              268
+            ]
+          }
+        ],
+        "byType": [
+          {
+            "type": "电话",
+            "data": [
+              520,
+              500
+            ]
+          },
+          {
+            "type": "微信",
+            "data": [
+              298,
+              284
+            ]
+          }
+        ]
+      },
+      "typeDist": [
+        {
+          "type": "电话",
+          "count": 1366
+        },
+        {
+          "type": "微信",
+          "count": 809
+        }
+      ],
+      "heat": {
+        "weeks": [
+          {
+            "label": "10-26",
+            "current": false
+          },
+          {
+            "label": "11-02",
+            "current": false
+          }
+        ],
+        "reps": [
+          {
+            "repId": "U01",
+            "repName": "陈磊",
+            "data": [
+              80,
+              79
+            ]
+          },
+          {
+            "repId": "U02",
+            "repName": "王芳",
+            "data": [
+              83,
+              80
+            ]
+          }
+        ],
+        "max": 110
+      },
+      "outcome": {
+        "won": {
+          "count": 37,
+          "avgFollowups": 12.351351,
+          "avgVisits": 3.810811,
+          "avgGapDays": 4.114714,
+          "medianRespHours": 5.437138
+        },
+        "lost": {
+          "count": 57,
+          "avgFollowups": 5.403509,
+          "avgVisits": 1.754386,
+          "avgGapDays": 4.249017,
+          "medianRespHours": 4.219452
+        }
+      },
+      "tiers": [
+        {
+          "tier": "A",
+          "touchLimitDays": 7,
+          "customers": 49,
+          "onTime": 36,
+          "onTimeRate": 0.734694
+        },
+        {
+          "tier": "B",
+          "touchLimitDays": 14,
+          "customers": 221,
+          "onTime": 186,
+          "onTimeRate": 0.841629
+        }
+      ],
+      "overdue": {
+        "total": 85,
+        "tags": [
+          {
+            "key": "all",
+            "name": "全部逾期",
+            "count": 85
+          },
+          {
+            "key": "A",
+            "name": "A 级",
+            "count": 13
+          }
+        ]
+      },
+      "byRep": [
+        {
+          "repId": "U01",
+          "repName": "陈磊",
+          "teamId": "T1",
+          "teamName": "销售一部",
+          "followups": 301,
+          "perWorkday": 21.5,
+          "visitRate": 0.289037,
+          "nextPlanRate": 0.82392,
+          "leadFollowups": 85,
+          "oppFollowups": 137,
+          "customerFollowups": 79,
+          "oppCoverRate": 0.842105,
+          "overdueCustomers": 13,
+          "overdueA": 1,
+          "perWorkdayLow": false
+        },
+        {
+          "repId": "U02",
+          "repName": "王芳",
+          "teamId": "T1",
+          "teamName": "销售一部",
+          "followups": 252,
+          "perWorkday": 18,
+          "visitRate": 0.202381,
+          "nextPlanRate": 0.75,
+          "leadFollowups": 103,
+          "oppFollowups": 105,
+          "customerFollowups": 44,
+          "oppCoverRate": 0.75,
+          "overdueCustomers": 8,
+          "overdueA": 1,
+          "perWorkdayLow": false
+        }
+      ]
+    }
+  }
+}

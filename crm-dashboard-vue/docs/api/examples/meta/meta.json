@@ -1,0 +1,129 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/meta"
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "asOf": "2026-12-20 18:00:00",
+      "dataStart": "2025-10-01 00:00:00",
+      "teams": [
+        {
+          "id": "T1",
+          "name": "销售一部",
+          "leader": "周建国"
+        },
+        {
+          "id": "T2",
+          "name": "销售二部",
+          "leader": "李卫东"
+        }
+      ],
+      "reps": [
+        {
+          "id": "U01",
+          "name": "陈磊",
+          "teamId": "T1",
+          "teamName": "销售一部",
+          "level": "资深",
+          "joinedAt": null
+        },
+        {
+          "id": "U02",
+          "name": "王芳",
+          "teamId": "T1",
+          "teamName": "销售一部",
+          "level": "骨干",
+          "joinedAt": null
+        }
+      ],
+      "csAgents": [
+        {
+          "id": "K1",
+          "name": "李雪"
+        },
+        {
+          "id": "K2",
+          "name": "周婷"
+        }
+      ],
+      "sources": [
+        {
+          "id": "SELF",
+          "name": "销售自开发",
+          "color": "#1b4f8a"
+        },
+        {
+          "id": "MKT",
+          "name": "线上营销",
+          "color": "#12908a"
+        }
+      ],
+      "subSources": {
+        "SELF": [
+          "电话 / 陌拜开发",
+          "客户推荐（老带新）"
+        ],
+        "MKT": [
+          "百度 SEM",
+          "抖音信息流"
+        ],
+        "CS": [
+          "售后服务发现增购",
+          "在线 / 400 咨询转销售"
+        ]
+      },
+      "stages": [
+        {
+          "id": "S1",
+          "name": "需求确认",
+          "winProb": 0.1,
+          "stdDays": 7
+        },
+        {
+          "id": "S2",
+          "name": "方案报价",
+          "winProb": 0.3,
+          "stdDays": 10
+        }
+      ],
+      "followupTypes": [
+        "电话",
+        "微信"
+      ],
+      "rules": {
+        "mktSlaH": 2,
+        "csSlaH": 24,
+        "csAssignH": 4,
+        "refFollowWarnD": 7,
+        "refFollowRiskD": 14,
+        "oppNoFollowD": 14,
+        "stallX": 2,
+        "custTouch": {
+          "A": 7,
+          "B": 14,
+          "C": 30
+        },
+        "leadRecycleD": 30
+      },
+      "ranges": [
+        {
+          "key": "m",
+          "name": "本月",
+          "label": "本月（12 月 1 日 – 20 日）",
+          "compareLabel": "对比上月同期",
+          "short": "12 月"
+        },
+        {
+          "key": "pm",
+          "name": "上月",
+          "label": "上月（11 月）",
+          "compareLabel": "环比 10 月",
+          "short": "11 月"
+        }
+      ]
+    }
+  }
+}

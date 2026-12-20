@@ -1,0 +1,60 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/customers/C0001"
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": "C0001",
+      "company": "昆山瑞科汽车零部件有限公司",
+      "tier": "B",
+      "ownerId": "U06",
+      "ownerName": "张伟",
+      "wonAmount": 54.3,
+      "wonCount": 5,
+      "firstDealAt": "2024-07-03 00:00:00",
+      "lastTouchAt": "2026-12-17 20:32:07",
+      "touchLimitDays": 14,
+      "industry": "汽车配件",
+      "region": "苏南",
+      "oppTotal": 1,
+      "opps": [
+        {
+          "id": "O01251",
+          "createdAt": "2026-10-02 01:34:38",
+          "product": "定制方案",
+          "source": "CS",
+          "sourceName": "客服转介绍",
+          "amount": 16.1,
+          "status": "WON",
+          "statusName": "已赢单"
+        }
+      ],
+      "followupTotal": 65,
+      "followups": [
+        {
+          "id": "F049788",
+          "at": "2026-12-17 20:32:07",
+          "ownerId": "U06",
+          "ownerName": "张伟",
+          "type": "拜访",
+          "note": "上门拜访，介绍新品",
+          "hasNext": true,
+          "nextAt": "2026-12-30 20:32:07"
+        },
+        {
+          "id": "F048841",
+          "at": "2026-12-11 01:52:31",
+          "ownerId": "U06",
+          "ownerName": "张伟",
+          "type": "微信",
+          "note": "上门拜访，介绍新品",
+          "hasNext": true,
+          "nextAt": "2026-12-24 01:52:31"
+        }
+      ]
+    }
+  }
+}

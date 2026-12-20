@@ -1,0 +1,54 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/leads/L05737"
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": "L05737",
+      "company": "苏州凯兴机械制造有限公司",
+      "ownerId": "U11",
+      "ownerName": "朱婷",
+      "source": "CS",
+      "sourceName": "客服转介绍",
+      "sub": "在线 / 400 咨询转销售",
+      "status": "FOLLOWING",
+      "statusName": "跟进中",
+      "createdAt": "2026-10-05 11:34:21",
+      "assignedAt": "2026-10-05 12:00:46",
+      "contactAt": "2026-10-06 20:17:34",
+      "respHours": 32.28,
+      "industry": "机械制造",
+      "region": "苏南",
+      "contact": "何工",
+      "closeReason": null,
+      "estAmount": 6.3,
+      "oppId": null,
+      "followupTotal": 17,
+      "followups": [
+        {
+          "id": "F049909",
+          "at": "2026-12-18 15:41:46",
+          "ownerId": "U11",
+          "ownerName": "朱婷",
+          "type": "微信",
+          "note": "首次电话沟通，确认有采购意向，约下周细聊",
+          "hasNext": true,
+          "nextAt": "2026-12-24 15:41:46"
+        },
+        {
+          "id": "F047685",
+          "at": "2026-12-03 05:22:03",
+          "ownerId": "U11",
+          "ownerName": "朱婷",
+          "type": "电话",
+          "note": "了解到年采购规模与现有供应商，需进一步挖掘需求",
+          "hasNext": true,
+          "nextAt": "2026-12-08 05:22:03"
+        }
+      ]
+    }
+  }
+}

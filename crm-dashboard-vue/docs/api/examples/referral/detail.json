@@ -1,0 +1,107 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/referrals/L06408"
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": "L06408",
+      "company": "绍兴正力供应链管理有限公司",
+      "sub": "售后服务发现增购",
+      "isOldCustomer": true,
+      "referrerId": "K2",
+      "referrerName": "周婷",
+      "createdAt": "2026-11-11 09:30:46",
+      "ageDays": 39,
+      "ownerId": "U01",
+      "ownerName": "陈磊",
+      "status": "OPP_OPEN",
+      "statusName": "商机推进中",
+      "oppId": "O01486",
+      "stageId": "S1",
+      "stageName": "需求确认",
+      "amount": 62.9,
+      "amountEstimated": false,
+      "lastFollowAt": "2026-11-30 09:57:20",
+      "noFollowDays": 20.34,
+      "risk": 3,
+      "riskName": "高风险",
+      "reasons": [
+        "商机停滞：「需求确认」已停留 24 天",
+        "20 天无跟进"
+      ],
+      "urgedAt": null,
+      "open": true,
+      "teamName": "销售一部",
+      "contact": "黄采购",
+      "industry": "物流运输",
+      "region": "浙江",
+      "nextPlanAt": "2026-12-06 09:57:20",
+      "nextPlanLate": true,
+      "opp": {
+        "id": "O01486",
+        "status": "OPEN",
+        "product": "标准产品",
+        "track": [
+          {
+            "stageId": "S1",
+            "stageName": "需求确认",
+            "stdDays": 7,
+            "enteredAt": "2026-11-26 09:36:43",
+            "stayDays": 24,
+            "state": "cur",
+            "level": "stall"
+          },
+          {
+            "stageId": "S2",
+            "stageName": "方案报价",
+            "stdDays": 10,
+            "enteredAt": null,
+            "stayDays": null,
+            "state": "todo",
+            "level": null
+          }
+        ]
+      },
+      "timeline": [
+        {
+          "type": "key",
+          "at": "2026-11-11 09:30:46",
+          "title": "客服 **周婷** 提交转介绍",
+          "desc": "售后服务发现增购 · 老客户"
+        },
+        {
+          "type": "",
+          "at": "2026-11-11 10:15:59",
+          "title": "分配给销售 **陈磊**",
+          "desc": "用时 45 分钟"
+        }
+      ],
+      "followupTotal": 6,
+      "followups": [
+        {
+          "id": "F047277",
+          "at": "2026-11-30 09:57:20",
+          "ownerId": "U01",
+          "ownerName": "陈磊",
+          "type": "会议",
+          "note": "对方比价中，价格高约 3%，申请特价",
+          "hasNext": true,
+          "nextAt": "2026-12-06 09:57:20"
+        },
+        {
+          "id": "F046817",
+          "at": "2026-11-27 01:54:42",
+          "ownerId": "U01",
+          "ownerName": "陈磊",
+          "type": "微信",
+          "note": "方案演示，技术负责人认可",
+          "hasNext": true,
+          "nextAt": "2026-12-04 01:54:42"
+        }
+      ]
+    }
+  }
+}

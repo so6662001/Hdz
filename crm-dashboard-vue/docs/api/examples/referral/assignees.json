@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/referrals/L06408/assignees"
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": "L06408",
+      "company": "绍兴正力供应链管理有限公司",
+      "ownerId": "U01",
+      "ownerName": "陈磊",
+      "candidates": [
+        {
+          "repId": "U09",
+          "repName": "徐丽",
+          "teamName": "销售二部",
+          "firstContactRate": 0.904762,
+          "openReferrals": 6
+        },
+        {
+          "repId": "U08",
+          "repName": "吴强",
+          "teamName": "销售二部",
+          "firstContactRate": 0.894737,
+          "openReferrals": 10
+        }
+      ],
+      "reasons": [
+        "超时未首联",
+        "长期无跟进"
+      ]
+    }
+  }
+}

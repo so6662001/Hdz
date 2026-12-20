@@ -117,7 +117,7 @@
 | `lostStageName` | string | 输单时所在阶段的名称；不是输单为 `null` |
 | `lostReason` | string | 输单原因；不是输单为 `null`。演示数据的取值：`价格偏高`、`选择竞品`、`需求取消 / 延期`、`跟进不及时`、`决策人变更`、`账期 / 付款条件`、`产品不匹配` |
 | `health` | object | 健康度，见上；已结案为 `null` |
-| `advice` | string | 处理建议，后端按健康度给出的固定文字，见下；已结案时为空字符串 `""`（页面按空值处理，不显示，返回 `null` 效果相同） |
+| `advice` | string | 处理建议，后端按健康度给出的固定文字，见下；已结案为 `null` |
 | `followupTotal` | number | 该商机的跟进记录总数 |
 | `followups` | array | 最近 10 条跟进记录，见上 |
 | `lead` | object | 来源线索，见下 |
