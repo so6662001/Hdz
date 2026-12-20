@@ -62,6 +62,7 @@ export default [
       duration('csMedianRespHours', '转介绍中位首响', (x) => x.cs.median),
       int('lateLeads', '当前超时未首联', (x) => x.late, '快照：已分配、未联系且已超过时限的线索数'),
     ],
+    /* 每位销售一行，按销售编号排列 */
     rows: ({ Q, P }) => {
       const L = Q.leads(P)
       const late = Q.lateLeads()

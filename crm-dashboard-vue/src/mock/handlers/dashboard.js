@@ -81,7 +81,7 @@ function summary(query) {
     .map((rep) => {
       const w = won.filter((o) => o.owner === rep.id)
       const t = Q.targetOf(rep.id, P)
-      return { rep, amt: M.amt(w), n: w.length, t, ach: t ? M.amt(w) / t : null }
+      return { rep, amt: M.amt(w), t, ach: t ? M.amt(w) / t : null }
     })
     .sort((a, b) => b.amt - a.amt)
   const teamRows = C.teams
@@ -268,8 +268,8 @@ function summary(query) {
           }))
         : [],
       gapAmount: target ? wan(Math.max(0, target - d.amt)) : null,
+      commitRate: COMMIT_RATE,
       commitAmount: wan(commit),
-      forecastAmount: wan(forecast),
       forecastRate: target && forecast != null ? r(forecast / target) : null,
     },
     funnel: {
@@ -315,7 +315,6 @@ function summary(query) {
       teamId: x.rep.team,
       teamName: C.team(x.rep.team).name,
       wonAmount: wan(x.amt),
-      wonCount: x.n,
       achieveRate: Q.source ? null : r(x.ach),
     })),
     insights,

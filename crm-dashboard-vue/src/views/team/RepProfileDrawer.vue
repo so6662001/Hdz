@@ -16,9 +16,14 @@ const props = defineProps({
 })
 const emit = defineEmits(['close'])
 const detail = useDetailStore()
-const { data: x, open } = useDetailData(() => getRepProfile(props.repId, props.params))
-
 const close = () => emit('close')
+// 请求失败时关闭（请求层已提示原因），否则再次点击同一个人不会重新请求
+const { data: x, open } = useDetailData(() =>
+  getRepProfile(props.repId, props.params).catch((e) => {
+    close()
+    throw e
+  }),
+)
 const onKey = (e) => {
   if (e.key === 'Escape' && open.value && !document.querySelector('.modal.on')) close()
 }
@@ -92,10 +97,12 @@ function openDetail(type, id) {
               <tr v-for="o in x.openOpps" :key="o.id" class="click" @click="openDetail('opp', o.id)">
                 <td>
                   {{ o.company }}
-                  <div class="m">{{ o.stageName }} · 停留 {{ o.dwellDays }} 天 · {{ fmt.ago(o.lastFollowAt) }}跟进</div>
+                  <div class="m">
+                    {{ o.stageName }} · 停留 {{ fmt.days(o.health.dwellDays) }} · {{ fmt.ago(o.lastFollowAt) }}跟进
+                  </div>
                 </td>
                 <td class="nw">
-                  <AppTag :tone="HEALTH_TONE[o.healthLevel]">{{ o.healthName }}</AppTag>
+                  <AppTag :tone="HEALTH_TONE[o.health.level]">{{ o.health.levelName }}</AppTag>
                 </td>
                 <td class="r">{{ fmt.wan(o.amount) }} 万</td>
               </tr>

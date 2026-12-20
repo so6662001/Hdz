@@ -378,7 +378,7 @@ function summary(query) {
   const A = analyze(query)
   const { Q, P, d, pd, target, ach, prog, leads, pl, on, pon, fus, pf, rC, prC, rM, prM } = A
   const s4 = C.STAGES[C.STAGES.length - 1]
-  const pace = (x) => (x.ach >= prog ? 'ahead' : x.ach >= prog - 0.2 ? 'near' : 'behind')
+  const pace = (x) => (x.ach >= prog ? 'AHEAD' : x.ach >= prog - 0.2 ? 'NEAR' : 'BEHIND')
   const mainNote = {
     closedCount: '本期的变化主要是「量」带来的，要回头看新增商机和阶段推进。',
     winRate: '本期的变化主要是「打单能力」带来的，要回头看输单原因和重点商机的过程。',

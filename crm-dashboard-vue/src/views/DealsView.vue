@@ -1,7 +1,7 @@
 <script setup>
 /* 成交分析
  * 汇总：GET /deals/summary；成交明细：GET /deals/won（后端分页）；导出：GET /deals/won/export */
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { getDealSummary, getWonDeals, exportWonDeals } from '@/api/deal'
 import { usePageData } from '@/composables/usePageData'
 import { useRemoteTable } from '@/composables/useRemoteTable'
@@ -27,7 +27,19 @@ const customerRows = computed(() => [
 ])
 
 /* ---- 成交明细 ---- */
-const table = useRemoteTable(getWonDeals, params, { size: 10, sort: { key: 'amount', order: 'desc' } })
+const DEFAULT_SORT = { key: 'amount', order: 'desc' }
+const table = useRemoteTable(getWonDeals, params, { size: 10, sort: DEFAULT_SORT })
+
+/* 与原型一致：切换全局筛选后明细表回到默认排序（useRemoteTable 只负责回到第一页） */
+watch(
+  () => JSON.stringify(params.value),
+  () => {
+    const s = table.sort.value
+    if (!s || s.key !== DEFAULT_SORT.key || s.order !== DEFAULT_SORT.order)
+      table.onChange({ page: 1, sort: DEFAULT_SORT })
+  },
+)
+
 const wonCols = [
   { key: 'closedAt', title: '成交日期', nowrap: true },
   { key: 'company', title: '客户', asc: true },

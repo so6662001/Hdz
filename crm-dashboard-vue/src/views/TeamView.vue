@@ -86,6 +86,9 @@ const rankCols = computed(() => [
   { key: 'openReferrals', title: '转介绍未成交', align: 'right', nowrap: true },
 ])
 const rankTable = ref(null)
+// 与原型一致：数据重新加载（切换筛选、催办或改派后刷新）时排行榜回到默认排序
+const rankVersion = ref(0)
+watch(data, () => rankVersion.value++)
 
 /* ---- 活动量 × 产出 ---- */
 const QUAD_LABELS = [
@@ -263,6 +266,7 @@ const mixHeight = computed(() => Math.max(240, data.value.sourceMix.repNames.len
       <div class="card" style="margin-bottom: 14px">
         <DataTable
           ref="rankTable"
+          :key="rankVersion"
           clickable
           row-key="repId"
           :columns="rankCols"

@@ -26,7 +26,7 @@ function oppDetail(id) {
   const fl = IDX.fuOf(o.id)
   const hl = o.status === 'OPEN' ? health(o) : null
   const advice = !hl
-    ? ''
+    ? null
     : hl.stall
       ? '建议：主管本周内与销售一对一过单，确认卡点（价格 / 决策人 / 竞品），约定 3 天内的下一步动作；两周仍无进展则降级或关闭，避免虚胖管道。'
       : hl.over

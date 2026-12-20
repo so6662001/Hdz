@@ -4,10 +4,7 @@
 import { computed } from 'vue'
 import { fmt } from '@/utils/format'
 
-const props = defineProps({
-  steps: { type: Array, required: true },
-  color: { type: String, default: '#1b4f8a' },
-})
+const props = defineProps({ steps: { type: Array, required: true } })
 
 /* 条宽按第一步的数量等比缩放；太窄时把数值放到条的右侧 */
 const rows = computed(() => {
@@ -24,7 +21,7 @@ const rows = computed(() => {
     <div v-for="(s, i) in rows" :key="i" class="row">
       <div class="nm">{{ s.name }}</div>
       <div class="barw">
-        <i :style="{ width: s.width + '%', background: color, opacity: 1 - i * 0.12 }" />
+        <i :style="{ width: s.width + '%', background: '#1b4f8a', opacity: 1 - i * 0.12 }" />
         <b :class="{ out: s.out }" :style="s.out ? { left: `calc(${s.width}% + 8px)` } : null"
           >{{ fmt.n(s.value) }}<span v-if="s.ext" class="ext">{{ s.ext }}</span></b
         >

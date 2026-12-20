@@ -28,6 +28,11 @@ watch(() => detail.version, reload)
 const pct0 = (v) => fmt.pct(v, 0)
 const days0 = (v) => (v == null ? '—' : v.toFixed(0))
 
+const openTip = computed(
+  () =>
+    `当前未结案商机金额合计。加权预测 = Σ 金额 × 阶段赢率（${meta.stages.map((s) => pct0(s.winProb)).join(' / ')}）。`,
+)
+
 /* 成交金额的进度条：领先时间进度为绿色，否则为蓝色；已结束的区间不画时间进度线 */
 const wonProgress = computed(() =>
   kpi.value.target == null
@@ -251,7 +256,7 @@ const activityOption = computed(() => {
         <KpiCard
           label="在手商机"
           snap
-          tip="当前未结案商机金额合计。加权预测 = Σ 金额 × 阶段赢率（10% / 30% / 60% / 85%）。"
+          :tip="openTip"
           :value="fmt.wan(pipe.openAmount)"
           unit="万元"
           :foot="`${pipe.openCount} 个 · 加权 ${fmt.wan(pipe.weightedAmount)} 万元`"
@@ -315,7 +320,7 @@ const activityOption = computed(() => {
               </div>
             </div>
             <div class="note" style="margin-top: 10px">
-              预计期末 = 已成交 + 「合同审批」阶段未停滞商机金额 × 85%（本期可落地承诺
+              预计期末 = 已成交 + 「合同审批」阶段未停滞商机金额 × {{ pct0(goal.commitRate) }}（本期可落地承诺
               {{ fmt.wan(goal.commitAmount) }} 万元）。「商务谈判」阶段的冲刺空间见<router-link to="/pipeline"
                 >商机推进</router-link
               >。

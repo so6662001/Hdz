@@ -72,10 +72,10 @@ function summary(query) {
   }
   const ss = SRC.map((s) => stat(s.id))
 
-  /* 量与质：各来源在线索数、有效线索、新增商机、成交额里的占比 */
+  /* 量与质：各来源在线索数、有效线索、新增商机、成交额里的占比，保留 3 位小数 */
   const share = (f) => {
     const t = M.sum(ss, f)
-    return ss.map((x) => (t ? +(f(x) / t).toFixed(3) : 0))
+    return ss.map((x) => (t ? +(f(x) / t).toFixed(3) : null))
   }
   const mix = [share((x) => x.L.length), share((x) => x.f.valid), share((x) => x.on.length), share((x) => x.d.amt)]
 
@@ -210,7 +210,7 @@ function summary(query) {
       buckets: RESP_BUCKETS.map((b) => {
         const xs = mk.filter((l) => l.contactAt && l.respH >= b[1] && l.respH < b[2])
         return { name: b[0], count: xs.length, convRate: r(convOf(xs)) }
-      }),
+      }).concat({ name: '从未联系', count: never.length, convRate: r(convOf(never)) }),
       neverCount: never.length,
       within2hConvRate: r(convOf(mk.filter((l) => l.contactAt && l.respH <= 2))),
       over24hConvRate: r(convOf(mk.filter((l) => l.contactAt && l.respH > 24))),

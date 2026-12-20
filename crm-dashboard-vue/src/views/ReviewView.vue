@@ -30,7 +30,7 @@ const tone = (v) => ({ color: v >= 0 ? 'var(--ok)' : 'var(--bad)' })
 const wonDelta = computed(() => delta(goal.value.wonAmount, goal.value.wonAmountPrev))
 
 /* ---- 1 目标达成 ---- */
-const PACE_COLOR = { ahead: '#1f8a4c', near: '#1b4f8a', behind: '#c92a2a' }
+const PACE_COLOR = { AHEAD: '#1f8a4c', NEAR: '#1b4f8a', BEHIND: '#c92a2a' }
 const achHeight = computed(() => Math.max(220, goal.value.reps.length * 22 + 40))
 const achOption = computed(() =>
   barOption({

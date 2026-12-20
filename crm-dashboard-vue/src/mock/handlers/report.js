@@ -90,7 +90,6 @@ export default {
       detailType: rp.detailType || null,
       columns: rp.columns.map(columnDto),
       ...paginate(rows, query, { sorters, toDto: rowDto(rp) }),
-      summary: null,
       subscription: subscriptionDto(rp),
       subscriptionDefaults: subscriptionDefaults(rp),
     }

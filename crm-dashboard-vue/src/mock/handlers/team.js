@@ -2,7 +2,7 @@
 import { db } from '../db'
 import { MockError } from '../index'
 import { M, Period, createScope, targetOf, health, NOW, DAY, RULES } from '../engine'
-import { ts, r, periodDto, stageName, REF_STATUS } from '../dto'
+import { ts, r, periodDto, stageName, healthDto, REF_STATUS } from '../dto'
 
 const C = db
 const R = RULES
@@ -23,7 +23,6 @@ const PACE_NAME = { AHEAD: '领先进度', ON_TRACK: '基本同步', BEHIND: '�
 /* 落后时间进度超过 15 个百分点视为落后 */
 const BEHIND_GAP = 0.15
 const NEW_HIRE_DAYS = 183
-const HEALTH_NAME = { stall: '停滞', over: '超期', ok: '正常' }
 const RISK_NAME = ['', '正常', '需关注', '高风险']
 const RADAR_DIMS = ['自拓线索', '首响达标', '线索转商机', '赢单率', '客单价', '跟进量']
 
@@ -301,11 +300,10 @@ function profile(id, query) {
       company: o.company,
       stageId: o.stage,
       stageName: stageName(o.stage),
-      dwellDays: Math.floor(h.dwell),
-      lastFollowAt: ts(o.lastFuAt),
-      healthLevel: h.level,
-      healthName: HEALTH_NAME[h.level],
       amount: o.amount,
+      lastFollowAt: ts(o.lastFuAt),
+      // 停留、无跟进天数保留 4 位小数：页面按整天展示，精度不够会在临界处差一天
+      health: { ...healthDto(h), dwellDays: r(h.dwell, 4), noFollowDays: r(h.noFu, 4) },
     })),
     referrals: rf.map((c) => ({
       id: c.id,

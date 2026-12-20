@@ -11,6 +11,7 @@
     "build:mock": "vite build --mode mock",
     "preview": "vite preview",
     "lint": "eslint src scripts",
+    "format": "prettier --write src scripts",
     "api:examples": "node scripts/gen-api-examples.mjs"
   },
   "dependencies": {

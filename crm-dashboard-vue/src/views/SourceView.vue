@@ -77,16 +77,17 @@ const mixOption = computed(() =>
     })),
   }),
 )
-const mixOf = (source) => data.value.mix.find((m) => m.source === source)
+/* 某一项三类来源合计为 0 时，接口按约定返回 null；说明文字里按 0% 显示 */
+const mixPct = (source, key) => fmt.pct(data.value.mix.find((m) => m.source === source)[key] || 0, 0)
 
 const respOption = computed(() => {
   const e = data.value.respEffect
   return barOption({
-    cats: e.buckets.map((b) => `${b.name}\n${b.count} 条`).concat([`从未联系\n${e.neverCount} 条`]),
+    cats: e.buckets.map((b) => `${b.name}\n${b.count} 条`),
     pct: 1,
     legend: false,
     barW: 34,
-    series: [{ name: '转商机率', color: '#12908a', label: 1, data: e.buckets.map((b) => b.convRate).concat([0]) }],
+    series: [{ name: '转商机率', color: '#12908a', label: 1, data: e.buckets.map((b) => b.convRate) }],
   })
 })
 
@@ -270,10 +271,9 @@ const fitSummary = computed(() => {
         <PanelCard title="量与质的错位" :sub="`${period.short} · 各来源占比`" span="4">
           <EChart :option="mixOption" :height="230" />
           <div class="note">
-            线上营销占线索 <b>{{ fmt.pct(mixOf('MKT').leadShare, 0) }}</b>、占成交额
-            <b>{{ fmt.pct(mixOf('MKT').wonShare, 0) }}</b>；客服转介绍占线索
-            <b>{{ fmt.pct(mixOf('CS').leadShare, 0) }}</b>、占成交额
-            <b>{{ fmt.pct(mixOf('CS').wonShare, 0) }}</b>。只看线索量会严重高估营销、低估转介绍。
+            线上营销占线索 <b>{{ mixPct('MKT', 'leadShare') }}</b>、占成交额
+            <b>{{ mixPct('MKT', 'wonShare') }}</b>；客服转介绍占线索 <b>{{ mixPct('CS', 'leadShare') }}</b>、占成交额
+            <b>{{ mixPct('CS', 'wonShare') }}</b>。只看线索量会严重高估营销、低估转介绍。
           </div>
         </PanelCard>
       </div>
