@@ -31,16 +31,18 @@ const NORMALIZE = {
 }
 const RIGHT = ['int', 'amount', 'rate', 'duration', 'ratio']
 
-/* get(row) 返回原始值：金额、比率不必先舍入，日期传毫秒时间戳 */
+/* get(row) 返回原始值：金额、比率不必先舍入，日期传毫秒时间戳。
+ * opts.blank：取值为 null 表示「不适用」而不是「算不出来」，导出为空而不是「—」 */
 const make =
   (type, digits = null) =>
-  (key, title, get, description = null) => ({
+  (key, title, get, description = null, opts = {}) => ({
     key,
     title,
     type,
     digits,
     align: RIGHT.includes(type) ? 'right' : 'left',
     description,
+    blank: !!opts.blank,
     value: (row) => NORMALIZE[type](get(row), digits),
   })
 
@@ -69,7 +71,7 @@ const TIME = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/
 
 /* 导出文件里的单元格：与页面上显示的文字一致（比率带 %，算不出来的比率、时长为「—」） */
 export function exportValue(c, v) {
-  if (v == null) return c.type === 'rate' || c.type === 'duration' ? '—' : ''
+  if (v == null) return !c.blank && (c.type === 'rate' || c.type === 'duration') ? '—' : ''
   if (c.type === 'bool') return v ? '是' : '否'
   if (typeof v === 'string') {
     if (c.type === 'date' && TIME.test(v)) return v.slice(0, 10)

@@ -150,7 +150,14 @@ const roiColor = (v) => (v >= 5 ? 'var(--ok)' : v < 2 ? 'var(--bad)' : 'inherit'
 
 /* ---- 超时未首联线索 ---- */
 const lateParams = computed(() => ({ teamId: params.value.teamId, repId: params.value.repId }))
-const lateTable = useRemoteTable(getLateLeads, lateParams, { size: 8, sort: { key: 'waitHours', order: 'desc' } })
+const LATE_SORT = { key: 'waitHours', order: 'desc' }
+const lateTable = useRemoteTable(getLateLeads, lateParams, { size: 8, sort: LATE_SORT })
+// 切换全局筛选后，超时清单和上面两张表一样回到默认排序和第一页
+watch(filterKey, () => {
+  const s = lateTable.sort.value
+  if (lateTable.page.value !== 1 || !s || s.key !== LATE_SORT.key || s.order !== LATE_SORT.order)
+    lateTable.onChange({ page: 1, sort: LATE_SORT })
+})
 const lateCols = [
   { key: 'company', title: '客户', asc: true },
   { key: 'source', title: '来源' },

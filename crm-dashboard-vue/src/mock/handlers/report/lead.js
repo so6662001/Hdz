@@ -104,7 +104,9 @@ export default [
       text('ownerName', '销售', (l) => rn(l.owner)),
       text('statusName', '状态', (l) => LEAD_STATUS[l.status]),
       /* 自开发线索不考核首响，留空 */
-      duration('respHours', '首响时长', (l) => (l.source === 'SELF' ? null : l.contactAt ? l.respH : '未联系')),
+      duration('respHours', '首响时长', (l) => (l.source === 'SELF' ? null : l.contactAt ? l.respH : '未联系'), null, {
+        blank: true,
+      }),
       text('validName', '是否有效', (l) => (l.valid == null ? '待判定' : l.valid ? '有效' : '无效')),
       text('closeReason', '关闭原因', (l) => l.closeReason),
       text('oppId', '商机编号', (l) => l.opp),
