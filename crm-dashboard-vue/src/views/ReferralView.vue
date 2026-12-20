@@ -580,9 +580,7 @@ const respNote = computed(() => {
           <EChart :option="lostOption" :height="270" />
           <div class="note">
             <b>可避免流失 {{ data.lost.avoidable }} 条、预估 {{ fmt.wan(data.lost.avoidableAmount) }} 万元</b
-            >：「超期回收」（{{
-              R.leadRecycleD
-            }}
+            >：「超期回收」（{{ R.leadRecycleD }}
             天无人联系）与输单原因为「跟进不及时」的商机。这部分不是客户不要，而是我们没接住。
           </div>
         </PanelCard>
