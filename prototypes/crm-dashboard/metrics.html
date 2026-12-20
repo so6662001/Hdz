@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>指标口径 · 营销销售数据看板</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="assets/base.css">
+</head>
+<body>
+<script src="vendor/echarts.min.js"></script><script src="assets/data.js"></script><script src="assets/core.js"></script><script src="assets/charts.js"></script>
+<script>
+const R = CRM.RULES, ST = CRM.STAGES;
+/* [分组, 指标, 定义 / 公式, 时间口径, 出现页面] */
+const DICT = [
+  ['结果', '成交金额', '赢单商机的金额合计。', '期间：按赢单日期归属', '驾驶舱、成交分析、团队'],
+  ['结果', '成交单数', '赢单商机个数。', '期间：按赢单日期', '驾驶舱、成交分析'],
+  ['结果', '目标达成率', '成交金额 ÷ 目标金额。目标按销售 × 自然月录入，团队和公司目标由个人目标汇总；不按来源拆分。', '期间：整月 / 整季 / 整年目标', '驾驶舱、团队、复盘'],
+  ['结果', '时间进度', '（今天 − 期初）÷（期末 − 期初）。与达成率对比判断领先还是落后。', '仅未结束的期间', '驾驶舱、团队、复盘'],
+  ['结果', '赢单率', '赢单数 ÷（赢单数 + 输单数）。在手商机不进入分母。', '期间：按结案日期', '全部页面'],
+  ['结果', '客单价', '成交金额 ÷ 成交单数。', '期间', '驾驶舱、成交分析'],
+  ['结果', '成交周期', '线索创建 → 赢单的天数，取平均。可拆成「线索 → 商机」「商机 → 赢单」两段。', '期间：按赢单日期', '驾驶舱、成交分析'],
+  ['线索', '新增线索', '期间内创建的线索数。', '期间：按线索创建日期', '驾驶舱、来源分析'],
+  ['线索', '有效率', '判定为有效的线索 ÷ 已完成有效性判定的线索。尚未判定的不进入分母。', '同期群', '来源分析'],
+  ['线索', '转商机率', '已转为商机的线索 ÷ 线索数。', '同期群；复盘页另用期间口径「新增商机 ÷ 新增线索」做环比', '来源分析、转介绍'],
+  ['线索', '线索 → 成交率', '已赢单的线索 ÷ 线索数。', '同期群', '来源分析'],
+  ['线索', '首响时长', '分配时间 → 销售首次联系时间。销售自开发线索不计。', '期间：按线索创建日期', '来源分析、客户跟进'],
+  ['线索', '首响达标率', `时限内首响的线索 ÷（已首响 + 已超时仍未首响）。线上营销时限 ${R.mktSlaH} 小时，客服转介绍 ${R.csSlaH} 小时。`, '期间', '来源分析、转介绍、团队'],
+  ['线索', '线索成本 / 有效线索成本', '渠道投放额 ÷ 线索数（或有效线索数）。', '期间：投放额跨月按天折算', '来源分析'],
+  ['线索', '投入产出', '渠道带来的成交金额 ÷ 渠道投放额。营销线索成交有周期，建议按季度或年看。', '期间', '来源分析'],
+  ['商机', '在手商机', '当前未结案（非赢单、非输单）的商机。', '快照', '驾驶舱、商机推进'],
+  ['商机', '加权预测', `Σ 商机金额 × 阶段赢率（${ST.map((s) => s.name + ' ' + s.prob * 100 + '%').join(' / ')}）。`, '快照', '驾驶舱、商机推进'],
+  ['商机', '管道覆盖率', '在手商机金额 ÷（目标 − 已成交）。低于 3 倍说明管道不足以支撑目标。', '快照 ÷ 期间', '商机推进'],
+  ['商机', '期末预测', '保守 = 已成交 + 合同审批阶段金额 × 85%；乐观 = 保守 + 商务谈判阶段金额 × 60%。停滞商机不计入。', '快照 + 期间', '驾驶舱、商机推进'],
+  ['商机', '阶段通过率', '进入下一阶段（或赢单）的商机数 ÷ 到达本阶段的商机数。', '期间：本期结案的商机', '商机推进'],
+  ['商机', '阶段停留时长', `商机在当前阶段已停留的天数。标准时长：${ST.map((s) => s.name + ' ' + s.std + ' 天').join(' / ')}。`, '快照', '商机推进'],
+  ['商机', '阶段超期', '当前阶段停留时长 > 标准时长。', '快照', '商机推进'],
+  ['商机', '停滞商机', `当前阶段停留 > 标准时长 × ${R.stallX}，或超过 ${R.oppNoFollowD} 天没有任何跟进记录。`, '快照', '驾驶舱、商机推进、团队'],
+  ['跟进', '跟进次数', '期间内新增的跟进记录数（电话、微信、拜访、会议、邮件）。', '期间：按跟进时间', '客户跟进、团队'],
+  ['跟进', '面访占比', '（拜访 + 会议）÷ 跟进次数。', '期间', '客户跟进'],
+  ['跟进', '约定下次占比', '填写了「下次跟进时间」的跟进记录 ÷ 跟进次数。衡量跟进质量。', '期间', '客户跟进'],
+  ['跟进', '商机 7 天覆盖率', '近 7 天内有过跟进的在手商机 ÷ 在手商机。', '快照', '客户跟进'],
+  ['跟进', '客户回访达标率', `在要求间隔内被触达过的成交客户 ÷ 成交客户。A / B / C 级分别 ${R.custTouch.A} / ${R.custTouch.B} / ${R.custTouch.C} 天；该客户名下任何跟进记录都算触达。`, '快照', '客户跟进'],
+  ['转介绍', '未成交在跟', '已提交、尚未成交也未关闭的客服转介绍：待分配 + 待首联 + 线索跟进中 + 商机推进中。', '快照', '转介绍专项、驾驶舱'],
+  ['转介绍', '账龄', '今天 − 客服提交转介绍的日期。', '快照', '转介绍专项'],
+  ['转介绍', '风险等级', `高风险：提交超 ${R.csAssignH} 小时未分配 / 分配超 ${R.csSlaH} 小时未首联 / 超 ${R.refFollowRiskD} 天无跟进 / 商机阶段停留超标准 ${R.stallX} 倍。需关注：超 ${R.refFollowWarnD} 天无跟进 / 阶段超期 / 账龄超 60 天 / 未约定下次跟进 / 跟进计划逾期超 3 天。`, '快照', '转介绍专项'],
+  ['转介绍', '分配达标率', `提交后 ${R.csAssignH} 小时内完成分配的转介绍 ÷ 应分配的转介绍。`, '期间', '转介绍专项'],
+  ['转介绍', '回执率', '销售首联后在 CRM 向客服转介绍人反馈进展的转介绍 ÷ 已首联的转介绍。', '期间', '转介绍专项'],
+  ['转介绍', '可避免流失', `因「超 ${R.leadRecycleD} 天无人联系被回收」或输单原因为「跟进不及时」而流失的转介绍。`, '期间：按结束日期', '转介绍专项、复盘'],
+];
+const TONE = { '结果': 'pri', '线索': 'teal', '商机': '', '跟进': 'warn', '转介绍': 'acc' };
+App.mount({
+  active: 'metrics', title: '指标口径', desc: '每个数怎么算、按什么时间归属、什么情况会预警、CRM 需要补哪些字段——看板和报表共用这一套定义', filters: [],
+  render({ el }) {
+    el.innerHTML = `<div class="grid">
+      ${UI.card('看板要回答的问题', `<table class="t"><thead><tr><th>管理者的问题</th><th>看哪一页</th><th>核心指标</th></tr></thead><tbody>
+        <tr><td>目标完成得怎么样，月底能不能完成</td><td><a href="index.html">管理驾驶舱</a></td><td>达成率 vs 时间进度、期末预测</td></tr>
+        <tr><td>三类来源各贡献多少，钱和人该往哪投</td><td><a href="source.html">来源分析</a></td><td>有效率、转商机率、成交额占比、投入产出</td></tr>
+        <tr><td>转介绍还没成交的，在谁手里、卡在哪</td><td><a href="referral.html">转介绍专项</a></td><td>未成交在跟、高风险、首联达标率、回执率</td></tr>
+        <tr><td>管道够不够，哪些商机卡住了</td><td><a href="pipeline.html">商机推进</a></td><td>管道覆盖率、阶段通过率、停滞商机</td></tr>
+        <tr><td>销售有没有在跟客户，跟得有没有质量</td><td><a href="followup.html">客户跟进</a></td><td>跟进次数、面访占比、7 天覆盖率、回访达标率</td></tr>
+        <tr><td>钱从哪类客户、产品、区域来</td><td><a href="deals.html">成交分析</a></td><td>成交结构、客单价、成交周期</td></tr>
+        <tr><td>谁做得好，谁需要帮助</td><td><a href="team.html">团队与个人</a></td><td>达成率、活动量 × 产出、个人诊断</td></tr>
+        <tr><td>这个月为什么涨 / 跌，下个月做什么</td><td><a href="review.html">复盘报告</a></td><td>成交额归因、过程指标环比、行动项</td></tr></tbody></table>`, { cls: 'c7', flush: 1 })}
+      ${UI.card('三种时间口径', `<div class="doc">
+        <p><b>期间口径</b>：事件发生在所选时间内就计入。成交按赢单日期、线索按创建日期、跟进按跟进时间。用于看「这段时间发生了什么」，各页 KPI 与环比都是这个口径。</p>
+        <p><b>同期群口径</b>：以「这段时间新增的线索」为固定分母，看它们截至今天走到了哪一步。用于看转化率，避免把上个月的线索在这个月成交算成这个月的转化。近期的同期群还在转化中，数值会继续上升，页面上会提示「仍在推进 N 条」。</p>
+        <p><b>快照口径</b>：不看时间范围，只看此刻的状态，页面上标有 <span class="snap">快照</span>。在手商机、停滞商机、转介绍未成交清单、逾期未回访客户都是快照——它们回答的是「现在要处理什么」。</p>
+        <p style="margin-bottom:0"><b>环比的比法</b>：未结束的期间与上一期的「同期」比（例如 12 月 1–20 日对比 11 月 1–20 日），而不是与上一整期比，避免把时间没走完误读成下滑。</p></div>`, { cls: 'c5' })}</div>
+
+      <div class="card" style="margin-bottom:14px"><div class="hd"><h3>指标字典</h3><span class="sub">共 ${DICT.length} 个指标</span><div class="ex"><div class="chips" id="grp"></div><input class="inp" id="kw" placeholder="搜索指标" style="width:150px"></div></div><div class="bd flush"><div id="t-dict"></div></div></div>
+
+      <div class="grid">
+        ${UI.card('预警规则', `<table class="t"><thead><tr><th>规则</th><th>触发条件</th><th>通知谁</th><th>在哪里看到</th></tr></thead><tbody>
+          <tr><td>营销线索超时未首响</td><td>分配后 ${R.mktSlaH} 小时未联系</td><td>销售；4 小时抄送主管</td><td>驾驶舱待办、来源分析</td></tr>
+          <tr><td>转介绍超时未分配</td><td>客服提交后 ${R.csAssignH} 小时未分配</td><td>销售主管</td><td>转介绍专项（高风险）</td></tr>
+          <tr><td>转介绍超时未首联</td><td>分配后 ${R.csSlaH} 小时未联系</td><td>销售、主管；客服可见</td><td>转介绍专项（高风险）</td></tr>
+          <tr><td>转介绍长期无跟进</td><td>${R.refFollowWarnD} 天无跟进提醒；${R.refFollowRiskD} 天升级</td><td>${R.refFollowWarnD} 天：销售；${R.refFollowRiskD} 天：主管</td><td>转介绍专项</td></tr>
+          <tr><td>商机阶段超期</td><td>停留 > 标准时长</td><td>销售</td><td>商机推进</td></tr>
+          <tr><td>商机停滞</td><td>停留 > 标准 × ${R.stallX} 或 ${R.oppNoFollowD} 天无跟进</td><td>销售、主管</td><td>驾驶舱待办、商机推进</td></tr>
+          <tr><td>成交客户逾期未回访</td><td>A / B / C 级超过 ${R.custTouch.A} / ${R.custTouch.B} / ${R.custTouch.C} 天未触达</td><td>客户负责人</td><td>客户跟进</td></tr>
+          <tr><td>线索超期回收</td><td>分配后 ${R.leadRecycleD} 天未联系</td><td>自动回收公海；计入个人考核</td><td>转介绍专项（流失复盘）</td></tr>
+          <tr><td>达成落后</td><td>达成率低于时间进度 15 个百分点以上</td><td>销售、主管</td><td>团队与个人</td></tr></tbody></table>
+          <div class="note" style="margin:12px 16px 14px">阈值都是起步建议值，上线后按实际分布调整：先看 1–2 个月的数据，把阈值定在「约 10%–20% 的对象会触发」的位置，预警才有人看。</div>`, { cls: 'c7', flush: 1 })}
+        ${UI.card('转介绍状态与关闭方式', `<div class="flow" style="margin-bottom:10px"><div class="nd open"><div class="l"><b>待分配</b></div><div class="s">客服已提交</div></div><div class="arw">${UI.ic('arr')}</div><div class="nd open"><div class="l"><b>待首联</b></div><div class="s">已分配到销售</div></div><div class="arw">${UI.ic('arr')}</div><div class="nd open"><div class="l"><b>线索跟进中</b></div><div class="s">已首联</div></div><div class="arw">${UI.ic('arr')}</div><div class="nd open"><div class="l"><b>商机推进中</b></div><div class="s">已转商机</div></div></div>
+          <table class="t"><thead><tr><th>结束状态</th><th>含义</th><th>是否可避免</th></tr></thead><tbody>
+          <tr><td>${UI.tag('已成交', 'ok')}</td><td>商机赢单</td><td>—</td></tr><tr><td>${UI.tag('已输单')}</td><td>商机阶段流失，必填输单原因</td><td>原因为「跟进不及时」的算可避免</td></tr>
+          <tr><td>${UI.tag('未转化关闭')}</td><td>线索有效但没有形成商机</td><td>抽检判断</td></tr><tr><td>${UI.tag('无效关闭')}</td><td>需求不真实、联系不上等</td><td>否；反馈给客服改进判断</td></tr>
+          <tr><td>${UI.tag('超期回收', 'bad')}</td><td>${R.leadRecycleD} 天没有人联系过</td><td><b>是</b>，计入销售考核</td></tr></tbody></table>
+          <div class="note" style="margin-top:10px">「未成交」= 前四个进行中状态。只要没到结束状态，就一直留在未成交清单里，直到有人把它推进或关闭。</div>`, { cls: 'c5' })}</div>
+
+      <div class="sec"><h2>CRM 需要具备的字段</h2><span>看板能不能算准，取决于这些字段是否必填、是否由系统自动记录</span></div>
+      <div class="card" style="margin-bottom:14px"><table class="t"><thead><tr><th style="width:90px">对象</th><th style="width:170px">字段</th><th>要求</th><th>支撑的指标</th></tr></thead><tbody>
+        <tr><td rowspan="7"><b>线索</b></td><td>一级来源</td><td>必填，三选一：销售自开发 / 线上营销 / 客服转介绍。营销和客服录入的线索由系统自动带入，销售不可改</td><td>所有按来源的分析</td></tr>
+        <tr><td>二级来源（渠道）</td><td>必填，下拉选项由营销 / 客服部门维护</td><td>渠道明细、投入产出</td></tr>
+        <tr><td>转介绍人</td><td>来源为客服转介绍时必填，关联到客服账号</td><td>按客服的贡献、回执闭环</td></tr>
+        <tr><td>分配时间、负责人</td><td>系统自动记录；改派保留历史</td><td>分配达标率、首响时长</td></tr>
+        <tr><td>首次联系时间</td><td>取该线索第一条跟进记录的时间，系统自动回填</td><td>首响达标率</td></tr>
+        <tr><td>有效性、无效 / 关闭原因</td><td>关闭时必填，原因用下拉选项</td><td>有效率、无效原因分析</td></tr>
+        <tr><td>转商机时间、商机关联</td><td>线索转商机时系统自动建立关联，来源随线索继承到商机</td><td>转商机率、成交归因到来源</td></tr>
+        <tr><td rowspan="4"><b>商机</b></td><td>阶段 + 阶段变更日志</td><td>每次阶段变化系统记录时间。<b>没有日志就算不出停留时长和通过率</b></td><td>阶段停留、超期、停滞、通过率</td></tr>
+        <tr><td>金额、预计成交日期</td><td>必填；金额变更留痕</td><td>在手金额、加权预测</td></tr>
+        <tr><td>赢单 / 输单日期</td><td>结案时系统记录</td><td>成交金额、赢单率、成交周期</td></tr>
+        <tr><td>输单原因、输单阶段</td><td>输单时必填，下拉选项</td><td>输单复盘</td></tr>
+        <tr><td rowspan="3"><b>跟进记录</b></td><td>关联对象</td><td>必须挂在线索、商机或客户上</td><td>跟进覆盖率、最近跟进时间</td></tr>
+        <tr><td>跟进方式</td><td>必填：电话 / 微信 / 拜访 / 会议 / 邮件</td><td>面访占比</td></tr>
+        <tr><td>下次跟进时间</td><td>建议必填（可选「无需再跟进」并说明）</td><td>约定下次占比、计划逾期</td></tr>
+        <tr><td rowspan="2"><b>客户</b></td><td>客户等级</td><td>A / B / C，可按累计成交额自动分级</td><td>分层回访达标率</td></tr>
+        <tr><td>负责人、首次成交日期</td><td>系统维护</td><td>新客 / 老客、回访归属</td></tr>
+        <tr><td rowspan="3"><b>新增表</b></td><td>销售目标</td><td>销售 × 月份 × 目标金额</td><td>达成率、管道覆盖率</td></tr>
+        <tr><td>营销投放</td><td>渠道 × 月份 × 投放金额，由营销部门每月录入</td><td>线索成本、投入产出</td></tr>
+        <tr><td>转介绍回执</td><td>销售首联后向客服回执的记录（时间、结论）</td><td>回执率</td></tr></tbody></table></div>
+
+      <div class="grid">
+        ${UI.card('谁能看什么', `<table class="t"><thead><tr><th>角色</th><th>数据范围</th><th>默认首页</th><th>重点</th></tr></thead><tbody>
+          <tr><td>营销 / 销售总监</td><td>全公司</td><td>管理驾驶舱</td><td>目标、来源、转介绍、复盘</td></tr>
+          <tr><td>销售主管</td><td>本团队</td><td>管理驾驶舱（本团队）</td><td>停滞商机、转介绍高风险、个人诊断</td></tr>
+          <tr><td>销售</td><td>本人</td><td>本人的待办清单</td><td>自己的转介绍、商机、待回访客户；看不到他人排名以外的数据</td></tr>
+          <tr><td>营销负责人</td><td>线上营销来源</td><td>来源分析</td><td>渠道有效率、首响、投入产出</td></tr>
+          <tr><td>客服主管</td><td>客服转介绍来源</td><td>转介绍专项</td><td>首联达标率、回执率、按客服的贡献</td></tr>
+          <tr><td>客服</td><td>本人转介绍的线索</td><td>转介绍全流程跟踪表</td><td>自己转出去的每一条现在怎么样了</td></tr></tbody></table>`, { cls: 'c7', flush: 1, sub: '页面相同，数据范围随角色收窄' })}
+        ${UI.card('建议的上线顺序', UI.ins([
+          ['', '<b>先治理数据</b>：来源两级必填且不可随意改、商机阶段变更日志、关闭 / 输单原因必填、跟进记录必须关联对象。这一步不做，后面的数都不可信。'],
+          ['acc', '<b>再上转介绍专项</b>：转介绍人字段 + 分配 / 首联时限 + 未成交清单 + 催办改派。见效最快，也是当前最大的管理盲区。'],
+          ['', '<b>然后是驾驶舱与商机推进</b>：需要目标表和阶段日志积累一段时间的数据。'],
+          ['', '<b>接着是来源分析、客户跟进、团队</b>：需要营销投放表和客户分级。'],
+          ['', '<b>最后是复盘报告与报表订阅</b>：前面的页面跑顺、口径被大家认可之后再固化成例行动作。'],
+        ]), { cls: 'c5', sub: '按依赖关系排，不是按页面顺序' })}</div>`;
+
+    let g = '', kw = '';
+    const groups = ['结果', '线索', '商机', '跟进', '转介绍'];
+    const list = () => DICT.filter((d) => (!g || d[0] === g) && (!kw || (d[1] + d[2]).includes(kw)));
+    const tb = UI.table('#t-dict', { rows: list(), cols: [{ t: '分类', v: (d) => groups.indexOf(d[0]), f: (d) => UI.tag(d[0], TONE[d[0]]), asc: 1, w: 80 }, { t: '指标', v: (d) => d[1], f: (d) => `<b>${d[1]}</b>`, nw: 1, asc: 1 }, { t: '定义 / 公式', nosort: 1, f: (d) => d[2] }, { t: '时间口径', nosort: 1, f: (d) => `<span style="color:var(--ink2)">${d[3]}</span>` }, { t: '出现页面', nosort: 1, f: (d) => `<span style="color:var(--ink2)">${d[4]}</span>` }], empty: '没有匹配的指标' });
+    const chips = () => { $('#grp').innerHTML = [['', '全部']].concat(groups.map((x) => [x, x])).map((x) => `<span class="chip ${x[0] === g ? 'on' : ''}" data-g="${x[0]}">${x[1]}</span>`).join(''); };
+    chips(); $('#grp').onclick = (e) => { const c = e.target.closest('.chip'); if (!c) return; g = c.dataset.g; chips(); tb.set(list()); };
+    $('#kw').oninput = (e) => { kw = e.target.value.trim(); tb.set(list()); };
+  },
+});
+</script>
+</body>
+</html>
