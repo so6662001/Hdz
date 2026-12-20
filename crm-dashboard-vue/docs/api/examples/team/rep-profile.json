@@ -1,0 +1,120 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/team/reps/U01",
+    "query": {
+      "range": "m"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "period": {
+        "key": "m",
+        "label": "本月（12 月 1 日 – 20 日）",
+        "short": "12 月",
+        "compareLabel": "对比上月同期",
+        "start": "2026-12-01 00:00:00",
+        "end": "2026-12-20 18:00:00",
+        "progress": 0.637097,
+        "closed": false,
+        "hasPrev": true
+      },
+      "repId": "U01",
+      "repName": "陈磊",
+      "teamId": "T1",
+      "teamName": "销售一部",
+      "level": "资深",
+      "joinedAt": null,
+      "isNew": false,
+      "profile": "STAR",
+      "profileName": "明星",
+      "advice": "活动量和产出都在前列。把打法沉淀成案例，带一带后进的同事。",
+      "flags": [],
+      "wonAmount": 96.9,
+      "target": 72,
+      "achieveRate": 1.345833,
+      "wonCount": 7,
+      "lostCount": 7,
+      "winRate": 0.5,
+      "avgAmount": 13.8429,
+      "leads": 23,
+      "selfLeads": 10,
+      "convRate": 0.130435,
+      "newOpps": 5,
+      "followups": 301,
+      "slaRate": 0.692308,
+      "referralSlaRate": 1,
+      "openAmount": 428.5,
+      "openCount": 19,
+      "stalledCount": 2,
+      "openReferrals": 13,
+      "highRiskReferrals": 2,
+      "openOpps": [
+        {
+          "id": "O01252",
+          "company": "南京恒通供应链管理有限公司",
+          "stageId": "S3",
+          "stageName": "商务谈判",
+          "amount": 55.4,
+          "lastFollowAt": "2026-10-25 15:59:09",
+          "health": {
+            "level": "stall",
+            "levelName": "停滞",
+            "dwellDays": 69.4548,
+            "stdDays": 14,
+            "noFollowDays": 56.0839,
+            "planLate": true,
+            "reasons": [
+              "「商务谈判」已停留 69 天（标准 14 天）",
+              "56 天无跟进"
+            ]
+          }
+        },
+        {
+          "id": "O01517",
+          "company": "常州汇源建设工程有限公司",
+          "stageId": "S1",
+          "stageName": "需求确认",
+          "amount": 21.8,
+          "lastFollowAt": "2026-12-02 22:34:42",
+          "health": {
+            "level": "stall",
+            "levelName": "停滞",
+            "dwellDays": 23.4013,
+            "stdDays": 7,
+            "noFollowDays": 17.8092,
+            "planLate": true,
+            "reasons": [
+              "「需求确认」已停留 23 天（标准 7 天）",
+              "17 天无跟进"
+            ]
+          }
+        }
+      ],
+      "referrals": [
+        {
+          "id": "L05437",
+          "company": "南京恒通供应链管理有限公司",
+          "status": "OPP_OPEN",
+          "statusName": "商机推进中",
+          "risk": 3,
+          "riskName": "高风险",
+          "reason": "商机停滞：「商务谈判」已停留 69 天",
+          "amount": 55.4
+        },
+        {
+          "id": "L06514",
+          "company": "常州汇源建设工程有限公司",
+          "status": "OPP_OPEN",
+          "statusName": "商机推进中",
+          "risk": 3,
+          "riskName": "高风险",
+          "reason": "商机停滞：「需求确认」已停留 23 天",
+          "amount": 21.8
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/referrals/badge"
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "highRisk": 41
+    }
+  }
+}

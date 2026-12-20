@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复盘报告 · 营销销售数据看板</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="assets/base.css">
+</head>
+<body>
+<script src="vendor/echarts.min.js"></script><script src="assets/data.js"></script><script src="assets/core.js"></script><script src="assets/charts.js"></script>
+<script>
+App.mount({
+  active: 'review', title: '复盘报告', desc: '选好时间和团队，系统按固定结构生成复盘底稿：达成 → 归因 → 过程 → 转介绍 → 流失 → 行动项',
+  filters: ['range', 'team'], ranges: ['m', 'pm', 'q'],
+  actions: `<button class="btn noprint" onclick="window.print()">${UI.ic('print')}打印 / 存为 PDF</button>`,
+  render({ F, P, el, scopeName }) {
+    const C = CRM, R = C.RULES, SRC = Object.values(C.SOURCES), pv = P.prev, reps = Q.reps();
+    const won = Q.won(P), lost = Q.lost(P), d = M.deal(won, lost), pw = Q.won(pv), plo = Q.lost(pv), pd = M.deal(pw, plo);
+    const target = Q.target(P), ach = d.amt / target, prog = P.closed ? 1 : P.progress;
+    const leads = Q.leads(P), pl = Q.leads(pv), on = Q.oppsNew(P), pon = Q.oppsNew(pv), fus = Q.fus(P), pf = Q.fus(pv), fn = M.funnel(leads), pfn = M.funnel(pl);
+    const open = Q.open(), hs = open.map((o) => ({ o, h: Q.health(o) })), stall = hs.filter((x) => x.h.stall), stallAmt = M.sum(stall, (x) => x.o.amount), openAmt = M.amt(open);
+    const refs = Q.refCases(), refOpen = refs.filter((c) => c.open), refHi = refOpen.filter((c) => c.risk >= 3);
+    const coh = refs.filter((c) => c.l.createdAt >= P.a && c.l.createdAt < P.b), pcoh = refs.filter((c) => c.l.createdAt >= pv.a && c.l.createdAt < pv.b);
+    const rC = M.resp(coh.map((c) => c.l), R.csSlaH), prC = M.resp(pcoh.map((c) => c.l), R.csSlaH), rM = M.resp(leads.filter((l) => l.source === 'MKT'), R.mktSlaH), prM = M.resp(pl.filter((l) => l.source === 'MKT'), R.mktSlaH);
+    const ended = refs.filter((c) => !c.open && c.st !== '已成交' && c.end >= P.a && c.end < P.b), avoid = ended.filter((c) => c.st === '超期回收' || (c.o && c.o.lostReason === '跟进不及时'));
+    const visit = (xs) => M.rate(xs.filter((f) => f.type === '拜访' || f.type === '会议').length, xs.length), cyc = M.cycle(won), pcyc = M.cycle(pw);
+    const custLateA = Q.custs().filter((x) => x.overdue && x.c.tier === 'A');
+    const waitAsg = refOpen.filter((c) => c.st === '待分配');
+
+    /* 成交额变化归因：成交额 = 结案数 × 赢单率 × 客单价，依次替换 */
+    const N0 = pd.n + pd.lost, N1 = d.n + d.lost, W0 = pd.win || 0, W1 = d.win || 0, A0 = pd.avg || 0, A1 = d.avg || 0;
+    const eN = (N1 - N0) * W0 * A0, eW = N1 * (W1 - W0) * A0, eA = N1 * W1 * (A1 - A0);
+    const eff = [['结案商机数', eN, `${N0} → ${N1} 个`], ['赢单率', eW, `${fmt.pct(W0, 0)} → ${fmt.pct(W1, 0)}`], ['客单价', eA, `${fmt.wan(A0)} → ${fmt.wan(A1)} 万元`]], main = eff.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+    const srcRows = SRC.map((s) => { const a = M.amt(won.filter((o) => o.source === s.id)), b = M.amt(pw.filter((o) => o.source === s.id)); return { s, a, b, d: a - b }; });
+
+    const repRows = reps.map((r) => { const w = won.filter((o) => o.owner === r.id), t = Q.targetOf(r.id, P); return { r, amt: M.amt(w), t, ach: t ? M.amt(w) / t : null, fu: fus.filter((f) => f.owner === r.id).length, refHi: refHi.filter((c) => c.owner === r.id).length, isNew: r.joinAt && C.NOW - r.joinAt < 183 * C.DAY }; }).sort((a, b) => (b.ach || 0) - (a.ach || 0));
+    const teamRows = C.teams.filter((t) => !F.team || t.id === F.team).map((t) => { const rs = repRows.filter((x) => x.r.team === t.id), a = M.sum(rs, (x) => x.amt), tg = M.sum(rs, (x) => x.t); return { t, a, tg, ach: a / tg }; });
+    const stars = repRows.filter((x) => x.ach >= prog + .1).slice(0, 4), behind = repRows.filter((x) => !x.isNew && x.ach < prog - .2).reverse().slice(0, 5);
+    const lostWhy = Array.from(M.group(lost, (o) => o.lostReason)).sort((a, b) => M.amt(b[1]) - M.amt(a[1]));
+    const topRefRep = Array.from(M.group(refHi.filter((c) => c.owner), (c) => c.owner)).sort((a, b) => b[1].length - a[1].length)[0];
+
+    /* 亮点与问题 */
+    const good = [], bad = [];
+    (ach >= prog ? good : bad).push(P.closed ? `目标达成 <b>${fmt.pct(ach, 0)}</b>，${ach >= 1 ? '超额' : '缺口'} ${fmt.wan(Math.abs(d.amt - target))} 万元。` : `目标达成 <b>${fmt.pct(ach, 0)}</b>，${ach >= prog ? '领先' : '落后'}时间进度 ${Math.abs((ach - prog) * 100).toFixed(0)} 个百分点。`);
+    const bestSrc = srcRows.slice().sort((a, b) => b.d - a.d)[0], worstSrc = srcRows.slice().sort((a, b) => a.d - b.d)[0];
+    if (bestSrc.d > 0) good.push(`<b>${bestSrc.s.name}</b>成交额增加 ${fmt.wan(bestSrc.d)} 万元（${fmt.wan(bestSrc.b)} → ${fmt.wan(bestSrc.a)}），是本期最大的增量来源。`);
+    if (worstSrc.d < 0) bad.push(`<b>${worstSrc.s.name}</b>成交额减少 ${fmt.wan(-worstSrc.d)} 万元（${fmt.wan(worstSrc.b)} → ${fmt.wan(worstSrc.a)}）。`);
+    if (W1 - W0 >= .02) good.push(`赢单率提升 ${((W1 - W0) * 100).toFixed(1)} 个百分点，到 ${fmt.pct(W1, 0)}。`); else if (W0 - W1 >= .02) bad.push(`赢单率下降 ${((W0 - W1) * 100).toFixed(1)} 个百分点，到 ${fmt.pct(W1, 0)}；主要输单原因是「${lostWhy[0] ? lostWhy[0][0] : '—'}」。`);
+    if (stars.length) good.push(`${stars.map((x) => `${x.r.name}（${fmt.pct(x.ach, 0)}）`).join('、')} 明显领先进度。`);
+    if (on.length > pon.length * 1.08) good.push(`新增商机 ${on.length} 个，增加 ${fmt.pct(on.length / pon.length - 1, 0)}，管道在变厚。`); else if (on.length < pon.length * .92) bad.push(`新增商机 ${on.length} 个，减少 ${fmt.pct(1 - on.length / pon.length, 0)}，下一期的成交会受影响。`);
+    if (leads.length < pl.length * .9) bad.push(`新增线索 ${leads.length} 条，减少 ${fmt.pct(1 - leads.length / pl.length, 0)}。`);
+    if (cyc && pcyc && cyc < pcyc - 3) good.push(`成交周期缩短 ${(pcyc - cyc).toFixed(0)} 天，到 ${cyc.toFixed(0)} 天。`);
+    if (rC.rate != null && rC.rate < .8) bad.push(`转介绍 24 小时首联达标率只有 <b>${fmt.pct(rC.rate, 0)}</b>${prC.rate != null ? `（上期 ${fmt.pct(prC.rate, 0)}）` : ''}，直接拉低这一最高转化来源的成交率。`); else if (rC.rate != null) good.push(`转介绍 24 小时首联达标率 ${fmt.pct(rC.rate, 0)}。`);
+    if (rM.rate != null && rM.rate < .7) bad.push(`营销线索 2 小时首响达标率 ${fmt.pct(rM.rate, 0)}，中位首响 ${fmt.dur(rM.median)}。`);
+    if (refHi.length) bad.push(`转介绍未成交 ${refOpen.length} 条，其中高风险 <b>${refHi.length}</b> 条${topRefRep ? `，${C.rep(topRefRep[0]).name} 名下最多（${topRefRep[1].length} 条）` : ''}。`);
+    if (stallAmt / openAmt > .15) bad.push(`停滞商机 ${stall.length} 个、${fmt.wan(stallAmt)} 万元，占在手 ${fmt.pct(stallAmt / openAmt, 0)}，管道有水分。`);
+    if (avoid.length) bad.push(`可避免流失的转介绍 ${avoid.length} 条、预估 ${fmt.wan(M.sum(avoid, (c) => c.amount))} 万元（超期回收或因跟进不及时输单）。`);
+    if (behind.length) bad.push(`${behind.map((x) => `${x.r.name}（${fmt.pct(x.ach, 0)}）`).join('、')} 明显落后进度。`);
+
+    const topBad = bad.find((x) => x.includes('转介绍')) || bad[ach >= prog ? 0 : 1];
+    /* 行动项：首次按问题自动建议，之后以保存的为准 */
+    const key = `${P.key}:${F.team || 'all'}`, store = Store.get('crm:actions', {}), due = (n) => fmt.ymd(C.NOW + n * C.DAY), lead = (rid) => C.team(C.rep(rid).team).lead;
+    const suggest = [];
+    if (refHi.length) suggest.push({ what: `处理 ${refHi.length} 条高风险转介绍${topRefRep ? `，${C.rep(topRefRep[0]).name} 名下 ${topRefRep[1].length} 条优先` : ''}：3 天内完成首联 / 跟进，否则改派`, who: topRefRep ? lead(topRefRep[0]) : '各部门负责人', due: due(3), st: '未开始' });
+    if (stall.length) suggest.push({ what: `逐单过停滞商机（${stall.length} 个、${fmt.wan(stallAmt)} 万元）：每单明确推进动作或关闭，清掉管道水分`, who: '各部门负责人', due: due(7), st: '未开始' });
+    if (rM.rate != null && rM.rate < .8) suggest.push({ what: `营销线索 2 小时首响达标率从 ${fmt.pct(rM.rate, 0)} 提到 80%：超时自动提醒销售并抄送主管`, who: '销售运营', due: due(14), st: '未开始' });
+    if (waitAsg.length || (rC.rate != null && rC.rate < .8)) suggest.push({ what: '周五下午和周末提交的转介绍安排值班分配，消除周一积压；首联达标率纳入周会通报', who: '销售运营 + 客服主管', due: due(7), st: '未开始' });
+    if (behind.length) suggest.push({ what: `与 ${behind.slice(0, 3).map((x) => x.r.name).join('、')} 一对一复盘，制定两周改进计划（活动量 + 重点商机）`, who: Array.from(new Set(behind.slice(0, 3).map((x) => lead(x.r.id)))).join('、'), due: due(5), st: '未开始' });
+    if (custLateA.length) suggest.push({ what: `A 级客户逾期未回访 ${custLateA.length} 家，本周内全部完成回访并登记下次计划`, who: '客户负责人', due: due(5), st: '未开始' });
+    let acts = store[key] || suggest.map((x) => Object.assign({}, x));
+    const save = () => { store[key] = acts; Store.set('crm:actions', store); };
+
+    const row = (name, cur, prev, o) => { o = o || {}; const f = o.f || ((v) => fmt.n(v)); return `<tr><td>${name}</td><td class="r"><b>${f(cur)}</b></td><td class="r">${f(prev)}</td><td class="r">${UI.delta(cur, prev, o.dl || {})}</td><td style="color:var(--ink2)">${o.note || ''}</td></tr>`; };
+    const sec = (n, t, sub) => `<div class="hd"><h3><span class="no">${n}</span>${t}</h3>${sub ? `<span class="sub">${sub}</span>` : ''}</div>`;
+
+    el.innerHTML = `<div class="rv">
+      <div class="card"><div class="bd" style="padding:18px 20px"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 style="font-size:20px">${scopeName} · ${P.short}营销销售复盘</h2><span style="color:var(--ink3)">${P.label} · ${P.cmp} · 生成于 ${fmt.ymd(C.NOW)} 18:00</span></div>
+        <p class="lead" style="margin-top:12px">${P.short}${P.closed ? '' : '截至今天'}成交 <b>${fmt.wan(d.amt)}</b> 万元、<b>${d.n}</b> 单，目标达成 <b>${fmt.pct(ach, 0)}</b>${P.closed ? '' : `（时间进度 ${fmt.pct(prog, 0)}）`}，${P.cmp.replace('对比', '较').replace('环比 ', '较 ')} ${UI.delta(d.amt, pd.amt) || '持平'}。
+        变化主要来自<b>${main[0]}</b>（${main[2]}，影响 ${main[1] >= 0 ? '+' : '−'}${fmt.wan(Math.abs(main[1]))} 万元）。
+        ${topBad ? `最需要解决的问题：${topBad.replace(/<\/?b>/g, '')}` : ''}</p></div></div>
+
+      <div class="card">${sec(1, '目标达成', '达成率对比时间进度')}<div class="bd"><div class="cols2"><div><table class="t"><thead><tr><th>团队</th><th class="r">成交 / 目标（万元）</th><th>达成</th></tr></thead><tbody>${teamRows.map((x) => `<tr><td>${x.t.name} <span class="m">${x.t.lead}</span></td><td class="r">${fmt.wan(x.a)} / ${fmt.wan(x.tg)}</td><td class="nw">${UI.ach(x.ach)}</td></tr>`).join('')}<tr class="sum"><td>合计</td><td class="r">${fmt.wan(d.amt)} / ${fmt.wan(target)}</td><td class="nw">${UI.ach(ach)}</td></tr></tbody></table>
+        <div class="note" style="margin-top:10px">${P.closed ? `期末结果：${ach >= 1 ? '完成目标' : '未完成目标，缺口 ' + fmt.wan(target - d.amt) + ' 万元'}。` : `时间进度 ${fmt.pct(prog, 0)}。在手「合同审批」阶段 ${fmt.wan(M.amt(open.filter((o) => o.stage === 'S4')))} 万元，是期末前最确定的增量。`}</div></div>
+        <div>${UI.chart('c-ach', Math.max(220, repRows.length * 22 + 40))}</div></div></div></div>
+
+      <div class="card">${sec(2, '成交额变化归因', '成交额 = 结案商机数 × 赢单率 × 客单价')}<div class="bd"><div class="cols2"><div>${UI.chart('c-wf', 260)}</div>
+        <div><table class="t"><thead><tr><th>因素</th><th>变化</th><th class="r">对成交额的影响（万元）</th></tr></thead><tbody>${eff.map((e) => `<tr><td>${e[0]}</td><td>${e[2]}</td><td class="r"><b style="color:${e[1] >= 0 ? 'var(--ok)' : 'var(--bad)'}">${e[1] >= 0 ? '+' : '−'}${fmt.wan(Math.abs(e[1]))}</b></td></tr>`).join('')}<tr class="sum"><td>合计</td><td>${fmt.wan(pd.amt)} → ${fmt.wan(d.amt)} 万元</td><td class="r">${d.amt - pd.amt >= 0 ? '+' : '−'}${fmt.wan(Math.abs(d.amt - pd.amt))}</td></tr></tbody></table>
+        <table class="t" style="margin-top:12px"><thead><tr><th>来源</th><th class="r">上期</th><th class="r">本期</th><th class="r">变化（万元）</th></tr></thead><tbody>${srcRows.map((x) => `<tr><td>${UI.src(x.s.id)}</td><td class="r">${fmt.wan(x.b)}</td><td class="r">${fmt.wan(x.a)}</td><td class="r" style="color:${x.d >= 0 ? 'var(--ok)' : 'var(--bad)'}">${x.d >= 0 ? '+' : '−'}${fmt.wan(Math.abs(x.d))}</td></tr>`).join('')}</tbody></table></div></div>
+        <div class="note" style="margin-top:10px">读法：结案数多少说明管道的量和推进速度，赢单率说明打单能力，客单价说明客户和产品结构。${main[0] === '结案商机数' ? '本期的变化主要是「量」带来的，要回头看新增商机和阶段推进。' : main[0] === '赢单率' ? '本期的变化主要是「打单能力」带来的，要回头看输单原因和重点商机的过程。' : '本期的变化主要是「单子大小」带来的，要看是否有个别大单，可持续性需要判断。'}</div></div></div>
+
+      <div class="card">${sec(3, '过程指标', `本期 vs 上期（${P.cmp}）`)}<div class="bd flush"><table class="t"><thead><tr><th>指标</th><th class="r">本期</th><th class="r">上期</th><th class="r">变化</th><th>说明</th></tr></thead><tbody>
+        ${row('新增线索（条）', leads.length, pl.length, { note: SRC.map((s) => `${s.name} ${leads.filter((l) => l.source === s.id).length}`).join(' · ') })}
+        ${row('线索有效率', fn.validRate, pfn.validRate, { f: (v) => fmt.pct(v, 0), dl: { pp: 1 } })}
+        ${row('新增商机（个）', on.length, pon.length, { note: `金额 ${fmt.wan(M.amt(on))} 万元` })}
+        ${row('商机 ÷ 线索', M.rate(on.length, leads.length), M.rate(pon.length, pl.length), { f: (v) => fmt.pct(v, 0), dl: { pp: 1 }, note: '期间口径：当期新增商机数 ÷ 当期新增线索数' })}
+        ${row('赢单率', d.win, pd.win, { f: (v) => fmt.pct(v, 0), dl: { pp: 1 }, note: `赢 ${d.n} / 输 ${d.lost}` })}
+        ${row('客单价（万元）', d.avg, pd.avg, { f: fmt.wan })}
+        ${row('成交周期（天）', cyc, pcyc, { f: (v) => v == null ? '—' : v.toFixed(0), dl: { abs: 1, unit: ' 天', d: 0, inv: 1 } })}
+        ${row('跟进次数', fus.length, pf.length, { note: `人均 ${(fus.length / (reps.length || 1)).toFixed(0)} 次` })}
+        ${row('面访占比', visit(fus), visit(pf), { f: (v) => fmt.pct(v, 0), dl: { pp: 1 } })}
+        ${row('营销线索 2h 首响达标', rM.rate, prM.rate, { f: (v) => fmt.pct(v, 0), dl: { pp: 1 }, note: `中位首响 ${fmt.dur(rM.median)}` })}
+        ${row('转介绍 24h 首联达标', rC.rate, prC.rate, { f: (v) => fmt.pct(v, 0), dl: { pp: 1 }, note: `中位首响 ${fmt.dur(rC.median)}` })}</tbody></table></div></div>
+
+      <div class="card">${sec(4, '亮点与问题')}<div class="bd"><div class="cols2"><div><div style="font-weight:600;color:var(--ok);margin-bottom:4px">做得好的</div>${UI.ins(good.length ? good.map((x) => ['good', x]) : [['', '本期没有明显亮点。']])}</div><div><div style="font-weight:600;color:var(--bad);margin-bottom:4px">需要解决的</div>${UI.ins(bad.length ? bad.map((x) => ['bad', x]) : [['', '本期没有明显问题。']])}</div></div></div></div>
+
+      <div class="card" style="border-left:3px solid var(--acc)">${sec(5, '转介绍专项', '客服转介绍 · 未成交盯办')}<div class="bd"><div class="mini m5"><div><span>本期转介绍</span><b>${coh.length}</b></div><div><span>24h 首联达标</span><b style="color:${rC.rate < .8 ? 'var(--bad)' : 'inherit'}">${fmt.pct(rC.rate, 0)}</b></div><div><span>本期成交（万元）</span><b>${fmt.wan(M.amt(won.filter((o) => o.source === 'CS')))}</b></div><div><span>未成交在跟</span><b>${refOpen.length}</b></div><div><span>高风险</span><b style="color:var(--bad)">${refHi.length}</b></div></div>
+        <div class="cols2" style="margin-top:12px"><div><table class="t"><thead><tr><th>高风险最多的销售</th><th class="r">高风险</th><th class="r">未成交在手</th><th class="r">预估金额（万元）</th></tr></thead><tbody>${Array.from(M.group(refHi.filter((c) => c.owner), (c) => c.owner)).sort((a, b) => b[1].length - a[1].length).slice(0, 5).map((x) => `<tr><td>${C.rep(x[0]).name} <span class="m">${C.team(C.rep(x[0]).team).name}</span></td><td class="r"><b style="color:var(--bad)">${x[1].length}</b></td><td class="r">${refOpen.filter((c) => c.owner === x[0]).length}</td><td class="r">${fmt.wan(M.sum(x[1], (c) => c.amount))}</td></tr>`).join('') || '<tr><td colspan="4"><div class="empty">没有高风险转介绍</div></td></tr>'}</tbody></table></div>
+        <div>${UI.ins([['acc', `本期结束且未成交的转介绍 ${ended.length} 条，其中<b>可避免流失 ${avoid.length} 条</b>（超期回收 ${ended.filter((c) => c.st === '超期回收').length} 条、因跟进不及时输单 ${avoid.length - ended.filter((c) => c.st === '超期回收').length} 条），预估 ${fmt.wan(M.sum(avoid, (c) => c.amount))} 万元。`], ['acc', `当前待分配 ${waitAsg.length} 条、待首联 ${refOpen.filter((c) => c.st === '待首联').length} 条；周五下午和周末提交的转介绍容易积压到周一。`], ['', `复盘会上逐条过高风险清单：<a href="referral.html">转介绍专项 →</a>`]])}</div></div></div></div>
+
+      <div class="card">${sec(6, '输单复盘', `本期输单 ${lost.length} 个、${fmt.wan(M.amt(lost))} 万元`)}<div class="bd"><div class="cols2"><div>${UI.chart('c-lost', 230)}</div><div><table class="t"><thead><tr><th>金额最大的输单</th><th>阶段 / 原因</th><th class="r">万元</th></tr></thead><tbody>${lost.slice().sort((a, b) => b.amount - a.amount).slice(0, 5).map((o) => `<tr class="click" data-o="${o.id}"><td>${esc(o.company)}<div class="m">${C.rep(o.owner).name} · ${C.SOURCES[o.source].name}</div></td><td>${C.stage(o.lostStage).name}<div class="m">${o.lostReason}</div></td><td class="r">${fmt.wan(o.amount)}</td></tr>`).join('') || '<tr><td colspan="3"><div class="empty">本期没有输单</div></td></tr>'}</tbody></table></div></div>
+        <div class="note" style="margin-top:10px">复盘会建议每个部门挑 1–2 个输单做案例：当时的判断、哪个节点可以做得不同、下次怎么办。只谈动作，不追究个人。</div></div></div>
+
+      <div class="card">${sec(7, '下期行动项', '可直接编辑，自动保存在本机；首次打开时按上面的问题自动建议')}<div class="bd flush"><table class="t act"><thead><tr><th style="width:36px">#</th><th>行动</th><th style="width:170px">负责人</th><th style="width:130px">截止日期</th><th style="width:110px">状态</th><th style="width:44px" class="noprint"></th></tr></thead><tbody id="acts"></tbody></table><div class="pager noprint"><button class="btn sm" id="a-add">+ 添加行动项</button><button class="btn sm" id="a-reset">恢复系统建议</button><span class="sp"></span><span>共 <b id="a-n"></b> 项</span></div></div></div>
+
+      <div class="card">${sec(8, '复盘会怎么开', '建议 90 分钟')}<div class="bd"><table class="t"><thead><tr><th style="width:110px">环节</th><th style="width:80px">时长</th><th>内容</th><th>用哪一页</th></tr></thead><tbody>
+        <tr><td>会前</td><td>—</td><td>提前一天把本报告发给参会人，各部门负责人补充行动项草稿</td><td>本页（打印 / PDF）</td></tr>
+        <tr><td>① 看结果</td><td>15 分钟</td><td>目标达成、归因、来源结构。只陈述事实，不展开讨论</td><td><a href="index.html">管理驾驶舱</a>、本页 1–2 节</td></tr>
+        <tr><td>② 看过程</td><td>20 分钟</td><td>过程指标环比，定位是量、转化还是客单的问题</td><td><a href="source.html">来源分析</a>、<a href="followup.html">客户跟进</a></td></tr>
+        <tr><td>③ 过清单</td><td>30 分钟</td><td>逐条过转介绍高风险、停滞商机 Top 10、大单输单案例</td><td><a href="referral.html">转介绍专项</a>、<a href="pipeline.html">商机推进</a></td></tr>
+        <tr><td>④ 谈人</td><td>10 分钟</td><td>明星的做法、需辅导人员的改进计划（细节放到一对一）</td><td><a href="team.html">团队与个人</a></td></tr>
+        <tr><td>⑤ 定行动</td><td>15 分钟</td><td>每项行动有负责人和截止日期；下次复盘先检查上次行动项</td><td>本页第 7 节</td></tr></tbody></table></div></div></div>`;
+
+    $$('[data-o]', el).forEach((tr) => tr.onclick = () => Detail.opp(tr.dataset.o));
+    CH.bars('c-ach', { cats: repRows.map((x) => x.r.name), horiz: 1, legend: false, pct: 1, barW: 12, grid: { right: 50 }, series: [{ name: '达成率', label: (v) => Math.round(v * 100) + '%', data: repRows.map((x) => ({ value: +(x.ach || 0).toFixed(3), itemStyle: { color: x.ach >= prog ? '#1f8a4c' : x.ach >= prog - .2 ? '#1b4f8a' : '#c92a2a' } })), ext: { markLine: { silent: true, symbol: 'none', lineStyle: { color: '#1c2430', type: 'dashed' }, label: { formatter: P.closed ? '目标' : '时间进度', color: '#56616f', fontSize: 11, position: 'start' }, data: [{ xAxis: prog }] } } }] });
+    CH.waterfall('c-wf', { unit: '万元', items: [{ name: '上期成交', value: +pd.amt.toFixed(1), total: 1 }].concat(eff.map((e) => ({ name: e[0], value: +e[1].toFixed(1), note: e[2] }))).concat([{ name: '本期成交', value: +d.amt.toFixed(1), total: 1 }]) });
+    CH.bars('c-lost', { cats: lostWhy.map((x) => x[0]), horiz: 1, legend: false, barW: 14, grid: { right: 96 }, series: [{ name: '输单金额', unit: ' 万元', data: lostWhy.map((x) => ({ value: +M.amt(x[1]).toFixed(1), itemStyle: { color: x[0] === '跟进不及时' ? '#c92a2a' : '#7a8aa0' } })), label: (v, i) => `${fmt.wan(v)} 万 / ${lostWhy[i][1].length} 单` }] });
+
+    /* 行动项编辑 */
+    const ST = ['未开始', '进行中', '已完成', '已取消'];
+    const drawActs = () => { $('#acts').innerHTML = acts.map((a, i) => `<tr data-i="${i}"><td class="num">${i + 1}</td><td><input data-k="what" value="${esc(a.what)}" placeholder="要做什么，做到什么程度"></td><td><input data-k="who" value="${esc(a.who)}" placeholder="负责人"></td><td><input data-k="due" type="date" value="${esc(a.due)}"></td><td><select data-k="st">${ST.map((s) => `<option${s === a.st ? ' selected' : ''}>${s}</option>`).join('')}</select></td><td class="noprint"><button class="btn link" data-del="${i}" title="删除">删除</button></td></tr>`).join('') || '<tr><td colspan="6"><div class="empty">还没有行动项</div></td></tr>'; $('#a-n').textContent = acts.length; };
+    drawActs();
+    $('#acts').oninput = $('#acts').onchange = (e) => { const tr = e.target.closest('tr[data-i]'); if (!tr || !e.target.dataset.k) return; acts[+tr.dataset.i][e.target.dataset.k] = e.target.value; save(); };
+    $('#acts').onclick = (e) => { const b = e.target.closest('[data-del]'); if (!b) return; acts.splice(+b.dataset.del, 1); save(); drawActs(); };
+    $('#a-add').onclick = () => { acts.push({ what: '', who: '', due: due(7), st: '未开始' }); save(); drawActs(); const ins = $$('#acts input[data-k="what"]'); ins[ins.length - 1].focus(); };
+    $('#a-reset').onclick = () => { acts = suggest.map((x) => Object.assign({}, x)); delete store[key]; Store.set('crm:actions', store); drawActs(); UI.toast('已恢复为系统建议的行动项'); };
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>商机推进 · 营销销售数据看板</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="assets/base.css">
+<style>
+.fc { position: relative; height: 34px; background: var(--line2); border-radius: 3px; display: flex; overflow: visible; margin: 26px 0 8px; }
+.fc i { display: block; height: 100%; } .fc i:first-child { border-radius: 3px 0 0 3px; }
+.fc em { position: absolute; top: -20px; bottom: -6px; width: 0; border-left: 2px dashed var(--ink); font-style: normal; }
+.fc em span { position: absolute; top: -2px; left: 6px; white-space: nowrap; font-size: 12px; color: var(--ink); }
+.fc em.r span { left: auto; right: 6px; }
+</style>
+</head>
+<body>
+<script src="vendor/echarts.min.js"></script><script src="assets/data.js"></script><script src="assets/core.js"></script><script src="assets/charts.js"></script>
+<script>
+let chip = 'stall', kw = '';
+App.mount({
+  active: 'pipeline', title: '商机推进', desc: '管道够不够、走得顺不顺、哪些商机卡住了需要主管介入',
+  render({ F, P, el, scopeName }) {
+    const C = CRM, R = C.RULES, ST = C.STAGES, SRC = Object.values(C.SOURCES);
+    const open = Q.open(), hs = open.map((o) => ({ o, h: Q.health(o) })).sort((a, b) => b.o.amount - a.o.amount), stall = hs.filter((x) => x.h.stall), over = hs.filter((x) => x.h.over && !x.h.stall);
+    const openAmt = M.amt(open), weighted = M.sum(open, (o) => o.amount * C.stage(o.stage).prob);
+    const won = Q.won(P), lost = Q.lost(P), d = M.deal(won, lost), on = Q.oppsNew(P), pon = P.prev ? Q.oppsNew(P.prev) : null, pd = P.prev ? M.deal(Q.won(P.prev), Q.lost(P.prev)) : {};
+    const target = Q.target(P), gap = target == null ? null : Math.max(0, target - d.amt), cover = gap ? openAmt / gap : null;
+    const live = !P.closed && P.key !== 'd90';
+    const commit = M.sum(hs.filter((x) => x.o.stage === 'S4' && !x.h.stall), (x) => x.o.amount) * .85, push = M.sum(hs.filter((x) => x.o.stage === 'S3' && !x.h.stall), (x) => x.o.amount) * .6;
+
+    /* 在手管道 */
+    const stRows = ST.map((s) => { const xs = hs.filter((x) => x.o.stage === s.id); return { s, n: xs.length, amt: M.sum(xs, (x) => x.o.amount), dwell: M.avg(xs, (x) => x.h.dwell), over: xs.filter((x) => x.h.over && !x.h.stall).length, stall: xs.filter((x) => x.h.stall).length }; });
+    const maxAmt = Math.max(1, ...stRows.map((x) => x.amt));
+
+    /* 阶段通过率与停留：本期结案的商机 */
+    const closed = won.concat(lost);
+    const pass = ST.map((s, i) => { const reach = closed.filter((o) => o.hist.length > i), next = i < 3 ? closed.filter((o) => o.hist.length > i + 1) : won; const dw = reach.filter((o) => o.hist.length > i + 1 || o.status === 'WON').map((o) => ((o.hist[i + 1] ? o.hist[i + 1].at : o.closedAt) - o.hist[i].at) / C.DAY); return { rate: M.rate(next.length, reach.length), dwell: dw.length ? dw.reduce((a, b) => a + b, 0) / dw.length : null, reach: reach.length }; });
+
+    const fc = () => { if (!live || target == null) return `<div class="empty">${target == null ? '目标不按来源拆分，请将来源切回「全部」' : '该时间范围已结束或无期末，不做预测'}</div>`;
+      const max = Math.max(target, d.amt + commit + push) * 1.04, w = (v) => (v / max * 100).toFixed(2) + '%', cons = d.amt + commit, opt = cons + push;
+      return `<div class="fc"><i style="width:${w(d.amt)};background:#1b4f8a"></i><i style="width:${w(commit)};background:#5b8ac0"></i><i style="width:${w(push)};background:#b9cde3"></i><em class="${target / max > .8 ? 'r' : ''}" style="left:${w(target)}"><span>目标 ${fmt.wan(target)}</span></em></div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)"><span><i class="dot" style="background:#1b4f8a"></i>已成交 <b class="num">${fmt.wan(d.amt)}</b></span><span><i class="dot" style="background:#5b8ac0"></i>承诺（合同审批 × 85%）<b class="num">${fmt.wan(commit)}</b></span><span><i class="dot" style="background:#b9cde3"></i>冲刺（商务谈判 × 60%）<b class="num">${fmt.wan(push)}</b></span></div>
+        <div class="mini m3" style="margin-top:12px"><div><span>保守预测（已成交 + 承诺）</span><b style="color:${cons >= target ? 'var(--ok)' : 'var(--warn)'}">${fmt.wan(cons)} · ${fmt.pct(cons / target, 0)}</b></div><div><span>乐观预测（再加冲刺）</span><b>${fmt.wan(opt)} · ${fmt.pct(opt / target, 0)}</b></div><div><span>${cons >= target ? '保守口径已覆盖目标' : '保守口径缺口'}</span><b>${cons >= target ? '—' : fmt.wan(target - cons) + ' 万元'}</b></div></div>
+        <div class="note" style="margin-top:10px">预测不计入停滞商机。${cons >= target ? '保守口径已能完成目标，重点是盯住合同审批阶段的回签。' : opt >= target ? '要完成目标，必须从「商务谈判」阶段再转化 ' + fmt.wan(target - cons) + ' 万元，建议主管逐单过一遍该阶段的大单。' : '即使冲刺全部兑现也有缺口，需要同步补充新商机或调整预期。'}</div>`; };
+
+    el.innerHTML = `<div class="kpis n8">
+      ${UI.kpi({ cls: 'pri', label: '在手商机 <span class="snap">快照</span>', value: fmt.wan(openAmt), unit: '万元', foot: `${open.length} 个 · 均 ${fmt.wan(openAmt / (open.length || 1))} 万` })}
+      ${UI.kpi({ label: '加权预测 <span class="snap">快照</span>', tip: 'Σ 商机金额 × 阶段赢率：需求确认 10% / 方案报价 30% / 商务谈判 60% / 合同审批 85%。', value: fmt.wan(weighted), unit: '万元', foot: `占在手 ${fmt.pct(M.rate(weighted, openAmt), 0)}` })}
+      ${UI.kpi({ cls: cover != null && cover < 3 ? 'warn' : '', label: '管道覆盖率', tip: '在手商机金额 ÷（目标 − 已成交）。经验上至少要 3 倍才稳。', value: !live || target == null ? '—' : gap ? cover.toFixed(1) : '已达成', unit: live && gap ? '倍' : '', foot: live && target != null ? `剩余目标 ${fmt.wan(gap)} 万元` : '仅本月 / 本季度 / 今年' })}
+      ${UI.kpi({ label: '新增商机', value: fmt.n(on.length), unit: '个', delta: UI.delta(on.length, pon && pon.length), foot: `${fmt.wan(M.amt(on))} 万元` })}
+      ${UI.kpi({ label: '赢单', value: fmt.wan(d.amt), unit: '万元', delta: UI.delta(d.amt, pd.amt), foot: `${d.n} 单` })}
+      ${UI.kpi({ label: '输单', value: fmt.wan(M.amt(lost)), unit: '万元', delta: UI.delta(M.amt(lost), P.prev ? M.amt(Q.lost(P.prev)) : null, { inv: 1 }), foot: `${d.lost} 单 · 赢单率 ${fmt.pct(d.win, 0)}` })}
+      ${UI.kpi({ cls: 'bad', label: '停滞商机 <span class="snap">快照</span>', tip: `当前阶段停留超过标准时长 ${R.stallX} 倍，或超过 ${R.oppNoFollowD} 天没有任何跟进。`, value: stall.length, unit: '个', foot: `${fmt.wan(M.sum(stall, (x) => x.o.amount))} 万元 · 占在手 ${fmt.pct(M.rate(M.sum(stall, (x) => x.o.amount), openAmt), 0)}` })}
+      ${UI.kpi({ cls: 'warn', label: '阶段超期 <span class="snap">快照</span>', tip: '当前阶段停留超过标准时长，但尚未达到停滞。', value: over.length, unit: '个', foot: `${fmt.wan(M.sum(over, (x) => x.o.amount))} 万元` })}</div>
+      <div class="grid">
+        ${UI.card('在手管道', `<table class="t"><thead><tr><th>阶段</th><th class="r">个数</th><th>金额（万元）</th><th class="r">平均停留 / 标准</th><th class="r">超期</th><th class="r">停滞</th></tr></thead><tbody>${stRows.map((x) => `<tr><td class="nw">${x.s.name}<div class="m">赢率 ${x.s.prob * 100}%</div></td><td class="r">${x.n}</td><td class="nw"><span class="pbar" style="width:110px"><i style="width:${x.amt / maxAmt * 100}%"></i></span><span class="num">${fmt.wan(x.amt)}</span></td><td class="r"><span style="color:${x.dwell > x.s.std ? 'var(--bad)' : 'inherit'}">${x.dwell == null ? '—' : x.dwell.toFixed(0)}</span> / ${x.s.std} 天</td><td class="r">${x.over ? `<span style="color:var(--warn)">${x.over}</span>` : 0}</td><td class="r">${x.stall ? `<b style="color:var(--bad)">${x.stall}</b>` : 0}</td></tr>`).join('')}<tr class="sum"><td>合计</td><td class="r">${open.length}</td><td><span class="num">${fmt.wan(openAmt)}</span></td><td></td><td class="r">${over.length}</td><td class="r">${stall.length}</td></tr></tbody></table>`, { cls: 'c6', sub: '<span class="snap">快照</span>', flush: 1 })}
+        ${UI.card('期末预测', fc(), { cls: 'c6', sub: live ? `${P.short} · 万元` : '' })}</div>
+      <div class="grid">
+        ${UI.card('阶段通过率与停留时长', UI.chart('c-pass', 270), { cls: 'c6', sub: `${P.short}结案的 ${closed.length} 个商机`, tip: '通过率 = 进入下一阶段（或赢单）的商机数 ÷ 到达本阶段的商机数。停留时长只统计走出本阶段的商机。' })}
+        ${UI.card('管道流量', UI.chart('c-flow', 270), { cls: 'c6', sub: `${P.short} · 万元`, tip: '期初在手 + 新增 − 赢单 − 输单 = 期末在手。新增小于流出时，管道在变薄。' })}</div>
+
+      <div class="card" style="margin-bottom:14px"><div class="hd"><h3>在手商机清单</h3><span class="sub"><span class="snap">快照</span> 点击一行查看阶段轨迹与跟进记录</span><div class="ex"><input class="inp" id="kw" placeholder="搜索客户 / 销售" style="width:170px" value="${esc(kw)}"><button class="btn" id="b-csv">${UI.ic('dl')}导出</button></div></div>
+        <div class="bd" style="padding-bottom:10px"><div class="chips" id="chips"></div></div><div id="t-opp"></div></div>
+
+      <div class="sec"><h2>输单复盘</h2><span>${P.short}输单 ${lost.length} 个、${fmt.wan(M.amt(lost))} 万元</span></div>
+      <div class="grid">
+        ${UI.card('输单原因', UI.chart('c-why', 270), { cls: 'c4' })}
+        ${UI.card('输在哪个阶段', UI.chart('c-where', 230) + '<div class="note" id="n-where"></div>', { cls: 'c4', sub: '按来源' })}
+        ${UI.card('最大的 6 笔输单', '<div id="t-lost"></div>', { cls: 'c4', flush: 1 })}</div>
+      <div class="sec"><h2>销售 × 阶段</h2><span><span class="snap">快照</span> 在手商机金额（万元）。看谁的管道集中在前段（远水）、谁集中在后段（近水）</span></div>
+      <div class="card"><div class="bd">${UI.chart('c-heat', Math.max(200, Q.reps().length * 30 + 50))}</div></div>`;
+
+    /* 清单 */
+    const CHP = [['all', '全部在手', () => true], ['stall', '停滞', (x) => x.h.stall], ['over', '阶段超期', (x) => x.h.over && !x.h.stall], ['nofu', `超 ${R.oppNoFollowD} 天无跟进`, (x) => x.h.noFu > R.oppNoFollowD], ['plan', '无跟进计划 / 计划逾期', (x) => x.h.planLate], ['big', '大单 ≥ 30 万', (x) => x.o.amount >= 30], ['s4', '合同审批中', (x) => x.o.stage === 'S4']];
+    const cols = [
+      { t: '健康度', v: (x) => x.h.stall ? 3 : x.h.over ? 2 : 1, f: (x) => x.h.stall ? UI.tag('停滞', 'bad') : x.h.over ? UI.tag('超期', 'warn') : UI.tag('正常', 'ok'), x: (x) => x.h.stall ? '停滞' : x.h.over ? '超期' : '正常', nw: 1 },
+      { t: '客户', v: (x) => x.o.company, f: (x) => `${esc(x.o.company)}<div class="m">${x.o.product} · ${x.o.isOldCust ? '老客户' : '新客户'}</div>`, x: (x) => x.o.company, asc: 1 },
+      { t: '来源', v: (x) => x.o.source, f: (x) => UI.src(x.o.source), x: (x) => C.SOURCES[x.o.source].name }, { t: '销售', v: (x) => C.rep(x.o.owner).name, f: (x) => C.rep(x.o.owner).name, nw: 1, asc: 1 },
+      { t: '阶段', v: (x) => C.stageIdx(x.o.stage), f: (x) => UI.tag(C.stage(x.o.stage).name, 'pri'), x: (x) => C.stage(x.o.stage).name, nw: 1 }, { t: '金额（万元）', r: 1, v: (x) => x.o.amount, f: (x) => fmt.wan(x.o.amount), x: (x) => x.o.amount },
+      { t: '阶段停留 / 标准', r: 1, v: (x) => x.h.dwell / x.h.std, f: (x) => `<span style="color:${x.h.dwell > x.h.std * R.stallX ? 'var(--bad)' : x.h.over ? 'var(--warn)' : 'inherit'}">${Math.floor(x.h.dwell)}</span> / ${x.h.std} 天`, x: (x) => Math.floor(x.h.dwell) },
+      { t: '最近跟进', r: 1, v: (x) => -x.h.noFu, f: (x) => `<span style="color:${x.h.noFu > R.oppNoFollowD ? 'var(--bad)' : x.h.noFu > 7 ? 'var(--warn)' : 'inherit'}">${fmt.ago(x.o.lastFuAt)}</span>`, x: (x) => fmt.ymd(x.o.lastFuAt) },
+      { t: '下次计划', r: 1, v: (x) => x.o.nextPlanAt || 0, f: (x) => x.o.nextPlanAt ? `<span style="color:${x.o.nextPlanAt < C.NOW ? 'var(--warn)' : 'inherit'}">${fmt.date(x.o.nextPlanAt)}</span>` : '<span style="color:var(--warn)">未约定</span>', x: (x) => x.o.nextPlanAt ? fmt.ymd(x.o.nextPlanAt) : '未约定' },
+      { t: '创建', r: 1, v: (x) => x.o.createdAt, f: (x) => fmt.date(x.o.createdAt), x: (x) => fmt.ymd(x.o.createdAt) },
+    ];
+    if (!CHP.find((x) => x[0] === chip)) chip = 'all';
+    const list = () => { const f = CHP.find((x) => x[0] === chip)[2], k = kw.trim(); return hs.filter((x) => f(x) && (!k || (x.o.company + C.rep(x.o.owner).name).includes(k))); };
+    const tb = UI.table('#t-opp', { cols, rows: list(), size: 10, onRow: (x) => Detail.opp(x.o.id), empty: '没有符合条件的商机' });
+    const drawChips = () => { $('#chips').innerHTML = CHP.map((x) => `<span class="chip ${x[0] === chip ? 'on' : ''}" data-c="${x[0]}">${x[1]}<b>${hs.filter(x[2]).length}</b></span>`).join(''); };
+    drawChips(); $('#chips').onclick = (e) => { const c = e.target.closest('.chip'); if (!c) return; chip = c.dataset.c; drawChips(); tb.set(list()); };
+    $('#kw').oninput = (e) => { kw = e.target.value; tb.set(list()); }; $('#b-csv').onclick = () => UI.csv('在手商机清单', cols, tb.rows());
+
+    /* 图 */
+    CH.bars('c-pass', { cats: ['需求确认\n→ 方案报价', '方案报价\n→ 商务谈判', '商务谈判\n→ 合同审批', '合同审批\n→ 赢单'], pct: 1, max: 1, y2: { unit: '天' }, barW: 34, series: [
+      { name: '通过率', color: '#1b4f8a', label: 1, data: pass.map((p) => p.rate == null ? null : +p.rate.toFixed(3)) },
+      { name: '实际平均停留', line: 1, y2: 1, color: '#e8590c', unit: ' 天', data: pass.map((p) => p.dwell == null ? null : +p.dwell.toFixed(1)) }, { name: '标准时长', line: 1, y2: 1, dash: 1, color: '#8a94a2', unit: ' 天', data: ST.map((s) => s.std) }] });
+    const begin = M.amt(Q.openAt(P.a)), endAmt = P.closed ? M.amt(Q.openAt(P.b)) : openAmt;
+    CH.waterfall('c-flow', { unit: '万元', items: [{ name: '期初在手', value: +begin.toFixed(1), total: 1 }, { name: '新增商机', value: +M.amt(on).toFixed(1), note: on.length + ' 个' }, { name: '赢单', value: -d.amt.toFixed(1), note: d.n + ' 单' }, { name: '输单', value: -M.amt(lost).toFixed(1), note: lost.length + ' 单' }, { name: P.closed ? '期末在手' : '当前在手', value: +endAmt.toFixed(1), total: 1 }] });
+    const reasons = Array.from(M.group(lost, (o) => o.lostReason)).sort((a, b) => b[1].length - a[1].length);
+    CH.bars('c-why', { cats: reasons.map((x) => x[0]), horiz: 1, legend: false, barW: 14, grid: { right: 92 }, series: [{ name: '输单数', data: reasons.map((x) => ({ value: x[1].length, itemStyle: { color: x[0] === '跟进不及时' ? '#c92a2a' : '#7a8aa0' } })), label: (v, i) => `${v} 单 / ${fmt.wan(M.amt(reasons[i][1]))} 万` }] });
+    CH.bars('c-where', { cats: ST.map((s) => s.name), barW: 26, series: SRC.filter((s) => !F.src || s.id === F.src).map((s) => ({ name: s.name, color: s.color, stack: 'a', data: ST.map((st) => lost.filter((o) => o.lostStage === st.id && o.source === s.id).length) })) });
+    const byStage = ST.map((s) => lost.filter((o) => o.lostStage === s.id).length), mx = byStage.indexOf(Math.max(...byStage)), slow = lost.filter((o) => o.lostReason === '跟进不及时');
+    $('#n-where').innerHTML = lost.length ? `<b>${fmt.pct(byStage[mx] / lost.length, 0)}</b> 的输单发生在「${ST[mx].name}」阶段。因「跟进不及时」输掉 <b>${slow.length}</b> 单、${fmt.wan(M.amt(slow))} 万元，属于可避免损失。` : '本期没有输单。';
+    UI.table('#t-lost', { rows: lost.slice().sort((a, b) => b.amount - a.amount).slice(0, 6), onRow: (o) => Detail.opp(o.id), empty: '本期没有输单', cols: [{ t: '客户', nosort: 1, f: (o) => `${esc(o.company)}<div class="m">${C.rep(o.owner).name} · ${C.stage(o.lostStage).name}</div>` }, { t: '原因', nosort: 1, f: (o) => `<span style="color:${o.lostReason === '跟进不及时' ? 'var(--bad)' : 'inherit'}">${o.lostReason}</span>` }, { t: '万元', r: 1, nosort: 1, f: (o) => fmt.wan(o.amount) }] });
+    const reps = Q.reps(), hd = []; let hmax = 1; reps.forEach((r, y) => ST.forEach((s, x) => { const v = Math.round(M.amt(open.filter((o) => o.owner === r.id && o.stage === s.id))); hmax = Math.max(hmax, v); hd.push([x, y, v]); }));
+    CH.heat('c-heat', { xs: ST.map((s) => s.name), ys: reps.map((r) => `${r.name}（${open.filter((o) => o.owner === r.id).length} 个）`), data: hd, max: hmax, fmt: (v) => v ? fmt.n(v) : '' });
+  },
+});
+</script>
+</body>
+</html>

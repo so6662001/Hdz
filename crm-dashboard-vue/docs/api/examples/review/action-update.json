@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "PUT",
+    "url": "/review/actions/A1",
+    "body": {
+      "status": "DONE"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": "A1",
+      "content": "逐条过一遍高风险转介绍",
+      "assignee": "王建国",
+      "dueDate": "2026-12-27",
+      "status": "DONE",
+      "statusName": "已完成"
+    }
+  }
+}

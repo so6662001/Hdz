@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>团队与个人 · 营销销售数据看板</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="assets/base.css">
+</head>
+<body>
+<script src="vendor/echarts.min.js"></script><script src="assets/data.js"></script><script src="assets/core.js"></script><script src="assets/charts.js"></script>
+<script>
+let ra = 'U01', rb = 'U08';
+const TCOL = { T1: '#1b4f8a', T2: '#12908a', T3: '#e8590c' };
+App.mount({
+  active: 'team', title: '团队与个人', desc: '谁在贡献业绩、谁在努力但没结果、谁需要辅导——既看结果，也看过程',
+  filters: ['range', 'team'],
+  render({ F, P, el }) {
+    const C = CRM, R = C.RULES, SRC = Object.values(C.SOURCES), reps = Q.reps();
+    const won = Q.won(P), lost = Q.lost(P), leads = Q.leads(P), on = Q.oppsNew(P), fus = Q.fus(P), open = Q.open(), refs = Q.refCases().filter((c) => c.open);
+    const prog = P.closed || P.key === 'd90' ? 1 : P.progress, all = M.deal(won, lost), allF = M.funnel(leads);
+    const rows = reps.map((r) => {
+      const w = won.filter((o) => o.owner === r.id), lo = lost.filter((o) => o.owner === r.id), L = leads.filter((l) => l.owner === r.id), d = M.deal(w, lo), t = Q.targetOf(r.id, P), op = open.filter((o) => o.owner === r.id), f = M.funnel(L);
+      const cs = M.resp(L.filter((l) => l.source === 'CS'), R.csSlaH), mk = M.resp(L.filter((l) => l.source === 'MKT'), R.mktSlaH), rf = refs.filter((c) => c.owner === r.id);
+      return { r, d, t, ach: t ? d.amt / t : null, L: L.length, self: L.filter((l) => l.source === 'SELF').length, f, on: on.filter((o) => o.owner === r.id).length, fu: fus.filter((x) => x.owner === r.id).length, openAmt: M.amt(op), openN: op.length, stall: op.filter((o) => Q.health(o).stall).length, ref: rf.length, refHi: rf.filter((c) => c.risk >= 3).length, cs, mk, sla: M.rate(cs.ok + mk.ok, cs.due + mk.due), bySrc: SRC.map((s) => M.amt(w.filter((o) => o.source === s.id))), isNew: r.joinAt && C.NOW - r.joinAt < 183 * C.DAY };
+    });
+    const med = (f) => M.median(rows, f) || 0, mFu = med((x) => x.fu), mSelf = med((x) => x.self);
+    /* 规则诊断：活动量（跟进次数对比中位数）× 产出（达成率对比时间进度） */
+    rows.forEach((x) => {
+      const hiAct = x.fu >= mFu, good = x.ach != null && x.ach >= prog, bad = x.ach != null && x.ach < prog - .15; x.flags = [];
+      if (x.isNew) { x.type = ['新人', 'teal']; x.say = '入职不满半年，先看过程指标：活动量、首响、线索转商机率，不以业绩论。'; }
+      else if (good && hiAct) { x.type = ['明星', 'ok']; x.say = '活动量和产出都在前列。把打法沉淀成案例，带一带后进的同事。'; }
+      else if (good) { x.type = ['高效', 'pri']; x.say = '活动量不高但产出好，通常靠大单或老客户。要留意管道厚度，避免下一期断档。'; }
+      else if (bad && hiAct) { x.type = ['勤奋低效', 'warn']; x.say = '很努力但转化差：问题在技能而不是态度。建议主管陪访，重点看需求挖掘和报价环节。'; }
+      else if (bad) { x.type = ['双低', 'bad']; x.say = '活动量和产出都不足，先抓过程：每日跟进量、商机 7 天覆盖率，设定两周改进目标。'; }
+      else { x.type = ['正常', '']; x.say = '基本跟上进度，保持节奏，关注后段商机的落地。'; }
+      if (x.cs.due >= 3 && x.cs.rate < .6) x.flags.push('转介绍响应慢'); if (x.stall >= 4) x.flags.push('停滞商机多'); if (x.self < mSelf * .5 && !x.isNew) x.flags.push('自开发不足'); if (x.refHi >= 3) x.flags.push('转介绍高风险多'); if (x.d.win != null && all.win && x.d.win < all.win * .6 && x.d.n + x.d.lost >= 4) x.flags.push('赢单率偏低');
+      const top = Math.max(...x.bySrc), ti = x.bySrc.indexOf(top); if (x.d.amt > 0 && top / x.d.amt > .75 && x.d.n >= 3) x.flags.push(`业绩依赖${SRC[ti].name}`);
+    });
+    const teams = C.teams.filter((t) => !F.team || t.id === F.team).map((t) => { const rs = rows.filter((x) => x.r.team === t.id), amt = M.sum(rs, (x) => x.d.amt), tg = M.sum(rs, (x) => x.t), wn = M.sum(rs, (x) => x.d.n), ls = M.sum(rs, (x) => x.d.lost), cs = { ok: M.sum(rs, (x) => x.cs.ok), due: M.sum(rs, (x) => x.cs.due) }; return { t, rs, amt, tg, ach: tg ? amt / tg : null, win: M.rate(wn, wn + ls), per: amt / (rs.length || 1), openAmt: M.sum(rs, (x) => x.openAmt), on: M.sum(rs, (x) => x.on), sla: M.rate(cs.ok, cs.due), stall: M.sum(rs, (x) => x.stall), fu: M.sum(rs, (x) => x.fu) / (rs.length || 1) }; });
+
+    const tcard = (x) => `<div class="card c4" style="border-top:3px solid ${TCOL[x.t.id]}"><div class="hd"><h3>${x.t.name}</h3><span class="sub">${x.t.lead} · ${x.rs.length} 人</span><div class="ex">${x.ach >= prog ? UI.tag('领先进度', 'ok') : x.ach >= prog - .15 ? UI.tag('基本同步') : UI.tag('落后进度', 'bad')}</div></div><div class="bd">
+      <div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font-size:26px;font-weight:600">${fmt.wan(x.amt)}</span><span style="color:var(--ink2)">/ ${fmt.wan(x.tg)} 万元</span><span class="num" style="margin-left:auto;font-size:18px;font-weight:600;color:${x.ach >= prog ? 'var(--ok)' : x.ach < prog - .15 ? 'var(--bad)' : 'var(--ink)'}">${fmt.pct(x.ach, 0)}</span></div>
+      <div class="kpi" style="border:0;padding:0"><div class="prog" style="height:7px"><i style="width:${Math.min(100, (x.ach || 0) * 100)}%;background:${TCOL[x.t.id]}"></i>${prog < 1 ? `<em style="left:${prog * 100}%" title="时间进度"></em>` : ''}</div></div>
+      <div class="mini m3" style="margin-top:12px"><div><span>赢单率</span><b>${fmt.pct(x.win, 0)}</b></div><div><span>人均成交（万）</span><b>${fmt.wan(x.per)}</b></div><div><span>人均跟进（次）</span><b>${fmt.n(x.fu)}</b></div></div>
+      <div class="mini m3" style="margin-top:-1px"><div><span>在手（万）</span><b>${fmt.wan(x.openAmt)}</b></div><div><span>停滞商机</span><b style="color:${x.stall >= 10 ? 'var(--bad)' : 'inherit'}">${x.stall}</b></div><div><span>转介绍 24h 达标</span><b style="color:${x.sla != null && x.sla < .7 ? 'var(--bad)' : 'inherit'}">${fmt.pct(x.sla, 0)}</b></div></div></div></div>`;
+
+    const opts = (cur) => C.reps.map((r) => `<option value="${r.id}"${r.id === cur ? ' selected' : ''}>${r.name}</option>`).join('');
+    el.innerHTML = `<div class="grid">${teams.map(tcard).join('')}</div>
+      <div class="sec"><h2>销售排行榜</h2><span>${P.label} · 点击表头排序，点击一行看个人画像</span><div class="ex"><button class="btn sm" id="b-csv">${UI.ic('dl')}导出</button></div></div>
+      <div class="card" style="margin-bottom:14px"><div id="t-rank"></div></div>
+      <div class="grid">
+        ${UI.card('活动量 × 产出', UI.chart('c-quad', 380), { cls: 'c7', sub: `横轴：${P.short}跟进次数；纵轴：成交额（万元）；圆越大在手商机越多`, tip: '十字线为全员中位数。右下角是「勤奋低效」，左上角是「高效」。' })}
+        ${UI.card('个人诊断', `<div id="diag" style="max-height:380px;overflow:auto;margin:-4px -4px 0 0;padding-right:4px"></div>`, { cls: 'c5', sub: '按规则自动生成，供一对一辅导参考' })}</div>
+      <div class="grid">
+        ${UI.card('能力对比', UI.chart('c-radar', 330), { cls: 'c5', sub: '各项按全员最高值折算为 100', ex: `<select class="sel" id="ra">${opts(ra)}</select><span style="color:var(--ink3)">对比</span><select class="sel" id="rb">${opts(rb)}</select>` })}
+        ${UI.card('个人业绩的来源结构', UI.chart('c-mix', Math.max(240, rows.length * 25 + 50)), { cls: 'c7', sub: `${P.short}成交额 · 万元。过度依赖单一来源的销售，抗风险能力弱` })}</div>`;
+
+    /* 排行榜 */
+    const cols = [
+      { t: '销售', v: (x) => x.r.name, f: (x) => `${x.r.name} <span class="m">${C.team(x.r.team).name}</span>`, x: (x) => x.r.name, nw: 1, asc: 1 }, { t: '画像', v: (x) => x.type[0], f: (x) => UI.tag(x.type[0], x.type[1]), x: (x) => x.type[0], nw: 1 },
+      { t: '成交 / 目标（万）', r: 1, v: (x) => x.d.amt, f: (x) => `${fmt.wan(x.d.amt)} <span class="m">/ ${fmt.wan(x.t)}</span>`, x: (x) => x.d.amt.toFixed(1), nw: 1 }, { t: '达成率', v: (x) => x.ach, f: (x) => UI.ach(x.ach), x: (x) => fmt.pct(x.ach, 0), nw: 1 },
+      { t: '单数', r: 1, v: (x) => x.d.n, f: (x) => x.d.n }, { t: '赢单率', r: 1, v: (x) => x.d.win, f: (x) => UI.heat(x.d.win, .6, fmt.pct(x.d.win, 0)), x: (x) => fmt.pct(x.d.win, 0) }, { t: '客单价', r: 1, v: (x) => x.d.avg, f: (x) => fmt.wan(x.d.avg), x: (x) => x.d.avg == null ? '' : x.d.avg.toFixed(1) },
+      { t: '新增线索', r: 1, k: 'L', f: (x) => `${x.L} <span class="m">自拓 ${x.self}</span>`, nw: 1 }, { t: '转商机率', r: 1, v: (x) => x.f.convRate, f: (x) => fmt.pct(x.f.convRate, 0), x: (x) => fmt.pct(x.f.convRate, 0) }, { t: '新增商机', r: 1, k: 'on' }, { t: '跟进', r: 1, k: 'fu', f: (x) => fmt.n(x.fu) },
+      { t: '首响达标', r: 1, k: 'sla', f: (x) => `<span style="color:${x.sla != null && x.sla < .6 ? 'var(--bad)' : 'inherit'}">${fmt.pct(x.sla, 0)}</span>`, x: (x) => fmt.pct(x.sla, 0), tip: '营销线索 2 小时 + 转介绍 24 小时的合并达标率。' },
+      { t: '在手（万）', r: 1, k: 'openAmt', f: (x) => `${fmt.wan(x.openAmt)} <span class="m">${x.openN} 个</span>`, x: (x) => x.openAmt.toFixed(1), nw: 1 }, { t: '停滞', r: 1, k: 'stall', f: (x) => x.stall >= 4 ? `<b style="color:var(--bad)">${x.stall}</b>` : x.stall },
+      { t: '转介绍未成交', r: 1, k: 'ref', f: (x) => `${x.ref}${x.refHi ? ` <span class="m" style="color:var(--bad)">高风险 ${x.refHi}</span>` : ''}`, nw: 1 },
+    ];
+    const tb = UI.table('#t-rank', { cols, rows, sort: { i: 2, dir: -1 }, onRow: person });
+    $('#b-csv').onclick = () => UI.csv('销售个人业绩', cols, tb.rows());
+
+    /* 个人画像抽屉 */
+    function person(x) {
+      const r = x.r, ops = open.filter((o) => o.owner === r.id).map((o) => ({ o, h: Q.health(o) })).sort((a, b) => (b.h.stall - a.h.stall) || b.o.amount - a.o.amount).slice(0, 6), rf = refs.filter((c) => c.owner === r.id).sort((a, b) => b.risk - a.risk || b.amount - a.amount).slice(0, 5);
+      const d = Drawer.open(`${r.name} ${UI.tag(x.type[0], x.type[1])}`, `${C.team(r.team).name} · ${r.level}${r.joinAt ? ' · ' + fmt.ymd(r.joinAt) + ' 入职' : ''} · ${P.label}`,
+        `<div class="mini"><div><span>成交（万元）</span><b>${fmt.wan(x.d.amt)}</b></div><div><span>达成率</span><b>${fmt.pct(x.ach, 0)}</b></div><div><span>赢单率</span><b>${fmt.pct(x.d.win, 0)}</b></div><div><span>跟进次数</span><b>${fmt.n(x.fu)}</b></div></div>
+         <div class="mini" style="margin-top:-1px"><div><span>新增线索</span><b>${x.L}</b></div><div><span>转商机率</span><b>${fmt.pct(x.f.convRate, 0)}</b></div><div><span>在手（万元）</span><b>${fmt.wan(x.openAmt)}</b></div><div><span>转介绍 24h 达标</span><b>${fmt.pct(x.cs.rate, 0)}</b></div></div>
+         <h4>诊断</h4><div class="note">${x.say}</div>${x.flags.length ? `<div style="margin-top:8px">${x.flags.map((f) => UI.tag(f, 'warn')).join(' ')}</div>` : ''}
+         <h4>在手商机（停滞优先，共 ${x.openN} 个）</h4>${ops.length ? `<table class="t"><tbody>${ops.map((y) => `<tr class="click" data-o="${y.o.id}"><td>${esc(y.o.company)}<div class="m">${C.stage(y.o.stage).name} · 停留 ${Math.floor(y.h.dwell)} 天 · ${fmt.ago(y.o.lastFuAt)}跟进</div></td><td class="nw">${y.h.stall ? UI.tag('停滞', 'bad') : y.h.over ? UI.tag('超期', 'warn') : UI.tag('正常', 'ok')}</td><td class="r">${fmt.wan(y.o.amount)} 万</td></tr>`).join('')}</tbody></table>` : '<div class="empty" style="padding:10px 0">暂无在手商机</div>'}
+         <h4>转介绍未成交（共 ${x.ref} 条）</h4>${rf.length ? `<table class="t"><tbody>${rf.map((c) => `<tr class="click" data-l="${c.id}"><td>${esc(c.l.company)}<div class="m">${c.st} · ${c.risk > 1 ? c.reasons[0] : '推进正常'}</div></td><td class="nw">${UI.risk(c.risk)}</td><td class="r">${fmt.wan(c.amount)} 万</td></tr>`).join('')}</tbody></table>` : '<div class="empty" style="padding:10px 0">没有未成交的转介绍</div>'}`);
+      $$('[data-o]', d).forEach((tr) => tr.onclick = () => Detail.opp(tr.dataset.o)); $$('[data-l]', d).forEach((tr) => tr.onclick = () => Detail.ref(tr.dataset.l, App.rerender));
+    }
+
+    /* 诊断清单 */
+    const order = { '双低': 0, '勤奋低效': 1, '新人': 2, '正常': 3, '高效': 4, '明星': 5 };
+    $('#diag').innerHTML = rows.slice().sort((a, b) => order[a.type[0]] - order[b.type[0]] || (a.ach || 0) - (b.ach || 0)).map((x) => `<div style="padding:9px 0;border-bottom:1px dashed var(--line);cursor:pointer" data-r="${x.r.id}"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>${x.r.name}</b>${UI.tag(x.type[0], x.type[1])}<span class="num" style="color:var(--ink2);font-size:12px">达成 ${fmt.pct(x.ach, 0)} · 跟进 ${x.fu} 次 · 赢单率 ${fmt.pct(x.d.win, 0)}</span></div><div style="color:var(--ink2);font-size:12.5px;margin-top:3px">${x.say}</div>${x.flags.length ? `<div style="margin-top:4px">${x.flags.map((f) => UI.tag(f, 'warn')).join(' ')}</div>` : ''}</div>`).join('');
+    $('#diag').onclick = (e) => { const n = e.target.closest('[data-r]'); if (n) person(rows.find((x) => x.r.id === n.dataset.r)); };
+
+    /* 四象限 */
+    const mAmt = med((x) => x.d.amt), maxOpen = Math.max(1, ...rows.map((x) => x.openAmt));
+    const quad = CH.render('c-quad', {
+      grid: { left: 10, right: 30, top: 34, bottom: 8, containLabel: true }, legend: CH.legend(),
+      tooltip: CH.tooltip({ trigger: 'item', formatter: (p) => { const x = p.data.x; return `<b>${x.r.name}</b>　${x.type[0]}<br>跟进 ${x.fu} 次 · 成交 ${fmt.wan(x.d.amt)} 万元<br>达成 ${fmt.pct(x.ach, 0)} · 赢单率 ${fmt.pct(x.d.win, 0)}<br>在手 ${fmt.wan(x.openAmt)} 万元`; } }),
+      xAxis: CH.axisVal({ name: '跟进次数', nameLocation: 'middle', nameGap: 26, scale: true }), yAxis: CH.axisVal({ name: '成交额（万元）' }),
+      series: C.teams.filter((t) => !F.team || t.id === F.team).map((t, i) => ({ name: t.name, type: 'scatter', itemStyle: { color: TCOL[t.id], opacity: .82 }, data: rows.filter((x) => x.r.team === t.id).map((x) => ({ value: [x.fu, +x.d.amt.toFixed(1)], x, symbolSize: 12 + Math.sqrt(x.openAmt / maxOpen) * 30 })), label: { show: true, formatter: (p) => p.data.x.r.name, position: 'top', color: '#1c2430', fontSize: 12 }, emphasis: { scale: false },
+        markLine: i ? undefined : { silent: true, symbol: 'none', lineStyle: { color: '#8a94a2', type: 'dashed' }, label: { color: '#8a94a2', fontSize: 11 }, data: [{ xAxis: mFu, label: { formatter: '跟进中位数', position: 'end' } }, { yAxis: mAmt, label: { formatter: '成交中位数', position: 'insideEndTop' } }] } })),
+      graphic: [['高效', '6%', 40, 'left'], ['明星', null, 40, 'right'], ['双低', '6%', null, 'left'], ['勤奋低效', null, null, 'right']].map((g) => ({ type: 'text', [g[3]]: g[3] === 'left' ? 60 : 44, [g[2] ? 'top' : 'bottom']: g[2] || 44, style: { text: g[0], fill: '#b3bcc8', fontSize: 13, fontWeight: 600 }, silent: true })),
+    });
+    quad.on('click', (p) => p.data && p.data.x && person(p.data.x));
+
+    /* 雷达：全公司口径，不受团队筛选影响 */
+    const dims = ['自拓线索', '首响达标', '线索转商机', '赢单率', '客单价', '跟进量'];
+    const everyone = C.reps.map((r) => { const L = C.leads.filter((l) => l.owner === r.id && l.createdAt >= P.a && l.createdAt < P.b), w = C.opps.filter((o) => o.owner === r.id && o.status === 'WON' && o.closedAt >= P.a && o.closedAt < P.b), lo = C.opps.filter((o) => o.owner === r.id && o.status === 'LOST' && o.closedAt >= P.a && o.closedAt < P.b), cs = M.resp(L.filter((l) => l.source === 'CS'), R.csSlaH), mk = M.resp(L.filter((l) => l.source === 'MKT'), R.mktSlaH); return { id: r.id, v: [L.filter((l) => l.source === 'SELF').length, M.rate(cs.ok + mk.ok, cs.due + mk.due) || 0, M.rate(L.filter((l) => l.opp).length, L.length) || 0, M.rate(w.length, w.length + lo.length) || 0, w.length ? M.amt(w) / w.length : 0, C.fus.filter((f) => f.owner === r.id && f.at >= P.a && f.at < P.b).length] }; });
+    const mxs = dims.map((_, i) => Math.max(1e-9, ...everyone.map((e) => e.v[i]))), norm = (v) => v.map((x, i) => Math.round(x / mxs[i] * 100)), avg = dims.map((_, i) => M.avg(everyone, (e) => e.v[i]));
+    const drawRadar = () => CH.radar('c-radar', { inds: dims, series: [{ name: C.rep(ra).name, data: norm(everyone.find((e) => e.id === ra).v), color: '#1b4f8a' }, { name: C.rep(rb).name, data: norm(everyone.find((e) => e.id === rb).v), color: '#e8590c' }, { name: '全员均值', data: norm(avg), color: '#8a94a2', dash: 1 }] });
+    drawRadar(); $('#ra').onchange = (e) => { ra = e.target.value; drawRadar(); }; $('#rb').onchange = (e) => { rb = e.target.value; drawRadar(); };
+
+    const sorted = rows.slice().sort((a, b) => b.d.amt - a.d.amt);
+    CH.bars('c-mix', { cats: sorted.map((x) => x.r.name), horiz: 1, barW: 14, unit: '', series: SRC.map((s, i) => ({ name: s.name, color: s.color, stack: 'a', unit: ' 万元', data: sorted.map((x) => +x.bySrc[i].toFixed(1)) })) });
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/pipeline/summary",
+    "query": {
+      "range": "m"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "period": {
+        "key": "m",
+        "label": "本月（12 月 1 日 – 20 日）",
+        "short": "12 月",
+        "compareLabel": "对比上月同期",
+        "start": "2026-12-01 00:00:00",
+        "end": "2026-12-20 18:00:00",
+        "progress": 0.637097,
+        "closed": false,
+        "hasPrev": true
+      },
+      "scopeName": "全公司",
+      "open": {
+        "count": 176,
+        "amount": 3177,
+        "avgAmount": 18.0511,
+        "weightedAmount": 1210.465,
+        "weightedRate": 0.381009,
+        "stallCount": 41,
+        "stallAmount": 838.8,
+        "stallRate": 0.264023,
+        "overCount": 41,
+        "overAmount": 676.1,
+        "stages": [
+          {
+            "stageId": "S1",
+            "stageName": "需求确认",
+            "winProb": 0.1,
+            "stdDays": 7,
+            "count": 47,
+            "amount": 850.1,
+            "avgDwellDays": 19.1206,
+            "overCount": 11,
+            "stallCount": 15
+          },
+          {
+            "stageId": "S2",
+            "stageName": "方案报价",
+            "winProb": 0.3,
+            "stdDays": 10,
+            "count": 62,
+            "amount": 1076.7,
+            "avgDwellDays": 24.3417,
+            "overCount": 19,
+            "stallCount": 17
+          }
+        ],
+        "tags": [
+          {
+            "key": "all",
+            "name": "全部在手",
+            "count": 176
+          },
+          {
+            "key": "stall",
+            "name": "停滞",
+            "count": 41
+          }
+        ]
+      },
+      "coverage": {
+        "live": true,
+        "target": 703,
+        "remainTarget": 188,
+        "rate": 16.898936
+      },
+      "forecast": {
+        "available": true,
+        "reason": null,
+        "commitStageName": "合同审批",
+        "commitProb": 0.85,
+        "pushStageName": "商务谈判",
+        "pushProb": 0.6,
+        "target": 703,
+        "wonAmount": 515,
+        "commitAmount": 177.905,
+        "pushAmount": 540.66,
+        "conservativeAmount": 692.905,
+        "conservativeRate": 0.98564,
+        "optimisticAmount": 1233.565,
+        "optimisticRate": 1.754716,
+        "reached": false,
+        "gapAmount": 10.095,
+        "advice": "要完成目标，必须从「商务谈判」阶段再转化 10.1 万元，建议主管逐单过一遍该阶段的大单。"
+      },
+      "flow": {
+        "beginAmount": 3122.3,
+        "newCount": 91,
+        "newCountPrev": 81,
+        "newAmount": 1623.6,
+        "wonCount": 37,
+        "wonAmount": 515,
+        "wonAmountPrev": 402.6,
+        "lostCount": 57,
+        "lostAmount": 1053.9,
+        "lostAmountPrev": 932.3,
+        "winRate": 0.393617,
+        "endAmount": 3177
+      },
+      "stagePass": {
+        "closedCount": 94,
+        "stages": [
+          {
+            "stageId": "S1",
+            "stageName": "需求确认",
+            "nextName": "方案报价",
+            "stdDays": 7,
+            "reachCount": 94,
+            "passCount": 77,
+            "passRate": 0.819,
+            "avgDwellDays": 11.9
+          },
+          {
+            "stageId": "S2",
+            "stageName": "方案报价",
+            "nextName": "商务谈判",
+            "stdDays": 10,
+            "reachCount": 77,
+            "passCount": 50,
+            "passRate": 0.649,
+            "avgDwellDays": 11.9
+          }
+        ]
+      },
+      "lost": {
+        "count": 57,
+        "amount": 1053.9,
+        "reasons": [
+          {
+            "name": "选择竞品",
+            "count": 14,
+            "amount": 241.5,
+            "avoidable": false
+          },
+          {
+            "name": "需求取消 / 延期",
+            "count": 14,
+            "amount": 245.9,
+            "avoidable": false
+          }
+        ],
+        "byStage": {
+          "stages": [
+            "需求确认",
+            "方案报价"
+          ],
+          "series": [
+            {
+              "source": "SELF",
+              "sourceName": "销售自开发",
+              "data": [
+                9,
+                14
+              ]
+            },
+            {
+              "source": "MKT",
+              "sourceName": "线上营销",
+              "data": [
+                5,
+                8
+              ]
+            }
+          ]
+        },
+        "topStage": {
+          "stageId": "S2",
+          "stageName": "方案报价",
+          "count": 27,
+          "rate": 0.473684
+        },
+        "avoidableCount": 9,
+        "avoidableAmount": 185.2,
+        "top": [
+          {
+            "id": "O01572",
+            "company": "嘉兴华诚建设工程有限公司",
+            "ownerId": "U06",
+            "ownerName": "张伟",
+            "lostStageId": "S1",
+            "lostStageName": "需求确认",
+            "lostReason": "账期 / 付款条件",
+            "avoidable": false,
+            "amount": 107.4
+          },
+          {
+            "id": "O01528",
+            "company": "宁波德科建设工程有限公司",
+            "ownerId": "U04",
+            "ownerName": "赵敏",
+            "lostStageId": "S2",
+            "lostStageName": "方案报价",
+            "lostReason": "选择竞品",
+            "avoidable": false,
+            "amount": 63.7
+          }
+        ]
+      },
+      "repStage": {
+        "stages": [
+          "需求确认",
+          "方案报价"
+        ],
+        "reps": [
+          {
+            "repId": "U01",
+            "repName": "陈磊",
+            "openCount": 19,
+            "amounts": [
+              70,
+              99.4
+            ]
+          },
+          {
+            "repId": "U02",
+            "repName": "王芳",
+            "openCount": 16,
+            "amounts": [
+              69,
+              52.9
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

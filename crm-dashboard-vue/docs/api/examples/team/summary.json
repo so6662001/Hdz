@@ -1,0 +1,278 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/team/summary",
+    "query": {
+      "range": "m"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "period": {
+        "key": "m",
+        "label": "本月（12 月 1 日 – 20 日）",
+        "short": "12 月",
+        "compareLabel": "对比上月同期",
+        "start": "2026-12-01 00:00:00",
+        "end": "2026-12-20 18:00:00",
+        "progress": 0.637097,
+        "closed": false,
+        "hasPrev": true
+      },
+      "scopeName": "全公司",
+      "timeProgress": 0.637097,
+      "teams": [
+        {
+          "teamId": "T1",
+          "teamName": "销售一部",
+          "leader": "周建国",
+          "headcount": 5,
+          "wonAmount": 211.6,
+          "target": 288,
+          "achieveRate": 0.734722,
+          "pace": "AHEAD",
+          "paceName": "领先进度",
+          "winRate": 0.422222,
+          "wonAmountPerRep": 42.32,
+          "followupsPerRep": 240.2,
+          "openAmount": 1543.3,
+          "stalledCount": 14,
+          "referralSlaRate": 0.741935
+        },
+        {
+          "teamId": "T2",
+          "teamName": "销售二部",
+          "leader": "李卫东",
+          "headcount": 4,
+          "wonAmount": 206.9,
+          "target": 249,
+          "achieveRate": 0.830924,
+          "pace": "AHEAD",
+          "paceName": "领先进度",
+          "winRate": 0.37037,
+          "wonAmountPerRep": 51.725,
+          "followupsPerRep": 231.5,
+          "openAmount": 981.4,
+          "stalledCount": 12,
+          "referralSlaRate": 0.684211
+        }
+      ],
+      "reps": [
+        {
+          "repId": "U01",
+          "repName": "陈磊",
+          "teamId": "T1",
+          "teamName": "销售一部",
+          "level": "资深",
+          "joinedAt": null,
+          "isNew": false,
+          "profile": "STAR",
+          "profileName": "明星",
+          "advice": "活动量和产出都在前列。把打法沉淀成案例，带一带后进的同事。",
+          "flags": [],
+          "wonAmount": 96.9,
+          "target": 72,
+          "achieveRate": 1.345833,
+          "wonCount": 7,
+          "lostCount": 7,
+          "winRate": 0.5,
+          "avgAmount": 13.8429,
+          "leads": 23,
+          "selfLeads": 10,
+          "convRate": 0.130435,
+          "newOpps": 5,
+          "followups": 301,
+          "slaRate": 0.692308,
+          "referralSlaRate": 1,
+          "openAmount": 428.5,
+          "openCount": 19,
+          "stalledCount": 2,
+          "openReferrals": 13,
+          "highRiskReferrals": 2
+        },
+        {
+          "repId": "U02",
+          "repName": "王芳",
+          "teamId": "T1",
+          "teamName": "销售一部",
+          "level": "骨干",
+          "joinedAt": null,
+          "isNew": false,
+          "profile": "BUSY_LOW",
+          "profileName": "勤奋低效",
+          "advice": "很努力但转化差：问题在技能而不是态度。建议主管陪访，重点看需求挖掘和报价环节。",
+          "flags": [
+            "转介绍响应慢",
+            "转介绍高风险多"
+          ],
+          "wonAmount": 6.1,
+          "target": 55,
+          "achieveRate": 0.110909,
+          "wonCount": 1,
+          "lostCount": 10,
+          "winRate": 0.090909,
+          "avgAmount": 6.1,
+          "leads": 24,
+          "selfLeads": 7,
+          "convRate": 0.125,
+          "newOpps": 8,
+          "followups": 252,
+          "slaRate": 0.764706,
+          "referralSlaRate": 0.5,
+          "openAmount": 317.3,
+          "openCount": 16,
+          "stalledCount": 2,
+          "openReferrals": 15,
+          "highRiskReferrals": 3
+        }
+      ],
+      "diagnoses": [
+        {
+          "repId": "U05",
+          "repName": "孙浩",
+          "profile": "BUSY_LOW",
+          "profileName": "勤奋低效",
+          "achieveRate": 0.07,
+          "followups": 238,
+          "winRate": 0.333333,
+          "advice": "很努力但转化差：问题在技能而不是态度。建议主管陪访，重点看需求挖掘和报价环节。",
+          "flags": [
+            "停滞商机多",
+            "转介绍高风险多"
+          ]
+        },
+        {
+          "repId": "U02",
+          "repName": "王芳",
+          "profile": "BUSY_LOW",
+          "profileName": "勤奋低效",
+          "achieveRate": 0.110909,
+          "followups": 252,
+          "winRate": 0.090909,
+          "advice": "很努力但转化差：问题在技能而不是态度。建议主管陪访，重点看需求挖掘和报价环节。",
+          "flags": [
+            "转介绍响应慢",
+            "转介绍高风险多"
+          ]
+        }
+      ],
+      "quadrant": {
+        "medianFollowups": 218,
+        "medianWonAmount": 38,
+        "maxOpenAmount": 428.5,
+        "teams": [
+          {
+            "teamId": "T1",
+            "teamName": "销售一部",
+            "points": [
+              {
+                "repId": "U01",
+                "repName": "陈磊",
+                "profileName": "明星",
+                "followups": 301,
+                "wonAmount": 96.9,
+                "achieveRate": 1.345833,
+                "winRate": 0.5,
+                "openAmount": 428.5
+              },
+              {
+                "repId": "U02",
+                "repName": "王芳",
+                "profileName": "勤奋低效",
+                "followups": 252,
+                "wonAmount": 6.1,
+                "achieveRate": 0.110909,
+                "winRate": 0.090909,
+                "openAmount": 317.3
+              }
+            ]
+          },
+          {
+            "teamId": "T2",
+            "teamName": "销售二部",
+            "points": [
+              {
+                "repId": "U06",
+                "repName": "张伟",
+                "profileName": "明星",
+                "followups": 253,
+                "wonAmount": 81.5,
+                "achieveRate": 1.336066,
+                "winRate": 0.5,
+                "openAmount": 226.7
+              },
+              {
+                "repId": "U07",
+                "repName": "黄静",
+                "profileName": "高效",
+                "followups": 173,
+                "wonAmount": 65.7,
+                "achieveRate": 0.791566,
+                "winRate": 0.3,
+                "openAmount": 399.1
+              }
+            ]
+          }
+        ]
+      },
+      "radar": {
+        "dims": [
+          "自拓线索",
+          "首响达标"
+        ],
+        "reps": [
+          {
+            "repId": "U01",
+            "repName": "陈磊",
+            "scores": [
+              53,
+              91
+            ]
+          },
+          {
+            "repId": "U02",
+            "repName": "王芳",
+            "scores": [
+              37,
+              100
+            ]
+          }
+        ],
+        "average": [
+          54,
+          73
+        ],
+        "defaultRepIds": [
+          "U01",
+          "U08"
+        ]
+      },
+      "sourceMix": {
+        "repNames": [
+          "陈磊",
+          "张伟"
+        ],
+        "series": [
+          {
+            "source": "SELF",
+            "sourceName": "销售自开发",
+            "data": [
+              14.8,
+              29.6
+            ]
+          },
+          {
+            "source": "MKT",
+            "sourceName": "线上营销",
+            "data": [
+              14.4,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

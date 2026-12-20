@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/sources/late-leads/urge",
+    "body": {
+      "ids": [
+        "L06602"
+      ]
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "count": 1,
+      "repNames": [
+        "郭鹏"
+      ],
+      "urgedAt": "2026-12-20 18:00:00"
+    }
+  }
+}

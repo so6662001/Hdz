@@ -1,0 +1,309 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/sources/summary",
+    "query": {
+      "range": "m"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "period": {
+        "key": "m",
+        "label": "本月（12 月 1 日 – 20 日）",
+        "short": "12 月",
+        "compareLabel": "对比上月同期",
+        "start": "2026-12-01 00:00:00",
+        "end": "2026-12-20 18:00:00",
+        "progress": 0.637097,
+        "closed": false,
+        "hasPrev": true
+      },
+      "scopeName": "全公司",
+      "sources": [
+        {
+          "source": "SELF",
+          "sourceName": "销售自开发",
+          "wonAmount": 293.9,
+          "wonCount": 17,
+          "wonShare": 0.57068,
+          "leads": 133,
+          "leadsPrev": 146,
+          "validRate": 0.581967,
+          "convRate": 0.090226,
+          "winRate": 0.386364,
+          "avgAmount": 17.288235,
+          "cycleDays": 58.422038,
+          "customerReferralRate": 0.203008,
+          "firstContactRate": null,
+          "medianRespHours": null,
+          "openAmount": 1364.7,
+          "spendAmount": null,
+          "roi": null,
+          "funnel": {
+            "steps": [
+              {
+                "key": "leads",
+                "name": "新增线索",
+                "count": 133,
+                "stepRate": null
+              },
+              {
+                "key": "contacted",
+                "name": "已联系",
+                "count": 133,
+                "stepRate": 1
+              }
+            ],
+            "wonAmount": 0,
+            "wonRate": 0,
+            "pending": 79
+          }
+        },
+        {
+          "source": "MKT",
+          "sourceName": "线上营销",
+          "wonAmount": 59.9,
+          "wonCount": 7,
+          "wonShare": 0.116311,
+          "leads": 114,
+          "leadsPrev": 126,
+          "validRate": 0.326733,
+          "convRate": 0.096491,
+          "winRate": 0.28,
+          "avgAmount": 8.557143,
+          "cycleDays": 62.214593,
+          "customerReferralRate": null,
+          "firstContactRate": 0.508772,
+          "medianRespHours": 1.90764,
+          "openAmount": 369.2,
+          "spendAmount": 9.301613,
+          "roi": 6.439743,
+          "funnel": {
+            "steps": [
+              {
+                "key": "leads",
+                "name": "新增线索",
+                "count": 114,
+                "stepRate": null
+              },
+              {
+                "key": "contacted",
+                "name": "已联系",
+                "count": 110,
+                "stepRate": 0.964912
+              }
+            ],
+            "wonAmount": 0,
+            "wonRate": 0,
+            "pending": 41
+          }
+        }
+      ],
+      "trend": {
+        "months": [
+          {
+            "label": "26年1月",
+            "current": false
+          },
+          {
+            "label": "2月",
+            "current": false
+          }
+        ],
+        "series": [
+          {
+            "source": "SELF",
+            "sourceName": "销售自开发",
+            "wonAmount": [
+              274.1,
+              354.6
+            ],
+            "leads": [
+              224,
+              87
+            ],
+            "newOpps": [
+              48,
+              49
+            ]
+          },
+          {
+            "source": "MKT",
+            "sourceName": "线上营销",
+            "wonAmount": [
+              86.4,
+              21.1
+            ],
+            "leads": [
+              171,
+              118
+            ],
+            "newOpps": [
+              20,
+              20
+            ]
+          }
+        ]
+      },
+      "mix": [
+        {
+          "source": "SELF",
+          "sourceName": "销售自开发",
+          "leadShare": 0.414,
+          "validLeadShare": 0.483,
+          "newOppShare": 0.352,
+          "wonShare": 0.571
+        },
+        {
+          "source": "MKT",
+          "sourceName": "线上营销",
+          "leadShare": 0.355,
+          "validLeadShare": 0.224,
+          "newOppShare": 0.253,
+          "wonShare": 0.116
+        }
+      ],
+      "channels": [
+        {
+          "source": "SELF",
+          "sourceName": "销售自开发",
+          "sub": "电话 / 陌拜开发",
+          "leads": 48,
+          "validRate": 0.468085,
+          "convRate": 0.020833,
+          "winRate": 0.6,
+          "wonCount": 3,
+          "wonAmount": 56.6,
+          "spendAmount": null,
+          "leadCost": null,
+          "validLeadCost": null,
+          "roi": null
+        },
+        {
+          "source": "SELF",
+          "sourceName": "销售自开发",
+          "sub": "客户推荐（老带新）",
+          "leads": 27,
+          "validRate": 0.608696,
+          "convRate": 0.148148,
+          "winRate": 0.214286,
+          "wonCount": 3,
+          "wonAmount": 50.6,
+          "spendAmount": null,
+          "leadCost": null,
+          "validLeadCost": null,
+          "roi": null
+        }
+      ],
+      "respEffect": {
+        "buckets": [
+          {
+            "name": "30 分钟内",
+            "count": 338,
+            "convRate": 0.171598
+          },
+          {
+            "name": "30 分钟–2 小时",
+            "count": 873,
+            "convRate": 0.151203
+          }
+        ],
+        "neverCount": 114,
+        "within2hConvRate": 0.156895,
+        "over24hConvRate": 0.095238
+      },
+      "closeReasons": {
+        "reasons": [
+          "无真实需求",
+          "暂无采购计划"
+        ],
+        "series": [
+          {
+            "source": "SELF",
+            "sourceName": "销售自开发",
+            "data": [
+              21,
+              12
+            ]
+          },
+          {
+            "source": "MKT",
+            "sourceName": "线上营销",
+            "data": [
+              25,
+              9
+            ]
+          }
+        ]
+      },
+      "lateLeadCount": 22,
+      "repFit": {
+        "averages": [
+          {
+            "source": "SELF",
+            "sourceName": "销售自开发",
+            "convRate": 0.267301
+          },
+          {
+            "source": "MKT",
+            "sourceName": "线上营销",
+            "convRate": 0.141667
+          }
+        ],
+        "reps": [
+          {
+            "repId": "U01",
+            "repName": "陈磊",
+            "teamId": "T1",
+            "teamName": "销售一部",
+            "sources": [
+              {
+                "source": "SELF",
+                "sourceName": "销售自开发",
+                "leads": 93,
+                "convRate": 0.290323
+              },
+              {
+                "source": "MKT",
+                "sourceName": "线上营销",
+                "leads": 96,
+                "convRate": 0.197917
+              }
+            ],
+            "bestSource": "MKT",
+            "bestSourceName": "线上营销",
+            "bestIndex": 1.397059,
+            "advantageRate": 0.397059
+          },
+          {
+            "repId": "U02",
+            "repName": "王芳",
+            "teamId": "T1",
+            "teamName": "销售一部",
+            "sources": [
+              {
+                "source": "SELF",
+                "sourceName": "销售自开发",
+                "leads": 112,
+                "convRate": 0.321429
+              },
+              {
+                "source": "MKT",
+                "sourceName": "线上营销",
+                "leads": 95,
+                "convRate": 0.147368
+              }
+            ],
+            "bestSource": "SELF",
+            "bestSourceName": "销售自开发",
+            "bestIndex": 1.202497,
+            "advantageRate": 0.202497
+          }
+        ]
+      }
+    }
+  }
+}

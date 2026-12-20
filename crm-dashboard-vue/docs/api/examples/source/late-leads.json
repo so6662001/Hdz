@@ -1,0 +1,43 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/sources/late-leads",
+    "query": {
+      "page": 1,
+      "size": 8
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "list": [
+        {
+          "id": "L06602",
+          "company": "杭州中润机械制造有限公司",
+          "sub": "微信公众号",
+          "source": "MKT",
+          "sourceName": "线上营销",
+          "ownerId": "U12",
+          "ownerName": "郭鹏",
+          "assignedAt": "2026-11-23 15:38:13",
+          "waitHours": 650.362945
+        },
+        {
+          "id": "L06637",
+          "company": "常州德丰建设工程有限公司",
+          "sub": "续约 / 到期提醒",
+          "source": "CS",
+          "sourceName": "客服转介绍",
+          "ownerId": "U12",
+          "ownerName": "郭鹏",
+          "assignedAt": "2026-11-24 10:54:49",
+          "waitHours": 631.086269
+        }
+      ],
+      "total": 22,
+      "page": 1,
+      "size": 8
+    }
+  }
+}

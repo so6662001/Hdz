@@ -1,0 +1,298 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/review/summary",
+    "query": {
+      "range": "m"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "period": {
+        "key": "m",
+        "label": "本月（12 月 1 日 – 20 日）",
+        "short": "12 月",
+        "compareLabel": "对比上月同期",
+        "start": "2026-12-01 00:00:00",
+        "end": "2026-12-20 18:00:00",
+        "progress": 0.637097,
+        "closed": false,
+        "hasPrev": true
+      },
+      "scopeName": "全公司",
+      "generatedAt": "2026-12-20 18:00:00",
+      "conclusion": {
+        "compareText": "较上月同期",
+        "cause": "变化主要来自**赢单率**（26% → 39%，影响 +260 万元）。",
+        "topIssue": "转介绍 24 小时首联达标率只有 59%（上期 86%），直接拉低这一最高转化来源的成交率。"
+      },
+      "goal": {
+        "wonAmount": 515,
+        "wonAmountPrev": 402.6,
+        "wonCount": 37,
+        "target": 703,
+        "achieveRate": 0.732575,
+        "gapAmount": 188,
+        "finalStageName": "合同审批",
+        "finalStageAmount": 209.3,
+        "teams": [
+          {
+            "teamId": "T1",
+            "teamName": "销售一部",
+            "leader": "周建国",
+            "wonAmount": 211.6,
+            "target": 288,
+            "achieveRate": 0.734722
+          },
+          {
+            "teamId": "T2",
+            "teamName": "销售二部",
+            "leader": "李卫东",
+            "wonAmount": 206.9,
+            "target": 249,
+            "achieveRate": 0.830924
+          }
+        ],
+        "reps": [
+          {
+            "repId": "U01",
+            "repName": "陈磊",
+            "teamId": "T1",
+            "wonAmount": 96.9,
+            "target": 72,
+            "achieveRate": 1.345833,
+            "pace": "AHEAD"
+          },
+          {
+            "repId": "U06",
+            "repName": "张伟",
+            "teamId": "T2",
+            "wonAmount": 81.5,
+            "target": 61,
+            "achieveRate": 1.336066,
+            "pace": "AHEAD"
+          }
+        ]
+      },
+      "attribution": {
+        "wonAmount": 515,
+        "wonAmountPrev": 402.6,
+        "changeAmount": 112.4,
+        "mainFactor": "winRate",
+        "factors": [
+          {
+            "key": "closedCount",
+            "name": "结案商机数",
+            "value": 94,
+            "valuePrev": 78,
+            "effectAmount": 82.5846
+          },
+          {
+            "key": "winRate",
+            "name": "赢单率",
+            "value": 0.393617,
+            "valuePrev": 0.25641,
+            "effectAmount": 259.6254
+          }
+        ],
+        "diagnosis": "本期的变化主要是「打单能力」带来的，要回头看输单原因和重点商机的过程。",
+        "sources": [
+          {
+            "source": "SELF",
+            "sourceName": "销售自开发",
+            "wonAmount": 293.9,
+            "wonAmountPrev": 166.3,
+            "changeAmount": 127.6
+          },
+          {
+            "source": "MKT",
+            "sourceName": "线上营销",
+            "wonAmount": 59.9,
+            "wonAmountPrev": 130.3,
+            "changeAmount": -70.4
+          }
+        ]
+      },
+      "process": {
+        "leads": 321,
+        "leadsPrev": 342,
+        "leadsBySource": [
+          {
+            "source": "SELF",
+            "sourceName": "销售自开发",
+            "count": 133
+          },
+          {
+            "source": "MKT",
+            "sourceName": "线上营销",
+            "count": 114
+          }
+        ],
+        "validRate": 0.530686,
+        "validRatePrev": 0.613772,
+        "newOpps": 91,
+        "newOppsPrev": 81,
+        "newOppAmount": 1623.6,
+        "oppLeadRate": 0.283489,
+        "oppLeadRatePrev": 0.236842,
+        "winRate": 0.393617,
+        "winRatePrev": 0.25641,
+        "wonCount": 37,
+        "lostCount": 57,
+        "avgAmount": 13.9189,
+        "avgAmountPrev": 20.13,
+        "cycleDays": 59.6515,
+        "cycleDaysPrev": 60.0189,
+        "followups": 2815,
+        "followupsPrev": 2678,
+        "followupsPerRep": 216.5385,
+        "visitRate": 0.196448,
+        "visitRatePrev": 0.183346,
+        "mktRespRate": 0.508772,
+        "mktRespRatePrev": 0.507937,
+        "mktMedianRespHours": 1.9076,
+        "firstContactRate": 0.591549,
+        "firstContactRatePrev": 0.857143,
+        "medianRespHours": 9.5983
+      },
+      "highlights": [
+        {
+          "level": "good",
+          "text": "目标达成 **73%**，领先时间进度 10 个百分点。",
+          "link": null
+        },
+        {
+          "level": "good",
+          "text": "**销售自开发**成交额增加 128 万元（166 → 294），是本期最大的增量来源。",
+          "link": null
+        }
+      ],
+      "problems": [
+        {
+          "level": "bad",
+          "text": "**线上营销**成交额减少 70.4 万元（130 → 59.9）。",
+          "link": null
+        },
+        {
+          "level": "bad",
+          "text": "转介绍 24 小时首联达标率只有 **59%**（上期 86%），直接拉低这一最高转化来源的成交率。",
+          "link": null
+        }
+      ],
+      "referral": {
+        "leads": 74,
+        "firstContactRate": 0.591549,
+        "wonAmount": 161.2,
+        "open": 160,
+        "highRisk": 41,
+        "byRep": [
+          {
+            "repId": "U12",
+            "repName": "郭鹏",
+            "teamName": "销售三部",
+            "highRisk": 10,
+            "open": 18,
+            "highRiskAmount": 140.7
+          },
+          {
+            "repId": "U06",
+            "repName": "张伟",
+            "teamName": "销售二部",
+            "highRisk": 4,
+            "open": 15,
+            "highRiskAmount": 62.4
+          }
+        ],
+        "insights": [
+          {
+            "level": "acc",
+            "text": "本期结束且未成交的转介绍 57 条，其中**可避免流失 4 条**（超期回收 1 条、因跟进不及时输单 3 条），预估 48.0 万元。",
+            "link": null
+          },
+          {
+            "level": "acc",
+            "text": "当前待分配 3 条、待首联 15 条；周五下午和周末提交的转介绍容易积压到周一。",
+            "link": null
+          }
+        ]
+      },
+      "lost": {
+        "count": 57,
+        "amount": 1053.9,
+        "reasons": [
+          {
+            "reason": "需求取消 / 延期",
+            "count": 14,
+            "amount": 245.9,
+            "avoidable": false
+          },
+          {
+            "reason": "选择竞品",
+            "count": 14,
+            "amount": 241.5,
+            "avoidable": false
+          }
+        ],
+        "top": [
+          {
+            "id": "O01572",
+            "company": "嘉兴华诚建设工程有限公司",
+            "ownerId": "U06",
+            "ownerName": "张伟",
+            "source": "CS",
+            "sourceName": "客服转介绍",
+            "lostStageId": "S1",
+            "lostStageName": "需求确认",
+            "lostReason": "账期 / 付款条件",
+            "amount": 107.4
+          },
+          {
+            "id": "O01528",
+            "company": "宁波德科建设工程有限公司",
+            "ownerId": "U04",
+            "ownerName": "赵敏",
+            "source": "SELF",
+            "sourceName": "销售自开发",
+            "lostStageId": "S2",
+            "lostStageName": "方案报价",
+            "lostReason": "选择竞品",
+            "amount": 63.7
+          }
+        ]
+      },
+      "actions": {
+        "suggested": true,
+        "list": [
+          {
+            "id": "S-m-all-1",
+            "content": "处理 41 条高风险转介绍，郭鹏 名下 10 条优先：3 天内完成首联 / 跟进，否则改派",
+            "assignee": "何志刚",
+            "dueDate": "2026-12-23",
+            "status": "TODO",
+            "statusName": "未开始"
+          },
+          {
+            "id": "S-m-all-2",
+            "content": "逐单过停滞商机（41 个、839 万元）：每单明确推进动作或关闭，清掉管道水分",
+            "assignee": "各部门负责人",
+            "dueDate": "2026-12-27",
+            "status": "TODO",
+            "statusName": "未开始"
+          }
+        ],
+        "statuses": [
+          {
+            "key": "TODO",
+            "name": "未开始"
+          },
+          {
+            "key": "DOING",
+            "name": "进行中"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/deals/summary",
+    "query": {
+      "range": "m"
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "period": {
+        "key": "m",
+        "label": "本月（12 月 1 日 – 20 日）",
+        "short": "12 月",
+        "compareLabel": "对比上月同期",
+        "start": "2026-12-01 00:00:00",
+        "end": "2026-12-20 18:00:00",
+        "progress": 0.637097,
+        "closed": false,
+        "hasPrev": true
+      },
+      "scopeName": "全公司",
+      "overview": {
+        "wonAmount": 515,
+        "wonAmountPrev": 402.6,
+        "wonCount": 37,
+        "wonCountPrev": 20,
+        "winRate": 0.393617,
+        "avgAmount": 13.9189,
+        "avgAmountPrev": 20.13,
+        "cycleDays": 59.6515,
+        "cycleDaysPrev": 60.0189
+      },
+      "newCustomer": {
+        "wonCount": 19,
+        "wonAmount": 262.9,
+        "wonAmountPrev": 226.9,
+        "wonShare": 0.510485,
+        "avgAmount": 13.8368,
+        "winRate": 0.322034,
+        "cycleDays": 54.4505
+      },
+      "oldCustomer": {
+        "wonCount": 18,
+        "wonAmount": 252.1,
+        "wonAmountPrev": 175.7,
+        "wonShare": 0.489515,
+        "avgAmount": 14.0056,
+        "winRate": 0.514286,
+        "cycleDays": 65.1415
+      },
+      "bigDeal": {
+        "thresholdAmount": 30,
+        "wonCount": 3,
+        "wonAmount": 101.9,
+        "wonShare": 0.197864
+      },
+      "monthly": [
+        {
+          "label": "26年1月",
+          "current": false,
+          "newAmount": 335.6,
+          "oldAmount": 142.7,
+          "wonCount": 37
+        },
+        {
+          "label": "2月",
+          "current": false,
+          "newAmount": 378.3,
+          "oldAmount": 232.7,
+          "wonCount": 34
+        }
+      ],
+      "byProduct": [
+        {
+          "name": "标准产品",
+          "count": 15,
+          "amount": 179.4
+        },
+        {
+          "name": "定制方案",
+          "count": 9,
+          "amount": 154.1
+        }
+      ],
+      "byIndustry": [
+        {
+          "name": "机械制造",
+          "count": 10,
+          "amount": 166.8
+        },
+        {
+          "name": "贸易流通",
+          "count": 6,
+          "amount": 106.9
+        }
+      ],
+      "byRegion": [
+        {
+          "name": "苏南",
+          "count": 15,
+          "amount": 223.1
+        },
+        {
+          "name": "浙江",
+          "count": 11,
+          "amount": 164.8
+        }
+      ],
+      "amountBands": [
+        {
+          "name": "5 万以下",
+          "count": 5,
+          "amount": 20.7,
+          "countRate": 0.135135,
+          "amountRate": 0.040194
+        },
+        {
+          "name": "5–10 万",
+          "count": 13,
+          "amount": 96.4,
+          "countRate": 0.351351,
+          "amountRate": 0.187184
+        }
+      ],
+      "cycle": {
+        "oppToWonDays": 48.312,
+        "stageStdDays": 38,
+        "overStdDays": 10.312,
+        "bySource": [
+          {
+            "source": "SELF",
+            "sourceName": "销售自开发",
+            "leadToOppDays": 10.8144,
+            "oppToWonDays": 47.6076
+          },
+          {
+            "source": "MKT",
+            "sourceName": "线上营销",
+            "leadToOppDays": 8.7244,
+            "oppToWonDays": 53.4902
+          }
+        ],
+        "bands": [
+          {
+            "name": "30 天内",
+            "count": 1
+          },
+          {
+            "name": "31–45",
+            "count": 8
+          }
+        ]
+      }
+    }
+  }
+}

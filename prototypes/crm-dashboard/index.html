@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>管理驾驶舱 · 营销销售数据看板</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="assets/base.css">
+</head>
+<body>
+<script src="vendor/echarts.min.js"></script><script src="assets/data.js"></script><script src="assets/core.js"></script><script src="assets/charts.js"></script>
+<script>
+App.mount({
+  active: 'index', title: '管理驾驶舱', desc: '一屏看清：目标达成、三类来源的贡献、管道是否健康、今天必须处理的事',
+  render({ F, P, el, scopeName }) {
+    const C = CRM, SRC = Object.values(C.SOURCES);
+    const won = Q.won(P), lost = Q.lost(P), d = M.deal(won, lost), pd = P.prev ? M.deal(Q.won(P.prev), Q.lost(P.prev)) : {};
+    const target = Q.target(P), ach = target ? d.amt / target : null;
+    const leads = Q.leads(P), pleads = P.prev ? Q.leads(P.prev) : null, fn = M.funnel(leads);
+    const on = Q.oppsNew(P), pon = P.prev ? Q.oppsNew(P.prev) : null;
+    const open = Q.open(), openAmt = M.amt(open), weighted = M.sum(open, (o) => o.amount * C.stage(o.stage).prob);
+    const hs = open.map((o) => ({ o, h: Q.health(o) })), stall = hs.filter((x) => x.h.stall), over = hs.filter((x) => x.h.over && !x.h.stall);
+    const refs = Q.refCases().filter((c) => c.open), refHi = refs.filter((c) => c.risk >= 3);
+    const late = Q.lateLeads(), custLate = Q.custs().filter((x) => x.overdue), s4 = open.filter((o) => o.stage === 'S4');
+    const cyc = M.cycle(won), pcyc = P.prev ? M.cycle(Q.won(P.prev)) : null;
+    const commit = M.sum(hs.filter((x) => x.o.stage === 'S4' && !x.h.stall), (x) => x.o.amount) * .85, forecast = P.closed || P.key === 'd90' ? null : d.amt + commit;
+
+    /* 今日待办（当前快照，不随时间筛选变化） */
+    const alerts = `<div class="alerts">
+      <a href="referral.html"><div class="t">转介绍未成交 <span class="snap">快照</span></div><div class="n" style="color:var(--acc)">${refs.length}<small>条在跟，预估 ${fmt.wan(M.sum(refs, (c) => c.amount))} 万元</small></div><div class="d">其中高风险 <b style="color:var(--bad)">${refHi.length}</b> 条，需今天催办或改派</div></a>
+      <a href="pipeline.html"><div class="t">停滞商机 <span class="snap">快照</span></div><div class="n">${stall.length}<small>个，${fmt.wan(M.sum(stall, (x) => x.o.amount))} 万元</small></div><div class="d">占在手金额 ${fmt.pct(M.rate(M.sum(stall, (x) => x.o.amount), openAmt), 0)}；另有 ${over.length} 个阶段超期</div></a>
+      <a href="source.html"><div class="t">超时未首联线索 <span class="snap">快照</span></div><div class="n">${late.length}<small>条</small></div><div class="d">线上营销 ${late.filter((l) => l.source === 'MKT').length} 条（超 2 小时）· 转介绍 ${late.filter((l) => l.source === 'CS').length} 条（超 24 小时）</div></a>
+      <a href="followup.html"><div class="t">逾期未回访成交客户 <span class="snap">快照</span></div><div class="n">${custLate.length}<small>家</small></div><div class="d">A 级 ${custLate.filter((x) => x.c.tier === 'A').length} 家 · B 级 ${custLate.filter((x) => x.c.tier === 'B').length} 家 · C 级 ${custLate.filter((x) => x.c.tier === 'C').length} 家</div></a>
+      <a href="pipeline.html"><div class="t">合同审批中（临门一脚） <span class="snap">快照</span></div><div class="n">${s4.length}<small>个，${fmt.wan(M.amt(s4))} 万元</small></div><div class="d">盯紧审批与回签，是本期最确定的增量</div></a></div>`;
+
+    const kpis = `<div class="kpis n8">
+      ${UI.kpi({ cls: 'pri', label: '成交金额', tip: '期间内赢单商机金额合计，按赢单日期归属。进度条上的竖线是时间进度。', value: fmt.wan(d.amt), unit: '万元', prog: target ? { v: ach, mark: P.closed ? null : P.progress, color: ach >= P.progress ? '#1f8a4c' : '#1b4f8a' } : null, delta: UI.delta(d.amt, pd.amt), foot: target ? `目标 ${fmt.wan(target)} · 达成 <b>${fmt.pct(ach, 0)}</b>` : '目标不按来源拆分' })}
+      ${UI.kpi({ label: '成交单数', value: fmt.n(d.n), unit: '单', delta: UI.delta(d.n, pd.n), foot: `输单 ${d.lost} 单` })}
+      ${UI.kpi({ label: '赢单率', tip: '赢单数 ÷（赢单数 + 输单数），按结案日期归属。', value: fmt.pct(d.win), delta: UI.delta(d.win, pd.win, { pp: 1 }), foot: `结案 ${d.n + d.lost} 单` })}
+      ${UI.kpi({ label: '客单价', value: fmt.wan(d.avg), unit: '万元', delta: UI.delta(d.avg, pd.avg) })}
+      ${UI.kpi({ label: '新增线索', value: fmt.n(leads.length), unit: '条', delta: UI.delta(leads.length, pleads && pleads.length), foot: `有效率 ${fmt.pct(fn.validRate, 0)}` })}
+      ${UI.kpi({ label: '新增商机', value: fmt.n(on.length), unit: '个', delta: UI.delta(on.length, pon && pon.length), foot: `${fmt.wan(M.amt(on))} 万元` })}
+      ${UI.kpi({ label: '在手商机 <span class="snap">快照</span>', tip: '当前未结案商机金额合计。加权预测 = Σ 金额 × 阶段赢率（10% / 30% / 60% / 85%）。', value: fmt.wan(openAmt), unit: '万元', foot: `${open.length} 个 · 加权 ${fmt.wan(weighted)} 万元` })}
+      ${UI.kpi({ label: '平均成交周期', tip: '线索创建 → 赢单的平均天数。', value: cyc == null ? '—' : cyc.toFixed(0), unit: '天', delta: UI.delta(cyc, pcyc, { abs: 1, unit: ' 天', d: 0, inv: 1 }) })}</div>`;
+
+    /* 来源对比表 */
+    const srcRows = SRC.filter((s) => !F.src || s.id === F.src).map((s) => { const L = leads.filter((l) => l.source === s.id), f = M.funnel(L), w = won.filter((o) => o.source === s.id), lo = lost.filter((o) => o.source === s.id), dd = M.deal(w, lo); return { s, L: L.length, f, dd, on: on.filter((o) => o.source === s.id).length, share: M.rate(dd.amt, d.amt), cyc: M.cycle(w), open: open.filter((o) => o.source === s.id) }; });
+
+    /* 团队与个人达成 */
+    const repRows = Q.reps().map((r) => { const w = won.filter((o) => o.owner === r.id), t = Q.targetOf(r.id, P); return { r, amt: M.amt(w), n: w.length, t, ach: t ? M.amt(w) / t : null }; }).sort((a, b) => b.amt - a.amt);
+    const teamRows = C.teams.filter((t) => !F.team || t.id === F.team).map((t) => { const rs = repRows.filter((x) => x.r.team === t.id); const amt = M.sum(rs, (x) => x.amt), tg = M.sum(rs, (x) => x.t); return { t, amt, tg, ach: tg ? amt / tg : null }; });
+
+    /* 自动结论 */
+    const ins = [];
+    if (target) { const gap = (ach - P.progress) * 100; ins.push([P.closed ? (ach >= 1 ? 'good' : 'bad') : gap >= 0 ? 'good' : 'bad', P.closed ? `${P.short}目标达成 <b>${fmt.pct(ach, 0)}</b>，${ach >= 1 ? '超额' : '缺口'} ${fmt.wan(Math.abs(d.amt - target))} 万元。` : `${scopeName}目标达成 <b>${fmt.pct(ach, 0)}</b>，时间进度 ${fmt.pct(P.progress, 0)}，${gap >= 0 ? '领先' : '落后'} <b>${Math.abs(gap).toFixed(0)}</b> 个百分点；距目标还差 ${fmt.wan(Math.max(0, target - d.amt))} 万元，在手加权 ${fmt.wan(weighted)} 万元${weighted < (target - d.amt) ? '，<b>管道不足以覆盖缺口</b>，需同时抓新增商机' : '，管道可以覆盖'}。`]); }
+    if (!F.src && srcRows.length === 3) { const cs = srcRows[2], best = srcRows.slice().sort((a, b) => (b.dd.win || 0) - (a.dd.win || 0))[0]; ins.push(['acc', `<b>客服转介绍</b>以 ${fmt.pct(M.rate(cs.L, leads.length), 0)} 的线索量贡献了 <b>${fmt.pct(cs.share, 0)}</b> 的成交额，赢单率 ${fmt.pct(cs.dd.win, 0)}（${best.s.id === 'CS' ? '三类来源最高' : '最高为' + best.s.name + ' ' + fmt.pct(best.dd.win, 0)}）——这是单位产出最高的来源，每流失一条都比其他来源更贵。`]); const mk = srcRows[1]; ins.push(['warn', `<b>线上营销</b>线索量占 ${fmt.pct(M.rate(mk.L, leads.length), 0)}，但有效率仅 ${fmt.pct(mk.f.validRate, 0)}、成交额占 ${fmt.pct(mk.share, 0)}；应按渠道看有效率与投入产出，而不是只看线索数。<a href="source.html">看渠道明细</a>`]); }
+    if (refHi.length) { const g = Array.from(M.group(refHi.filter((c) => c.owner), (c) => c.owner)).sort((a, b) => b[1].length - a[1].length).slice(0, 3); ins.push(['bad', `转介绍未成交 ${refs.length} 条中有 <b>${refHi.length}</b> 条高风险${g.length ? '，集中在 ' + g.map((x) => `${C.rep(x[0]).name}（${x[1].length} 条）`).join('、') : ''}。<a href="referral.html">去处理</a>`]); }
+    if (stall.length) { const top = stall.slice().sort((a, b) => b.o.amount - a.o.amount)[0]; ins.push(['warn', `停滞商机 ${stall.length} 个、${fmt.wan(M.sum(stall, (x) => x.o.amount))} 万元，最大一笔是 ${esc(top.o.company)}（${fmt.wan(top.o.amount)} 万元，${C.rep(top.o.owner).name}，${top.h.reasons[0]}）。<a href="pipeline.html">看清单</a>`]); }
+    const behind = repRows.filter((x) => x.t && !P.closed && x.ach < P.progress - .25); if (behind.length) ins.push(['bad', `明显落后时间进度的销售：${behind.slice(-5).map((x) => `${x.r.name}（${fmt.pct(x.ach, 0)}）`).join('、')}。<a href="team.html">看个人诊断</a>`]);
+    const mkR = M.resp(leads.filter((l) => l.source === 'MKT'), C.RULES.mktSlaH); if (mkR.due > 10 && mkR.rate < .75) ins.push(['warn', `线上营销线索 2 小时首响达标率 <b>${fmt.pct(mkR.rate, 0)}</b>，中位首响 ${fmt.dur(mkR.median)}；花钱买来的线索有近 ${Math.round((1 - mkR.rate) * 10)} 成没有及时接住。`]);
+
+    el.innerHTML = alerts + kpis +
+      `<div class="grid">${UI.card('月度成交与目标', UI.chart('c-month', 290), { cls: 'c8', sub: '近 12 个月 · 按来源堆叠 · 万元', tip: '柱：各来源当月成交金额；折线：当月目标。当月为截至今天的数据。' })}
+        ${UI.card('目标达成', `<table class="t"><thead><tr><th>团队</th><th class="r">成交 / 目标（万元）</th><th>达成</th></tr></thead><tbody>${target ? teamRows.map((x) => `<tr><td>${x.t.name}<div class="m">${x.t.lead}</div></td><td class="r">${fmt.wan(x.amt)} / ${fmt.wan(x.tg)}</td><td class="nw">${UI.ach(x.ach)}</td></tr>`).join('') : '<tr><td colspan="3"><div class="empty">目标不按来源拆分，请将来源切回「全部」</div></td></tr>'}</tbody></table>
+          ${target && forecast != null ? `<div class="mini m3" style="margin-top:12px"><div><span>时间进度</span><b>${fmt.pct(P.progress, 0)}</b></div><div><span>缺口（万元）</span><b>${fmt.wan(Math.max(0, target - d.amt))}</b></div><div><span>预计期末达成</span><b style="color:${forecast / target >= 1 ? 'var(--ok)' : 'var(--warn)'}">${fmt.pct(forecast / target, 0)}</b></div></div><div class="note" style="margin-top:10px">预计期末 = 已成交 + 「合同审批」阶段未停滞商机金额 × 85%（本期可落地承诺 ${fmt.wan(commit)} 万元）。「商务谈判」阶段的冲刺空间见<a href="pipeline.html">商机推进</a>。</div>` : ''}`, { cls: 'c4', sub: P.short })}</div>
+      <div class="grid">${UI.card('线索转化漏斗', `<div id="fn"></div><div class="note" style="margin-top:10px">同期群口径：以${P.short}新增的 ${leads.length} 条线索为分母，看它们截至今天的进展；其中 <b>${fn.pending}</b> 条仍在推进中，转化率会继续上升。</div>`, { cls: 'c5', sub: `${P.short}新增线索` })}
+        ${UI.card('三类来源对比', '<div id="t-src"></div>', { cls: 'c7', flush: 1, sub: '线索指标按线索创建日，成交指标按赢单日', ex: '<a href="source.html">来源分析 →</a>' })}</div>
+      <div class="grid">${UI.card('转介绍未成交', `<div class="mini"><div><span>待分配 / 待首联</span><b>${refs.filter((c) => c.st === '待分配' || c.st === '待首联').length}</b></div><div><span>线索跟进中</span><b>${refs.filter((c) => c.st === '线索跟进中').length}</b></div><div><span>商机推进中</span><b>${refs.filter((c) => c.st === '商机推进中').length}</b></div><div><span>高风险</span><b style="color:var(--bad)">${refHi.length}</b></div></div><div id="t-ref" style="margin:10px -16px -14px"></div>`, { cls: 'c4', sub: '<span class="snap">快照</span> 高风险 Top 5', ex: '<a href="referral.html">全部 →</a>' })}
+        ${UI.card('在手商机阶段分布', UI.chart('c-stage', 236) + `<div class="note">阶段超期 ${over.length} 个、停滞 ${stall.length} 个，合计占在手 ${fmt.pct(M.rate(over.length + stall.length, open.length), 0)}。</div>`, { cls: 'c4', sub: '<span class="snap">快照</span> 万元', ex: '<a href="pipeline.html">商机推进 →</a>' })}
+        ${UI.card('销售成交排行', '<div id="t-rank"></div>', { cls: 'c4', flush: 1, sub: P.short, ex: '<a href="team.html">团队与个人 →</a>' })}</div>
+      <div class="grid">${UI.card('系统结论', UI.ins(ins.length ? ins : [['', '当前筛选条件下没有需要特别关注的异常。']]), { cls: 'c7', sub: '按规则自动生成，口径见「指标口径」页' })}
+        ${UI.card('跟进活动量', UI.chart('c-fu', 250), { cls: 'c5', sub: '近 10 周 · 次', ex: '<a href="followup.html">客户跟进 →</a>' })}</div>`;
+
+    $('#fn').innerHTML = UI.funnel([{ name: '新增线索', value: fn.n }, { name: '已联系', value: fn.contacted, rateName: '联系率' }, { name: '有效线索', value: fn.valid, rateName: '有效率' }, { name: '转为商机', value: fn.conv, rateName: '转商机' }, { name: '赢单', value: fn.won, rateName: '赢单', ext: fn.won ? fmt.wan(fn.wonAmt) + ' 万元' : '' }]);
+
+    UI.table('#t-src', { cols: [
+      { t: '来源', f: (r) => UI.src(r.s.id), v: (r) => r.s.name }, { t: '线索', r: 1, v: (r) => r.L, f: (r) => fmt.n(r.L) }, { t: '有效率', r: 1, v: (r) => r.f.validRate, f: (r) => fmt.pct(r.f.validRate, 0) },
+      { t: '转商机率', r: 1, v: (r) => r.f.convRate, f: (r) => fmt.pct(r.f.convRate, 0) }, { t: '赢单率', r: 1, v: (r) => r.dd.win, f: (r) => UI.heat(r.dd.win, .6, fmt.pct(r.dd.win, 0)) },
+      { t: '成交额（万元）', r: 1, v: (r) => r.dd.amt, f: (r) => fmt.wan(r.dd.amt) }, { t: '占比', v: (r) => r.share, f: (r) => `<span class="pbar" style="width:60px"><i style="width:${(r.share || 0) * 100}%;background:${r.s.color}"></i></span><span class="num">${fmt.pct(r.share, 0)}</span>`, nw: 1 },
+      { t: '客单价（万元）', r: 1, v: (r) => r.dd.avg, f: (r) => fmt.wan(r.dd.avg) }, { t: '周期（天）', r: 1, v: (r) => r.cyc, f: (r) => r.cyc == null ? '—' : r.cyc.toFixed(0) },
+    ], rows: srcRows, sum: F.src ? null : ['合计', fmt.n(leads.length), fmt.pct(fn.validRate, 0), fmt.pct(fn.convRate, 0), fmt.pct(d.win, 0), fmt.wan(d.amt), '', fmt.wan(d.avg), cyc == null ? '—' : cyc.toFixed(0)] });
+
+    UI.table('#t-ref', { cols: [{ t: '客户', f: (c) => `${esc(c.l.company)}<div class="m">${c.reasons[0]}</div>`, nosort: 1 }, { t: '销售', f: (c) => c.owner ? C.rep(c.owner).name : '未分配', nosort: 1, nw: 1 }, { t: '万元', r: 1, f: (c) => fmt.wan(c.amount), nosort: 1 }],
+      rows: refHi.slice().sort((a, b) => b.amount - a.amount).slice(0, 5), onRow: (c) => Detail.ref(c.id, App.rerender), empty: '没有高风险的转介绍' });
+
+    UI.table('#t-rank', { cols: [{ t: '#', f: (r) => `<span class="num">${repRows.indexOf(r) + 1}</span>`, nosort: 1, w: 30 }, { t: '销售', f: (r) => `${r.r.name} <span class="m">${C.team(r.r.team).name}</span>`, nosort: 1, nw: 1 }, { t: '成交（万元）', r: 1, f: (r) => fmt.wan(r.amt), nosort: 1 }, { t: '达成率', f: (r) => F.src ? '—' : UI.ach(r.ach), nosort: 1, nw: 1 }], rows: repRows.slice(0, 8) });
+
+    /* 图表 */
+    const mons = Period.months(12);
+    const series = SRC.filter((s) => !F.src || s.id === F.src).map((s) => ({ name: s.name, color: s.color, stack: 'a', unit: ' 万元', data: mons.map((m) => +M.amt(Q.won(m).filter((o) => o.source === s.id)).toFixed(1)) }));
+    if (!F.src) series.push({ name: '目标', line: 1, color: '#1c2430', dash: 1, unit: ' 万元', data: mons.map((m) => Math.round(Q.target({ a: m.a, end: m.end }))) });
+    CH.bars('c-month', { cats: mons.map((m) => m.label + (m.cur ? '*' : '')), series, unit: '万元', barW: 30 });
+    CH.bars('c-stage', { cats: C.STAGES.map((s) => s.name), horiz: 1, legend: false, barW: 20, grid: { right: 70 }, series: [{ name: '在手金额', color: '#1b4f8a', unit: ' 万元', data: C.STAGES.map((s) => +M.amt(open.filter((o) => o.stage === s.id)).toFixed(1)), label: (v, i) => `${fmt.wan(v)} 万 / ${open.filter((o) => o.stage === C.STAGES[i].id).length} 个` }] });
+    const wk = Period.weeks(10), types = C.FU_TYPES, tc = ['#1b4f8a', '#5b7db1', '#e8590c', '#12908a', '#b9c2ce'];
+    CH.bars('c-fu', { cats: wk.map((x) => x.label), barW: 22, series: types.map((t, i) => ({ name: t, stack: 'a', color: tc[i], data: wk.map((x) => Q.fus(x).filter((f) => f.type === t).length) })) });
+  },
+});
+</script>
+</body>
+</html>

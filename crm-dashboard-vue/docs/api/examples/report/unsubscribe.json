@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "DELETE",
+    "url": "/reports/R1/subscription"
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "reportId": "R1"
+    }
+  }
+}

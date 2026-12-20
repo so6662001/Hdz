@@ -1,0 +1,56 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/deals/won",
+    "query": {
+      "range": "m",
+      "page": 1,
+      "size": 10
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "list": [
+        {
+          "id": "O01389",
+          "closedAt": "2026-12-07 20:54:54",
+          "company": "无锡中茂贸易有限公司",
+          "industry": "贸易流通",
+          "region": "苏南",
+          "isOldCustomer": true,
+          "source": "SELF",
+          "sourceName": "销售自开发",
+          "sub": "历史客户激活",
+          "product": "配套服务",
+          "ownerId": "U07",
+          "ownerName": "黄静",
+          "amount": 39.7,
+          "cycleDays": 47,
+          "followupCount": 6
+        },
+        {
+          "id": "O01502",
+          "closedAt": "2026-12-16 11:03:32",
+          "company": "绍兴华通机械制造有限公司",
+          "industry": "机械制造",
+          "region": "浙江",
+          "isOldCustomer": false,
+          "source": "SELF",
+          "sourceName": "销售自开发",
+          "sub": "行业社群",
+          "product": "配套服务",
+          "ownerId": "U11",
+          "ownerName": "朱婷",
+          "amount": 31.6,
+          "cycleDays": 30,
+          "followupCount": 9
+        }
+      ],
+      "total": 37,
+      "page": 1,
+      "size": 10
+    }
+  }
+}

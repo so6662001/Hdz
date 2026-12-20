@@ -1,0 +1,55 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/followups/overdue-customers",
+    "query": {
+      "page": 1,
+      "size": 10
+    }
+  },
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "list": [
+        {
+          "id": "C0628",
+          "company": "昆山华科机械制造有限公司",
+          "tier": "A",
+          "industry": "机械制造",
+          "region": "苏南",
+          "ownerId": "U06",
+          "ownerName": "张伟",
+          "wonAmount": 40.2,
+          "wonCount": 1,
+          "lastTouchAt": "2026-10-14 03:24:44",
+          "gapDays": 67,
+          "touchLimitDays": 7,
+          "overdueDays": 60,
+          "severe": true,
+          "visitTaskAt": null
+        },
+        {
+          "id": "C0104",
+          "company": "杭州正远机械制造有限公司",
+          "tier": "A",
+          "industry": "机械制造",
+          "region": "浙江",
+          "ownerId": "U07",
+          "ownerName": "黄静",
+          "wonAmount": 34.5,
+          "wonCount": 1,
+          "lastTouchAt": "2026-11-25 20:42:42",
+          "gapDays": 24,
+          "touchLimitDays": 7,
+          "overdueDays": 17,
+          "severe": true,
+          "visitTaskAt": null
+        }
+      ],
+      "total": 85,
+      "page": 1,
+      "size": 10
+    }
+  }
+}
