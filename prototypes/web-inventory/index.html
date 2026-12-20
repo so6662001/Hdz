@@ -740,6 +740,47 @@ kbd{font-family:inherit;font-size:10.5px;border:1px solid var(--line);border-bot
 .nst-lg i.c{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.45) 0 3px,transparent 3px 6px)}.nst-lg i.d{background:#c5cbd8}
 .cmp.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .wz-sub{display:flex;align-items:center;gap:8px;margin:0 0 6px 21px;font-size:12px;color:var(--tx2)}.wz-sub select{height:26px;font-size:12px;flex:1;min-width:0}
+/* 插单试算（单据选择 / 批量录入） */
+.c2{display:grid;grid-template-columns:500px minmax(0,1fr);gap:14px;min-height:540px}
+.c2-l{display:flex;flex-direction:column;min-width:0}.c2-r{min-width:0;overflow:auto;max-height:70vh}
+.c2-list{flex:1;min-height:180px;max-height:46vh;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+.c2-doc{border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:12.5px}.c2-doc.on{border-color:var(--pri);background:#f8fbff}
+.c2-dh{display:flex;align-items:center;gap:7px;cursor:pointer;flex-wrap:wrap}.c2-dh i{font-style:normal;color:var(--tx3);margin-left:auto;font-size:12px}
+.c2-note{font-size:12px;color:var(--tx2);margin:2px 0 2px 22px}
+.c2-ln{display:grid;grid-template-columns:16px minmax(0,1fr) 64px 70px 92px;gap:6px;align-items:center;padding:2px 0 2px 22px;cursor:pointer;color:var(--tx2)}
+.c2-ln b{text-align:right;font-variant-numeric:tabular-nums;color:var(--tx)}.c2-ln em,.c2-ln i{font-style:normal;font-size:12px;color:var(--tx3);white-space:nowrap}.c2-ln.dis{opacity:.5;cursor:not-allowed}
+.c2-f{display:grid;grid-template-columns:90px 130px minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:10px}
+.c2-paste{width:100%;height:84px;margin-top:4px;font-size:12px;line-height:1.5;padding:6px 8px;resize:vertical;font-family:inherit}
+.c2-rows{table-layout:fixed;width:100%}.c2-rows td{padding:3px 4px}.c2-rows th{padding:3px 4px}.c2-rows th:nth-child(1){width:22px}.c2-rows th:nth-child(3){width:74px}.c2-rows th:nth-child(4){width:128px}.c2-rows th:nth-child(5){width:40px}.c2-rows .in{width:100%;min-width:0}.c2-res{margin-top:10px}.c2-res td{vertical-align:top;padding:6px 8px}.c2-res .muted{font-size:11.5px}
+.c2-path{display:flex;flex-wrap:wrap;gap:4px}.c2-path .chip{white-space:normal;height:auto;min-height:20px;line-height:1.4;padding:1px 7px}
+/* 排产逻辑 */
+.lg-pick{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.lg-sum{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px;padding-bottom:4px}.lg-sum b{font-size:14px}
+.lg-steps{display:flex;flex-direction:column;gap:0}
+.lg-step{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;position:relative;padding-bottom:12px}
+.lg-step:not(:last-child)::before{content:"";position:absolute;left:14px;top:28px;bottom:0;width:2px;background:var(--line)}
+.lg-n{width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
+.lg-c{border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0;background:#fff}.lg-c h5{margin:0 0 6px;font-size:13.5px}
+.lg-rule{font-size:12px;line-height:1.65;color:var(--tx2);background:#f6f8fc;border-left:3px solid #b9c7e6;border-radius:0 6px 6px 0;padding:6px 10px;margin-bottom:8px}
+.lg-rule>b{display:inline-block;font-size:11px;color:#fff;background:#6b7fa8;border-radius:3px;padding:0 5px;margin-right:6px;line-height:16px}
+.lg-kv{display:flex;flex-wrap:wrap;gap:6px 8px}.lg-kv>div{border:1px solid var(--line2);border-radius:6px;padding:4px 10px;min-width:96px}
+.lg-kv span{display:block;font-size:11.5px;color:var(--tx3)}.lg-kv b{font-size:13.5px;font-variant-numeric:tabular-nums}.pric{color:var(--pri)}
+.lg-t{margin-top:4px}.lg-t tr.me td{background:#eef4ff;font-weight:600}.lg-t td{white-space:normal}
+.lg-sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 4px;font-size:12.5px}.lg-sub:first-child{margin-top:0}
+.lg-alt{font-size:12px;border:1px dashed var(--line);border-radius:6px;padding:4px 9px;margin:4px 0;color:var(--tx2)}.lg-alt.ok{border-color:#9fd7c0;background:#f5fbf8}
+.lg-end{margin-top:8px;font-size:12.5px;border-radius:6px;padding:6px 10px}.lg-end.ok{background:#f1faf6}.lg-end.bad{background:#fff4f4}
+.lg-bar{display:flex;height:32px;border:1px solid #9aa6bd;border-radius:3px;overflow:hidden;background:#fff}
+.lg-bar i{display:block;height:100%;font-style:normal;color:#fff;font-size:11.5px;line-height:30px;text-align:center;white-space:nowrap;overflow:hidden;border-right:1px solid rgba(255,255,255,.8);padding:0 4px}
+.lg-bar i.tr{background:repeating-linear-gradient(135deg,#eef0f5 0 4px,#fff 4px 8px);color:var(--tx2)}.lg-bar i.me{box-shadow:inset 0 0 0 2px rgba(255,255,255,.95)}
+.lg-bar i.fc0{background:#4f86e8}.lg-bar i.fc1{background:#16a085}.lg-bar i.fc2{background:#e08a00}.lg-bar i.fc3{background:#8e5fe0}.lg-bar i.fc4{background:#d9534f}.lg-bar i.fc5{background:#2c9ab7}.lg-bar i.fc6{background:#7a8aa8}.lg-bar i.fc7{background:#b5651d}
+.lg-p td{white-space:normal;vertical-align:top;line-height:1.55}.lg-p tr.n td{color:var(--tx2)}.lg-p tr.n td b{color:var(--tx2)}
+.chip.lnkc{cursor:pointer;text-decoration:none}.chip.lnkc:hover{background:var(--pri2);color:var(--pri)}
+.lg-sh{border-collapse:collapse;font-size:12px;width:100%}.lg-sh th,.lg-sh td{border:1px solid var(--line2);padding:3px;text-align:center}
+.lg-sh th{background:#f7f8fb;font-weight:500;color:var(--tx2)}.lg-sh th small{display:block;color:var(--tx3);font-weight:400}.lg-sh th.we{background:#fff4e8}
+.lg-sh td:first-child{text-align:left;padding:3px 8px;white-space:nowrap}.lg-sh td.num{text-align:right;padding-right:8px;font-variant-numeric:tabular-nums}
+.lg-sh button{width:100%;height:24px;border:0;border-radius:4px;cursor:pointer;font-size:11.5px;position:relative}
+.lg-sh .s3{background:#dcebff;color:#1d4fae}.lg-sh .s2{background:#e3f5ee;color:#0a6e55}.lg-sh .s1{background:#fff3d6;color:#8a5a00}.lg-sh .s0{background:#eef0f4;color:#8b94a7}
+.lg-sh button.ch{outline:2px solid var(--warn);outline-offset:-2px;font-weight:700}.lg-sh button u{position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:#d9534f}
 /* APS2-END */
 </style>
 </head>
@@ -1991,7 +2032,7 @@ function renderNotes(){
     <li><b>合同不与批次硬绑定</b>：现货按「先签先占」预留，之后只能通过<b>调剂</b>改变归属——把 A 合同的现货或在制批次先发给更急的 B，系统自动为 A 生成<b>补产计划</b>并重排，调剂前可预览双方交期与全局影响。</li>
     <li><b>智能排产</b>四步：净需求（逐级扣减现货 / 带钢 / 镀锌卷 / 冷硬卷库存）→ 工艺路线展开与合批 → 分剪套裁（多规格组合配刀、余宽提前带料）→ 有限产能排程（机组能力范围、换辊 / 换规格时间、班次、检修）。一次给出「交期优先 / 综合均衡 / 换型最少」三套方案，按权重评分并推荐。</li>
     <li><b>人工干预</b>：甘特图拖动改时间 / 改派产线，机组作业计划上移 / 下移 / 锁定；生产中、已下达工序冻结。所有调整先进草稿，<b>发布</b>后生效，再<b>下达</b> 24 小时内作业到机台。</li>
-    <li><b>插单试算</b>：接单前计算可承诺交期、货源路径以及对现有合同的影响。</li>
+    <li><b>插单试算</b>：按整张单据试算（见 15），给出每个规格的可承诺交期、货源与拼料路径以及对现有合同的影响。</li>
     <li>产线、产能、换型时间、成材率、缓冲时间均为示例参数，算法为浏览器内实时计算的启发式规则。</li></ul>
   <h4>8. 订货合同 · 备库计划 · 生产加工单</h4><ul>
     <li><b>订货合同</b>：按单生产的入口，可订镀锌带管 / 镀锌带钢 / 镀锌卷。录入时逐行<b>实时试算可承诺交期</b>：做得到直接签；做不到可「按此交期」与客户确认；要挤占别人才能做到的，按<b>插单</b>走审批。合同只占「量」不锁「批」，可标记「专料专用」不参与调剂。</li>
@@ -2034,6 +2075,19 @@ function renderNotes(){
     <li><b>提前带料的控制</b>：只占余宽，不为它多开母卷；只带交期在本批之后一定天数内的需求（交期优先 7 天、综合均衡 10 天、换型最少 14 天，智能排产向导里可改）；带出的量从后面批次的需求里扣掉，后面批次相应少开卷。</li>
     <li><b>冻结批次</b>：进入冻结区或已下达的分剪批次，刀型和卷数不再变化；之后新增的需求量另开一批（标「补批」）。</li>
     <li>刀型图例：白框 = 提前带料，斜纹 = 搭配常用规格入库，灰色 = 切边与余宽。每批下方列出每种宽度给了谁、多少吨。</li></ul>
+  <h4>15. 插单试算：从单据选择，整单多规格一次算</h4><ul>
+    <li><b>从单据选择</b>：列出待排产的合同 / 销售订单 / 加工订货，以及已排产的合同、备库计划、加工单。勾单据头 = 整张单所有规格，也可只勾其中几行；可搜索单号、客户、规格。已排产的单据勾选后按所选优先级提级，并可统一提前交期。</li>
+    <li><b>批量录入 / 粘贴</b>：没有单据时逐行录入，或从 Excel / 微信粘贴多行「规格 数量 [交期]」自动识别，识别不了的行留在文本框里提示。</li>
+    <li><b>结果</b>：所选优先级和「紧急」各算一遍；给出整单齐套可交时间、每个规格的可承诺交期、货源与拼料路径（成品现货、带钢现货、与谁同批配刀、是否需要上游镀锌 / 酸轧、加工件与谁拼卷或搭单），以及被影响的现有合同。提交时整单走一次变更闸口。</li></ul>
+  <h4>16. 拼料：多宽度母卷、加工中心拼卷与搭单</h4><ul>
+    <li><b>多宽度母卷</b>：镀锌卷除标准 1250 mm 外，库存还有 1000 / 1500 mm 卷。智能套裁对每种宽度各配一次刀，库存异宽卷的利用率不比标准卷方案低 1.5 个点以上就先用库存卷（不用再镀锌、酸轧）；新生产的卷固定 1250 mm。</li>
+    <li><b>加工中心拼卷</b>：按成品下单（不指定卷）的加工需求，材质、厚度、母卷宽度相同且交期相差 72 小时以内的合用一卷 — 开平沿长度分给多家客户（定尺可不同），纵剪沿宽度给多家客户配刀。选卷规则「够用且最小」，优先把余卷用掉。</li>
+    <li><b>搭单</b>：已下达 / 冻结的开平单，所用卷还有余量时，新来的同规格需求直接搭进去，不另开卷；需通知机组追加定尺，所以要填原因。客户指定卷或销售已锁卷的加工单不参与拼卷。</li></ul>
+  <h4>17. 排产逻辑页：推理过程、参数清单、排班日历</h4><ul>
+    <li><b>推理过程</b>：任选一笔需求，逐步展示系统怎么算的 — 成品净需求 → 展开到带钢 → 带钢净需求 → 分剪合批 → 套裁与母卷选择 → 上游原料 → 有限产能排程；每一步写明规则和当时的数字。加工单则是 拼卷分组 → 选卷 → 配刀 / 沿长度分配 → 排程。</li>
+    <li><b>考虑的参数</b>：按 需求 / 库存与物料 / 工艺与产线 / 日历与人员 / 合批与套裁 / 目标与管控 列出每个参数的当前取值、用法，以及状态：已考虑、简化处理、尚未考虑。</li>
+    <li><b>排班日历</b>：每条机组每天开 三班 / 两班 / 白班 / 休，点击格子切换；改班次按规则变更走闸口，先看对交期的影响再应用。目前只到机组 × 日期，没有到人和技能。</li>
+    <li>算法规则的文字版见仓库 <code>docs/aps-scheduling-logic.md</code>，供编写 PRD 时引用。</li></ul>
   <p class="muted" style="margin-top:8px">全部为示例数据，刷新页面重置。</p>`;
 }
 
@@ -2304,9 +2358,10 @@ const MAXSU={酸轧:0.4,镀锌:1.8,分剪:0.8,开平:0.4,纵剪:0.5};
 const IT={};
 const mkItem=o=>{o.key=[o.lvl,o.spec,o.zn||''].join('|');return IT[o.key]||(IT[o.key]=o)};
 const t1=t=>t.toFixed(1);
-const iHR=t=>mkItem({lvl:'热轧卷',name:'热轧卷',t:HRT[t],spec:`${t1(HRT[t])}×1250`,mat:'Q195'});
-const iCR=t=>{iHR(t);return mkItem({lvl:'冷硬卷',name:'冷硬卷',t,spec:`${t1(t)}×1250`})};
-const iGI=(t,zn='Z80')=>{iCR(t);return mkItem({lvl:'镀锌卷',name:'镀锌卷',t,zn,spec:`${t1(t)}×1250`})};
+const coilWt=W=>COILT*W/COILW;                                  /* 同长度下卷重与宽度成正比 */
+const iHR=(t,W=COILW)=>mkItem({lvl:'热轧卷',name:'热轧卷',t:HRT[t],W,spec:`${t1(HRT[t])}×${W}`,mat:'Q195'});
+const iCR=(t,W=COILW)=>{iHR(t,W);return mkItem({lvl:'冷硬卷',name:'冷硬卷',t,W,spec:`${t1(t)}×${W}`})};
+const iGI=(t,zn='Z80',W=COILW)=>{iCR(t,W);return mkItem({lvl:'镀锌卷',name:'镀锌卷',t,zn,W,spec:`${t1(t)}×${W}`})};
 const iStrip=(t,w,zn='Z80')=>{iGI(t,zn);return mkItem({lvl:'带钢',name:'镀锌带钢',t,w,zn,spec:`${t1(t)}×${w}`})};
 function iPipe(shape,a,b,t,zn='Z80'){
   const sw=Math.round(shape==='圆'?Math.PI*(a-t)+2:2*(a+b)-3.5*t+2);       /* 带钢展开宽度 */
@@ -2321,6 +2376,7 @@ const P={
 };
 const itName=k=>{const it=IT[k];return it?it.name+' '+it.spec+(it.zn&&it.lvl!=='管'?' '+it.zn:''):k};
 const itShort=k=>{const it=IT[k];return it.lvl==='管'?it.shape+' '+it.spec:it.lvl==='带钢'?'带钢 '+it.spec:it.lvl+' '+it.spec};
+const opW=o=>o.pat&&o.pat.W?o.pat.W:(IT[o.item]||{}).W||COILW;   /* 工序所用 / 所产卷的宽度 */
 const stripOf=it=>iStrip(it.t,it.sw,it.zn).key;
 
 /* ---------- 期初库存（吨）、在途 ---------- */
@@ -2328,6 +2384,7 @@ const APS_STOCK0=()=>{const s={};
   [[P.f40,180],[P.y48,40],[P.j64,60],[P.y60,0],[P.f50,0],[P.f20,30],[P.y26,20]].forEach(([it,q])=>s[it.key]=q);
   [[1.5,157,150],[1.5,117,135],[3.0,144,250],[3.0,392,210],[2.0,195,250],[2.5,100,230],[3.0,182,160]].forEach(([t,w,q])=>s[iStrip(t,w).key]=q);
   [[1.5,300],[2.0,400],[2.5,300],[3.0,700]].forEach(([t,q])=>s[iGI(t).key]=q);
+  [[2.0,1000,96],[3.0,1500,120],[1.5,1000,48]].forEach(([t,W,q])=>s[iGI(t,'Z80',W).key]=q);   /* 非标准宽度的库存镀锌卷（外购 / 历史余卷） */
   [[1.0,310],[1.2,150],[1.5,200],[2.0,260],[2.5,100],[3.0,300]].forEach(([t,q])=>s[iCR(t).key]=q);
   [[1.2,520],[1.5,600],[2.0,1500],[2.5,260],[3.0,2300]].forEach(([t,q])=>s[iHR(t).key]=q);
   return s};
@@ -2368,7 +2425,9 @@ const APS_DEMANDS=()=>{let n=0;const d=(id,no,cust,it,qty,due,pri,o)=>Object.ass
   d('D24','HT261130-11','苏州锦程',P.y48,100,'12-11'),
 ]};
 /* 加工中心：不经销售锁卷、直接下达的加工单（示例），销售侧加工订货单下推后动态加入 */
+const jgDesc=d=>d.jt==='开平'?`${d.mat} ${t1(d.t)}×${d.w}×${d.len} 开平板 · ${d.qty} 吨`:`${d.mat} ${t1(d.t)}×${d.w} → 条宽 ${d.sw} · ${d.qty} 吨`;
 const APS_JG0=()=>{let n=0;const j=(no,jt,cust,t,w,coils,qty,due,desc,o)=>Object.assign({id:'G'+pad(++n),no,kind:'JG',jt,cust,t,w,coils,qty,due:AT(due),pri:'普通',seq:100+n,desc},o);
+  const jp=(no,jt,cust,mat,t,w,o,qty,due,x)=>{const d=Object.assign({id:'G'+pad(++n),no,kind:'JG',pool:true,jt,cust,mat,t,w,coils:0,qty,due:AT(due),pri:'普通',seq:100+n},o,x);d.desc=jgDesc(d);return d};
   return [
   j('JG261129-017','开平','昆山精工',1.5,1250,3,60.4,'12-02','1.5×1250×2500 · 3 卷'),
   j('JG261130-021','开平','上海宏钢',6.0,1500,2,52.6,'12-02','6.0×1500×6000 · 2 卷'),
@@ -2379,7 +2438,18 @@ const APS_JG0=()=>{let n=0;const j=(no,jt,cust,t,w,coils,qty,due,desc,o)=>Object
   j('JG261201-014','开平','杭州恒力',10.0,2000,2,60.8,'12-04','10×2000×9000 · 2 卷'),
   j('JG261201-015','开平','江苏华建',2.0,1250,4,88.5,'12-05','2.0×1250×3000 · 4 卷'),
   j('JG261201-017','纵剪','昆山精工',2.0,1250,3,66.0,'12-04','2.0×1250 → 200×6 · 3 卷'),
+  /* 按成品下单、不指定卷的加工需求：可与其他客户合用一卷（拼卷） */
+  jp('JG261201-021','开平','昆山精工','镀锌卷',2.0,1250,{len:2500},8,'12-04'),
+  jp('JG261201-022','开平','苏州锦程','镀锌卷',2.0,1250,{len:3000},6.5,'12-05'),
+  jp('JG261201-024','开平','无锡鑫达','镀锌卷',2.0,1250,{len:2000},4,'12-05'),
+  jp('JG261201-026','纵剪','常州天成','冷轧卷',1.5,1250,{sw:300},9.5,'12-04'),
+  jp('JG261201-027','纵剪','上海宏钢','冷轧卷',1.5,1250,{sw:200},6.3,'12-05'),
+  jp('JG261201-029','纵剪','杭州恒力','冷轧卷',1.5,1250,{sw:120},3.8,'12-05'),
 ]};
+/* 加工中心可用原料卷（示例；正式系统取自可用库存，含开过的余卷） */
+const APS_JGCOILS=()=>[['C-2031','镀锌卷',2.0,1250,20.4],['C-2032','镀锌卷',2.0,1250,19.8],['C-2040','镀锌卷',2.0,1250,7.2,1],['C-2044','镀锌卷',2.0,1250,21.1],
+  ['C-1507','冷轧卷',1.5,1250,20.0],['C-1508','冷轧卷',1.5,1250,20.0],['C-1511','冷轧卷',1.5,1250,20.2],['C-1516','冷轧卷',1.5,1250,11.6,1],
+  ['C-3009','热轧卷',3.0,1500,24.6],['C-3012','热轧卷',3.0,1500,23.9],['C-1203','冷轧卷',1.2,1250,18.7],['C-1209','冷轧卷',1.2,1250,9.4,1]].map(([id,mat,t,w,wt,part])=>({id,mat,t,w,wt,part:!!part}));
 /* 已开工 / 已下达工序（期初锁定） */
 const APS_PINS0=()=>({
   'TM:D01':{line:'TM2',start:AT('11-30 20:00'),status:'生产中'},
@@ -2395,16 +2465,23 @@ const APS_TOOLS=[{line:'TM1',dim:'圆33.7',name:'Φ33.7 圆管轧辊',ready:AT('
 
 /* ---------- 排产策略 ---------- */
 const STRATS={
-  manual:{id:'manual',name:'人工经验排程',desc:'按接单先后排（紧急单插队）；同厚度近三天的订单合一批，主规格排满、余宽再拼一种宽度',fifo:1,nest:'manual',bucket:72,bmax:600,look:30,win:0,cK:1,cS:0,cE:0,cB:0,hold:1e9,mts:0},
-  due:{id:'due',name:'交期优先',desc:'合同交期最紧的先排，备库让路；小批量快速流转',nest:'smart',pull:168,bucket:48,bmax:420,look:2,win:0,cK:1,cS:0.3,cE:0.05,cB:1.5,hold:2,mts:96},
-  bal:{id:'bal',name:'综合均衡',desc:'交期窗口内合并同规格、套裁合批，兼顾准交与换型',nest:'smart',pull:240,bucket:96,bmax:640,look:3,win:1e9,cK:0.06,cS:2,cE:0.05,cB:2,hold:4,mts:48},
-  chg:{id:'chg',name:'换型最少',desc:'同规格尽量连续生产、大批量合批，机组效率最高',nest:'smart',pull:336,bucket:168,bmax:900,look:4,win:1e9,cK:0.015,cS:4,cE:0.03,cB:0.5,hold:24,mts:0},
+  manual:{id:'manual',name:'人工经验排程',desc:'按接单先后排（紧急单插队）；同厚度近三天的订单合一批，主规格排满、余宽再拼一种宽度',fifo:1,pool:1,nest:'manual',bucket:72,bmax:600,look:30,win:0,cK:1,cS:0,cE:0,cB:0,hold:1e9,mts:0},
+  due:{id:'due',pool:1,name:'交期优先',desc:'合同交期最紧的先排，备库让路；小批量快速流转',nest:'smart',pull:168,bucket:48,bmax:420,look:2,win:0,cK:1,cS:0.3,cE:0.05,cB:1.5,hold:2,mts:96},
+  bal:{id:'bal',pool:1,name:'综合均衡',desc:'交期窗口内合并同规格、套裁合批，兼顾准交与换型',nest:'smart',pull:240,bucket:96,bmax:640,look:3,win:1e9,cK:0.06,cS:2,cE:0.05,cB:2,hold:4,mts:48},
+  chg:{id:'chg',pool:1,name:'换型最少',desc:'同规格尽量连续生产、大批量合批，机组效率最高',nest:'smart',pull:336,bucket:168,bmax:900,look:4,win:1e9,cK:0.015,cS:4,cE:0.03,cB:0.5,hold:24,mts:0},
 };
 
-/* ---------- 日历 ---------- */
+/* ---------- 日历：由排班表生成（每条机组每天开几班） ----------
+   3 = 三班（08:00 – 次日 08:00） 2 = 两班（08:00 – 24:00） 1 = 白班（08:00 – 20:00） 0 = 休 */
+const SHIFTN={3:'三班',2:'两班',1:'白班',0:'休'},SHIFTH={3:24,2:16,1:12,0:0};
+const APS_SHIFT0=()=>{const s={};LINES.forEach(l=>s[l.id]={def:l.cal==='day'?1:3,days:{}});['KP1','KP2','ZJ1'].forEach(id=>s[id].days[5]=0);return s};   /* 加工中心周日（12-06）休息 */
+const apsShiftOf=(sh,ln,d)=>{const c=sh&&sh[ln];return c?(c.days[d]??c.def):LN[ln].cal==='day'?1:3};
 const OFF={};
-LINES.forEach(l=>{const a=[];if(l.cal==='day')for(let d=-3;d<APS_DAYS+10;d++)a.push([APS_H0+d*D+20*H,APS_H0+(d+1)*D+8*H]);
-  MAINT.filter(m=>m.line===l.id).forEach(m=>a.push([m.s,m.e]));a.sort((x,y)=>x[0]-y[0]);OFF[l.id]=a});
+function apsCal(sh){LINES.forEach(l=>{const a=[];
+  for(let d=-3;d<APS_DAYS+10;d++){const k=apsShiftOf(sh,l.id,d),s=APS_H0+d*D+8*H;if(k<3)a.push([s+SHIFTH[k]*H,s+24*H])}
+  MAINT.filter(m=>m.line===l.id).forEach(m=>a.push([m.s,m.e]));a.sort((x,y)=>x[0]-y[0]);
+  const m=[];a.forEach(x=>{const q=m[m.length-1];if(q&&x[0]<q[1])q[1]=Math.max(q[1],x[1]);else m.push([x[0],x[1]])});OFF[l.id]=m})}
+apsCal(APS_SHIFT0());
 const wNext=(ln,t)=>{for(const [s,e] of OFF[ln])if(t>=s&&t<e)t=e;return t};
 function wAdd(ln,t,h){let r=h*H;t=wNext(ln,t);for(const [s,e] of OFF[ln]){if(e<=t)continue;if(s>=t+r)break;if(s>=t){r-=s-t;t=e}}return t+r}
 function wHours(ln,a,b){let h=(b-a)/H;for(const [s,e] of OFF[ln]){const x=Math.max(a,s),y=Math.min(b,e);if(y>x)h-=(y-x)/H}return Math.max(0,h)}
@@ -2430,8 +2507,8 @@ const apsElig=(proc,f)=>LINES.filter(l=>l.proc===proc&&(!l.t||(f.t>=l.t[0]&&f.t<
    smart  = 智能套裁：同批多规格组合；余宽依次拼「后续订单 → 备库计划 → 常用规格带钢」
    single = 一卷只切一种宽度 */
 const stripWt=w=>COILT*w/COILW*YLD.分剪;
-const apsPatFin=p=>{p.used=p.cuts.reduce((s,c)=>s+c.w*c.n,0);p.util=p.used/COILW;const m={};p.cuts.forEach(c=>m[c.w]=(m[c.w]||0)+c.n);p.sig=Object.keys(m).map(Number).sort((x,y)=>y-x).map(w=>w+'×'+m[w]).join('+');return p};
-function apsNest(reqs,mode,opt){opt=opt||{};
+const apsPatFin=p=>{p.W=p.W||COILW;p.used=p.cuts.reduce((s,c)=>s+c.w*c.n,0);p.util=p.used/p.W;const m={};p.cuts.forEach(c=>m[c.w]=(m[c.w]||0)+c.n);p.sig=Object.keys(m).map(Number).sort((x,y)=>y-x).map(w=>w+'×'+m[w]).join('+')+(p.W!==COILW?' @'+p.W:'');return p};
+function apsNest(reqs,mode,opt){opt=opt||{};const CW=opt.W||COILW,USEW=CW-10;   /* 可用宽 = 母卷宽 − 切边 */
   const need={},urg={};reqs.forEach(r=>{const q=r.left??r.net;if(q<=0.01)return;need[r.w]=(need[r.w]||0)+q;urg[r.w]=Math.min(urg[r.w]??Infinity,r.key)});
   const ws=Object.keys(need).map(Number).sort((a,b)=>b-a),cnt0={};ws.forEach(w=>cnt0[w]=Math.ceil(need[w]/stripWt(w)-1e-6));
   const byUrg=ws.slice().sort((a,b)=>urg[a]-urg[b]||b-a),total=ps=>ps.reduce((s,p)=>s+p.coils,0);
@@ -2479,7 +2556,7 @@ function apsNest(reqs,mode,opt){opt=opt||{};
   }
   /* 同一宽度并成一刀位；刀型相同的并成一套（同一套刀不重复换刀） */
   const out=[],ix={};
-  pats.forEach(p=>{const m={};p.cuts.forEach(c=>{const x=m[c.w];if(x){x.n+=c.n;x.stock=x.stock&&!!c.stock;x.pull=x.pull||!!c.pull}else m[c.w]={w:c.w,n:c.n,stock:!!c.stock,pull:!!c.pull}});
+  pats.forEach(p=>{p.W=CW;const m={};p.cuts.forEach(c=>{const x=m[c.w];if(x){x.n+=c.n;x.stock=x.stock&&!!c.stock;x.pull=x.pull||!!c.pull}else m[c.w]={w:c.w,n:c.n,stock:!!c.stock,pull:!!c.pull}});
     p.cuts=Object.values(m).sort((a,b)=>(a.stock-b.stock)||(a.pull-b.pull)||b.w-a.w);apsPatFin(p);
     const q=ix[p.sig];if(q){q.coils+=p.coils;q.cuts.forEach(c=>{const x=p.cuts.find(y=>y.w===c.w);c.stock=c.stock&&x.stock;c.pull=c.pull||x.pull})}else out.push(ix[p.sig]=p)});
   return out;
@@ -2487,7 +2564,8 @@ function apsNest(reqs,mode,opt){opt=opt||{};
 
 /* ---------- 排产引擎：净需求 → 工艺路线展开 → 套裁合批 → 有限产能排程 ---------- */
 function apsRun(inp,S){
-  const now=inp.now,opts=inp.opts||{},ops=[],R={ops,S,now,nests:[],short:[],surplus:[],bal:{},warn:[]};
+  apsCal(inp.shifts||APS_SHIFT0());
+  const now=inp.now,opts=inp.opts||{},ops=[],R={ops,S,now,nests:[],short:[],surplus:[],bal:{},warn:[]},JGWIN=72;
   const stock={...inp.stock},arr={};Object.keys(inp.arrive||{}).forEach(k=>arr[k]=inp.arrive[k].map(a=>({...a})));
   const bal=k=>R.bal[k]||(R.bal[k]={key:k,on:inp.stock[k]||0,gross:0,used:0,net:0});
   /* 用料锁定：冻结区 / 已下达作业所属需求已占用的库存先行保留，新需求只能分配剩余部分 */
@@ -2528,13 +2606,47 @@ function apsRun(inp,S){
   /* 3. 工艺路线展开 */
   const sreq=[],greq=[];
   ord.forEach(d=>{
-    if(d.kind==='JG'){const o=mkOp({id:'JG:'+d.id,proc:d.jt,qty:d.qty,fam:{t:d.t,w:d.w},text:d.desc,dem:[d.id],key:d.key-LAG[d.jt]*H,due:d.due-LAG[d.jt]*H,seq:d.seq});d.fg.push(o);return}
+    if(d.kind==='JG'){if(d.pool)return;const o=mkOp({id:'JG:'+d.id,proc:d.jt,qty:d.qty,fam:{t:d.t,w:d.w},text:d.desc,dem:[d.id],key:d.key-LAG[d.jt]*H,due:d.due-LAG[d.jt]*H,seq:d.seq});d.fg.push(o);return}
     if(d.lot<=0.01)return;const it=IT[d.item];
     if(it.lvl==='管'){const o=mkOp({id:'TM:'+d.id,proc:'制管',qty:d.lot,item:d.item,fam:{dim:it.dim,t:it.t,zn:it.zn,sw:it.sw},dem:[d.id],key:d.key-LAG.制管*H,due:d.due-LAG.制管*H,seq:d.seq});d.fg.push(o);
       sreq.push({item:stripOf(it),t:it.t,zn:it.zn,w:it.sw,qty:r1(d.lot/YLD.制管),key:o.key-o.durMin*H-LAG.分剪*H,due:o.due-o.durMin*H-LAG.分剪*H,seq:d.seq,op:o,d})}
     else if(it.lvl==='带钢')sreq.push({item:d.item,t:it.t,zn:it.zn,w:it.w,qty:d.lot,key:d.key-LAG.分剪*H,due:d.due-LAG.分剪*H,seq:d.seq,d});
-    else greq.push({t:it.t,zn:it.zn,qty:d.lot,key:d.key-LAG.镀锌*H,due:d.due-LAG.镀锌*H,seq:d.seq,d,id:d.id});
+    else greq.push({k:d.item,t:it.t,zn:it.zn,qty:d.lot,key:d.key-LAG.镀锌*H,due:d.due-LAG.镀锌*H,seq:d.seq,d,id:d.id});
   });
+  /* 3b. 加工中心拼卷：同材质、同厚度、同母卷宽度、交期相差 JGWIN 小时以内的加工需求合用一卷
+        开平 = 沿长度分配（不同定尺可同卷）；纵剪 = 沿宽度配刀（不同条宽拼一卷）；选卷按「够用且最小」，优先用余卷 */
+  const jfree=(inp.jgCoils||APS_JGCOILS()).map(c=>({...c})),jgG={};R.pools=[];
+  ord.forEach(d=>{if(d.kind==='JG'&&d.pool)(jgG[[d.jt,d.mat,d.t,d.w].join('|')]=jgG[[d.jt,d.mat,d.t,d.w].join('|')]||[]).push(d)});
+  Object.keys(jgG).forEach(g=>{const ds=jgG[g],[jt,mat,t_,w_]=g.split('|'),T=+t_,W=+w_,bks=[],hb={};let cur=null;
+    const avail=()=>jfree.filter(c=>c.mat===mat&&c.t===T&&c.w===W&&!c.used);
+    const pick=(need,ids)=>{const out=[];let rest=need;
+      (ids||[]).forEach(id=>{const c=avail().find(x=>x.id===id);if(c){c.used=true;const use=Math.min(Math.max(rest,0),c.wt);out.push({c,use:r1(use),rest:r1(c.wt-use)});rest-=use}});
+      while(rest>0.01){const cs=avail();if(!cs.length)break;const c=cs.filter(x=>x.wt>=rest-0.01).sort((a,b)=>a.wt-b.wt)[0]||cs.sort((a,b)=>b.wt-a.wt)[0];
+        c.used=true;const use=Math.min(rest,c.wt);out.push({c,use:r1(use),rest:r1(c.wt-use)});rest-=use}
+      return {coils:out,short:r1(Math.max(0,rest)),rest:r1(out.reduce((s,x)=>s+x.rest,0))}};
+    /* 已冻结 / 已下达的拼卷加工单保持原成员与原卷 */
+    ds.forEach(d=>{const h=hold0[d.id];if(!h||h[0]!=='P')return;let b=hb[h];if(!b){b=hb[h]={id:h,k0:d.key,wt:0,ds:[],held:true};bks.push(b)}b.ds.push(d);b.wt+=d.qty});
+    bks.forEach(b=>{b.sel=pick(jt==='开平'?b.wt:0,hold0['@'+b.id])});
+    ds.forEach(d=>{if(hold0[d.id]&&hold0[d.id][0]==='P')return;
+      /* 搭单：已下达的开平单所用卷还有余量、交期相近，就直接搭进去，不另开卷 */
+      const hbk=S.pool&&jt==='开平'&&bks.find(b=>b.held&&b.sel.rest>=d.qty-0.01&&Math.abs(d.key-b.k0)<=JGWIN*H);
+      if(hbk){hbk.ds.push(d);hbk.wt+=d.qty;hbk.sel.rest=r1(hbk.sel.rest-d.qty);(hbk.ride=hbk.ride||[]).push(d);return}
+      if(!S.pool||!cur||d.key-cur.k0>JGWIN*H){cur={k0:d.key,wt:0,ds:[]};bks.push(cur)}cur.ds.push(d);cur.wt+=d.qty});
+    bks.forEach(b=>{b.id=b.id||'P:'+b.ds.reduce((a,d)=>d.seq<a.seq?d:a).id;const po={id:b.id,g,jt,mat,t:T,w:W,ds:b.ds,ops:[],held:!!b.held,ride:b.ride||[],solo:b.ds.reduce((s,d)=>s+Math.max(1,Math.ceil(d.qty/coilWt(W)-1e-6)),0)};
+      const bind=(o,d)=>{up(o,{key:d.key-LAG[jt]*H,due:d.due-LAG[jt]*H,seq:d.seq});o.dem.add(d.id);if(!d.fg.includes(o))d.fg.push(o)};
+      const lack=(o,sel)=>{if(sel.short>0.01){o.rel=Math.max(o.rel,now+72*H);o.wait=`加工中心缺 ${mat} ${t1(T)}×${W} 原料卷 ${sel.short} 吨，按调拨 / 采购 3 天估算`}};
+      if(jt==='开平'){const sel=b.held?{...b.sel,...(()=>{let rest=b.wt;const cs=b.sel.coils.map(x=>{const use=Math.min(Math.max(rest,0),x.c.wt);rest-=use;return {c:x.c,use:r1(use),rest:r1(x.c.wt-use)}});const more=rest>0.01?pick(rest):{coils:[],short:0};return {coils:[...cs,...more.coils],short:more.short}})()}:pick(b.wt);
+        sel.rest=r1(sel.coils.reduce((s,x)=>s+x.rest,0));
+        const o=mkOp({id:'JG:'+b.id,proc:'开平',qty:r1(b.wt),fam:{t:T,w:W},text:`${t1(T)}×${W} 开平 · ${b.ds.length>1?b.ds.length+' 家拼卷':b.ds[0].len+' 定尺'}`,pool:po});
+        po.coils=sel.coils;po.rest=sel.rest;po.short=sel.short;po.outs=b.ds.map(d=>({d,len:d.len,qty:d.qty}));po.ops.push(o);b.ds.forEach(d=>bind(o,d));lack(o,sel)}
+      else{const L=new Map(b.ds.map(d=>[d,d.qty])),pats=apsNest(b.ds.map(d=>({w:d.sw,key:d.key,left:d.qty})),S.pool?'smart':'manual',{W});
+        const sel=b.held?(()=>{const n=pats.reduce((s,p)=>s+p.coils,0)-b.sel.coils.length,m=n>0?pick(n*coilWt(W)-0.5):{coils:[],short:0};return {coils:[...b.sel.coils,...m.coils],short:m.short}})():pick(pats.reduce((s,p)=>s+p.coils,0)*coilWt(W)-0.5);
+        po.coils=sel.coils.map(x=>({c:x.c,use:x.c.wt,rest:0}));po.short=sel.short;po.pats=pats;po.outs=[];po.rest=0;
+        pats.forEach((p,pi)=>{const o=mkOp({id:'JG:'+b.id+(pi?':'+pi:''),proc:'纵剪',qty:r1(p.coils*coilWt(W)),fam:{t:T,w:W},text:`${t1(T)}×${W} → ${p.sig}${b.ds.length>1?' · '+b.ds.length+' 家拼卷':''}`,pool:po,pat:p});p.op=o;po.ops.push(o);lack(o,sel);
+          p.cuts.forEach(c=>{let q=c.n*p.coils*stripWt(c.w);c.wt=r1(q);c.for=[];
+            b.ds.forEach(d=>{const l=L.get(d);if(d.sw!==c.w||l<=0.01||q<=0.01)return;const x=Math.min(q,l);L.set(d,l-x);q-=x;c.for.push({d,qty:r1(x)});po.outs.push({d,sw:d.sw,qty:r1(x),op:o});bind(o,d)});
+            c.rest=r1(q);po.rest=r1(po.rest+q)})})}
+      R.pools.push(po)})});
   /* 调剂在制批次：B 依赖 A 的成品工序，A 的批次继承 B 的紧急度 */
   dm.forEach(b=>b.ext.forEach(x=>{const o=byId[x.from].fg[0];if(o){b.extOps.push(o);o.dem.add(b.id);up(o,{key:b.key-LAG[o.proc]*H,due:b.due-LAG[o.proc]*H,seq:b.seq})}}));
 
@@ -2552,33 +2664,46 @@ function apsRun(inp,S){
       if(!cur||r.key-cur.k0>S.bucket*H||cur.wt+r.net>S.bmax){cur={k0:r.key,wt:0,rs:[]};buckets.push(cur)}cur.rs.push(r);cur.wt+=r.net});
     /* 冻结批次连配刀方案一起保留（hp）：需求增量不改它的刀型，另开一批补 */
     buckets.forEach(b=>{const hp=b.held&&hold['#'+g+':'+b.held];b.hp=hp&&hp.ids===b.rs.map(r=>r.d.id).join(',')?hp:null});
-    const [t,zn]=g.split('|'),T=+t,fill=[...(fillBy[g]||[])],isM=r=>r.d.kind==='MTS',mkL=()=>new Map(rs.map(r=>[r,r.net])),tot=ps=>ps.reduce((s,p)=>s+p.coils,0),usd=ps=>ps.reduce((s,p)=>s+p.coils*p.used,0);
+    const [t,zn]=g.split('|'),T=+t,fill=[...(fillBy[g]||[])],isM=r=>r.d.kind==='MTS',mkL=()=>new Map(rs.map(r=>[r,r.net])),tot=ps=>ps.reduce((s,p)=>s+p.coils,0),usd=ps=>ps.reduce((s,p)=>s+p.coils*p.used,0),cwOf=ps=>ps.reduce((s,p)=>s+p.coils*p.W,0);
+    /* 非标准宽度的库存镀锌卷：按整卷数计可用量 */
+    const altW=opts.noAlt?[]:Object.values(IT).filter(it=>it.lvl==='镀锌卷'&&it.t===T&&it.zn===zn&&it.W!==COILW).map(it=>it.W).sort((a,b)=>a-b),mkA=()=>{const m={};altW.forEach(W=>m[W]=Math.floor((stock[iGI(T,zn,W).key]||0)/coilWt(W)+1e-6));return m};
     /* 可提前带料的需求：同厚度同锌层、排在后面批次、交期在提前带料范围内；合同订单排在备库计划前面 */
     const later=(b,L)=>{const a=[],bi=buckets.indexOf(b);if(!PW)return a;
       buckets.forEach((b2,j)=>{if(j>bi)b2.rs.forEach(r=>{if(L.get(r)>0.01&&r.key-b.k0<=PW)a.push(r)})});
       return [...a.filter(r=>!isM(r)),...a.filter(isM)]};
     const caps=(b,L)=>{const m={};later(b,L).forEach(r=>{const k=r.w+(isM(r)?'m':'o'),x=m[k]||(m[k]={w:r.w,mts:isM(r),q:0});x.q+=L.get(r)});return Object.values(m).map(x=>({...x,cnt:Math.ceil(x.q/stripWt(x.w)-1e-6)}))};
-    const nestOf=(b,mode,L)=>apsNest(b.rs.map(r=>({w:r.w,key:r.key,left:L.get(r)})),mode,mode==='smart'?{fill,pull:b.tail?[]:caps(b,L)}:null);
+    const nestOf=(b,mode,L,W)=>apsNest(b.rs.map(r=>({w:r.w,key:r.key,left:L.get(r)})),mode,mode==='smart'?{fill,pull:b.tail?[]:caps(b,L),W}:null);
     /* 每条带钢的去向：先给本批需求，智能套裁时多出来的给后面批次的需求（提前带料），再剩下的入带钢库 */
     const alloc=(pats,b,L,mode)=>{const lat=mode==='smart'&&!b.tail?later(b,L):[],out=[];
       pats.forEach(p=>p.cuts.forEach(c=>{let o=c.n*p.coils*stripWt(c.w);
         const to=(c.to||[]).map(id=>rs.find(r=>r.d.id===id)).filter(Boolean);
         (c.stock?[]:[...new Set([...b.rs,...to,...lat])]).forEach(r=>{const l=L.get(r);if(r.w!==c.w||o<=0.01||l<=0.01)return;const q=Math.min(o,l);L.set(r,l-q);o-=q;out.push({p,c,r,q,pull:!b.rs.includes(r)})});
         out.push({p,c,rest:o})}));return out};
-    const run=(mode,act)=>{const L=mkL(),res=new Map(),one=b=>{const pats=act&&b.hp?b.hp.pats.map(p=>apsPatFin({coils:p.coils,cuts:p.cuts.map(c=>({...c}))})):nestOf(b,mode,L);res.set(b,{pats,al:alloc(pats,b,L,mode)})};
+    const run=(mode,act)=>{const L=mkL(),A=mkA(),res=new Map(),left=b=>b.rs.some(r=>L.get(r)>0.01),one=b=>{
+        if(act&&b.hp){const pats=b.hp.pats.map(p=>apsPatFin({coils:p.coils,W:p.W,cuts:p.cuts.map(c=>({...c}))}));pats.forEach(p=>{if(A[p.W]!==undefined)A[p.W]=Math.max(0,A[p.W]-p.coils)});res.set(b,{pats,al:alloc(pats,b,L,mode),alt:[]});return}
+        const pats=[],al=[],alt=[];
+        /* 母卷选择：库存里有非标准宽度的镀锌卷时各配一次刀；利用率不低于标准卷方案 1.5 个点，就先用库存卷（不用等上游镀锌、酸轧） */
+        if(mode==='smart'&&altW.some(W=>A[W]>0)){const std=nestOf(b,mode,L),u0=std.length?usd(std)/cwOf(std):0;
+          altW.forEach(W=>{if(!(A[W]>0)||!left(b))return;const have=A[W],tk=[];
+            const ps=nestOf(b,mode,L,W).filter(p=>p.cuts.some(c=>!c.stock&&!c.pull)).sort((x,y)=>y.util-x.util);
+            ps.forEach(p=>{if(p.util<u0-0.015||A[W]<=0)return;const n=Math.min(p.coils,A[W]);A[W]-=n;tk.push(n<p.coils?apsPatFin({coils:n,W,cuts:p.cuts.map(c=>({...c}))}):p)});
+            alt.push({W,have,u:ps[0]?ps[0].util:0,u0,take:tot(tk)});
+            if(tk.length){pats.push(...tk);al.push(...alloc(tk,b,L,mode))}})}
+        const rest=left(b)?nestOf(b,mode,L):[];pats.push(...rest);al.push(...alloc(rest,b,L,mode));
+        res.set(b,{pats,al,alt})};
       buckets.forEach(one);
       /* 冻结批次的刀型不动；它没覆盖到的需求量（增量，或前面批次不再替它带的料）补开一批 */
       if(act){const xs=rs.filter(r=>L.get(r)>0.5&&buckets.some(b=>b.hp&&b.rs.includes(r)));if(xs.length){const b={k0:xs[0].key,rs:xs,tail:true};one(b);res.tail=b}}
       return res};
     const rM=run(m0),rS=run('smart'),rA=buckets.some(b=>b.hp)?run(actMode,true):actMode==='smart'?rS:rM;
-    let ni=0,c0=0,u0=0,cS=0,uS=0;
+    let ni=0,c0=0,u0=0,cS=0,uS=0,wS=0;
     [...buckets,...(rA.tail?[rA.tail]:[])].forEach(b=>{
-      const man=b.tail?[]:rM.get(b).pats,sm=b.tail?[]:rS.get(b).pats,{pats,al}=rA.get(b);
-      c0+=tot(man);u0+=usd(man);cS+=tot(sm);uS+=usd(sm);if(!pats.length)return;
-      const bk=(b.tail?'~':'')+b.rs[0].d.id,nest={id:g+':'+ni,g,bk,t:T,zn,bi:ni++,reqs:b.rs,tail:!!b.tail,pats,ops:[],coils:0,used:0,coils0:c0,used0:u0,coilsS:cS,usedS:uS,pullQ:0,pull:[]};c0=u0=cS=uS=0;
+      const man=b.tail?[]:rM.get(b).pats,sm=b.tail?[]:rS.get(b).pats,{pats,al,alt}=rA.get(b);
+      c0+=tot(man);u0+=usd(man);cS+=tot(sm);uS+=usd(sm);wS+=cwOf(sm);if(!pats.length)return;
+      const bk=(b.tail?'~':'')+b.rs[0].d.id,nest={id:g+':'+ni,g,bk,t:T,zn,bi:ni++,reqs:b.rs,tail:!!b.tail,pats,ops:[],coils:0,used:0,cw:0,coils0:c0,used0:u0,coilsS:cS,usedS:uS,cwS:wS,pullQ:0,pull:[],alt};c0=u0=cS=uS=wS=0;
       pats.forEach((p,pi)=>{
-        const o=mkOp({id:`SL:${g}:${bk}:${pi}`,proc:'分剪',qty:r1(p.coils*COILT*p.used/COILW*YLD.分剪),qin:p.coils*COILT,item:iGI(T,zn).key,fam:{t:T,zn,pat:T+'|'+p.sig},pat:p,nest});
-        p.op=o;nest.ops.push(o);nest.coils+=p.coils;nest.used+=p.coils*p.used;
+        const o=mkOp({id:`SL:${g}:${bk}:${pi}`,proc:'分剪',qty:r1(p.coils*COILT*p.used/COILW*YLD.分剪),qin:p.coils*coilWt(p.W),item:iGI(T,zn,p.W).key,fam:{t:T,zn,pat:T+'|'+p.sig},pat:p,nest});
+        p.op=o;nest.ops.push(o);nest.coils+=p.coils;nest.used+=p.coils*p.used;nest.cw+=p.coils*p.W;
         p.cuts.forEach(c=>{c.wt=r1(c.n*p.coils*stripWt(c.w));c.for=[]})});
       al.forEach(a=>{const o=a.p.op,c=a.c;
         if(a.r){const r=a.r,f=c.for.find(x=>x.d===r.d);if(f)f.qty=r1(f.qty+a.q);else c.for.push({d:r.d,qty:r1(a.q),pull:a.pull});
@@ -2586,30 +2711,30 @@ function apsRun(inp,S){
           if(!r.sl.includes(o))r.sl.push(o);o.dem.add(r.d.id);up(o,r);if(r.op)link(o,r.op);else if(!r.d.fg.includes(o))r.d.fg.push(o)}
         else if(a.rest>0.05){c.rest=r1(a.rest);R.surplus.push({key:iStrip(T,c.w,zn).key,qty:r1(a.rest),nest:nest.id,stock:!!c.stock})}});
       R.nests.push(nest);
-      greq.push({t:T,zn,qty:nest.coils*COILT,key:Math.min(...nest.ops.map(o=>o.key-o.durMin*H))-LAG.镀锌*H,due:0,seq:Math.min(...nest.ops.map(o=>o.seq)),nest,id:'B:'+g+':'+bk});
+      greq.push({t:T,zn,qty:nest.ops.reduce((s,o)=>s+o.qin,0),key:Math.min(...nest.ops.map(o=>o.key-o.durMin*H))-LAG.镀锌*H,due:0,seq:Math.min(...nest.ops.map(o=>o.seq)),nest,id:'B:'+g+':'+bk});
     });
-    if(R.nests.length&&(c0||cS)){const n=R.nests[R.nests.length-1];if(n.g===g){n.coils0+=c0;n.used0+=u0;n.coilsS+=cS;n.usedS+=uS}}
+    if(R.nests.length&&(c0||cS)){const n=R.nests[R.nests.length-1];if(n.g===g){n.coils0+=c0;n.used0+=u0;n.coilsS+=cS;n.usedS+=uS;n.cwS+=wS}}
   });
 
   /* 5. 镀锌卷净需求 → 镀锌批次；6. 冷硬卷净需求 → 酸轧批次；7. 热轧原料齐套 */
   const creq=[];
-  greq.sort(bySort).forEach(r=>{const k=iGI(r.t,r.zn).key;let need=0;const cons=[];
-    if(r.nest)r.nest.ops.slice().sort(bySort).forEach(o=>{const x=take(k,o.qin,o.id);o.matStock=r1(x);if(x<o.qin-0.01){need+=o.qin-x;cons.push(o)}});
-    else need=r.qty;
-    if(need<=0.01)return;
-    const o=mkOp({id:'GL:'+r.id,proc:'镀锌',qty:r1(need),item:k,fam:{t:r.t,zn:r.zn}});
-    if(r.nest){cons.forEach(c=>link(o,c));r.nest.gl=o}else{o.dem.add(r.d.id);up(o,r);r.d.fg.push(o)}
-    creq.push({t:r.t,qty:r1(need/YLD.镀锌),op:o,id:r.id,key:r.key,seq:r.seq})});
+  greq.sort(bySort).forEach(r=>{const by={};
+    if(r.nest)r.nest.ops.slice().sort(bySort).forEach(o=>{const x=take(o.item,o.qin,o.id);o.matStock=r1(x);if(x<o.qin-0.01){const e=by[o.item]||(by[o.item]={need:0,cons:[]});e.need+=o.qin-x;e.cons.push(o)}});
+    else by[r.k||iGI(r.t,r.zn).key]={need:r.qty,cons:[]};
+    Object.keys(by).forEach(k=>{const e=by[k],W=IT[k].W,id=r.id+(W!==COILW?':'+W:'');if(e.need<=0.01)return;
+      const o=mkOp({id:'GL:'+id,proc:'镀锌',qty:r1(e.need),item:k,fam:{t:r.t,zn:r.zn}});
+      if(r.nest){e.cons.forEach(c=>link(o,c));if(W===COILW||!r.nest.gl)r.nest.gl=o}else{o.dem.add(r.d.id);up(o,r);r.d.fg.push(o)}
+      creq.push({t:r.t,W,qty:r1(e.need/YLD.镀锌),op:o,id,key:r.key,seq:r.seq})})});
   /* 反向推算各工序的最晚完工（沿工艺路线倒排） */
   const back=()=>ops.forEach(o=>{o.succs.forEach(s=>{const lag=LAG[o.proc]*H;up(o,{key:Math.min(s.key,s.pinStart??Infinity)-s.durMin*H-lag,nk:s.nk-s.durMin*H-lag,due:s.due-s.durMin*H-lag,seq:s.seq});s.dem.forEach(x=>o.dem.add(x))})});
   ops.forEach(o=>{const p=pinOf(o);if(p)o.pinStart=p.start});
   back();
   const hreq=[];
-  creq.sort((a,b)=>a.op.nk-b.op.nk||a.seq-b.seq).forEach(r=>{const k=iCR(r.t).key,x=take(k,r.qty,r.op.id);r.op.matStock=r1(x);const rest=r.qty-x;if(rest<=0.01)return;
-    const o=mkOp({id:'PL:'+r.id,proc:'酸轧',qty:r1(rest),item:k,fam:{t:r.t}});link(o,r.op);hreq.push({t:r.t,qty:r1(rest/YLD.酸轧),op:o})});
+  creq.sort((a,b)=>a.op.nk-b.op.nk||a.seq-b.seq).forEach(r=>{const k=iCR(r.t,r.W).key,x=take(k,r.qty,r.op.id);r.op.matStock=r1(x);const rest=r.qty-x;if(rest<=0.01)return;
+    const o=mkOp({id:'PL:'+r.id,proc:'酸轧',qty:r1(rest),item:k,fam:{t:r.t}});link(o,r.op);hreq.push({t:r.t,W:r.W,qty:r1(rest/YLD.酸轧),op:o})});
   ops.forEach(o=>{const p=pinOf(o);if(p)o.pinStart=p.start});
   back();
-  hreq.sort((a,b)=>a.op.nk-b.op.nk).forEach(r=>{const k=iHR(r.t).key;let rest=r.qty-take(k,r.qty,r.op.id);r.op.hr=k;r.op.hrQty=r.qty;
+  hreq.sort((a,b)=>a.op.nk-b.op.nk).forEach(r=>{const k=iHR(r.t,r.W).key;let rest=r.qty-take(k,r.qty,r.op.id);r.op.hr=k;r.op.hrQty=r.qty;
     (arr[k]||[]).forEach(a=>{if(rest<=0.01||a.qty<=0)return;const q=Math.min(rest,a.qty);a.qty-=q;rest-=q;bal(k).net-=q;bal(k).transit=(bal(k).transit||0)+q;r.op.rel=Math.max(r.op.rel,a.t);r.op.wait=`在途热轧卷 ${dtstr(a.t)} 到货`});
     if(rest>0.01){R.short.push({key:k,qty:r1(rest),op:r.op});r.op.rel=Math.max(r.op.rel,now+72*H);r.op.wait=`热轧原料缺 ${f0(rest)} 吨，按采购提前期 3 天估算`}});
   Object.values(RS).forEach(r=>stock[r.k]=(stock[r.k]||0)+r.x);R.stockLeft=stock;
@@ -2667,12 +2792,13 @@ function apsRun(inp,S){
   const mto=dm.filter(d=>d.kind!=='MTS'&&d.kind!=='BC'),mts=dm.filter(d=>d.kind==='MTS'),hz=APS_H0+APS_DAYS*D,span=Math.max(now+D,...ops.map(o=>o.end));
   const K=R.kpi={n:mto.length,late:mto.filter(d=>d.late).length,lateH:mto.reduce((s,d)=>s+Math.max(0,d.lateH),0),mtsLate:mts.filter(d=>d.late).length,
     chgN:0,chgH:0,rollN:0,span,ops:ops.length,load:{},coils:R.nests.reduce((s,n)=>s+n.coils,0),coils0:R.nests.reduce((s,n)=>s+n.coils0,0),coilsS:R.nests.reduce((s,n)=>s+n.coilsS,0)};
-  K.otd=K.n?(K.n-K.late)/K.n:1;
-  K.util=R.nests.length?R.nests.reduce((s,n)=>s+n.used,0)/(K.coils*COILW):0;K.util0=R.nests.length?R.nests.reduce((s,n)=>s+n.used0,0)/(K.coils0*COILW):0;K.utilS=R.nests.length?R.nests.reduce((s,n)=>s+n.usedS,0)/(K.coilsS*COILW):0;
+  K.otd=K.n?(K.n-K.late)/K.n:1;K.cw=R.nests.reduce((s,n)=>s+n.cw,0);K.cwS=R.nests.reduce((s,n)=>s+n.cwS,0);
+  K.util=R.nests.length?R.nests.reduce((s,n)=>s+n.used,0)/R.nests.reduce((s,n)=>s+n.cw,0):0;K.util0=R.nests.length?R.nests.reduce((s,n)=>s+n.used0,0)/(K.coils0*COILW):0;K.utilS=R.nests.length?R.nests.reduce((s,n)=>s+n.usedS,0)/R.nests.reduce((s,n)=>s+n.cwS,0):0;
   ops.forEach(o=>{if(o.setup&&o.setup.h>0&&o.s0>=now-1){K.chgN++;K.chgH+=o.setup.h;if(o.setup.type==='换辊')K.rollN++}});
   LINES.forEach(l=>{const e=Math.min(hz,Math.max(now+3*D,...R.lines[l.id].map(o=>o.end)));let busy=0;R.lines[l.id].forEach(o=>{busy+=wHours(l.id,Math.max(o.s0,now),Math.min(o.end,e))});K.load[l.id]=Math.min(1,busy/Math.max(1,wHours(l.id,now,e)))});
   K.flow=mto.filter(d=>d.fg.length).reduce((s,d,i,a)=>s+(d.estAll-now)/D/a.length,0);
   K.tons=ops.filter(o=>o.proc==='制管').reduce((s,o)=>s+o.qty,0);
+  K.jgCoils=R.pools.reduce((s,p)=>s+p.coils.length,0);K.jgSolo=R.pools.reduce((s,p)=>s+p.solo,0);K.jgRest=R.pools.reduce((s,p)=>s+(p.jt==='开平'?p.coils.filter(x=>x.rest>0.05).length:0),0);
   return R;
 }
 
@@ -2695,13 +2821,13 @@ function apsSuggest(inp,S,R){
    ===================================================================== */
 const APS_NOW=T0;
 const AP=state.aps={view:'board',shop:'all',gview:'line',dw:132,strat:'manual',custom:null,ver:12,draft:false,sel:null,scrollTo:null,line:'TM2',item:P.f40.key,
-  demands:APS_DEMANDS(),jg:APS_JG0(),stock:APS_STOCK0(),arrive:APS_ARRIVE(),pins:APS_PINS0(),transfers:[],trSeq:0,dSeq:20,opts:{useStock:true,tools:false},pushed:{},hold:{},fence:{},lock:{},
+  demands:APS_DEMANDS(),jg:APS_JG0(),shifts:APS_SHIFT0(),jgCoils:APS_JGCOILS(),stock:APS_STOCK0(),arrive:APS_ARRIVE(),pins:APS_PINS0(),transfers:[],trSeq:0,dSeq:20,opts:{useStock:true,tools:false},pushed:{},hold:{},fence:{},lock:{},
   dq:'',dkind:'all',seqNo:0,R:null,pub:null,sug:[],wz:null,ctp:null,tr:null};
-const apsInp=()=>({now:APS_NOW,demands:[...AP.demands,...AP.jg],stock:AP.stock,arrive:AP.arrive,pins:{...AP.fence,...AP.pins},transfers:AP.transfers,opts:AP.opts,tools:AP.opts.tools?APS_TOOLS:[],hold:AP.hold,lock:AP.lock});
+const apsInp=()=>({now:APS_NOW,demands:[...AP.demands,...AP.jg],stock:AP.stock,arrive:AP.arrive,pins:{...AP.fence,...AP.pins},transfers:AP.transfers,opts:AP.opts,shifts:AP.shifts,jgCoils:AP.jgCoils,tools:AP.opts.tools?APS_TOOLS:[],hold:AP.hold,lock:AP.lock});
 const apsS=()=>AP.custom||STRATS[AP.strat];
 function apsCalc(){AP.R=apsRun(apsInp(),apsS());AP.sug=apsSuggest(apsInp(),apsS(),AP.R);if(AP.sel&&!AP.R.opById[AP.sel])AP.sel=null}
 function apsChanged(){AP.draft=true;apsCalc();render()}
-const apsSnap=()=>JSON.stringify({strat:AP.strat,custom:AP.custom,pins:AP.pins,transfers:AP.transfers,trSeq:AP.trSeq,dSeq:AP.dSeq,demands:AP.demands,jg:AP.jg,opts:AP.opts,pushed:AP.pushed,cons:AP.cons,seqNo:AP.seqNo,hold:AP.hold,fence:AP.fence,lock:AP.lock});
+const apsSnap=()=>JSON.stringify({shifts:AP.shifts,pending:AP.pending,strat:AP.strat,custom:AP.custom,pins:AP.pins,transfers:AP.transfers,trSeq:AP.trSeq,dSeq:AP.dSeq,demands:AP.demands,jg:AP.jg,opts:AP.opts,pushed:AP.pushed,cons:AP.cons,seqNo:AP.seqNo,hold:AP.hold,fence:AP.fence,lock:AP.lock});
 function apsPub(by,at){AP.draft=false;AP.cmpPub=false;AP.pub={ver:AP.ver,at,by,kpi:AP.R.kpi,R:AP.R,name:apsS().name,snap:apsSnap(),pos:Object.fromEntries(AP.R.ops.map(o=>[o.id,{l:o.line,s:o.start,e:o.end,c:o.code}]))}}
 const apsMoved=o=>{const p=AP.pub.pos[o.id];return p&&(p.l!==o.line||Math.abs(p.s-o.start)>18e5)?p:null};
 
@@ -2718,8 +2844,8 @@ const apsFixed=o=>o.status==='生产中'||o.status==='已下达';
 function apsOpT(o){
   if(o.proc==='制管')return itShort(o.item);
   if(o.proc==='分剪')return `${t1(o.fam.t)} 分条 ${o.pat.sig}`;
-  if(o.proc==='镀锌')return `镀锌卷 ${t1(o.fam.t)}×1250 ${o.fam.zn}`;
-  if(o.proc==='酸轧')return `冷硬卷 ${t1(o.fam.t)}×1250`;
+  if(o.proc==='镀锌')return `镀锌卷 ${t1(o.fam.t)}×${opW(o)} ${o.fam.zn}`;
+  if(o.proc==='酸轧')return `冷硬卷 ${t1(o.fam.t)}×${opW(o)}`;
   return o.text;
 }
 function apsOpCust(o){const cs=[...new Set([...o.dem].map(id=>AP.R.byId[id].cust))];return cs.length>2?cs[0]+' 等 '+cs.length+' 家':cs.join('、')}
@@ -2737,9 +2863,9 @@ const apsBadge=()=>AP.R?AP.R.kpi.late:0;
 function renderAps(){
   const el=$('#page-aps'),g0=$('#apsGt');if(g0){AP.sx=g0.scrollLeft;AP.sy=g0.scrollTop}
   if(AP.scrollTo)apsBfReveal(AP.scrollTo);if(AP.view!=='board')AP.bfPop=null;
-  const nav=[['需求',[['con','订货合同'],['mts','备库计划'],['pool','需求池']]],['排程',[['board','排产看板'],['peg','供需与调剂'],['nest','分剪配刀']]],['执行',[['line','机组作业计划'],['wo','生产加工单']]],['管控',[['chg','变更管控',AP.pend.length]]]];
+  const nav=[['需求',[['con','订货合同'],['mts','备库计划'],['pool','需求池']]],['排程',[['board','排产看板'],['peg','供需与调剂'],['nest','分剪配刀'],['logic','排产逻辑']]],['执行',[['line','机组作业计划'],['wo','生产加工单']]],['管控',[['chg','变更管控',AP.pend.length]]]];
   AP.mk={pd:new Set(AP.pend.flatMap(p=>p.c.ops||[])),tl:new Set(apsToolIssues().map(i=>i.o.id))};
-  const body={board:apsBoardHTML,pool:apsPoolHTML,peg:apsPegHTML,line:apsLineHTML,nest:apsNestHTML,con:apsConHTML,mts:apsMtsHTML,wo:apsWoHTML,chg:apsChgHTML}[AP.view]();
+  const body={board:apsBoardHTML,pool:apsPoolHTML,peg:apsPegHTML,line:apsLineHTML,nest:apsNestHTML,con:apsConHTML,mts:apsMtsHTML,wo:apsWoHTML,chg:apsChgHTML,logic:apsLogicHTML}[AP.view]();
   el.innerHTML=`<div class="aps">
     <div class="aps-h"><div class="navg">${nav.map(([g,vs])=>`<em>${g}</em><span class="seg2">${vs.map(([k,t,n])=>`<button class="${AP.view===k?'on':''}" data-act="apsView" data-v="${k}">${t}${n?`<i>${n}</i>`:''}</button>`).join('')}</span>`).join('')}</div>
       <span class="sp" title="计划区间 12-01 ～ 12-15 · 排产时刻 ${dtstr(APS_NOW)}"></span>
@@ -2856,8 +2982,8 @@ function apsMatText(o){
 }
 function apsPatHTML(p,ws){
   let seg='';p.cuts.forEach(c=>{const pl=(c.for||[]).filter(f=>f.pull),tip=c.stock?'（搭配常用规格，入带钢库）':pl.length?`（提前带料：${pl.map(f=>(f.d.kind==='MTS'?'备库 ':'')+f.d.cust+' '+md(f.d.due)).join('、')}）`:'';
-    for(let i=0;i<c.n;i++)seg+=`<i class="fc${ws.indexOf(c.w)%8} ${c.stock?'sk':pl.length?'pl':''}" style="width:${c.w/COILW*100}%" title="${c.w} mm${tip}">${c.w/COILW>0.045?c.w:''}</i>`});
-  seg+=`<i class="tr" style="width:${(COILW-p.used)/COILW*100}%" title="切边 + 余宽 ${COILW-p.used} mm"></i>`;
+    for(let i=0;i<c.n;i++)seg+=`<i class="fc${ws.indexOf(c.w)%8} ${c.stock?'sk':pl.length?'pl':''}" style="width:${c.w/p.W*100}%" title="${c.w} mm${tip}">${c.w/p.W>0.045?c.w:''}</i>`});
+  seg+=`<i class="tr" style="width:${(p.W-p.used)/p.W*100}%" title="切边 + 余宽 ${p.W-p.used} mm"></i>`;
   return `<div class="cl">${seg}</div>`;
 }
 function apsOpPanel(o){
@@ -2873,7 +2999,7 @@ function apsOpPanel(o){
       <span>最晚完工</span><div>${o.due<1e15?`${dtstr(o.due)}　${slack>=0?`<span class="okc">余量 ${lateTxt(slack)}</span>`:`<span class="badc">超 ${lateTxt(slack)}</span>`}`:'-'}</div>
       ${o.status==='生产中'?`<span>执行进度</span><div><i class="dbar" style="width:96px"><u class="${apsLag(o)?'w':'g'}" style="width:${apsDone(o)/o.qty*100}%"></u></i><b>${f0(apsDone(o))} / ${f0(o.qty)} 吨</b>${apsLag(o)?` <span class="chip warn">落后 ${f0(apsLag(o).t)} 吨</span>`:''}</div>`:''}
       <span>物料齐套</span><div>${apsMatText(o)}</div><span>计划员</span><div class="opl">${plnsOp(o).map(p=>apsAva(p)+esc(p.name)).join('　')||'-'}</div><span>管控区域</span><div>${apsOpZone(o)}${fx?'':` <span class="muted">${['改动需审批','改动需填原因','可自由调整'][zoneOf(o.s0)]}</span>`}</div></div>
-    ${o.pat?`<div><div class="muted" style="font-size:12px;margin-bottom:3px">配刀方案 × ${o.pat.coils} 卷 · 利用率 ${pct1(o.pat.util)}</div><div class="pat" style="display:block;border:0;padding:0">${apsPatHTML(o.pat,o.nest.pats.flatMap(p=>p.cuts.map(c=>c.w)).filter((w,i,a)=>a.indexOf(w)===i))}</div></div>`:''}
+    ${o.pat?`<div><div class="muted" style="font-size:12px;margin-bottom:3px">配刀方案 × ${o.pat.coils} 卷 · 利用率 ${pct1(o.pat.util)}</div><div class="pat" style="display:block;border:0;padding:0">${apsPatHTML(o.pat,(o.nest||o.pool).pats.flatMap(p=>p.cuts.map(c=>c.w)).filter((w,i,a)=>a.indexOf(w)===i))}</div></div>`:''}
     <div class="apsrow">${acts}<button class="btn sm" data-act="apsWoGo" data-op="${o.id}">加工单</button></div>
     ${(lg=>lg.length?`<div><div class="b" style="margin-bottom:4px">变更记录</div><div class="chn">${lg.map(e=>`<a data-act="apsView" data-v="chg"><span class="chip ${e.status==='待审批'?'lock':''}">${e.type}</span><span style="white-space:normal">${e.reason}${e.status==='待审批'?' · 待审批':''}</span><i>${dtstr(e.at)}</i></a>`).join('')}</div></div>`:'')(AP.log.filter(e=>(e.ops||[]).includes(o.id)).slice(0,3))}
     <div><div class="b" style="margin-bottom:4px">关联需求（${ds.length}）</div><div class="chn">${ds.map(d=>`<a data-act="${d.kind==='MTO'||d.kind==='BC'?'apsConGo':'apsPoolD'}" data-id="${d.id}"><span class="chip ${KC[d.kind]}">${KINDN[d.kind].slice(0,2)}</span>${d.cust}<span class="muted">${d.no}</span><b style="margin-left:auto" title="整体生产进度">${pct(apsProg(d).pc)}</b><i class="${d.late?'badc':''}" style="margin-left:0">交 ${md(d.due)}${d.late?' 晚':''}</i></a>`).join('')}</div></div>
@@ -2993,25 +3119,26 @@ function apsLineHTML(){
 /* ---------- 分剪配刀（套裁） ---------- */
 const NESTN={smart:'智能套裁（同批多规格组合 + 余宽提前带料 + 搭配常用规格）',manual:'人工配刀（主规格为主，余宽拼同批另一种宽度）',single:'按单规格配刀'};
 const apsNestMode=()=>NESTN[apsS().nest]?apsS().nest:'manual';
+const apsAltHTML=n=>(n.alt||[]).map(a=>`<div class="lg-alt ${a.take?'ok':''}">母卷选择：库存 <b>${a.W} mm</b> 卷 ${a.have} 卷，最优刀型利用率 ${pct1(a.u)}；标准 1250 mm 卷方案 ${pct1(a.u0)} → ${a.take?`<b class="okc">先用库存卷 ${a.take} 卷</b>`:a.u?'利用率低 1.5 个点以上，不用':'配不出可用刀型，不用'}</div>`).join('');
 function apsNestHTML(){
   const R=AP.R,K=R.kpi,mode=apsNestMode(),smart=mode==='smart',loss=(c,u)=>c*COILT*(1-u),base=mode==='single'?'按单规格配刀':'人工配刀';
   const pullQ=R.nests.reduce((s,n)=>s+n.pullQ,0),pullN=new Set(R.nests.flatMap(n=>n.pull.map(d=>d.id))).size,ps=R.nests.flatMap(n=>n.pats),cs=ps.reduce((s,p)=>s+p.coils,0),nw=p=>p.cuts.length,mixC=ps.filter(p=>nw(p)>1).reduce((s,p)=>s+p.coils,0);
   const cards=R.nests.slice().sort((a,b)=>Math.min(...a.ops.map(o=>o.start))-Math.min(...b.ops.map(o=>o.start))).map(n=>{
-    const ws=n.pats.flatMap(p=>p.cuts.map(c=>c.w)).filter((w,i,a)=>a.indexOf(w)===i),first=n.ops.reduce((a,b)=>a.start<=b.start?a:b),u=n.used/n.coils/COILW;
+    const ws=n.pats.flatMap(p=>p.cuts.map(c=>c.w)).filter((w,i,a)=>a.indexOf(w)===i),first=n.ops.reduce((a,b)=>a.start<=b.start?a:b),u=n.used/n.cw;
     const use={};n.pats.forEach(p=>p.cuts.forEach(c=>{c.for.forEach(f=>{const k=c.w+'|'+f.d.id;(use[k]=use[k]||{w:c.w,d:f.d,q:0,pull:f.pull}).q+=f.qty});if(c.rest){const k=c.w+'|stk';(use[k]=use[k]||{w:c.w,q:0,fill:c.stock}).q+=c.rest}}));
     const us=Object.values(use).filter(u=>u.q>=0.5).sort((a,b)=>(!a.d-!b.d)||(!!a.pull-!!b.pull)||b.w-a.w);
-    return `<div class="nst"><h5>镀锌卷 ${t1(n.t)}×1250 ${n.zn}<span class="chip">第 ${n.bi+1} 批</span>${n.tail?'<span class="chip warn" title="冻结批次的刀型不动，新增的需求量另开一批">补批</span>':''}<span class="muted" style="font-weight:400">母卷 <b>${n.coils}</b> 卷 / ${n.coils*COILT} 吨 · 成材利用率 <b>${pct1(u)}</b> · ${LN[first.line].name} ${dtstr(first.start)} 开剪</span><span style="flex:1"></span>
+    return `<div class="nst"><h5>镀锌卷 ${t1(n.t)} ${n.zn}<span class="chip">第 ${n.bi+1} 批</span>${n.tail?'<span class="chip warn" title="冻结批次的刀型不动，新增的需求量另开一批">补批</span>':''}<span class="muted" style="font-weight:400">母卷 <b>${n.coils}</b> 卷 / ${f0(n.cw/COILW*COILT)} 吨 · 成材利用率 <b>${pct1(u)}</b> · ${LN[first.line].name} ${dtstr(first.start)} 开剪</span><span style="flex:1"></span>
         ${n.pullQ>0.5?`<span class="chip pri" title="只用余宽，不为此多开母卷">为后续 ${n.pull.length} 笔需求提前带料 ${f0(n.pullQ)} 吨</span>`:''}
-        ${smart?(n.coils0?`<span class="chip ${u>n.used0/n.coils0/COILW+0.0005?'ok':''}">${base} ${pct1(n.used0/n.coils0/COILW)} → 套裁 ${pct1(u)}</span>`:''):n.coilsS?`<span class="chip lock">${IC.bolt}套裁后 ${pct1(n.usedS/n.coilsS/COILW)}</span>`:`<span class="chip lock">${IC.bolt}套裁后由前面批次的余宽带出</span>`}</h5>
-      ${n.pats.map(p=>`<div class="pat"><b>× ${p.coils} 卷<div class="muted" style="font-weight:400">${p.op.code}</div></b>${apsPatHTML(p,ws)}<span>${p.sig}<div class="muted">${p.cuts.length} 种宽度 · 余宽 ${COILW-p.used} mm · ${pct1(p.util)}</div></span></div>`).join('')}
+        ${smart?(n.coils0?`<span class="chip ${u>n.used0/n.coils0/COILW+0.0005?'ok':''}">${base} ${pct1(n.used0/n.coils0/COILW)} → 套裁 ${pct1(u)}</span>`:''):n.coilsS?`<span class="chip lock">${IC.bolt}套裁后 ${pct1(n.usedS/n.cwS)}</span>`:`<span class="chip lock">${IC.bolt}套裁后由前面批次的余宽带出</span>`}</h5>
+      ${n.pats.map(p=>`<div class="pat"><b>× ${p.coils} 卷<div class="muted" style="font-weight:400">${p.op.code}</div></b>${apsPatHTML(p,ws)}<span>${p.sig}<div class="muted">${p.cuts.length} 种宽度 · ${p.W!==COILW?`<b class="warnc">库存卷 ${p.W} mm</b> · `:''}余宽 ${p.W-p.used} mm · ${pct1(p.util)}</div></span></div>`).join('')}${apsAltHTML(n)}
       <div class="apsrow" style="margin-top:6px;font-size:12px">${us.map(u=>`<span class="chip ${u.pull?'pl':''}"><span class="dot fc${ws.indexOf(u.w)%8}" style="display:inline-block;width:8px;height:8px;border-radius:2px"></span>${u.w} mm → ${u.d?`${u.d.kind==='MTS'?'备库 '+itShort(u.d.item):u.d.cust} ${f0(u.q)} 吨${u.pull?`<em>提前带料 · 交期 ${md(u.d.due)}</em>`:''}`:`${u.fill?'搭配常用规格':'本批余量'} ${f0(u.q)} 吨入带钢库`}</span>`).join('')}</div></div>`}).join('');
   return `<div class="ap-main"><div class="ap-bar" style="flex-direction:column;align-items:stretch;gap:8px">
-      <div class="apsrow"><b>分剪配刀方案</b><span class="chip ${smart?'ok':'warn'}">${NESTN[mode]}</span><span class="muted">母卷 1250 mm，切边 10 mm，可用宽 ${USEW} mm，最多 ${MAXK} 条；同厚度、同锌层在交期窗口内合批</span><span style="flex:1"></span>
+      <div class="apsrow"><b>分剪配刀方案</b><span class="chip ${smart?'ok':'warn'}">${NESTN[mode]}</span><span class="muted">标准母卷 1250 mm（库存另有 1000 / 1500 mm 卷），切边 10 mm，最多 ${MAXK} 条；同厚度、同锌层在交期窗口内合批</span><span style="flex:1"></span>
         ${smart?'':`<button class="btn sm lock" data-act="apsWz">${IC.bolt}启用智能套裁</button>`}</div>
       <div class="cmp c5">
-        <div class="kp"><span>镀锌母卷用量</span><b>${K.coils} 卷<small>${f0(K.coils*COILT)} 吨</small></b><em>${smart?`${base}需 ${K.coils0} 卷`:`智能套裁预计 ${K.coilsS} 卷`}</em></div>
+        <div class="kp"><span>镀锌母卷用量</span><b>${K.coils} 卷<small>${f0(K.cw/COILW*COILT)} 吨</small></b><em>${smart?`${base}需 ${K.coils0} 卷`:`智能套裁预计 ${K.coilsS} 卷`}</em></div>
         <div class="kp ${smart?'good':''}"><span>成材利用率</span><b>${pct1(K.util)}</b><em>${smart?`${base} ${pct1(K.util0)}`:`智能套裁预计 ${pct1(K.utilS)}`}</em></div>
-        <div class="kp"><span>余宽 / 边丝损耗</span><b>${f0(loss(K.coils,K.util))} 吨</b><em>${smart?`${base} ${f0(loss(K.coils0,K.util0))} 吨`:`智能套裁预计 ${f0(loss(K.coilsS,K.utilS))} 吨`}</em></div>
+        <div class="kp"><span>余宽 / 边丝损耗</span><b>${f0(loss(K.cw/COILW,K.util))} 吨</b><em>${smart?`${base} ${f0(loss(K.coils0,K.util0))} 吨`:`智能套裁预计 ${f0(loss(K.cwS/COILW,K.utilS))} 吨`}</em></div>
         <div class="kp"><span>多宽度混配</span><b>${cs?pct(mixC/cs):'—'}<small>${mixC} / ${cs} 卷</small></b><em>${ps.filter(p=>nw(p)>1).length} / ${ps.length} 套刀型含 2 种以上宽度</em></div>
         <div class="kp"><span>提前带料 / 入带钢库</span><b>${f0(pullQ)} 吨<small>${pullN} 笔后续需求</small></b><em>搭配常用规格 + 各批余量入库 ${f0(R.surplus.reduce((s,x)=>s+x.qty,0))} 吨</em></div>
       </div>
@@ -3135,34 +3262,6 @@ function apsWzCalc(){
 }
 function apsWzTick(){const w=AP.wz;if(!w||w.step!==1||$('#modal').hidden)return;w.p++;if(w.p>=w.log.length){w.step=2;apsWzRender();return}apsWzRender();setTimeout(apsWzTick,w.fast?30:520)}
 
-/* ---------- 插单试算（CTP） ---------- */
-function apsCtpCalc(){
-  const c=AP.ctp,R=AP.R,q=num(c.qty);if(!(q>0))return toast('请输入数量','warn');
-  const due=new Date(c.due+'T18:00:00+08:00').getTime(),one=pri=>{const d={id:'CTP',no:'（试算）',kind:'MTO',cust:c.cust,item:c.item,qty:q,due,pri,seq:901+APS_UID},R2=apsRun({...apsInpX(),demands:[...AP.demands,...AP.jg,d]},apsS()),x=R2.byId.CTP;
-    const hit=R2.dm.filter(y=>y.id!=='CTP'&&R.byId[y.id]&&y.kind!=='MTS'&&y.estAll-R.byId[y.id].estAll>H).map(y=>({d:y,dh:(y.estAll-R.byId[y.id].estAll)/H,newLate:y.late&&!R.byId[y.id].late}));
-    return {pri,x,R2,hit,mts:R2.dm.filter(y=>y.kind==='MTS'&&R.byId[y.id]&&y.estAll-R.byId[y.id].estAll>H).length}};
-  c.res=[one(c.pri)];if(c.pri!=='紧急')c.res.push(one('紧急'));c.due0=due;apsCtpRender()}
-function apsCtpRender(){
-  const c=AP.ctp,items=Object.values(P).filter((x,i,a)=>a.indexOf(x)===i),custs=[...new Set([...CUSTOMERS.map(x=>x.short),...AP.demands.map(d=>d.cust).filter(x=>x!=='现货备库')])];
-  const card=(r,i)=>{const x=r.x,late=x.estAll>c.due0,nl=r.hit.filter(h=>h.newLate);
-    return `<div class="al ${late?'warn':'ok'}" style="margin-bottom:10px"><div class="apsrow"><span class="chip ${PRIC[r.pri]||'pri'}">按「${r.pri}」优先级插入</span><span style="flex:1"></span><button class="btn sm ${r.hit.length||r.pri==='紧急'?'lock':'pri'}" data-act="apsCtpAdd" data-i="${i}">${r.hit.length||r.pri==='紧急'?'按插单提交（需填原因）':'直接接单并排产'}</button></div>
-      <div class="apsrow" style="margin:6px 0"><span class="sub">可承诺交期</span><span class="big ${late?'warnc':'okc'}">${dtstr(x.estAll)}</span>${late?`<span class="chip warn">比期望晚 ${lateTxt((x.estAll-c.due0)/H)}</span>`:`<span class="chip ok">满足期望交期，富余 ${lateTxt((c.due0-x.estAll)/H)}</span>`}</div>
-      <div class="sub">货源：${x.fromStock>0.01?`现货 <b>${f0(x.fromStock)}</b> 吨可立即发货；`:''}${x.lot>0.01?`排产 <b>${f0(x.lot)}</b> 吨`:'无需排产'}${x.sreq&&x.sreq.fromStock>0.01?`（带钢库存可用 ${f0(x.sreq.fromStock)} 吨）`:''}</div>
-      ${x.chain.length?`<div class="rt" style="margin:6px 0;flex-wrap:wrap;gap:4px">${x.chain.map(o=>`<i class="pl">${o.proc} ${LN[o.line].name} ${dtstr(o.start).slice(0,8)}→${dtstr(o.end).slice(0,8)}</i>`).join('<u>›</u>')}</div>`:''}
-      <div>${r.hit.length?`影响现有合同 <b>${r.hit.length}</b> 单${nl.length?`，其中 <b class="badc">新增延期 ${nl.length} 单</b>`:'，<span class="okc">均不造成延期</span>'}：${r.hit.slice(0,5).map(h=>`${h.d.cust}（+${lateTxt(h.dh)}${h.newLate?'，<span class="badc">延期</span>':''}）`).join('、')}${r.hit.length>5?' 等':''}`:'<span class="okc">不影响现有合同交付时间</span>'}${r.mts?`；备库计划顺延 ${r.mts} 笔`:''}</div></div>`};
-  openModal(`<div class="md-h"><b>插单试算（可承诺交期 CTP）</b><span class="sub">接单前先算：库存够不够、产能排不排得进、会不会挤掉别的合同</span></div>
-    <div class="md-b"><div class="ctp"><div>
-        <label class="fld"><span>客户</span><select class="in" data-aps="ctp" data-k="cust">${custs.map(x=>`<option ${x===c.cust?'selected':''}>${x}</option>`).join('')}</select></label>
-        <label class="fld"><span>产品（管 / 镀锌带钢 / 镀锌卷）</span><select class="in" data-aps="ctp" data-k="item">${items.map(x=>`<option value="${x.key}" ${x.key===c.item?'selected':''}>${itName(x.key)}</option>`).join('')}</select></label>
-        <label class="fld"><span>数量（吨）</span><input class="in num" data-aps="ctp" data-k="qty" value="${c.qty}"></label>
-        <label class="fld"><span>客户期望交期</span><input class="in" type="date" data-aps="ctp" data-k="due" value="${c.due}"></label>
-        <label class="fld"><span>优先级</span><select class="in" data-aps="ctp" data-k="pri">${['高','普通','低'].map(x=>`<option ${x===c.pri?'selected':''}>${x}</option>`).join('')}</select></label>
-        <button class="btn lock lg" style="width:100%;justify-content:center;margin-top:4px" data-act="apsCtpRun">${IC.bolt}试算交期</button>
-        <div class="tip">本周插单已用 <b>${apsQuotaUsed()}</b> / ${RULE.quota} 次。挤占其他合同或进入冻结区的插单需审批。<br>试算不改动当前计划。算法与智能排产一致：先扣现货和各级在制库存，再按当前排产方案把新需求插入产线。${apsS().fifo?'<br><b class="warnc">当前为人工经验排程</b>：按接单先后排，只有「紧急」会插队；采用智能排产方案后按交期与优先级综合排入。':''}</div></div>
-      <div>${c.res?c.res.map(card).join(''):`<div class="empty" style="padding:90px 20px">${IC.box}填写需求后点击「试算交期」<br>系统给出可承诺交期、货源路径和对现有合同的影响</div>`}</div></div></div>
-    <div class="md-f"><span class="sp"></span><button class="btn" data-act="closeModal">关闭</button></div>`,'w-lg');
-}
-
 /* ---------- 新增备库计划（无合同，补现货库存） ---------- */
 function apsMtsRender(){
   const m=AP.mts,pipes=Object.values(P).filter(x=>x.lvl==='管'),R=AP.R,ds=R.dm.filter(d=>d.item===m.item&&d.kind!=='BC'),mto=ds.filter(d=>d.kind==='MTO').reduce((s,d)=>s+d.qty,0),mts=ds.filter(d=>d.kind==='MTS').reduce((s,d)=>s+d.qty,0);
@@ -3254,11 +3353,6 @@ Object.assign(A,{
   apsWzApply:()=>{const w=AP.wz,r=w.res.find(x=>x.id===w.pick),df=apsDiff(AP.R,r.R);AP.strat=r.id;AP.custom=r.S;AP.pins=w.inp.pins;AP.opts=w.inp.opts;AP.hold={};AP.fence={};AP.lock={};AP.wz=null;closeModal();AP.sel=null;AP.view='board';
     apsLog({type:'智能排产',obj:`采用「${r.name}」方案`,text:'滚动重排未冻结的工序；生产中 / 已下达作业保持不动',zone:2,reason:'滚动排产',imp:apsImp(df),lv:0});apsChanged();
     toast(`已按「${r.name}」生成草稿计划：准交率 ${pct(AP.R.kpi.otd)}，延期 ${AP.R.kpi.late} 单。确认无误后点击「发布计划」`,'ok',6000)},
-  /* 插单试算 */
-  apsCtp:()=>{AP.ctp={cust:'苏州锦程',item:P.f50.key,qty:100,due:dstr(APS_NOW+5*D),pri:'普通',res:null};apsCtpRender()},
-  apsCtpRun:()=>apsCtpCalc(),
-  apsCtpAdd:el=>{const c=AP.ctp,r=c.res[+el.dataset.i],rush=r.hit.length>0||r.pri==='紧急';AP.ctp=null;closeModal();
-    apsAddContract({cust:c.cust,pri:r.pri,swap:'1',lines:[{item:c.item,qty:c.qty,due:c.due0}],rush,note:rush?'插单':'插单试算后接单',remark:'插单试算后接单'})},
 });
 function apsInput(t,e,skip){
   const k=t.dataset.aps;
@@ -3269,7 +3363,6 @@ function apsInput(t,e,skip){
   else if(k==='wzw'){AP.wz.w[t.dataset.k]=+t.value;$(`[data-r="wz${t.dataset.k}"]`).textContent=t.value}
   else if(k==='wzc'){if(e.type!=='change')return;AP.wz[t.dataset.k]=t.checked;if(t.dataset.k==='smart'){const x=$('#modal [data-aps="wzp"]');if(x)x.disabled=!t.checked}}
   else if(k==='wzp'){AP.wz.pull=t.value}
-  else if(k==='ctp'){if(skip)return;AP.ctp[t.dataset.k]=t.value;if(AP.ctp.res){AP.ctp.res=null;apsCtpRender()}}
   else if(k==='mts'){if(skip)return;AP.mts[t.dataset.k]=t.value;if(t.dataset.k==='item')apsMtsRender()}
   else if(k==='gr'){if(skip)return;const g=AP.gate;g.reason=t.value;$('#apsGrD').innerHTML=g.reason?`责任归属：${RSN[g.reason].dept}${RSN[g.reason].avoid?' · <span class="warnc">可事前避免</span>':''}`:''}
   else if(k==='gn'){AP.gate.note=t.value}
@@ -3374,7 +3467,9 @@ function apsZoneBar(z){return `<div class="zbar">${ZN.map((n,i)=>`<div class="z$
 /* 冻结区内（或已下达 / 在产）的分剪批次及其上道镀锌、酸轧批次：组成和配刀方案都不再变化，新需求不并入 */
 function apsHold(R){const h={},lim=APS_NOW+RULE.frz*H,fz=o=>apsFixed(o)||o.s0<lim;
   R.nests.forEach(n=>{if(n.tail)return;const os=[...n.ops];if(n.gl)os.push(n.gl,...n.gl.preds);if(!os.some(fz))return;n.reqs.forEach(r=>h[r.d.id]=n.bk);
-    h['#'+n.g+':'+n.bk]={ids:n.reqs.map(r=>r.d.id).join(','),pats:n.pats.map(p=>({coils:p.coils,cuts:p.cuts.map(c=>({w:c.w,n:c.n,stock:c.stock,pull:c.pull,to:c.for.filter(f=>f.pull).map(f=>f.d.id)}))}))}});return h}
+    h['#'+n.g+':'+n.bk]={ids:n.reqs.map(r=>r.d.id).join(','),pats:n.pats.map(p=>({coils:p.coils,W:p.W,cuts:p.cuts.map(c=>({w:c.w,n:c.n,stock:c.stock,pull:c.pull,to:c.for.filter(f=>f.pull).map(f=>f.d.id)}))}))}});
+  /* 冻结 / 已下达的拼卷加工单：成员和所用原料卷保持不变（开平单的余量仍可被搭单） */
+  R.pools.forEach(p=>{if(!p.ops.some(fz))return;p.ds.forEach(d=>h[d.id]=p.id);h['@'+p.id]=p.coils.map(x=>x.c.id)});return h}
 const apsHoldNow=()=>({...AP.hold,...apsHold(AP.R)});
 /* 时间围栏：冻结区内已排好的作业原地不动，系统重排不会挪它们；只有人工直接改动（并经审批）才会变 */
 function apsFence(R){const f={},lim=APS_NOW+RULE.frz*H;R.ops.forEach(o=>{if(o.status==='计划'&&o.s0<lim)f[o.id]={line:o.line,start:o.s0,status:'计划',su:o.setup.h,sut:o.setup.type,q:o.qty}});return f}
@@ -3411,7 +3506,7 @@ function apsJudge(c,R0,R2,df){
   return {z:df.zn[0]?0:Math.min(z,nz===0||goneF?1:2),lv,why}}
 function apsGate(c){
   const snap=apsSnap(),R0=AP.R;let R2;
-  try{apsGuard();c.apply();R2=apsRun(apsInp(),apsS())}finally{Object.assign(AP,JSON.parse(snap))}
+  try{apsGuard();c.apply();R2=apsRun(apsInp(),apsS())}finally{Object.assign(AP,JSON.parse(snap));apsCal(AP.shifts)}
   const df=apsDiff(R0,R2),{z,lv,why}=apsJudge(c,R0,R2,df);
   c.text=typeof c.desc==='function'?c.desc(R0,R2):c.desc;
   if(lv===0||(lv===1&&c.reason))return apsCommit(c,df,z,lv,c.reason||'常规调整','');
@@ -3723,16 +3818,18 @@ function apsWoRows(os){
 function apsWoMat(o){
   const R=AP.R,pre=o.preds.map(p=>`<a class="lnk" data-act="apsWoSel" data-op="${p.id}">${p.code}</a>`).join('、'),src=(st,wh)=>[st>0.01?`${wh} ${f0(st)} 吨`:'',pre?`上道 ${pre}`:''].filter(Boolean).join(' + ')||wh;
   if(o.proc==='制管'){const it=IT[o.item],d=[...o.dem].map(id=>R.byId[id]).find(d=>d.sreq&&d.sreq.op===o);return [[`镀锌带钢 ${t1(it.t)}×${it.sw} ${it.zn}`,r1(o.qty/YLD.制管),src(d?d.sreq.fromStock:0,'带钢库')]]}
-  if(o.proc==='分剪')return [[`镀锌卷 ${t1(o.fam.t)}×1250 ${o.fam.zn}`,o.qin,`${o.pat.coils} 卷 · `+src(o.matStock,'镀锌卷库')]];
-  if(o.proc==='镀锌')return [[`冷硬卷 ${t1(o.fam.t)}×1250`,r1(o.qty/YLD.镀锌),src(o.matStock,'冷硬卷库')]];
-  if(o.proc==='酸轧')return [[`热轧卷 ${t1(HRT[o.fam.t])}×1250 Q195`,o.hrQty||r1(o.qty/YLD.酸轧),o.wait||'原料库']];
+  if(o.proc==='分剪')return [[`镀锌卷 ${t1(o.fam.t)}×${opW(o)} ${o.fam.zn}`,o.qin,`${o.pat.coils} 卷 · `+src(o.matStock,'镀锌卷库')]];
+  if(o.proc==='镀锌')return [[`冷硬卷 ${t1(o.fam.t)}×${opW(o)}`,r1(o.qty/YLD.镀锌),src(o.matStock,'冷硬卷库')]];
+  if(o.proc==='酸轧')return [[`热轧卷 ${t1(HRT[o.fam.t])}×${opW(o)} Q195`,o.hrQty||r1(o.qty/YLD.酸轧),o.wait||'原料库']];
+  if(o.pool){const q=o.pool,rows=q.coils.map(x=>[`${q.mat} ${t1(q.t)}×${q.w} · 卷号 ${x.c.id}${x.c.part?'（余卷）':''}`,x.c.wt,q.jt==='开平'?`用 ${x.use} 吨${x.rest>0.05?`，余 ${x.rest} 吨重卷回库`:'，整卷用完'}`:'整卷上线纵剪']);if(q.short>0.01)rows.push([`${q.mat} ${t1(q.t)}×${q.w}`,q.short,'<b class="badc">加工库无可用卷，需调拨 / 采购</b>']);return rows}
   const d=R.byId[[...o.dem][0]];return [[`来料卷 ${t1(d.t)}×${d.w}`,d.qty,`${d.coils} 卷，已锁定在加工库`]]}
 function apsWoOut(o){
   const R=AP.R,to=[...o.dem].map(id=>R.byId[id]),cs=to.map(d=>d.kind==='MTS'?'现货备库':d.cust).filter((x,i,a)=>a.indexOf(x)===i).join('、'),nx=o.succs.map(s=>s.code).join('、');
   if(o.proc==='制管'){const it=IT[o.item],kg=it.sw*it.t*7.85/1000*6;return [[itName(o.item),o.qty,`约 ${f0(o.qty*1000/kg)} 支 · 定尺 6 米 · ${r1(kg)} kg/支`,cs]]}
   if(o.proc==='分剪')return o.pat.cuts.map(c=>[`镀锌带钢 ${t1(o.fam.t)}×${c.w}`,c.wt,`${c.n} 条 × ${o.pat.coils} 卷`,c.stock||!c.for.length?'备用带钢入库':c.for.map(f=>(f.d.kind==='MTS'?'现货备库':f.d.cust)+(f.pull?'（提前带料）':'')).filter((x,i,a)=>a.indexOf(x)===i).join('、')+(c.rest?`，余 ${f0(c.rest)} 吨入库`:'')]);
-  if(o.proc==='镀锌')return [[`镀锌卷 ${t1(o.fam.t)}×1250 ${o.fam.zn}`,o.qty,`约 ${Math.round(o.qty/COILT)} 卷`,nx?'下道 '+nx:cs]];
-  if(o.proc==='酸轧')return [[`冷硬卷 ${t1(o.fam.t)}×1250`,o.qty,`约 ${Math.round(o.qty/COILT)} 卷`,'下道 '+nx]];
+  if(o.proc==='镀锌')return [[`镀锌卷 ${t1(o.fam.t)}×${opW(o)} ${o.fam.zn}`,o.qty,`约 ${Math.round(o.qty/coilWt(opW(o)))} 卷`,nx?'下道 '+nx:cs]];
+  if(o.proc==='酸轧')return [[`冷硬卷 ${t1(o.fam.t)}×${opW(o)}`,o.qty,`约 ${Math.round(o.qty/coilWt(opW(o)))} 卷`,'下道 '+nx]];
+  if(o.pool){const q=o.pool;return q.jt==='开平'?q.outs.map(x=>[`开平板 ${t1(q.t)}×${q.w}×${x.len}`,x.qty,q.ride.includes(x.d)?'搭单':'',x.d.cust]):o.pat.cuts.map(c=>[`纵剪卷 ${t1(q.t)}×${c.w}`,c.wt,`${c.n} 条 × ${o.pat.coils} 卷`,(c.for.map(f=>f.d.cust).join('、')||'余料回库')+(c.for.length&&c.rest>0.05?`，余 ${c.rest} 吨回库`:'')])}
   return [[o.text,o.qty,'',cs]]}
 function apsWoTech(o){
   if(o.proc==='制管'){const it=IT[o.item];return `外形 ${it.dim.replace(/^(.)/,'$1 ')}，壁厚 ${t1(it.t)} mm，定尺 6000 mm（+20 / 0）；锌层 ${it.zn}；焊缝内外毛刺清除，在线涡流探伤；首件三检合格后批量生产。`}
@@ -3750,7 +3847,7 @@ function apsWoDoc(o){
     <h6>执行进度</h6>${apsWoPg(o)}
     <h6>投料</h6><table class="mini-t"><thead><tr><th>物料</th><th class="num">数量(吨)</th><th>来源</th></tr></thead><tbody>${apsWoMat(o).map(r=>`<tr><td>${r[0]}</td><td class="num b">${fmt(r[1],1)}</td><td style="white-space:normal">${r[2]}${o.conflict?' <b class="badc">供料晚于开工</b>':''}</td></tr>`).join('')}</tbody></table>
     <h6>产出</h6><table class="mini-t"><thead><tr><th>产品</th><th class="num">数量(吨)</th><th>折算</th><th>去向</th></tr></thead><tbody>${apsWoOut(o).map(r=>`<tr><td>${r[0]}</td><td class="num b">${fmt(r[1],1)}</td><td style="white-space:normal">${r[2]}</td><td style="white-space:normal">${r[3]}</td></tr>`).join('')}</tbody></table>
-    ${o.pat?`<div class="pat" style="display:block;border:0;padding:6px 0 0">${apsPatHTML(o.pat,o.nest.pats.flatMap(p=>p.cuts.map(c=>c.w)).filter((w,i,a)=>a.indexOf(w)===i))}<div class="sub" style="margin-top:3px">配刀 ${o.pat.sig} · × ${o.pat.coils} 卷 · 利用率 ${pct1(o.pat.util)}</div></div>`:''}
+    ${o.pat?`<div class="pat" style="display:block;border:0;padding:6px 0 0">${apsPatHTML(o.pat,(o.nest||o.pool).pats.flatMap(p=>p.cuts.map(c=>c.w)).filter((w,i,a)=>a.indexOf(w)===i))}<div class="sub" style="margin-top:3px">配刀 ${o.pat.sig} · × ${o.pat.coils} 卷 · 利用率 ${pct1(o.pat.util)}</div></div>`:''}
     <h6>工艺与质量要求</h6><div style="font-size:12.5px;line-height:1.7">${apsWoTech(o)}</div>
     <h6>关联需求（${ds.length}）<span class="muted" style="font-weight:400;margin-left:6px">本单完工后去向与整体进度</span></h6><div class="chn">${ds.map(d=>{const g=apsProg(d);return `<a data-act="apsTrk" data-id="${d.id}" title="查看该需求的进度跟踪"><span class="chip ${KC[d.kind]}">${KINDN[d.kind].slice(0,2)}</span>${d.cust}<span class="muted">${d.no}</span><span class="pgs" style="width:64px;margin-left:auto">${apsPgSegs(d)}</span><b style="width:34px;text-align:right">${pct(g.pc)}</b><i class="${d.late?'badc':''}" style="margin-left:0">交 ${md(d.due)}${d.late?' 晚':''}</i></a>`}).join('')}</div>
     ${lg.length?`<h6>变更记录</h6><div class="chn">${lg.map(e=>`<a data-act="apsView" data-v="chg"><span class="chip ${e.status==='待审批'?'lock':''}">${e.type}</span><span style="white-space:normal">${e.reason} · ${e.by.split(' · ')[0]}</span><i>${dtstr(e.at)}</i></a>`).join('')}</div>`:''}
@@ -4225,7 +4322,7 @@ function apsKpiOf(R){R=R||AP.R;if(!apsKs())return R.kpi;const sig=apsScSig();if(
   const ds=R.dm.filter(d=>d.kind!=='MTS'&&d.kind!=='BC'&&dem(d)),mts=R.dm.filter(d=>d.kind==='MTS'&&dem(d)),ops=R.ops.filter(op),ns=R.nests.filter(n=>n.ops.some(op)),fl=ds.filter(d=>d.fg.length);
   const K={sc:true,sig,all:A0,op,ds,opL:ops,nests:ns,lines:apsScLines(R),n:ds.length,late:ds.filter(d=>d.late).length,lateH:sum(ds,d=>Math.max(0,d.lateH)),mtsLate:mts.filter(d=>d.late).length,
     chgN:0,chgH:0,rollN:0,span:Math.max(now+D,...ops.map(o=>o.end)),ops:ops.length,load:A0.load,coils:sum(ns,n=>n.coils),coils0:sum(ns,n=>n.coils0),coilsS:sum(ns,n=>n.coilsS)};
-  K.otd=K.n?(K.n-K.late)/K.n:null;const u=(k,c)=>ns.length?sum(ns,n=>n[k])/(c*COILW):null;K.util=u('used',K.coils);K.util0=u('used0',K.coils0);K.utilS=u('usedS',K.coilsS);
+  K.otd=K.n?(K.n-K.late)/K.n:null;K.cw=sum(ns,n=>n.cw);K.cwS=sum(ns,n=>n.cwS);const u=(k,c)=>ns.length&&c?sum(ns,n=>n[k])/c:null;K.util=u('used',K.cw);K.util0=u('used0',K.coils0*COILW);K.utilS=u('usedS',K.cwS);
   ops.forEach(o=>{if(o.setup&&o.setup.h>0&&o.s0>=now-1){K.chgN++;K.chgH+=o.setup.h;if(o.setup.type==='换辊')K.rollN++}});
   K.flow=fl.length?sum(fl,d=>(d.estAll-now)/D)/fl.length:null;return R._ks=K}
 const apsKpi0=()=>apsKs()&&AP.pub.R?apsKpiOf(AP.pub.R):AP.pub.kpi;
@@ -4315,16 +4412,16 @@ const KD={
       def:'口径：从现在起计划内全部工序的换辊、换规格、换刀、换锌层等；已开工的批次不计。'}},
   util(){const R=AP.R,K=apsKpiOf(R),K0=apsKpi0(),N=kdNests(R),smart=apsS().nest==='smart',loss=(c,u)=>c*COILT*(1-u),base=apsS().nest==='single'?'按单规格配刀':'人工配刀',pq=N.reduce((s,n)=>s+n.pullQ,0);
     if(!N.length)return {title:'分剪成材利用率',val:'—',sub:K.sc?'本范围内没有分剪批次':'当前计划无需分剪',stats:[],body:`<div class="empty">${IC.box}${K.sc?'本范围内没有分剪批次；切到「全厂」可查看全部配刀':'当前计划无需分剪（带钢库存可满足）'}</div>`,def:'口径：Σ 成品条宽 ÷（母卷数 × 母卷宽度）。'};
-    const ns=N.map(n=>({n,u:n.used/n.coils/COILW,ls:loss(n.coils,n.used/n.coils/COILW),first:n.ops.reduce((a,b)=>a.start<=b.start?a:b)})).sort((a,b)=>b.ls-a.ls);
+    const ns=N.map(n=>({n,u:n.used/n.cw,ls:loss(n.cw/COILW,n.used/n.cw),first:n.ops.reduce((a,b)=>a.start<=b.start?a:b)})).sort((a,b)=>b.ls-a.ls);
     const pats=N.flatMap(n=>n.pats.map(p=>({p,n,ws:n.pats.flatMap(x=>x.cuts.map(c=>c.w)).filter((w,i,a)=>a.indexOf(w)===i)}))).sort((a,b)=>a.p.util-b.p.util).slice(0,6),mxL=Math.max(1,...ns.map(x=>x.ls)),edge=(COILW-USEW)/COILW;
-    return {title:'分剪成材利用率',val:pct1(K.util),sub:`母卷 ${K.coils} 卷 / ${f0(K.coils*COILT)} 吨`,d0:pct1(K0.util),
-      stats:[['余宽 / 边丝损耗',f0(loss(K.coils,K.util))+' 吨','',`其中切边 ${f0(K.coils*COILT*edge)} 吨不可避免`],smart?[base+'对比',pct1(K.util0),'',K.coils0>K.coils?`需 ${K.coils0} 卷，已少用 ${K.coils0-K.coils} 卷`:`同样 ${K.coils0} 卷`]:['智能套裁预计',pct1(K.utilS),'okc',K.coils>K.coilsS?`${K.coilsS} 卷，可少用 ${K.coils-K.coilsS} 卷 ≈ ${f0((K.coils-K.coilsS)*COILT)} 吨`:`母卷数相同，余宽改为提前带料或切常用带钢`],['配刀方案',N.reduce((s,n)=>s+n.pats.length,0)+' 套','',`${N.length} 个合批`],['余宽提前带料',f0(pq)+' 吨',pq>0.5?'okc':'',`另有 ${f0(R.surplus.filter(x=>N.some(n=>n.id===x.nest)).reduce((s,x)=>s+x.qty,0))} 吨入带钢库`]],
+    return {title:'分剪成材利用率',val:pct1(K.util),sub:`母卷 ${K.coils} 卷 / ${f0(K.cw/COILW*COILT)} 吨`,d0:pct1(K0.util),
+      stats:[['余宽 / 边丝损耗',f0(loss(K.cw/COILW,K.util))+' 吨','',`其中切边约 ${f0(K.cw/COILW*COILT*edge)} 吨不可避免`],smart?[base+'对比',pct1(K.util0),'',K.coils0>K.coils?`需 ${K.coils0} 卷，已少用 ${K.coils0-K.coils} 卷`:`同样 ${K.coils0} 卷`]:['智能套裁预计',pct1(K.utilS),'okc',K.coils>K.coilsS?`${K.coilsS} 卷，可少用 ${K.coils-K.coilsS} 卷 ≈ ${f0((K.coils-K.coilsS)*COILT)} 吨`:`母卷数相同，余宽改为提前带料或切常用带钢`],['配刀方案',N.reduce((s,n)=>s+n.pats.length,0)+' 套','',`${N.length} 个合批`],['余宽提前带料',f0(pq)+' 吨',pq>0.5?'okc':'',`另有 ${f0(R.surplus.filter(x=>N.some(n=>n.id===x.nest)).reduce((s,x)=>s+x.qty,0))} 吨入带钢库`]],
       body:ns.length?`<div class="kd-g2 w64"><div class="kd-c"><h6>按合批<span class="muted">按损耗吨数从大到小</span></h6><table class="mini-t kd-t"><thead><tr><th>镀锌卷</th><th>批</th><th>开剪</th><th class="num">母卷</th><th>利用率</th><th>损耗</th><th class="num">配刀</th><th>${smart?base:'套裁后'}</th></tr></thead><tbody>
-          ${ns.map(x=>{const n=x.n,u0=smart?n.used0/n.coils0/COILW:n.usedS/n.coilsS/COILW,c0=smart?n.coils0:n.coilsS;return `<tr data-act="apsSel" data-op="${x.first.id}" data-go="1"><td><b>${t1(n.t)}×1250 ${n.zn}</b></td><td>第 ${n.bi+1} 批</td><td>${dtstr(x.first.start)}</td><td class="num">${n.coils}</td><td>${kdBar(x.u,x.u<.85?'b':x.u<.92?'w':'g',70)}<b class="${x.u<.85?'badc':''}">${pct1(x.u)}</b></td><td>${kdBar(x.ls/mxL,'w',60)}${r1(x.ls)} 吨</td><td class="num">${n.pats.length} 套</td><td class="${!smart&&c0&&u0>x.u+0.0005?'okc b':'muted'}">${c0?pct1(u0):'由前面批次带出'}</td></tr>`}).join('')}</tbody></table></div>
-        <div class="kd-c"><h6>利用率最低的配刀方案</h6><div class="muted" style="font-size:11.5px;margin:-4px 0 6px">白框 = 提前带料　斜纹 = 入带钢库　灰 = 切边与余宽</div>${pats.map(x=>`<div class="kd-pat"><div><b>${t1(x.n.t)} ${x.n.zn}</b> × ${x.p.coils} 卷<small>${x.p.op.code} · 余宽 ${COILW-x.p.used} mm</small></div>${apsPatHTML(x.p,x.ws)}<b class="${x.p.util<.85?'badc':''}">${pct1(x.p.util)}</b></div>`).join('')}
+          ${ns.map(x=>{const n=x.n,u0=smart?n.used0/n.coils0/COILW:n.usedS/n.cwS,c0=smart?n.coils0:n.coilsS;return `<tr data-act="apsSel" data-op="${x.first.id}" data-go="1"><td><b>${t1(n.t)}×1250 ${n.zn}</b></td><td>第 ${n.bi+1} 批</td><td>${dtstr(x.first.start)}</td><td class="num">${n.coils}</td><td>${kdBar(x.u,x.u<.85?'b':x.u<.92?'w':'g',70)}<b class="${x.u<.85?'badc':''}">${pct1(x.u)}</b></td><td>${kdBar(x.ls/mxL,'w',60)}${r1(x.ls)} 吨</td><td class="num">${n.pats.length} 套</td><td class="${!smart&&c0&&u0>x.u+0.0005?'okc b':'muted'}">${c0?pct1(u0):'由前面批次带出'}</td></tr>`}).join('')}</tbody></table></div>
+        <div class="kd-c"><h6>利用率最低的配刀方案</h6><div class="muted" style="font-size:11.5px;margin:-4px 0 6px">白框 = 提前带料　斜纹 = 入带钢库　灰 = 切边与余宽</div>${pats.map(x=>`<div class="kd-pat"><div><b>${t1(x.n.t)} ${x.n.zn}</b> × ${x.p.coils} 卷<small>${x.p.op.code} · 余宽 ${x.p.W-x.p.used} mm</small></div>${apsPatHTML(x.p,x.ws)}<b class="${x.p.util<.85?'badc':''}">${pct1(x.p.util)}</b></div>`).join('')}
           <div class="tip">${smart?'当前已启用智能套裁：同批多规格组合配刀；余宽先为后续订单、备库计划提前带料，最后才搭配常用规格带钢入库。':`当前为${base}${base==='人工配刀'?'（主规格为主，余宽拼同批另一种宽度）':''}。启用智能套裁后预计利用率 ${pct1(K.util)} → <b>${pct1(K.utilS)}</b>${K.coils>K.coilsS?`，母卷 ${K.coils} → <b>${K.coilsS}</b> 卷`:''}：多规格组合配刀，余宽为后面批次提前带料，不再变成边丝。`}</div></div></div>`
         :`<div class="empty">${IC.box}当前计划无需分剪（带钢库存可满足）</div>`,
-      def:`口径：Σ 成品条宽 ÷（母卷数 × ${COILW} mm）；切边 ${COILW-USEW} mm 计入损耗。只统计本计划内的分剪批次。`,
+      def:`口径：Σ 成品条宽 ÷ Σ 母卷宽度（标准 ${COILW} mm，库存另有 1000 / 1500 mm 卷）；切边 ${COILW-USEW} mm 计入损耗。只统计本计划内的分剪批次。`,
       acts:`${smart?'':`<button class="btn lock" data-act="apsWz">${IC.bolt}启用智能套裁</button>`}<button class="btn" data-act="apsView" data-v="nest">查看分剪配刀</button>`}},
   flow(){const R=AP.R,K=apsKpiOf(R),K0=apsKpi0(),ds=kdDems(R).filter(d=>d.fg.length).map(d=>({d,f:apsFlowOf(d)})).sort((a,b)=>b.f.T-a.f.T),n=Math.max(1,ds.length),avg=k=>ds.reduce((s,x)=>s+x.f[k],0)/n/24;
     const BK=[[0,1,'≤ 1 天'],[1,2,'1–2 天'],[2,3,'2–3 天'],[3,5,'3–5 天'],[5,7,'5–7 天'],[7,99,'> 7 天']],bk=BK.map(([a,b,t])=>({t,ds:ds.filter(x=>x.f.T/24>a&&x.f.T/24<=b)})),mx=Math.max(1,...bk.map(b=>b.ds.length));
@@ -4371,6 +4468,321 @@ Object.assign(A,{
   apsKsc:el=>{AP.ksc=el.dataset.v;const m=$('#modal'),kd=!m.hidden&&m.classList.contains('kdm');renderAps();if(kd){AP.kd.tab='';apsKdRender()}},
   apsKdLine:el=>{closeModal();AP.bf=apsBf0();AP.ksc='scope';AP.bf.ln=[el.dataset.id];AP.bfPop=null;AP.bfN=-1;AP.view='board';AP.gview='line';AP.sel=null;AP.sx=0;AP.sy=0;const g=$('#apsGt');if(g){g.scrollLeft=0;g.scrollTop=0}renderAps();toast(`排产看板已切换为只看 ${LN[el.dataset.id].name}；点「清除筛选」恢复全部产线`)},
   apsKdDem:el=>{const d=AP.R.byId[el.dataset.id];closeModal();AP.bf={...AP.bf,q:'',tok:[],only:true};AP.bf.tok=[d.kind==='MTO'||d.kind==='BC'?{k:'h',v:apsConNo(d),n:apsConNo(d)+' '+d.cust}:{k:'d',v:d.id,n:d.no+' '+d.cust}];AP.bfN=-1;AP.view='board';AP.gview='line';AP.sel=null;let o=apsBfNavOps()[0];if(!o){AP.bf.pl='all';AP.bf.ln=[];o=apsBfNavOps()[0]}if(o)AP.scrollTo=o.id;renderAps()},
+});
+
+/* =====================================================================
+   插单试算（从单据选择 / 批量录入，整单多规格一次试算）
+   ===================================================================== */
+/* 已签订但还没进入排产计划的单据（示例）：一张单据通常有多个规格 */
+const APS_PENDING=()=>{const L=(it,qty,due)=>({item:it.key,qty,due:AT(due)}),J=(jt,mat,t,w,o,qty,due)=>({jg:{jt,mat,t,w,...o},qty,due:AT(due)});
+  return [
+  {no:'HT261201-03',type:'订货合同',cust:'江苏华建',sign:'12-01',note:'工地赶工，客户要求整单尽快到场',lines:[L(P.y48,80,'12-06'),L(P.y60,60,'12-06'),L(P.j64,40,'12-07'),L(P.f40,30,'12-07'),L(P.s232,20,'12-07')]},
+  {no:'HT261201-05',type:'订货合同',cust:'上海宏钢',sign:'12-01',note:'',lines:[L(P.f50,45,'12-08'),L(P.j42,25,'12-08'),L(P.y26,15,'12-08')]},
+  {no:'JG261201-031',type:'加工订货',cust:'苏州科瑞',sign:'12-01',note:'板材 + 纵剪小卷，一次送货',lines:[J('开平','镀锌卷',2.0,1250,{len:2400},1.2,'12-04'),J('纵剪','冷轧卷',1.5,1250,{sw:200},6.3,'12-05'),J('开平','热轧卷',3.0,1500,{len:6000},12,'12-05')]},
+  {no:'XS261201-018',type:'销售订单',cust:'常熟龙腾',sign:'12-01',note:'',lines:[L(P.s232,40,'12-05'),L(P.s180,30,'12-06')]},
+]};
+AP.pending=APS_PENDING();
+const APS_JGCAT=[['开平','镀锌卷',2.0,1250,{len:2500}],['开平','镀锌卷',2.0,1250,{len:3000}],['开平','镀锌卷',2.0,1250,{len:2400}],['开平','镀锌卷',2.0,1250,{len:2000}],['开平','热轧卷',3.0,1500,{len:6000}],['开平','冷轧卷',1.2,1250,{len:2500}],
+  ['纵剪','冷轧卷',1.5,1250,{sw:300}],['纵剪','冷轧卷',1.5,1250,{sw:200}],['纵剪','冷轧卷',1.5,1250,{sw:120}],['纵剪','冷轧卷',1.2,1250,{sw:250}]].map(([jt,mat,t,w,o])=>({jt,mat,t,w,...o}));
+const jgSpec=j=>j.jt==='开平'?`开平板 ${t1(j.t)}×${j.w}×${j.len}（${j.mat}）`:`纵剪卷 ${t1(j.t)}×${j.sw}（${j.mat} ${j.w} 母卷）`;
+const PRANK={紧急:0,高:1,普通:2,低:3},uniq=(x,i,a)=>a.indexOf(x)===i,whoD=d=>d.kind==='MTS'?'备库 '+d.no:d.cust;
+/* 可选品规目录：成品（管 / 带钢 / 镀锌卷）+ 加工件（开平板 / 纵剪卷） */
+const c2Cat=()=>[...Object.values(P).filter(uniq).map(it=>({v:it.key,item:it.key,grp:it.lvl==='管'?'镀锌带管':it.lvl==='带钢'?'镀锌带钢':'镀锌卷',label:itName(it.key),nums:it.lvl==='管'?(it.shape==='圆'?[+it.dim.slice(1),it.t]:[...it.dim.slice(1).split('×').map(Number),it.t]):it.lvl==='带钢'?[it.t,it.w]:[it.t,1250],lvl:it.lvl,shape:it.shape})),
+  ...APS_JGCAT.map((j,i)=>({v:'JG'+i,jg:j,grp:j.jt==='开平'?'开平板（加工）':'纵剪卷（加工）',label:jgSpec(j),nums:j.jt==='开平'?[j.t,j.w,j.len]:[j.t,j.sw],lvl:j.jt}))];
+/* 粘贴明细识别：每行「规格 数量」，规格里的数字与目录逐项比对（方矩管长宽不分先后） */
+function c2Parse(txt){const cat=c2Cat(),out=[],eq=(a,b)=>Math.abs(a-b)<0.051;
+  String(txt||'').split(/\n/).map(s=>s.trim()).filter(Boolean).forEach(s=>{
+    let due='',s1=s.replace(/[,，]/g,' ').replace(/(?:^|\s)(?:交期)?(?:(20\d\d)[-\/.])?(\d{1,2})[-\/月](\d{1,2})日?\s*$/,(x,y,mo,dd)=>{due=`${y||new Date(APS_NOW+8*H).getUTCFullYear()}-${String(mo).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;return ''});
+    const m=s1.match(/^(.*?)[\s\t]+([\d.]+)\s*(吨|t|T)?\s*$/);if(!m){out.push({raw:s,bad:true});return}
+    const spec=m[1],ns=(spec.match(/[\d.]+/g)||[]).map(Number),qty=+m[2],round=/[ΦφØ圆]/.test(spec),strip=/带钢/.test(spec),plate=/板|开平/.test(spec),slit=/纵剪|小卷|分条/.test(spec);
+    const hit=cat.find(c=>{const n=c.nums;if(n.length!==ns.length)return false;
+      if(c.lvl==='管'&&c.shape!=='圆')return !round&&!strip&&!plate&&eq(n[2],ns[2])&&((eq(n[0],ns[0])&&eq(n[1],ns[1]))||(eq(n[0],ns[1])&&eq(n[1],ns[0])));
+      if(c.lvl==='管')return (round||(!strip&&!slit&&ns[0]>ns[1]*3))&&eq(n[0],ns[0])&&eq(n[1],ns[1]);
+      if(c.lvl==='带钢')return !round&&!slit&&!plate&&eq(n[0],ns[0])&&eq(n[1],ns[1]);
+      if(c.lvl==='镀锌卷')return /镀锌卷/.test(spec)&&eq(n[0],ns[0]);
+      if(c.lvl==='开平')return n.every((x,i)=>eq(x,ns[i]));
+      return slit&&eq(n[0],ns[0])&&eq(n[1],ns[1])});
+    out.push(hit?{v:hit.v,qty,due}:{raw:s,bad:true})});
+  return out}
+/* 可选单据：待排产单据（新签未排）+ 已排合同 / 备库计划 / 拼卷加工单（提前交期、提级） */
+function c2Docs(){const R=AP.R,out=[];
+  AP.pending.forEach(p=>out.push({k:'new',no:p.no,type:p.type,cust:p.cust,note:p.note,sub:`${p.sign} 签订 · 未排产`,lines:p.lines.map((l,i)=>({uid:'N:'+p.no+':'+i,src:'new',p,i,cust:p.cust,label:l.jg?jgSpec(l.jg):itName(l.item),qty:l.qty,due:l.due,item:l.item,jg:l.jg}))}));
+  const g={},ord=[];R.dm.filter(d=>d.kind==='MTO'||d.kind==='MTS'||(d.kind==='JG'&&d.pool)).forEach(d=>{const no=d.con||d.no;if(!g[no]){g[no]={k:d.kind,no,type:KINDN[d.kind],cust:d.kind==='MTS'?'现货备库':d.cust,note:'',lines:[]};ord.push(g[no])}
+    const dis=d.state==='现货'?'现货满足':d.chain.every(o=>o.status==='生产中'||o.status==='已下达')?d.state:'';
+    g[no].lines.push({uid:'E:'+d.id,src:'old',d,cust:d.cust,label:d.kind==='JG'?jgSpec(d):itName(d.item),qty:d.qty,due:d.due,est:d.estAll,late:d.late,dis})});
+  ord.forEach(x=>{const e=Math.max(...x.lines.map(l=>l.est));x.sub=`已排产 · 预计 ${dtstr(e).slice(0,5)} 可交`;x.late=x.lines.some(l=>l.late);out.push(x)});
+  return out}
+const c2ManLines=()=>{const c=AP.ctp,cat=c2Cat();return c.rows.map((r,i)=>{const x=cat.find(y=>y.v===r.v),q=num(r.qty);return x&&q>0?{uid:'M:'+i,src:'new',man:true,cust:c.cust,label:x.label,qty:q,due:dueT(r.due||c.due),item:x.item,jg:x.jg}:null}).filter(Boolean)};
+const c2Lines=()=>{const c=AP.ctp;return c.tab==='man'?c2ManLines():c2Docs().flatMap(d=>d.lines).filter(l=>c.pick[l.uid]&&!l.dis)};
+function c2Calc(){
+  const c=AP.ctp,R=AP.R,ls=c2Lines();if(!ls.length)return toast(c.tab==='man'?'请先录入规格和数量':'请先勾选要插单的单据或明细','warn');
+  const due1=c.dueMode==='one'?dueT(c.due):0;
+  const one=pri=>{const dem=AP.demands.slice(),jg=AP.jg.slice(),map={};let n=0;
+    ls.forEach(l=>{
+      if(l.src==='old'){const arr=l.d.kind==='JG'?jg:dem,i=arr.findIndex(x=>x.id===l.d.id);if(i<0)return;const x={...arr[i]};if(PRANK[pri]<PRANK[x.pri])x.pri=pri;if(due1&&due1<x.due)x.due=due1;arr[i]=x;map[l.uid]=x.id}
+      else{const id='CT'+(++n),b={id,no:'（试算）',cust:l.cust,qty:l.qty,due:due1||l.due,pri,seq:900+APS_UID+n};
+        if(l.jg){const d={...b,kind:'JG',pool:true,coils:0,...l.jg};d.desc=jgDesc(d);jg.push(d)}else dem.push({...b,kind:'MTO',item:l.item});map[l.uid]=id}});
+    const R2=apsRun({...apsInpX(),demands:[...dem,...jg]},apsS()),mine=new Set(Object.values(map));
+    const hit=R2.dm.filter(y=>!mine.has(y.id)&&R.byId[y.id]&&y.kind!=='MTS'&&y.estAll-R.byId[y.id].estAll>H).map(y=>({d:y,dh:(y.estAll-R.byId[y.id].estAll)/H,newLate:y.late&&!R.byId[y.id].late}));
+    return {pri,R2,map,hit,mts:R2.dm.filter(y=>!mine.has(y.id)&&y.kind==='MTS'&&R.byId[y.id]&&y.estAll-R.byId[y.id].estAll>H).length}};
+  c.res=[one(c.pri)];if(c.pri!=='紧急')c.res.push(one('紧急'));c.ls=ls;c.due1=due1;c.ri=0;apsCtpRender()}
+/* 每一行的货源与拼料路径 */
+function c2Path(x,l){const a=[],ch=(t,k)=>a.push(`<span class="chip ${k||''}">${t}</span>`);
+  if(x.kind==='JG'){const o=x.fg[0],q=o&&o.pool;if(!q){ch('指定卷加工');return a}
+    const oth=q.ds.filter(d=>d.id!==x.id).map(d=>d.cust).filter(uniq);
+    if(q.ride.some(d=>d.id===x.id))ch(`搭单 · 并入已下达加工单 ${o.code}，用该卷余量，不另开卷`,'ok');
+    else if(oth.length)ch(`拼卷 · 与 ${oth.slice(0,3).join('、')} 合用一卷`,'ok');else ch('单独开卷');
+    if(q.coils.length)ch(`卷号 ${q.coils.map(y=>y.c.id+(y.c.part?'（余卷）':'')).join('、')}${q.jt==='开平'&&q.rest>0.05?` · 余 ${q.rest} 吨回库`:''}`);
+    if(q.short>0.01)ch(`缺原料卷 ${q.short} 吨`,'bad');return a}
+  if(x.fromStock>0.01)ch(`成品现货 ${f0(x.fromStock)} 吨`,'ok');
+  if(x.lot<=0.01)return a;
+  const r=x.sreq,it=IT[x.item];
+  if(r){if(r.fromStock>0.01)ch(`带钢现货 ${f0(r.fromStock)} 吨，直接制管`,'ok');
+    [...new Set(r.sl.map(o=>o.nest))].forEach(n=>{const mates=n.reqs.filter(q=>q.d.id!==x.id).map(q=>q.d.no===x.no?'本次插单的其他规格':whoD(q.d)).filter(uniq).sort((m,k)=>(k==='本次插单的其他规格')-(m==='本次插单的其他规格'));
+      if(n.reqs.includes(r))ch(mates.length?`分剪合批 · 与 ${mates.slice(0,3).join('、')}${mates.length>3?' 等':''} 同批配刀`:'分剪单独开批',mates.length?'ok':'');
+      else ch(`由 ${n.ops[0].code} 批的余宽提前带出`,'ok');
+      n.pats.filter(p=>p.W!==COILW&&p.cuts.some(c=>c.for.some(f=>f.d.id===x.id))).map(p=>p.W).filter(uniq).forEach(W=>ch(`用库存 ${W} mm 镀锌卷`,'ok'));
+      ch(n.gl?(n.gl.preds.length?'需镀锌 + 酸轧':'需镀锌（冷硬卷有库存）'):'镀锌卷有库存',n.gl?'':'ok')})}
+  else if(it.lvl==='镀锌卷'){const o=x.fg[0];ch(o&&o.preds.length?'需镀锌 + 酸轧':'需镀锌（冷硬卷有库存）')}
+  return a}
+function apsCtpRender(){
+  const c=AP.ctp,R=AP.R,docs=c2Docs(),q=c.q.trim().toLowerCase(),cnt=k=>docs.filter(d=>d.k===k).length;
+  const show=docs.filter(d=>(c.kind==='all'||d.k===c.kind)&&(!q||[d.no,d.cust,d.type,...d.lines.map(l=>l.label)].join(' ').toLowerCase().includes(q)));
+  const sel=c2Lines(),selT=sel.reduce((s,l)=>s+l.qty,0),nOld=sel.filter(l=>l.src==='old').length;
+  const docH=d=>{const ok=d.lines.filter(l=>!l.dis),all=ok.length&&ok.every(l=>c.pick[l.uid]),some=ok.some(l=>c.pick[l.uid]);
+    return `<div class="c2-doc ${some?'on':''}"><label class="c2-dh"><input type="checkbox" data-act="c2Doc" data-no="${d.no}" ${all?'checked':''} ${ok.length?'':'disabled'}><b>${d.no}</b><span>${d.cust}</span><span class="chip ${d.k==='new'?'warn':KC[d.k]||''}">${d.type}</span><span class="muted">${d.lines.length} 个规格 · ${f0(d.lines.reduce((s,l)=>s+l.qty,0))} 吨</span><i class="${d.late?'badc':''}">${d.sub}</i></label>
+      ${d.note?`<div class="c2-note">${d.note}</div>`:''}
+      ${d.lines.map(l=>`<label class="c2-ln ${l.dis?'dis':''}"><input type="checkbox" data-act="c2Ln" data-u="${l.uid}" ${c.pick[l.uid]&&!l.dis?'checked':''} ${l.dis?'disabled':''}><span>${l.label}</span><b>${fmt(l.qty,l.qty<20?1:0)} 吨</b><em>交期 ${md(l.due)}</em>${l.src==='old'?`<i class="${l.late?'badc':''}">${l.dis||'预计 '+md(l.est)+(l.late?' 延期':'')}</i>`:'<i></i>'}</label>`).join('')}</div>`};
+  const cat=c2Cat(),grps=cat.map(x=>x.grp).filter(uniq),custs=[...new Set([...CUSTOMERS.map(x=>x.short),...AP.demands.map(d=>d.cust).filter(x=>x!=='现货备库')])];
+  const left=c.tab==='doc'?`
+      <div class="apsrow" style="gap:6px"><input class="in" style="flex:1;min-width:0" placeholder="搜索 单号 / 客户 / 规格" data-aps="ct2" data-k="q" value="${esc(c.q)}"><span class="seg2 sm">${[['all','全部'],['new',`待排产 ${cnt('new')}`],['MTO','已排合同'],['MTS','备库'],['JG','加工']].map(([k,t])=>`<button class="${c.kind===k?'on':''}" data-act="c2Kind" data-k="${k}">${t}</button>`).join('')}</span></div>
+      <div class="c2-list" id="c2List">${show.map(docH).join('')||'<div class="empty" style="padding:30px">没有符合条件的单据</div>'}</div>`:`
+      <div class="apsrow" style="gap:8px"><label class="fld" style="flex:1"><span>客户</span><select class="in" data-aps="ct2" data-k="cust">${custs.map(x=>`<option ${x===c.cust?'selected':''}>${x}</option>`).join('')}</select></label></div>
+      <table class="mini-t c2-rows"><thead><tr><th>#</th><th>规格</th><th class="num">数量(吨)</th><th>交期</th><th></th></tr></thead><tbody>
+        ${c.rows.map((r,i)=>`<tr><td>${i+1}</td><td><select class="in" data-aps="ct2r" data-i="${i}" data-k="v">${grps.map(g=>`<optgroup label="${g}">${cat.filter(x=>x.grp===g).map(x=>`<option value="${x.v}" ${x.v===r.v?'selected':''}>${x.label}</option>`).join('')}</optgroup>`).join('')}</select></td>
+          <td class="num"><input class="in num" data-aps="ct2r" data-i="${i}" data-k="qty" value="${r.qty}"></td><td><input class="in" type="date" data-aps="ct2r" data-i="${i}" data-k="due" value="${r.due||c.due}"></td><td>${c.rows.length>1?`<a class="lnk" data-act="c2RowDel" data-i="${i}">删除</a>`:''}</td></tr>`).join('')}</tbody></table>
+      <div class="apsrow" style="margin-top:6px"><button class="btn sm" data-act="c2RowAdd">${IC.plus}加一行</button><span class="muted" style="font-size:12px">或从 Excel / 微信粘贴多行明细：</span></div>
+      <textarea class="in c2-paste" data-aps="ct2" data-k="paste" placeholder="每行一个规格：规格 数量。例如&#10;60x40x2.0 40&#10;Φ48.3×3.0 80&#10;带钢 2.0×232 20&#10;开平板 2.0×1250×2400 1.2">${esc(c.paste)}</textarea>
+      <div class="apsrow" style="margin-top:4px"><button class="btn sm" data-act="c2Paste">识别并填入</button>${c.bad&&c.bad.length?`<span class="badc" style="font-size:12px">未识别 ${c.bad.length} 行：${esc(c.bad.slice(0,2).join('；'))}${c.bad.length>2?' 等':''}（目录里没有该规格，或格式不对）</span>`:''}</div>`;
+  const r=c.res&&c.res[c.ri],resH=()=>{const R2=r.R2,ls=c.ls,rows=ls.map(l=>{const x=R2.byId[r.map[l.uid]],tgt=l.src==='old'?x.due:(c.due1||l.due);return {l,x,tgt,late:x.estAll>tgt+6e4,est0:l.src==='old'?R.byId[x.id].estAll:0}});
+    const allE=Math.max(...rows.map(y=>y.x.estAll)),nl=rows.filter(y=>y.late),nh=r.hit.filter(h=>h.newLate),early=rows.filter(y=>!y.late).length,rush=r.hit.length>0||r.pri==='紧急'||nOld>0;
+    const pool=rows.filter(y=>y.x.kind==='JG'&&y.x.fg[0]&&y.x.fg[0].pool&&y.x.fg[0].pool.ds.length>1).length,pull=rows.filter(y=>y.x.sreq&&y.x.sreq.sl.some(o=>!o.nest.reqs.includes(y.x.sreq))).length,stk=rows.filter(y=>y.x.lot<=0.01&&y.x.kind!=='JG').length;
+    return `${c.res.length>1?`<div class="apsrow" style="margin-bottom:8px"><span class="seg2 sm">${c.res.map((z,i)=>`<button class="${i===c.ri?'on':''}" data-act="c2Ri" data-i="${i}">按「${z.pri}」插入</button>`).join('')}</span><span class="muted" style="font-size:12px">两种优先级各算一遍，对比后再决定</span></div>`:''}
+      <div class="al ${nl.length?'warn':'ok'}"><div class="apsrow"><span class="sub">整单齐套可交</span><span class="big ${nl.length?'warnc':'okc'}">${dtstr(allE)}</span>${nl.length?`<span class="chip warn">${nl.length} / ${rows.length} 个规格赶不上要求交期</span>`:`<span class="chip ok">${rows.length} 个规格全部满足要求交期</span>`}<span style="flex:1"></span>
+          <button class="btn sm ${rush?'lock':'pri'}" data-act="c2Add">${rush?'按插单提交（需填原因）':'直接接单并排产'}</button></div>
+        <div style="margin-top:4px">${nl.length&&early?`可分批：<b>${early}</b> 个规格能按期先交；`:''}${stk?`<b>${stk}</b> 个规格现货直接满足；`:''}${pull?`<b>${pull}</b> 个规格由已排分剪批的余宽带出；`:''}${pool?`<b>${pool}</b> 个加工件与其他客户拼卷；`:''}
+          ${r.hit.length?`影响现有合同 <b>${r.hit.length}</b> 单${nh.length?`，其中 <b class="badc">新增延期 ${nh.length} 单</b>`:'，<span class="okc">均不造成延期</span>'}：${r.hit.slice(0,4).map(h=>`${h.d.cust}（+${lateTxt(h.dh)}${h.newLate?'，<span class="badc">延期</span>':''}）`).join('、')}${r.hit.length>4?' 等':''}`:'<span class="okc">不影响现有合同交付时间</span>'}${r.mts?`；备库计划顺延 ${r.mts} 笔`:''}</div></div>
+      <table class="mini-t c2-res"><thead><tr><th>规格</th><th class="num">数量</th><th>要求</th><th>可承诺</th><th>货源与拼料</th></tr></thead><tbody>
+        ${rows.map(({l,x,tgt,late,est0})=>`<tr><td><b>${l.label}</b><div class="muted">${l.src==='old'?x.no+' · '+x.cust:l.man?l.cust:l.p.no+' · '+l.cust}</div></td><td class="num">${fmt(l.qty,l.qty<20?1:0)}</td><td>${md(tgt)}</td>
+          <td><b class="${late?'warnc':'okc'}">${dtstr(x.estAll).slice(0,11)}</b><div class="${late?'warnc':'muted'}">${late?'晚 '+lateTxt((x.estAll-tgt)/H):'富余 '+lateTxt((tgt-x.estAll)/H)}${est0&&Math.abs(est0-x.estAll)>H?` · 原 ${md(est0)}`:''}</div></td>
+          <td style="white-space:normal"><div class="c2-path">${c2Path(x,l).join('')}</div>${x.chain.length?`<div class="rt" style="margin-top:3px;flex-wrap:wrap;gap:3px">${x.chain.map(o=>`<i class="pl">${o.proc} ${dtstr(o.start).slice(0,8)}</i>`).join('<u>›</u>')}</div>`:''}</td></tr>`).join('')}</tbody></table>`};
+  openModal(`<div class="md-h"><b>插单试算（可承诺交期 CTP）</b><span class="sub">整张单据多个规格一次试算：库存够不够、能和谁拼料、排不排得进、会不会挤掉别的合同</span></div>
+    <div class="md-b"><div class="c2"><div class="c2-l">
+        <div class="apsrow" style="margin-bottom:8px"><span class="seg2">${[['doc','从单据选择'],['man','批量录入 / 粘贴']].map(([k,t])=>`<button class="${c.tab===k?'on':''}" data-act="c2Tab" data-k="${k}">${t}</button>`).join('')}</span><span style="flex:1"></span><span class="muted" style="font-size:12px">已选 <b>${sel.length}</b> 个规格 · ${fmt(selT,1)} 吨</span></div>
+        ${left}
+        <div class="c2-f"><label class="fld"><span>插入优先级</span><select class="in" data-aps="ct2" data-k="pri">${['高','普通','紧急'].map(x=>`<option ${x===c.pri?'selected':''}>${x}</option>`).join('')}</select></label>
+          <label class="fld"><span>要求交期</span><select class="in" data-aps="ct2" data-k="dueMode"><option value="keep" ${c.dueMode==='keep'?'selected':''}>按各行原交期</option><option value="one" ${c.dueMode==='one'?'selected':''}>整单统一为</option></select></label>
+          <label class="fld"><span>统一交期</span><input class="in" type="date" data-aps="ct2" data-k="due" value="${c.due}" ${c.dueMode==='one'?'':'disabled'}></label>
+          <button class="btn lock lg" data-act="c2Run">${IC.bolt}试算交期</button></div>
+        <div class="tip" style="margin-top:8px">本周插单已用 <b>${apsQuotaUsed()}</b> / ${RULE.quota} 次。已排合同和备库计划也可以勾选：按所选优先级提级，并可把交期提前。试算不改动当前计划。${apsS().fifo?'<br><b class="warnc">当前为人工经验排程</b>：按接单先后排，只有「紧急」会插队。':''}</div></div>
+      <div class="c2-r">${r?resH():`<div class="empty" style="padding:110px 20px">${IC.box}勾选单据（可整单勾选）或批量录入后点击「试算交期」<br>系统逐个规格给出可承诺交期、货源与拼料路径，以及对现有合同的影响</div>`}</div></div></div>
+    <div class="md-f"><span class="sp"></span><button class="btn" data-act="closeModal">关闭</button></div>`,'w-xl');
+}
+function c2Commit(){
+  const c=AP.ctp,r=c.res[c.ri],ls=c.ls,due1=c.due1,pri=r.pri,olds=ls.filter(l=>l.src==='old'),news=ls.filter(l=>l.src==='new'),rides=news.map(l=>{const x=r.R2.byId[r.map[l.uid]],q=x&&x.kind==='JG'&&x.fg[0]&&x.fg[0].pool;return q&&q.ride.some(d=>d.id===x.id)?x.fg[0].code:''}).filter(Boolean).filter(uniq),rush=r.hit.length>0||pri==='紧急'||olds.length>0||rides.length>0;
+  /* 单号与需求 id 先定好：闸口会先试算一遍再正式生效 */
+  const manCon=news.some(l=>l.man&&!l.jg)?'HT'+ymd(APS_NOW).slice(2)+'-'+pad(++APS_CNO):'',manJg=news.some(l=>l.man&&l.jg)?'JG'+ymd(APS_NOW).slice(2)+'-'+pad(40+ ++APS_CNO,3):'';
+  const mk=news.map(l=>{const no0=l.man?(l.jg?manJg:manCon):l.p.no,sib=news.filter(x=>(x.man?(x.jg?manJg:manCon):x.p.no)===no0),tot=l.man?sib.length:l.p.lines.length;
+    return {l,no0,id:(l.jg?'J':'D')+(100+ ++APS_UID),no:tot>1?no0+'/'+((l.man?sib.indexOf(l):l.i)+1):no0}});
+  const ids=[...mk.map(x=>x.id),...olds.map(l=>l.d.id)],nos=[...mk.map(x=>x.no0),...olds.map(l=>l.d.con||l.d.no)].filter(uniq);
+  AP.ctp=null;closeModal();
+  apsGate({type:rush?'插单':'新签合同',obj:nos.slice(0,2).join('、')+(nos.length>2?` 等 ${nos.length} 张`:'')+' '+ls.map(l=>l.cust).filter(uniq).slice(0,2).join('、'),
+    desc:`${ls.length} 个规格 ${fmt(ls.reduce((s,l)=>s+l.qty,0),1)} 吨（${pri}${due1?'，统一交期 '+md(due1):''}）：`+ls.slice(0,4).map(l=>`${l.label} ${fmt(l.qty,l.qty<20?1:0)} 吨`).join('；')+(ls.length>4?' 等':'')+(olds.length?`；其中已排需求 ${olds.length} 笔提级 / 提前`:'')+(rides.length?`；搭入已下达加工单 ${rides.join('、')}，需通知机组追加定尺`:''),
+    dem:ids,min:rush?1:0,reason:rush?'':'新签合同',
+    apply:()=>{
+      mk.forEach(({l,id,no,no0},k)=>{const due=due1||l.due;
+        if(l.jg){const d={id,no,kind:'JG',pool:true,coils:0,cust:l.cust,...l.jg,qty:l.qty,due,pri,seq:300+(+id.slice(1)),note:'插单试算后接单'};d.desc=jgDesc(d);AP.jg.push(d)}
+        else{AP.demands.push({id,no,con:no0,kind:'MTO',cust:l.cust,item:l.item,qty:l.qty,due,pri,seq:800+(+id.slice(1)),note:'插单试算后接单'});
+          const cc=AP.cons[no0]||(AP.cons[no0]={sign:dstr(APS_NOW),sales:SALESMEN[0],pay:PAYS[0],dlv:DLVS[0],swap:true,price:{},remark:l.man?'插单试算后接单':l.p.note||''});cc.price[id]=apsPrice(l.item)}});
+      olds.forEach(l=>{const x=(l.d.kind==='JG'?AP.jg:AP.demands).find(y=>y.id===l.d.id);if(!x)return;if(PRANK[pri]<PRANK[x.pri])x.pri=pri;if(due1&&due1<x.due)x.due=due1});
+      const gone=new Set(news.filter(l=>!l.man).map(l=>l.p.no+':'+l.i));
+      AP.pending=AP.pending.map(p=>({...p,lines:p.lines.filter((x,i)=>!gone.has(p.no+':'+i))})).filter(p=>p.lines.length)},
+    done:R=>{const est=Math.max(...ids.map(id=>R.byId[id]?R.byId[id].estAll:0));AP.view='board';renderAps();toast(`${ls.length} 个规格已进入需求池并排产，整单预计 ${dtstr(est)} 可交付；已记入变更台账`,'ok',5200)}});
+}
+Object.assign(A,{
+  apsCtp:()=>{AP.ctp={tab:'doc',q:'',kind:'all',pick:{},pri:'高',dueMode:'keep',due:dstr(APS_NOW+5*D),cust:'苏州锦程',rows:[{v:P.f50.key,qty:'',due:''}],paste:'',bad:null,res:null,ri:0};apsCtpRender()},
+  apsCtpD:el=>{A.apsCtp();const d=c2Docs().find(x=>x.no===el.dataset.no);if(d)d.lines.forEach(l=>{if(!l.dis)AP.ctp.pick[l.uid]=true});apsCtpRender()},
+  c2Tab:el=>{AP.ctp.tab=el.dataset.k;AP.ctp.res=null;apsCtpRender()},
+  c2Kind:el=>{AP.ctp.kind=el.dataset.k;apsCtpRender()},
+  c2Doc:el=>{const c=AP.ctp,d=c2Docs().find(x=>x.no===el.dataset.no),on=el.checked;d.lines.forEach(l=>{if(!l.dis)c.pick[l.uid]=on});c.res=null;c2Keep()},
+  c2Ln:el=>{AP.ctp.pick[el.dataset.u]=el.checked;AP.ctp.res=null;c2Keep()},
+  c2Run:()=>c2Calc(),c2Ri:el=>{AP.ctp.ri=+el.dataset.i;c2Keep()},c2Add:()=>c2Commit(),
+  c2RowAdd:()=>{const c=AP.ctp;c.rows.push({v:c.rows[c.rows.length-1].v,qty:'',due:''});c.res=null;apsCtpRender()},
+  c2RowDel:el=>{AP.ctp.rows.splice(+el.dataset.i,1);AP.ctp.res=null;apsCtpRender()},
+  c2Paste:()=>{const c=AP.ctp,ps=c2Parse(c.paste),ok=ps.filter(x=>!x.bad);c.bad=ps.filter(x=>x.bad).map(x=>x.raw);
+    if(ok.length){const keep=c.rows.filter(r=>num(r.qty)>0);c.rows=[...keep,...ok.map(x=>({v:x.v,qty:String(x.qty),due:x.due||''}))];c.paste=c.bad.join('\n');c.res=null;toast(`已识别 ${ok.length} 行${c.bad.length?`，${c.bad.length} 行未识别`:''}`,c.bad.length?'warn':'ok')}
+    else toast('没有识别出规格，请按「规格 数量」每行一条','warn');apsCtpRender()},
+});
+const c2Keep=()=>{const el=$('#c2List'),y=el?el.scrollTop:0;apsCtpRender();const e2=$('#c2List');if(e2)e2.scrollTop=y};
+const apsInput0=apsInput;
+apsInput=function(t,e,skip){const k=t.dataset.aps;
+  if(k==='ct2'){const c=AP.ctp,f=t.dataset.k;c[f]=t.value;if(f==='paste')return;if(f==='q'){if(e.type!=='input')return;const p=t.selectionStart;apsCtpRender();const i=$('[data-aps="ct2"][data-k="q"]');if(i){i.focus();i.setSelectionRange(p,p)}return}
+    if(e.type==='change'){c.res=null;apsCtpRender()}return}
+  if(k==='ct2r'){const r=AP.ctp.rows[+t.dataset.i];r[t.dataset.k]=t.value;if(AP.ctp.res&&e.type==='change'){AP.ctp.res=null;apsCtpRender()}return}
+  if(k==='lg')return lgInput(t,e);
+  return apsInput0(t,e,skip)};
+
+/* =====================================================================
+   排产逻辑：推理过程 / 考虑的参数 / 加工中心拼卷 / 排班日历
+   ===================================================================== */
+AP.lg={tab:'trace',d:'D04',sh:null};
+const lgKv=a=>`<div class="lg-kv">${a.filter(Boolean).map(([k,v,c])=>`<div><span>${k}</span><b class="${c||''}">${v}</b></div>`).join('')}</div>`;
+const lgTb=(hd,rows)=>`<table class="mini-t lg-t"><thead><tr>${hd.map(h=>`<th class="${h[0]==='#'?'num':''}">${h.replace(/^#/,'')}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.me?'me':''}">${r.c.map((x,i)=>`<td class="${hd[i][0]==='#'?'num':''}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const lgPat=(p,ws,extra)=>`<div class="pat"><b>× ${p.coils} 卷<div class="muted" style="font-weight:400">${p.op?p.op.code:''}</div></b>${apsPatHTML(p,ws)}<span>${p.sig}<div class="muted">${p.W!==COILW?`<b class="warnc">库存卷 ${p.W} mm</b> · `:''}余宽 ${p.W-p.used} mm · ${pct1(p.util)}${extra||''}</div></span></div>`;
+const lgWs=ps=>ps.flatMap(p=>p.cuts.map(c=>c.w)).filter(uniq);
+function lgChain(d){const S=apsS();
+  return lgTb(['工序','加工单','机组','换型','开工','完工','最晚完工','余量'],d.chain.map(o=>{const sl=(o.due-o.end)/H;return {c:[o.proc,`<a class="lnk" data-act="apsSel" data-op="${o.id}" data-go="1">${o.code}</a>`,LN[o.line].name,o.setup&&o.setup.h?`${o.setup.type} ${o.setup.h} h`:'—',dtstr(o.start),dtstr(o.end),o.due<1e15?dtstr(o.due):'—',o.due<1e15?`<b class="${sl<0?'badc':'okc'}">${sl<0?'超 ':''}${lateTxt(sl)}</b>`:'—']}}))
+    +`<div class="lg-end ${d.late?'bad':'ok'}">预计可交付 <b>${dtstr(d.estAll)}</b>，交期 ${dtstr(d.due)}：${d.late?`<b class="badc">晚 ${lateTxt(d.lateH)}</b>`:`<b class="okc">富余 ${lateTxt(-d.lateH)}</b>`}</div>`}
+const lgSchedRule=()=>{const S=apsS();return S.fifo?'人工经验排程：按接单先后逐道工序排到最早能开工的机组，只有「紧急」单插队；已排工序之间放得下的空档会利用。':`串行排程：每一步在「最早可开工时刻 + ${S.look} 小时」的窗口内，从所有上道已排完的工序里挑综合代价最小的，放到能做它的机组上。代价 = 紧急度差（小时）× ${S.cK} + 换型小时 × ${S.cS} + 完工时刻 × ${S.cE} + 阻塞更紧急工序的代价 × ${S.cB}；阻塞代价超过 ${S.hold} 小时的排法先让机组等一等。已排工序之间放得下的空档优先利用；冻结区和已下达的工序原位不动。工作时间按排班日历和检修计划扣除。`};
+function lgTrace(d){
+  const R=AP.R,S=apsS(),st=[],T=(t,rule,body)=>st.push({t,rule,body});
+  if(d.kind==='JG'){const o=d.fg[0],q=o&&o.pool;
+    T('加工需求','按成品下单、不指定卷的加工需求参与拼卷；客户指定卷（或销售已锁卷）的加工单整卷加工，不参与拼卷。',lgKv([['加工内容',d.desc],['数量',d.qty+' 吨'],['交期',dtstr(d.due)],['类型',d.pool?'按成品下单（可拼卷）':'指定卷加工']]));
+    if(q){
+      T('拼卷分组','材质、厚度、母卷宽度相同，交期相差 72 小时以内的加工需求分到一组。开平沿长度分配（不同定尺可以同卷），纵剪沿宽度配刀（不同条宽拼一卷）。已下达 / 冻结的开平单所用卷还有余量、交期相近时，新需求直接搭进去，不另开卷。',
+        lgKv([['分组',`${q.mat} ${t1(q.t)}×${q.w} · ${q.jt}`],['组内需求',q.ds.length+' 笔'],['用卷',`${q.coils.length} 卷`,'okc'],['各开一卷需',q.solo+' 卷']])+
+        lgTb(['客户','单号',q.jt==='开平'?'定尺(mm)':'条宽(mm)','#数量(吨)','交期','备注'],q.ds.map(x=>({me:x===d,c:[x.cust,x.no,x.len||x.sw,x.qty,md(x.due),q.ride.includes(x)?'<span class="chip ok">搭单</span>':'']}))));
+      const use={};R.pools.forEach(p=>p.coils.forEach(y=>use[y.c.id]={p,y}));
+      T('选卷','从加工库里材质、厚度、宽度相同的可用卷中选：够用的卷里挑最小的（优先把开过的余卷用掉，少留新余卷）；一卷不够时先取最大的，再为剩余量继续选。库里没有可用卷时提示缺料，按调拨 / 采购 3 天估算。',
+        lgTb(['卷号','#卷重(吨)','状态','选卷结果'],AP.jgCoils.filter(c=>c.mat===q.mat&&c.t===q.t&&c.w===q.w).map(c=>{const u=use[c.id],mine=u&&u.p===q;return {me:mine,c:[c.id,c.wt,c.part?'余卷':'整卷',mine?(q.jt==='开平'?`<b class="okc">选用</b>：用 ${u.y.use} 吨${u.y.rest>0.05?`，余 ${u.y.rest} 吨重卷回库`:'，整卷用完'}`:'<b class="okc">选用</b>：整卷上线'):u?`已被 ${u.p.ops[0].code} 占用`:'未用']}}))+(q.short>0.01?`<div class="lg-end bad">缺原料卷 <b>${q.short}</b> 吨</div>`:''));
+      if(q.jt==='纵剪')T('纵剪配刀','与分剪套裁同一套算法：每卷最多 '+MAXK+' 条，总宽 ≤ 母卷宽 − 10 mm 切边；多种条宽组合，优先占宽最满、整卷可重复的刀型；切多出来的小卷回库待售。',
+        q.pats.map(p=>lgPat(p,lgWs(q.pats))).join('')+lgTb(['条宽(mm)','#条数','#产出(吨)','去向'],q.pats.flatMap(p=>p.cuts.map(c=>({me:c.for.some(f=>f.d===d),c:[c.w,c.n*p.coils,c.wt,(c.for.map(f=>`${f.d.cust} ${f.qty} 吨`).join('、')||'余料回库')+(c.for.length&&c.rest>0.05?`，余 ${c.rest} 吨回库`:'')]})))));
+      else{const tot=q.coils.reduce((s,y)=>s+y.c.wt,0)||1;
+        T('沿长度分配','开平按重量沿卷长切分，换定尺只改设定、不换料；同一卷先做交期早的。剩余部分重卷回库，成为余卷。',
+          `<div class="lg-bar">${q.outs.map((x,i)=>`<i class="fc${i%8} ${x.d===d?'me':''}" style="width:${x.qty/tot*100}%" title="${x.d.cust} ${x.len} mm ${x.qty} 吨">${x.d.cust} ${x.qty}</i>`).join('')}${q.rest>0.05?`<i class="tr" style="width:${q.rest/tot*100}%" title="余卷 ${q.rest} 吨">余 ${q.rest}</i>`:''}</div>`)}}
+    T('有限产能排程',lgSchedRule(),lgChain(d));return st}
+  const it=IT[d.item],same=R.dm.filter(x=>x.item===d.item&&x.kind!=='JG').sort((a,b)=>a.key-b.key||a.seq-b.seq),b0=R.bal[d.item]||{on:0};
+  T('成品净需求',`先扣已预留给本合同的现货；剩余自由现货按「交期 + 优先级偏移」从急到缓分配（紧急提前 48 小时、高提前 24 小时、低推后 24 小时；备库计划${S.mts?`再推后 ${S.mts} 小时`:'与合同同等排队'}）；备库计划本身不占现货。4 吨以内的零头按溢短处理，不单独开批。`,
+    lgKv([['需求量',f0(d.qty)+' 吨'],['已预留现货','− '+f0(d.fromStock-d.auto)+' 吨'],['分到自由现货','− '+f0(d.auto)+' 吨'],d.given?['调剂调出','+ '+f0(d.given)+' 吨']:null,d.ext.length?['调剂调入','− '+f0(d.ext.reduce((s,x)=>s+x.qty,0))+' 吨']:null,['需排产',f0(d.lot)+' 吨',d.lot>0.01?'pric':'okc']])+
+    `<div class="sub" style="margin:6px 0 3px">${itName(d.item)} 期初现货 ${f0(b0.on)} 吨；同规格需求按紧急度排队：</div>`+
+    lgTb(['需求','类型','交期','优先级','#需求(吨)','#现货满足','#需排产'],same.map(x=>({me:x===d,c:[whoD(x),KINDN[x.kind],md(x.due),x.pri,f0(x.qty),f0(x.fromStock),f0(x.lot)]}))));
+  if(d.lot<=0.01){T('结论','','<div class="lg-end ok">现货满足，无需排产，可直接发货。</div>');return st}
+  const r=d.sreq;
+  if(it.lvl==='管'){const o=d.fg.find(x=>x.proc==='制管');
+    T('展开到带钢',`带钢展开宽度（mm）：圆管 = π ×（外径 − 壁厚）+ 2；方矩管 = 2 ×（长 + 宽）− 3.5 × 壁厚 + 2。带钢需求 = 制管量 ÷ 制管成材率 ${YLD.制管}。带钢最晚到位 = 合同交期 − 制管后缓冲 ${LAG.制管} 小时 − 制管时长 − 分剪后缓冲 ${LAG.分剪} 小时。`,
+      lgKv([['成品',itName(d.item)],['展开宽度',it.sw+' mm'],['带钢规格',`${t1(it.t)}×${it.sw} ${it.zn}`],['制管量',f0(d.lot)+' 吨'],['带钢需求',r.qty+' 吨','pric'],['带钢最晚到位',dtstr(r.due)]]))}
+  if(r){const sameS=R.dm.filter(x=>x.sreq&&x.sreq.item===r.item).sort((a,b)=>a.sreq.key-b.sreq.key),bs=R.bal[r.item]||{on:0};
+    T('带钢净需求','带钢库存按各需求的带钢最晚到位时间从急到缓分配；不够的部分才进入分剪。',
+      lgKv([['带钢需求',r.qty+' 吨'],['带钢库存可用','− '+f0(r.fromStock)+' 吨'],['需分剪',r.net+' 吨',r.net>0.01?'pric':'okc']])+
+      `<div class="sub" style="margin:6px 0 3px">${itName(r.item)} 期初库存 ${f0(bs.on)} 吨；用同一种带钢的需求：</div>`+
+      lgTb(['需求','成品','最晚到位','#带钢需求','#库存满足','#需分剪'],sameS.map(x=>({me:x===d,c:[whoD(x),itShort(x.item),dtstr(x.sreq.due),fmt(x.sreq.qty,1),fmt(x.sreq.fromStock,1),fmt(x.sreq.net,1)]}))));
+    if(r.net>0.01){const ns=[...new Set(r.sl.map(o=>o.nest))],smart=S.nest==='smart';
+      T('分剪合批',`厚度、锌层相同（${t1(it.t)} mm ${it.zn}）的带钢需求按最晚到位时间排队：相差 ${S.bucket} 小时以内、累计不超过 ${S.bmax} 吨的合成一批，一批用同一组母卷配刀。已进入冻结区的批次保持原组成，新需求另开一批。`,
+        ns.map(n=>{const mine=n.reqs.includes(r);return `<div class="lg-sub"><b>${t1(n.t)} ${n.zn} 第 ${n.bi+1} 批</b><span class="chip ${mine?'pri':'ok'}">${mine?'本需求所在批':'前面的批次：用余宽为本需求提前带料'}</span><span class="muted">母卷 ${n.coils} 卷 · ${n.ops.map(o=>o.code).join('、')}</span></div>`+
+          lgTb(['批内需求','成品','条宽(mm)','#需分剪(吨)','最晚到位'],n.reqs.map(x=>({me:x===r,c:[whoD(x.d),itShort(x.d.item),x.w,x.net,dtstr(x.due)]})))}).join(''));
+      T('套裁与母卷选择',smart?`批内多种宽度组合配刀：每卷最多 ${MAXK} 条，总宽 ≤ 母卷宽 − 10 mm 切边。每轮以最急的宽度为主，占宽与最优相差 2% 以内的刀型里选整卷重复最多的（少换刀）；只剩一卷的尾卷并入能覆盖它的刀型。余宽依次给：后续订单 → 备库计划（交期在本批之后 ${S.pull/24} 天内，只占余宽、不多开卷）→ 常用规格带钢入库。库存有非标准宽度的镀锌卷时各配一次刀，利用率不低于标准卷方案 1.5 个点就先用库存卷（不用等上游镀锌、酸轧）。`:
+          '人工配刀：主规格至少占一半条数，余宽再拼同批的另一种宽度，一卷最多两种；先排急的、先排宽的、先排量大的各试一遍，取用卷最少的。只用标准 1250 mm 母卷，不提前带料。',
+        ns.map(n=>{const ws=lgWs(n.pats),got=n.pats.reduce((s,p)=>s+p.cuts.reduce((a,c)=>a+c.for.filter(f=>f.d===d).reduce((b,f)=>b+f.qty,0),0),0);
+          return `<div class="lg-sub"><b>${t1(n.t)} ${n.zn} 第 ${n.bi+1} 批</b><span class="muted">成材利用率 ${pct1(n.used/n.cw)}${n.coils0?` · 人工配刀 ${pct1(n.used0/n.coils0/COILW)}`:''}</span><span class="chip pri">本需求得到带钢 ${r1(got)} 吨</span></div>`+
+            apsAltHTML(n)+
+            n.pats.map(p=>lgPat(p,ws,p.cuts.some(c=>c.for.some(f=>f.d===d))?' · <b class="pric">含本需求</b>':'')).join('')}).join(''));
+      const sl=r.sl.filter(uniq);
+      T('上游原料（镀锌卷 → 冷硬卷 → 热轧卷）',`每个分剪加工单需要的镀锌卷先扣库存；不够的生成镀锌批次（投料 = 产出 ÷ ${YLD.镀锌}）→ 扣冷硬卷库存 → 不够的生成酸轧批次（投料 = 产出 ÷ ${YLD.酸轧}）→ 扣热轧卷库存和在途到货 → 再缺按采购提前期 3 天估算。各级最晚完工时间沿工艺路线倒推：下道最晚开工 − 本道加工时长 − 工序后缓冲（酸轧 ${LAG.酸轧}、镀锌 ${LAG.镀锌}、分剪 ${LAG.分剪} 小时）。`,
+        lgTb(['分剪加工单','镀锌卷','#投料(吨)','#库存满足','上道镀锌','上道酸轧 / 热轧原料'],sl.map(o=>{const g=o.preds.filter(x=>x.proc==='镀锌'),pl=g.flatMap(x=>x.preds);
+          return {c:[o.code,`${t1(o.fam.t)}×${opW(o)} ${o.fam.zn}`,r1(o.qin),r1(o.matStock||0),g.map(x=>`${x.code} ${f0(x.qty)} 吨（冷硬卷库存 ${f0(x.matStock||0)} 吨）`).join('<br>')||'<span class="okc">镀锌卷库存够，不用镀锌</span>',pl.map(x=>`${x.code} ${f0(x.qty)} 吨 · 热轧卷 ${f0(x.hrQty)} 吨${x.wait?`，<b class="warnc">${x.wait}</b>`:'，原料库有货'}`).join('<br>')||(g.length?'<span class="okc">冷硬卷库存够，不用酸轧</span>':'—')]}})))}}
+  else{const o=d.fg[0];
+    T('上游原料（冷硬卷 → 热轧卷）',`镀锌卷合同直接生成镀锌批次：投料 = 产出 ÷ ${YLD.镀锌} → 扣冷硬卷库存 → 不够的生成酸轧批次（÷ ${YLD.酸轧}）→ 扣热轧卷库存和在途到货。`,
+      o?lgKv([['镀锌批次',o.code+' '+f0(o.qty)+' 吨'],['冷硬卷库存满足',f0(o.matStock||0)+' 吨'],['酸轧批次',o.preds.map(x=>`${x.code} ${f0(x.qty)} 吨`).join('、')||'不需要'],['热轧原料',o.preds.map(x=>x.wait||'原料库有货').join('、')||'—']]):'')}
+  T('有限产能排程',lgSchedRule(),lgChain(d));
+  return st}
+/* 排产考虑的参数清单：y = 已考虑，p = 简化处理，n = 尚未考虑 */
+function lgParams(){const S=apsS(),ln=p=>LINES.filter(l=>l.proc===p);
+  return [
+  ['需求',[
+    ['数量、交期、优先级',`排序键 = 交期 + 优先级偏移（紧急 −48 h、高 −24 h、低 +24 h）`,'所有需求按排序键从急到缓分配库存、合批和上线','y'],
+    ['需求类型','订货合同 / 备库计划 / 加工单 / 调剂补产',(S.mts>0?`备库计划后移 ${S.mts} 小时给合同让路`:'当前方案备库计划与合同按交期同等排队')+'；备库计划不占成品现货','y'],
+    ['现货预留、调剂','预留量、调出 / 调入记录','预留现货先扣；调剂把现货或在制批次改配，并为调出方生成补产需求','y'],
+    ['整单齐套交付','一张合同多个规格','逐个规格独立排产，整单交期取最晚的规格；没有「必须同时完工」的约束','p'],
+    ['分批交付、最小发货量','—','没有按车、按批拆分交付的规则','n']]],
+  ['库存与物料',[
+    ['各级库存','成品、带钢、镀锌卷、冷硬卷、热轧卷','从成品往上逐级扣减，只对缺口排产','y'],
+    ['镀锌卷宽度','标准 1250 mm；库存另有 1000 / 1500 mm','配刀时对每种宽度各算一次，库存异宽卷利用率够就先用；新生产的卷固定为 1250 mm','y'],
+    ['在途到货、采购提前期','在途热轧卷到货时间；缺料按 3 天','原料未到之前，对应酸轧批次不能开工','p'],
+    ['用料锁定','冻结区 / 已下达作业占用的库存','重排时不被后来的需求挤占','y'],
+    ['逐卷信息','加工中心按卷号、卷重选卷','制管链按吨位，不到卷号；不分质量等级和库位','p'],
+    ['材质 / 牌号替代','—','不同牌号、锌层之间不自动替代','n']]],
+  ['工艺与产线',[
+    ['工艺路线与成材率',`酸轧 ${YLD.酸轧} → 镀锌 ${YLD.镀锌} → 分剪 ${YLD.分剪} → 制管 ${YLD.制管}`,'逐级把成品量折算成各道的投料量','y'],
+    ['机组能力范围与产能',`${LINES.length} 条机组：厚度 / 展开宽度范围、小时产能`,'工序只能排到能做它的机组；时长 = 数量 ÷ 小时产能','y'],
+    ['换型规则',`制管换辊 ${ln('制管').map(l=>l.chg).join(' / ')} h、调壁厚 0.5 h；镀锌换锌层 1 h、规格跳档 0.8 h；分剪换刀 0.6–0.8 h`,'相邻两道工序规格不同就加换型时间；排序时换型小时计入代价','y'],
+    ['工序后缓冲',`酸轧 ${LAG.酸轧}、镀锌 ${LAG.镀锌}、分剪 ${LAG.分剪}、制管 ${LAG.制管} 小时`,'冷却、转运、检验入库的时间，下道不能提前开工','y'],
+    ['轧辊 / 模具就绪','就绪日历（可开关）','轧辊未就绪的规格不排到对应机组','y'],
+    ['镀锌排序工艺','只按厚度跳档、锌层切换计换型','宽度由宽到窄、过渡卷等规则未细化','p'],
+    ['轧辊 / 刀片寿命','—','没有按累计产量安排换辊、磨刀','n']]],
+  ['日历与人员',[
+    ['机组班次','排班日历：每条机组每天 三班 / 两班 / 白班 / 休','非工作时间不排产；可在「排班日历」里改，改后重排','y'],
+    ['计划检修',MAINT.map(m=>LN[m.line].name+' '+md(m.s)).join('、'),'检修时段不排产','y'],
+    ['人员技能、班组人数','—','只到「这条机组这天开几班」，没有到人、到技能','n'],
+    ['调机 / 换辊班组','—','多条机组同时换型时，没有限制换辊班组只能同时服务一条线','n'],
+    ['行车、库位、运输车辆','—','辅助资源没有建模','n']]],
+  ['合批与套裁',[
+    ['分剪合批',`同厚度同锌层，窗口 ${S.bucket} 小时，单批上限 ${S.bmax} 吨`,'一批用同一组母卷配刀','y'],
+    ['一维配刀',`每卷最多 ${MAXK} 条，切边 10 mm`,'多种条宽组合，占宽最满且整卷可重复的刀型优先','y'],
+    ['余宽提前带料',S.nest==='smart'?`本批之后 ${S.pull/24} 天内的需求`:'人工配刀不提前带料','只占余宽、不多开卷；先订单、后备库、最后常用规格','y'],
+    ['加工中心拼卷','同材质、同厚度、同宽度，交期 72 小时内','开平按长度分配，纵剪按宽度配刀；选卷「够用且最小」；可搭入已下达的开平单','y'],
+    ['带钢卷径、单卷重、最小条宽','—','没有限制单条带钢的最小宽度和卷重','n'],
+    ['新产母卷宽度优选','—','没有按订单结构反推该采购 / 生产哪种宽度的卷','n'],
+    ['板材二维套料','—','激光切割按件，不在本排程范围','n']]],
+  ['目标与管控',[
+    ['优化目标','延期小时、换型小时、母卷用量与交付周期','三套策略各算一遍，按权重打分推荐；权重可在排产向导里调','y'],
+    ['冻结区 / 确认区',`${RULE.frz} 小时内冻结，${RULE.slush} 小时内需填原因`,'冻结区和已下达的工序重排时不动；人工改动走变更闸口','y'],
+    ['插单额度',`每周 ${RULE.quota} 次`,'超额、动冻结区或造成其他合同延期的必须审批','y'],
+    ['成本口径','—','换型成本、库存资金占用、峰谷电价没有折成金额参与优化','n'],
+    ['不确定性','—','设备故障、质量返工、到货延误不做概率建模，靠进度落后预警和滚动重排','n']]]]}
+function lgParamsHTML(){const g=lgParams(),all=g.flatMap(x=>x[1]),cn=k=>all.filter(r=>r[3]===k).length,ST={y:['已考虑','ok'],p:['简化处理','warn'],n:['尚未考虑','']};
+  return `<div class="apsrow" style="gap:10px"><span class="chip ok">已考虑 ${cn('y')} 项</span><span class="chip warn">简化处理 ${cn('p')} 项</span><span class="chip">尚未考虑 ${cn('n')} 项</span><span class="muted" style="font-size:12px">取值随当前排产方案（${apsS().name}）变化；「尚未考虑」的项是后续 PRD 需要决定是否纳入的范围</span></div>
+    ${g.map(([t,rs])=>`<div class="nst"><h5>${t}</h5><table class="mini-t lg-p"><thead><tr><th style="width:170px">参数</th><th style="width:330px">当前取值</th><th>在排产里怎么用</th><th style="width:84px">状态</th></tr></thead><tbody>
+      ${rs.map(r=>`<tr class="${r[3]}"><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td><span class="chip ${ST[r[3]][1]}">${ST[r[3]][0]}</span></td></tr>`).join('')}</tbody></table></div>`).join('')}`}
+/* 加工中心拼卷 */
+function lgPoolHTML(){const R=AP.R,K=R.kpi,ps=R.pools,byCoil=R.dm.filter(d=>d.kind==='JG'&&!d.pool).length;
+  if(!ps.length)return `<div class="empty">当前没有按成品下单的加工需求</div>`;
+  return `<div class="cmp"><div class="kp good"><span>拼卷后用卷</span><b>${K.jgCoils} 卷</b><em>每单各开一卷需 ${K.jgSolo} 卷</em></div><div class="kp"><span>拼卷加工单</span><b>${ps.reduce((s,p)=>s+p.ops.length,0)} 张</b><em>覆盖 ${ps.reduce((s,p)=>s+p.ds.length,0)} 笔加工需求</em></div>
+      <div class="kp"><span>新产生的余卷</span><b>${K.jgRest} 个</b><em>开平后重卷回库</em></div><div class="kp"><span>指定卷加工单</span><b>${byCoil} 张</b><em>客户指定卷 / 销售已锁卷，不参与拼卷</em></div></div>
+    ${ps.map(q=>{const o=q.ops[0],tot=q.coils.reduce((s,y)=>s+y.c.wt,0)||1;
+      return `<div class="nst"><h5>${q.mat} ${t1(q.t)}×${q.w} · ${q.jt}<span class="chip ${q.ds.length>1?'ok':''}">${q.ds.length>1?q.ds.map(d=>d.cust).filter(uniq).length+' 家拼卷':'单独开卷'}</span>${q.held||q.ops.some(apsFixed)?'<span class="chip">已下达 / 冻结</span>':''}${q.ride.length?`<span class="chip ok">搭单 ${q.ride.length} 笔</span>`:''}
+          <span class="muted" style="font-weight:400">${q.ops.map(x=>`<a class="lnk" data-act="apsSel" data-op="${x.id}" data-go="1">${x.code}</a>`).join('、')} · ${LN[o.line].name} ${dtstr(o.start)} 开工 · 卷号 ${q.coils.map(y=>y.c.id+(y.c.part?'（余卷）':'')).join('、')||'<b class="badc">无可用卷</b>'}</span>
+          <span style="flex:1"></span><span class="chip">用 ${q.coils.length} 卷 · 各开一卷需 ${q.solo} 卷</span></h5>
+        ${q.jt==='开平'?`<div class="lg-bar">${q.outs.map((x,i)=>`<i class="fc${i%8}" style="width:${x.qty/tot*100}%" title="${x.d.cust} 定尺 ${x.len} mm ${x.qty} 吨">${x.d.cust} · ${x.len} · ${x.qty} 吨</i>`).join('')}${q.rest>0.05?`<i class="tr" style="width:${q.rest/tot*100}%">余 ${q.rest} 吨回库</i>`:''}</div>`
+          :q.pats.map(p=>lgPat(p,lgWs(q.pats))).join('')}
+        <div class="apsrow" style="margin-top:6px;gap:6px">${q.jt==='开平'?q.outs.map(x=>`<a class="chip lnkc" data-act="lgGo" data-d="${x.d.id}">${x.d.cust} · ${t1(q.t)}×${q.w}×${x.len} · ${x.qty} 吨 · 交期 ${md(x.d.due)}</a>`).join(''):q.pats.flatMap(p=>p.cuts.flatMap(c=>[...c.for.map(f=>`<a class="chip lnkc" data-act="lgGo" data-d="${f.d.id}">${c.w} mm → ${f.d.cust} ${f.qty} 吨 · 交期 ${md(f.d.due)}</a>`),...(c.rest>0.05?[`<span class="chip">${c.w} mm 余 ${c.rest} 吨回库</span>`]:[])])).join('')}${q.short>0.01?`<span class="chip bad">缺原料卷 ${q.short} 吨</span>`:''}</div></div>`}).join('')}
+    <div class="tip">规则：材质、厚度、母卷宽度相同，交期相差 72 小时以内的加工需求合用一卷。开平沿长度分配，纵剪沿宽度配刀；选卷「够用且最小」，优先用余卷。点击去向可查看该需求的完整推理过程。</div>`}
+/* 排班日历 */
+function lgShiftHTML(){const sh=AP.lg.sh||AP.shifts,dirty=!!AP.lg.sh&&JSON.stringify(AP.lg.sh)!==JSON.stringify(AP.shifts),days=[...Array(APS_DAYS).keys()],wd='日一二三四五六',n=dirty?LINES.reduce((s,l)=>s+days.filter(d=>apsShiftOf(sh,l.id,d)!==apsShiftOf(AP.shifts,l.id,d)).length,0):0;
+  return `<div class="nst"><h5>排班日历<span class="muted" style="font-weight:400">每条机组每天开几班；点击格子切换 三班 → 两班 → 白班 → 休。非工作时间不排产</span><span style="flex:1"></span>
+      ${dirty?`<span class="chip warn">已改 ${n} 个班次，未生效</span><button class="btn sm" data-act="lgShReset">撤销</button><button class="btn sm pri" data-act="lgShOk">试算影响并应用</button>`:''}</h5>
+    <table class="lg-sh"><thead><tr><th>机组</th>${days.map(d=>{const t=APS_H0+d*D+12*H,w=new Date(t+8*H).getUTCDay();return `<th class="${w===0||w===6?'we':''}">${md(t)}<small>周${wd[w]}</small></th>`}).join('')}<th>工时</th></tr></thead><tbody>
+      ${LINES.map(l=>`<tr><td><b>${l.name}</b></td>${days.map(d=>{const k=apsShiftOf(sh,l.id,d),k0=apsShiftOf(AP.shifts,l.id,d),mt=MAINT.some(m=>m.line===l.id&&Math.floor((m.s-APS_H0-8*H)/D)===d);return `<td><button class="s${k} ${k!==k0?'ch':''}" data-act="lgSh" data-l="${l.id}" data-d="${d}" title="${SHIFTN[k]}${k?'（'+['','08:00–20:00','08:00–24:00','08:00–次日 08:00'][k]+'）':''}${mt?'；当天有计划检修':''}">${SHIFTN[k]}${mt?'<u></u>':''}</button></td>`}).join('')}<td class="num">${days.reduce((s,d)=>s+SHIFTH[apsShiftOf(sh,l.id,d)],0)} h</td></tr>`).join('')}</tbody></table>
+    <div class="tip">班次：三班 = 08:00 至次日 08:00 连续；两班 = 08:00–24:00；白班 = 08:00–20:00。示例：制管链三班连续，加工中心白班、周日休息。改班次属于规则变更，先试算对交期的影响，再决定是否应用。<br>红点 = 当天有计划检修。当前只到「机组 × 日期开几班」；班组人数、技能、换辊班组同时只能服务一条线等约束尚未建模。</div></div>`}
+function apsLogicHTML(){
+  const g=AP.lg,R=AP.R,tabs=[['trace','推理过程'],['param','考虑的参数'],['pool',`加工中心拼卷`],['shift','排班日历']];
+  let body='';
+  if(g.tab==='trace'){const d=R.byId[g.d]||R.dm[0],st=lgTrace(d),grp=[['MTO','订货合同'],['MTS','备库计划'],['JG','加工单'],['BC','调剂补产'],['NB','直接加工单']];
+    body=`<div class="lg-pick"><label class="fld" style="width:440px"><span>选择一笔需求，查看系统从需求到排产的完整推理</span><select class="in" data-aps="lg" data-k="d">${grp.map(([k,t])=>{const ds=R.dm.filter(x=>x.kind===k);return ds.length?`<optgroup label="${t}">${ds.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${x.no} · ${x.cust} · ${dSpecS(x)} · ${f0(x.qty)} 吨</option>`).join('')}</optgroup>`:''}).join('')}</select></label>
+        <div class="lg-sum"><b>${d.no} ${d.cust}</b><span>${dSpec(d)} · ${fmt(d.qty,d.qty<20?1:0)} 吨 · 交期 ${dtstr(d.due)} · ${d.pri}</span><span class="chip ${d.late?'bad':'ok'}">${d.late?'预计延期 '+lateTxt(d.lateH):'预计按期'}</span><button class="btn sm" data-act="apsTrk" data-id="${d.id}">进度跟踪</button>${d.chain.length?`<button class="btn sm" data-act="apsFocusD" data-id="${d.id}">看甘特</button>`:''}</div></div>
+      <div class="lg-steps">${st.map((s,i)=>`<div class="lg-step"><div class="lg-n">${i+1}</div><div class="lg-c"><h5>${s.t}</h5>${s.rule?`<div class="lg-rule"><b>规则</b>${s.rule}</div>`:''}${s.body}</div></div>`).join('')}</div>`}
+  else body=g.tab==='param'?lgParamsHTML():g.tab==='pool'?lgPoolHTML():lgShiftHTML();
+  return `<div class="ap-main"><div class="ap-bar"><b>排产逻辑</b><span class="seg2 sm">${tabs.map(([k,t])=>`<button class="${g.tab===k?'on':''}" data-act="lgTab" data-k="${k}">${t}</button>`).join('')}</span>
+      <span class="muted" style="font-size:12px">当前方案「${apsS().name}」的实际计算过程，数字取自当前计划；换方案或改数据后这里同步变化</span><span class="sp"></span>${apsS().fifo?`<button class="btn sm lock" data-act="apsWz">${IC.bolt}看智能排产的推理</button>`:''}</div>
+    <div class="ap-det" id="lgDet">${body}</div></div>`}
+function lgInput(t,e){if(t.dataset.k==='d'){AP.lg.d=t.value;renderAps()}}
+Object.assign(A,{
+  lgTab:el=>{AP.lg.tab=el.dataset.k;renderAps()},
+  lgGo:el=>{AP.lg.tab='trace';AP.lg.d=el.dataset.d;if(!$('#modal').hidden)closeModal();AP.view='logic';if(state.tab!=='aps')return goTab('aps');renderAps()},
+  lgSh:el=>{const g=AP.lg,sh=g.sh||(g.sh=JSON.parse(JSON.stringify(AP.shifts))),l=el.dataset.l,d=+el.dataset.d,k=apsShiftOf(sh,l,d),nk=(k+3)%4;if(nk===sh[l].def)delete sh[l].days[d];else sh[l].days[d]=nk;const y=$('#lgDet').scrollTop;renderAps();$('#lgDet').scrollTop=y},
+  lgShReset:()=>{AP.lg.sh=null;renderAps()},
+  lgShOk:()=>{const sh=AP.lg.sh,ch=[];LINES.forEach(l=>[...Array(APS_DAYS).keys()].forEach(d=>{const a=apsShiftOf(AP.shifts,l.id,d),b=apsShiftOf(sh,l.id,d);if(a!==b)ch.push(`${l.name} ${md(APS_H0+d*D+12*H)} ${SHIFTN[a]} → ${SHIFTN[b]}`)}));
+    if(!ch.length){AP.lg.sh=null;return renderAps()}
+    apsGate({type:'规则变更',obj:'排班日历',desc:`调整 ${ch.length} 个班次：${ch.slice(0,4).join('；')}${ch.length>4?' 等':''}`,min:1,apply:()=>{AP.shifts=JSON.parse(JSON.stringify(sh))},done:()=>{AP.lg.sh=null;renderAps();toast('排班已更新，计划已按新的工作时间重排；已记入变更台账','ok',4200)}})},
 });
 
 /* ---------- 启动 ---------- */
