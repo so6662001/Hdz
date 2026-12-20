@@ -788,7 +788,7 @@ kbd{font-family:inherit;font-size:10.5px;border:1px solid var(--line);border-bot
 .ds-tip{color:#8fa0c4;font-size:12px}
 .ds{position:relative;flex:1;min-width:0;overflow:hidden;background:#020814}
 .ds.full{position:fixed;inset:0;z-index:46}body.ds-full .fab{display:none}body.on-dash .fab{opacity:.28;transform:scale(.82);transform-origin:left bottom}body.on-dash .fab:hover{opacity:1}
-.ds-bar{position:absolute;right:10px;top:8px;display:flex;gap:4px;opacity:.12;transition:opacity .15s;z-index:2}.ds-bar:hover{opacity:1}
+.ds-bar{position:absolute;right:0;top:0;padding:8px 10px 14px 40px;display:flex;gap:4px;opacity:0;transition:opacity .15s;z-index:2}.ds-bar:hover{opacity:1}
 .ds-bar a{padding:5px 10px;border-radius:5px;background:rgba(10,24,56,.92);border:1px solid #2c4a8a;color:#cfe0ff;font-size:12px;cursor:pointer;white-space:nowrap}.ds-bar a.on{background:#2f6bff;border-color:#2f6bff;color:#fff}
 .ds-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;display:flex;flex-direction:column;overflow:hidden;color:#d6e4ff;font-size:16px;line-height:1.4;
   background:radial-gradient(1100px 520px at 50% -140px,rgba(40,100,220,.42),transparent 70%),linear-gradient(180deg,#071631,#040c1e);font-variant-numeric:tabular-nums}
@@ -2229,6 +2229,7 @@ function renderNotes(){
     <li><b>部门看板</b>：<b>业务部</b>看每个合同做到哪道工序、预计哪天可交付、今天能发什么、哪几单要和客户沟通交期，可按业务员筛选，超过一页自动翻页；<b>采购供应</b>看热轧原料够不够、在途何时到、酸轧上料顺序；<b>仓储发运</b>看未来 72 小时哪些货下线、去向是谁、今天能发什么。</li>
     <li><b>领导驾驶舱</b>（生产领导、总经理）：一屏四块 — 指标、生产进度、异常与预警、生产成本。<b>异常</b>是已经发生的（报工落后、工装不到位、齐套冲突），<b>预警</b>是按当前计划将要发生的（合同延期、缺料、机组排满、变更待审批）；每条写明责任人，点击直接进到排产页面对应的工序 / 合同。</li>
     <li><b>生产成本</b>按排程逐道工序估算：辅料能耗（镀锌按厚度和锌层算用锌量）+ 机时（人工 + 折旧）+ 换型损失 + 材料损耗（分剪余宽按废钢计），与同规格标准成本对比，列出成本偏高的批次和原因，并给出换型、余料、延期三项可以省下来的钱，以及智能排产与人工排程的成本差。</li>
+    <li>指标口径：今日产量 = 今日已完工 + 在产工单的报工量；全天计划 = 已完工 + 排程落在今天的量；设备开动率 = 今日生产小时（已发生 + 已排程，不含换型）÷ 排班可用小时；综合成材率 = 四道工序成材率连乘；吨管全流程加工成本 = 各工序吨成本按成材率折算到成品管后相加；交付判断 = 已备齐 / 按期 / 交期紧张（余量不足 24 小时）/ 预计延期。</li>
     <li>数据来源：产量、机组状态、进度、预警、成本均由当前排程和机组报工实时算出，排程一变看板跟着变。今日已完工产量、近 7 日产量、月度准交率、能耗、安全天数、一次合格率、锌锭库存、成本费率是示例值，正式系统分别接 MES 完工记录、能源计量、安环台账、仓库台账和财务标准成本。正式系统里看板只读已发布的计划，原型为了能马上看到调整效果，直接读当前排程（页头会标注「未发布调整」）。</li></ul>
   <p class="muted" style="margin-top:8px">全部为示例数据，刷新页面重置。</p>`;
 }
@@ -4936,7 +4937,7 @@ Object.assign(A,{
    ===================================================================== */
 AP.dash={b:'visit',dept:'sales',full:false,pg:0,sm:''};
 const DS={},DS0=APS_H0,DS1=APS_H0+D;
-const dsMemo=(k,f)=>{const v=AP.pgV+'|'+Object.values(AP.repLog).reduce((s,a)=>s+a.length,0);if(DS.r!==AP.R||DS.v!==v){DS.r=AP.R;DS.v=v;DS.m={}}return k in DS.m?DS.m[k]:(DS.m[k]=f())};
+const dsMemo=(k,f)=>{const v=[AP.pgV,Object.values(AP.repLog).reduce((s,a)=>s+a.length,0),AP.pend.length,AP.log.length].join('|');if(DS.r!==AP.R||DS.v!==v){DS.r=AP.R;DS.v=v;DS.m={}}return k in DS.m?DS.m[k]:(DS.m[k]=f())};
 const dsSum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const dsSpec=o=>o.item?itShort(o.item)+(IT[o.item].lvl!=='管'&&IT[o.item].zn?' '+IT[o.item].zn:''):(o.proc==='开平'?'开平板 ':'纵剪卷 ')+t1(o.fam.t)+'×'+o.fam.w;
 const dsHm=t=>dtstr(t).slice(6),dsWhen=t=>t<DS1?dsHm(t):+dtstr(t).slice(3,5)+' 日 '+dsHm(t);
@@ -5111,8 +5112,8 @@ const dsWeekEnd=()=>DS0+(7-((new Date(DS0+8*H).getUTCDay()+6)%7))*D;
 /* 合同 + 加工单统一成一行：交付判断 = 已备齐 / 按期 / 交期紧张（余量不足 24 小时）/ 预计延期 */
 function dsOrders(){return dsMemo('ord',()=>{
   const rows=apsCons().map(c=>{const p=apsConPg(c),g=p.worst.g;return {kind:'MTO',id:c.ds[0].id,no:c.no,cust:c.cust,sales:c.meta.sales.split(' · ')[0],dlv:c.meta.dlv,spec:itShort(c.ds[0].item)+(c.ds.length>1?` 等 ${c.ds.length} 项`:''),qty:c.qty,due:c.due,est:c.est,lateH:c.lateH,pc:p.pc,ready:p.ready,g,pri:c.pri}});
-  AP.R.dm.filter(d=>d.kind==='JG').forEach(d=>{const g=apsProg(d);rows.push({kind:'JG',id:d.id,no:d.no,cust:d.cust,sales:'加工',dlv:'客户自提',spec:(s=>/^[\d.]/.test(s)?d.jt+' '+s:s.replace(/^\S+卷\s*/,''))(d.desc.split(' · ')[0]),qty:d.qty,due:d.due,est:g.est,lateH:g.lateH,pc:g.pc,ready:g.ready,g,pri:d.pri})});
-  rows.forEach(r=>{r.full=r.ready>=r.qty-.05;r.j=r.lateH>0.01?'bad':r.full?'ok':r.lateH>-24?'warn':'fine'});
+  AP.R.dm.filter(d=>d.kind==='JG').forEach(d=>{const g=apsProg(d);rows.push({kind:'JG',id:d.id,no:d.no,cust:d.cust,sales:d.jt,dlv:'客户自提',spec:d.desc.split(' · ')[0].replace(/^\S+卷\s*/,'').replace(/\s*开平板$/,''),qty:d.qty,due:d.due,est:g.est,lateH:g.lateH,pc:g.pc,ready:g.ready,g,pri:d.pri})});
+  rows.forEach(r=>{r.spec2=(r.kind==='JG'?r.sales+' ':'')+r.spec;r.full=r.ready>=r.qty-.05;r.j=r.lateH>0.01?'bad':r.full?'ok':r.lateH>-24?'warn':'fine'});
   const rk={bad:0,warn:1,fine:2,ok:3};return rows.sort((a,b)=>rk[a.j]-rk[b.j]||(a.j==='bad'?b.lateH-a.lateH:a.due-b.due))})}
 const DS_J={bad:r=>`预计晚 ${lateTxt(r.lateH)}`,warn:()=>'交期紧张',fine:()=>'按期',ok:()=>'已备齐'};
 function dsOrderFeed(rows){const m={};
@@ -5127,12 +5128,12 @@ function dsSales(){
   const feed=dsOrderFeed(rows.length?rows:mto).slice(0,4);
   return `<div class="dkr k5">${dsK(B.sm==='JG'?'在制加工单':'在制合同',rows.length,'单',`${f0(dsSum(rows,r=>r.qty))} 吨${B.sm?'':` · 另有加工订货 ${jg.length} 单`}`)}${dsK('今日可发货',rdy.length,'单',`${f0(dsSum(rdy,r=>r.ready))} 吨已备货`,'g')}${dsK('本周到期',wk.length,'单',`已齐 ${wk.filter(r=>r.full).length} · 在产 ${wk.filter(r=>!r.full&&r.j!=='bad').length} · 延期 ${wk.filter(r=>r.j==='bad').length}`)}${dsK('预计延期',late.length,'单',late.length?'需要和客户沟通交期':'全部可按期交付',late.length?'r':'g')}${dsK('订单准交率',pct(rows.length?1-late.length/rows.length:1),'',`全厂 ${pct(K.otd)} · 目标 95%`)}</div>
   <div class="dmain">
-    ${dsP(B.sm==='JG'?'加工订货进度':'合同生产进度',`<table class="dtb"><thead><tr><th style="width:158px">${B.sm==='JG'?'加工单号':'合同号'}</th><th style="width:100px">客户</th><th style="width:70px">${B.sm==='JG'?'类型':'业务员'}</th><th style="width:168px">规格</th><th class="r" style="width:84px">数量(吨)</th><th style="width:70px">交期</th><th style="width:232px">生产进度<small>${B.sm==='JG'?'':'酸轧 › 镀锌 › 分剪 › 制管'}</small></th><th style="width:148px">当前状态</th><th style="width:124px">预计可交付</th><th>交付判断</th></tr></thead>
+    ${dsP(B.sm==='JG'?'加工订货进度':'合同生产进度',`<table class="dtb"><thead><tr><th style="width:158px">${B.sm==='JG'?'加工单号':'合同号'}</th><th style="width:100px">客户</th><th style="width:70px">${B.sm==='JG'?'类型':'业务员'}</th><th style="width:${B.sm==='JG'?208:168}px">规格</th><th class="r" style="width:84px">数量(吨)</th><th style="width:70px">交期</th><th style="width:${B.sm==='JG'?192:232}px">生产进度<small>${B.sm==='JG'?'':'酸轧 › 镀锌 › 分剪 › 制管'}</small></th><th style="width:148px">当前状态</th><th style="width:124px">预计可交付</th><th>交付判断</th></tr></thead>
       <tbody>${view.map(r=>`<tr class="j-${r.j}" data-act="dsGo" data-k="trk" data-v="${r.id}"><td class="no">${r.no}${r.pri==='紧急'?'<em class="pri">急</em>':''}</td><td>${r.cust}</td><td class="m">${r.sales}</td><td>${r.spec}</td><td class="r">${f0(r.qty)}</td><td>${md(r.due)}</td>
-        <td><div class="dsg">${dsSegs(r.g)}</div><span class="pc">${pct(r.pc)}</span></td><td class="cur c-${r.g.cur.c||'n'}">${r.g.cur.s}</td><td>${r.full?'<span class="m">现在可发</span>':dtstr(r.est)}</td><td><span class="dj ${r.j}">${DS_J[r.j](r)}</span></td></tr>`).join('')||'<tr><td colspan="10" class="emp">没有符合条件的订单</td></tr>'}</tbody></table>`,
+        <td><div class="dsg" ${B.sm==='JG'?'style="width:120px"':''}>${dsSegs(r.g)}</div><span class="pc">${pct(r.pc)}</span></td><td class="cur c-${r.g.cur.c||'n'}">${r.g.cur.s}</td><td>${r.full?'<span class="m">现在可发</span>':dtstr(r.est)}</td><td><span class="dj ${r.j}">${DS_J[r.j](r)}</span></td></tr>`).join('')||'<tr><td colspan="10" class="emp">没有符合条件的订单</td></tr>'}</tbody></table>`,
       'grow',`<span class="dchips">${chips.map(([k,t,n])=>`<a class="${B.sm===k?'on':''}" data-act="dsSm" data-k="${k}">${t}<b>${n}</b></a>`).join('')}</span>${pages>1?`<span class="dpg">${Array.from({length:pages},(_,i)=>`<a class="${i===pg?'on':''}" data-act="dsPg" data-k="${i}"></a>`).join('')}<small>${pg+1} / ${pages} 页 · 自动翻页</small></span>`:''}`)}
     <div class="dcol dside">
-      ${dsP('今日可发货',rdy.length?`<div class="dli one">${rdy.sort((a,b)=>a.due-b.due).slice(0,4).map(r=>`<div><b>${r.cust}</b><span>${r.spec}</span><em class="g">${dsQ(r.ready)}<small> / ${dsQ(r.qty)} 吨</small></em><small>${r.full?'整单可发':'可先发'} · ${r.dlv.replace('客户','')}</small></div>`).join('')}</div>`:'<div class="emp">今天还没有备齐的货</div>','',rdy.length>4?`共 ${rdy.length} 单，显示最急的 4 单`:`${rdy.length} 单`)}
+      ${dsP('今日可发货',rdy.length?`<div class="dli one">${rdy.sort((a,b)=>a.due-b.due).slice(0,4).map(r=>`<div><b>${r.cust}</b><span>${r.spec2}</span><em class="g">${dsQ(r.ready)}<small> / ${dsQ(r.qty)} 吨</small></em><small>${r.full?'整单可发':'可先发'} · ${r.dlv.replace('客户','')}</small></div>`).join('')}</div>`:'<div class="emp">今天还没有备齐的货</div>','',rdy.length>4?`共 ${rdy.length} 单，显示最急的 4 单`:`${rdy.length} 单`)}
       ${dsP('需要业务跟进',late.length?`<div class="dli">${late.slice(0,3).map(r=>{const s=AP.sug.find(x=>x.to===r.id);return `<div><b>${r.cust}</b><span>${r.no}</span><em class="r">晚 ${lateTxt(r.lateH)}</em><small>交期 ${md(r.due)} → 预计 ${dtstr(r.est)} · ${r.g.cur.s}${s?' · 计划员有调剂方案':''}</small></div>`}).join('')}</div>${late.length>3?`<div class="more">另有 ${late.length-3} 单，见左表</div>`:''}`:'<div class="emp ok">没有预计延期的订单</div>','',late.length?`${late.length} 单`:'')}
       ${dsP('进度动态',`<div class="dtk s">${feed.map(e=>`<div class="${e.c==='ok'?'ok':e.c==='warn'?'wa':''}"><i>${dsHm(e.at)}</i><span><b>${[...new Set(e.cs)].slice(0,2).join('、')}${new Set(e.cs).size>2?' 等':''}</b> ${e.t}</span></div>`).join('')}</div>`,'f1')}
     </div></div>`}
@@ -5170,7 +5171,7 @@ function dsWh(){
       <tbody>${in72.slice(0,12).map(o=>`<tr data-act="dsGo" data-k="op" data-v="${o.id}"><td class="no">${dtstr(o.status==='生产中'?apsProj(o):o.end)}</td><td class="m">${dtstr((o.status==='生产中'?apsProj(o):o.end)+LAG[o.proc]*H)}</td><td>${LN[o.line].name.replace('（中厚板）','')}</td><td class="m">${o.code}</td><td>${dsSpec(o)}</td><td class="r">${f0(o.qty)}</td><td>${to(o)}</td>
         <td class="cur c-${o.status==='生产中'?'warn':o.status==='已下达'?'n':'pri'}">${o.status==='生产中'?'生产中 '+pct(apsDone(o)/o.qty):o.status==='计划'?'已排产':o.status}</td></tr>`).join('')}</tbody></table>${in72.length>12?`<div class="more">另有 ${in72.length-12} 批，按时间顺延显示</div>`:''}`,'grow',`${in72.length} 批 · ${f0(dsSum(in72,o=>o.qty))} 吨 · 下线后留 2 – 4 小时检验打包`)}
     <div class="dcol dside">
-      ${dsP('待发货清单',rdy.length?`<div class="dli">${rdy.slice(0,6).map(r=>`<div><b>${r.cust}</b><span>${r.spec}</span><em class="g">${dsQ(r.ready)}<small> / ${dsQ(r.qty)} 吨</small></em><small>${r.no} · 交期 ${md(r.due)} · ${r.dlv}${r.full?'':' · 其余在产'}</small></div>`).join('')}</div>`:'<div class="emp">今天还没有备齐的货</div>','',`${rdy.length} 单`)}
+      ${dsP('待发货清单',rdy.length?`<div class="dli">${rdy.slice(0,6).map(r=>`<div><b>${r.cust}</b><span>${r.spec2}</span><em class="g">${dsQ(r.ready)}<small> / ${dsQ(r.qty)} 吨</small></em><small>${r.no} · 交期 ${md(r.due)} · ${r.dlv}${r.full?'':' · 其余在产'}</small></div>`).join('')}</div>`:'<div class="emp">今天还没有备齐的货</div>','',`${rdy.length} 单`)}
       ${dsP('未来 7 日入库量',dsBars(inn.map(Math.round),days.map(d=>md(d)),480,214,{bw:40}),'f1','吨')}
     </div></div>`}
 
@@ -5235,7 +5236,7 @@ Object.assign(A,{
   dsPg:el=>{AP.dash.pg=+el.dataset.k;renderDash()},
   dsFull:()=>{const B=AP.dash;B.full=!B.full;
     try{if(B.full){const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
-    renderDash()},
+    renderDash();if(B.full)toast('投屏中：按 1 / 2 / 3 切换看板，Esc 退出')},
   /* 从看板钻到排产页面：先退出投屏，再打开对应页面 */
   dsGo:el=>{const {k,v}=el.dataset,d=AP.R.byId[v];if(AP.dash.full)A.dsFull();
     AP.view=k==='view'?v:k==='trk'?(d&&d.kind==='JG'?'wo':'con'):'board';goTab('aps');
