@@ -10,6 +10,9 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 register('./mock-loader.mjs', import.meta.url)
+// 写操作会记下操作时间：固定在演示数据的「今天」，保证每次生成的示例一致
+const TODAY = new Date(2026, 11, 20, 18, 0, 0).getTime()
+Date.now = () => TODAY
 const { callMock } = await import('../src/mock/index.js')
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'api')

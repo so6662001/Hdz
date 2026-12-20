@@ -28,7 +28,8 @@
 
 - 一个页面一个汇总接口（`GET /<prefix>/summary`），一次返回首屏所需的全部数据；页面内的局部切换（如「按金额 / 按数量」）如果只是换一种展示，让汇总接口把两种数据都返回，不要再发请求。
 - 数据量大或需要搜索、翻页的明细表单独做分页接口（`GET /<prefix>/<名词复数>`），用 `useRemoteTable`。行数有限的汇总表（按销售、按来源等）放在汇总接口里，由 `DataTable` 本地排序。
-- 写操作用 `POST`，返回操作结果，页面据此提示并刷新。
+- 写操作用 `POST`（修改用 `PUT`，删除用 `DELETE`），返回操作结果，页面据此提示并刷新。
+- 页面刷新或关闭时才发出的保存请求，在请求配置里加 `keepalive: true`，请求层会保证它在页面卸载后仍然送达（参考 `src/views/review/ReviewActions.vue`）。
 - 字段命名用小驼峰，全站保持一致：
 
 | 含义 | 命名 |
@@ -63,7 +64,7 @@ const { data, loading, error, reload, params } = usePageData(getXxxSummary)
 </template>
 ```
 
-- `usePageData(fetcher, extra)`：按当前全局筛选请求汇总接口，筛选变化时自动重新请求。`params` 是当前筛选参数。
+- `usePageData(fetcher, extra)`：按当前全局筛选请求汇总接口，筛选变化时自动重新请求。`params` 是当前筛选参数；`filterKey` 是筛选条件的指纹，本地排序的表格写 `:key="filterKey"`，筛选一变就回到默认排序和第一页。
 - `useRemoteTable(fetcher, params, { size, sort })`：后端分页表格，配合 `<DataTable remote …>`。
 - 全局筛选：`useFilterStore()`；字典与规则参数：`useMetaStore()`（`teams`、`reps`、`sources`、`stages`、`rules`、`ranges`）。
 - 明细抽屉：`useDetailStore().open('opp' | 'lead' | 'customer' | 'referral', id)`。抽屉里的催办、改派成功后 `detail.version` 会加 1，需要联动刷新的页面监听它。
@@ -106,11 +107,12 @@ export default {
 
 ```bash
 node scripts/call-mock.mjs GET /xxx/summary range=q teamId=T3   # 查看接口返回
+npm run api:examples   # 重新生成返回示例，并核对 docs/api 里有没有漏写字段（新接口要在脚本的 CASES 里登记）
 npm run lint
 ```
 
 ## 代码风格
 
-- Vue 3 `<script setup>` + JavaScript；Prettier（无分号、单引号、行宽 120）；提交前 `npx prettier --write` 并通过 `npm run lint`。
+- Vue 3 `<script setup>` + JavaScript；Prettier（无分号、单引号、行宽 120）；提交前 `npm run format` 并通过 `npm run lint`。
 - 注释只写代码本身表达不了的内容：口径、约束、取舍。
 - 不使用 `v-html` 渲染接口返回的内容；需要加粗的文案用 `<RichText>`。
