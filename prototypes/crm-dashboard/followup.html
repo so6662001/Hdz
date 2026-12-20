@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>客户跟进 · 营销销售数据看板</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="assets/base.css">
+</head>
+<body>
+<script src="vendor/echarts.min.js"></script><script src="assets/data.js"></script><script src="assets/core.js"></script><script src="assets/charts.js"></script>
+<script>
+let trendBy = 'obj', chip = 'all', onlyNoNext = false;
+const OBJ = [['lead', '线索', '#12908a'], ['opp', '商机', '#1b4f8a'], ['cust', '成交客户回访', '#c9a227']], TC = ['#1b4f8a', '#5b7db1', '#e8590c', '#12908a', '#b9c2ce'];
+App.mount({
+  active: 'followup', title: '客户跟进', desc: '跟得勤不勤、跟得有没有质量、哪些该跟的客户没人跟',
+  filters: ['range', 'team', 'rep'],
+  render({ F, P, el }) {
+    const C = CRM, R = C.RULES, reps = Q.reps();
+    const fus = Q.fus(P), pf = P.prev ? Q.fus(P.prev) : null;
+    const wdays = (p) => { let n = 0; for (let t = p.a; t < p.b; t += C.DAY) { const d = new Date(t).getDay(); if (d !== 0 && d !== 6) n++; } return Math.max(1, n); };
+    const visit = (xs) => M.rate(xs.filter((f) => f.type === '拜访' || f.type === '会议').length, xs.length), hasNext = (xs) => M.rate(xs.filter((f) => f.hasNext).length, xs.length);
+    const open = Q.open(), cov = M.rate(open.filter((o) => C.NOW - (o.lastFuAt || 0) <= 7 * C.DAY).length, open.length);
+    const custs = Q.custs(), late = custs.filter((x) => x.overdue).sort((a, b) => ({ A: 0, B: 1, C: 2 }[a.c.tier] - { A: 0, B: 1, C: 2 }[b.c.tier]) || b.over - a.over);
+    const leads = Q.leads(P), rM = M.resp(leads.filter((l) => l.source === 'MKT'), R.mktSlaH), rC = M.resp(leads.filter((l) => l.source === 'CS'), R.csSlaH);
+    const pl = P.prev ? Q.leads(P.prev) : null, prM = pl ? M.resp(pl.filter((l) => l.source === 'MKT'), R.mktSlaH) : {}, prC = pl ? M.resp(pl.filter((l) => l.source === 'CS'), R.csSlaH) : {};
+    const perDay = fus.length / wdays(P) / (reps.length || 1);
+
+    /* 赢单 vs 输单的跟进强度 */
+    const cmp = (xs) => { const rows = xs.map((o) => { const fl = IDX.fuOf(o.id); return { n: fl.length, v: fl.filter((f) => f.type === '拜访' || f.type === '会议').length, gap: fl.length ? (o.closedAt - o.createdAt) / C.DAY / fl.length : null, resp: C.lead(o.lead).respH }; }); return { cnt: xs.length, n: M.avg(rows, (r) => r.n), v: M.avg(rows, (r) => r.v), gap: M.avg(rows.filter((r) => r.gap != null), (r) => r.gap), resp: M.median(rows.filter((r) => r.resp != null && r.resp > 0), (r) => r.resp) }; };
+    const cw = cmp(Q.won(P)), cl = cmp(Q.lost(P));
+
+    const tier = ['A', 'B', 'C'].map((t) => { const xs = custs.filter((x) => x.c.tier === t), ok = xs.filter((x) => !x.overdue).length; return { t, n: xs.length, ok, rate: M.rate(ok, xs.length) }; });
+
+    el.innerHTML = `<div class="kpis n7">
+      ${UI.kpi({ cls: 'pri', label: '跟进次数', value: fmt.n(fus.length), unit: '次', delta: UI.delta(fus.length, pf && pf.length), foot: `人均每工作日 ${perDay.toFixed(1)} 次` })}
+      ${UI.kpi({ label: '面访占比', tip: '拜访 + 会议在全部跟进中的占比。面访是推进商机最有效的动作。', value: fmt.pct(visit(fus), 0), delta: UI.delta(visit(fus), pf && visit(pf), { pp: 1 }) })}
+      ${UI.kpi({ label: '约定下次占比', tip: '跟进记录里填写了下次跟进时间的比例。没有下一步的跟进，等于没跟。', value: fmt.pct(hasNext(fus), 0), delta: UI.delta(hasNext(fus), pf && hasNext(pf), { pp: 1 }) })}
+      ${UI.kpi({ cls: cov < .8 ? 'warn' : '', label: '商机 7 天覆盖率 <span class="snap">快照</span>', tip: '近 7 天内有过跟进的在手商机 ÷ 全部在手商机。', value: fmt.pct(cov, 0), foot: `${open.length - Math.round(cov * open.length)} 个超过 7 天没跟` })}
+      ${UI.kpi({ cls: late.length ? 'warn' : '', label: '客户回访达标率 <span class="snap">快照</span>', tip: `A / B / C 级客户分别要求 ${R.custTouch.A} / ${R.custTouch.B} / ${R.custTouch.C} 天内至少触达一次。`, value: fmt.pct(M.rate(custs.length - late.length, custs.length), 0), foot: `逾期 ${late.length} 家` })}
+      ${UI.kpi({ label: '营销线索 2h 首响达标', value: fmt.pct(rM.rate, 0), delta: UI.delta(rM.rate, prM.rate, { pp: 1 }), foot: `中位 ${fmt.dur(rM.median)}` })}
+      ${UI.kpi({ label: '转介绍 24h 首联达标', value: fmt.pct(rC.rate, 0), delta: UI.delta(rC.rate, prC.rate, { pp: 1 }), foot: `中位 ${fmt.dur(rC.median)}` })}</div>
+      <div class="grid">
+        ${UI.card('跟进量趋势', UI.chart('c-trend', 280), { cls: 'c8', sub: '近 12 周 · 次', ex: UI.seg('tb', [['obj', '按对象'], ['type', '按方式']], trendBy, 'sm') })}
+        ${UI.card('跟进方式', UI.chart('c-type', 280), { cls: 'c4', sub: P.short })}</div>
+      <div class="grid">
+        ${UI.card('销售 × 周 跟进热力', UI.chart('c-heat', Math.max(220, reps.length * 28 + 50)), { cls: 'c7', sub: '近 8 周 · 次。连续变浅的行，是活动量在下滑的人' })}
+        ${UI.card('跟进强度与成交结果', `<table class="t"><thead><tr><th>${P.short}结案的商机</th><th class="r">赢单（${cw.cnt}）</th><th class="r">输单（${cl.cnt}）</th><th class="r">差异</th></tr></thead><tbody>
+          <tr><td>平均跟进次数</td><td class="r">${fmt.n(cw.n, 1)}</td><td class="r">${fmt.n(cl.n, 1)}</td><td class="r">${UI.delta(cw.n, cl.n)}</td></tr>
+          <tr><td>其中面访次数</td><td class="r">${fmt.n(cw.v, 1)}</td><td class="r">${fmt.n(cl.v, 1)}</td><td class="r">${UI.delta(cw.v, cl.v)}</td></tr>
+          <tr><td>平均跟进间隔（天）</td><td class="r">${fmt.n(cw.gap, 1)}</td><td class="r">${fmt.n(cl.gap, 1)}</td><td class="r">${UI.delta(cw.gap, cl.gap, { inv: 1 })}</td></tr>
+          <tr><td>线索首响（中位）</td><td class="r">${fmt.dur(cw.resp)}</td><td class="r">${fmt.dur(cl.resp)}</td><td class="r">${UI.delta(cw.resp, cl.resp, { inv: 1 })}</td></tr></tbody></table>
+          <div class="note" style="margin-top:10px">${cw.cnt && cl.cnt ? `赢单商机平均跟进 <b>${fmt.n(cw.n, 1)}</b> 次、面访 <b>${fmt.n(cw.v, 1)}</b> 次；输单商机只有 ${fmt.n(cl.n, 1)} 次、面访 ${fmt.n(cl.v, 1)} 次。赢单走完四个阶段，跟进次数天然更多，更该看的是「面访次数」和「跟进间隔」。` : '本期结案样本不足。'}</div>
+          <h4 style="margin:14px 0 8px;font-size:13px">成交客户分层回访 <span class="snap">快照</span></h4>
+          ${tier.map((x) => `<div style="display:grid;grid-template-columns:96px 1fr 150px;gap:10px;align-items:center;margin-bottom:6px"><span>${x.t} 级 <span style="color:var(--ink3);font-size:12px">${R.custTouch[x.t]} 天一访</span></span><span class="pbar ${x.rate >= .85 ? 'ok' : x.rate >= .7 ? '' : 'warn'}" style="width:100%;height:8px"><i style="width:${(x.rate || 0) * 100}%"></i></span><span class="num" style="text-align:right">${fmt.pct(x.rate, 0)}　${x.ok} / ${x.n} 家</span></div>`).join('')}`, { cls: 'c5' })}</div>
+
+      <div class="card" style="margin-bottom:14px"><div class="hd"><h3>逾期未回访的成交客户</h3><span class="sub"><span class="snap">快照</span> 老客户是复购和转介绍的来源，逾期越久越容易被竞品撬走</span><div class="ex"><button class="btn" id="b-csv">${UI.ic('dl')}导出</button></div></div>
+        <div class="bd" style="padding-bottom:10px"><div class="chips" id="chips"></div></div><div id="t-late"></div></div>
+
+      <div class="sec"><h2>销售跟进质量</h2><span>${P.label}</span><div class="ex"><button class="btn sm" id="b-csv-rep">${UI.ic('dl')}导出</button></div></div>
+      <div class="card" style="margin-bottom:14px"><div id="t-rep"></div></div>
+
+      <div class="card"><div class="hd"><h3>跟进记录抽检</h3><span class="sub">${P.short}最近 60 条 · 主管抽查记录是否真实、有没有下一步</span><div class="ex"><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="only"${onlyNoNext ? ' checked' : ''}>只看未约定下次跟进</label></div></div><div class="bd flush"><div id="t-fu"></div></div></div>`;
+
+    /* 趋势 */
+    const wk = Period.weeks(12), wf = wk.map((x) => Q.fus(x));
+    const drawTrend = () => CH.bars('c-trend', { cats: wk.map((x) => x.label + (x.cur ? '*' : '')), barW: 30, series: trendBy === 'obj' ? OBJ.map((o) => ({ name: o[1], color: o[2], stack: 'a', data: wf.map((xs) => xs.filter((f) => f.obj === o[0]).length) })) : C.FU_TYPES.map((t, i) => ({ name: t, color: TC[i], stack: 'a', data: wf.map((xs) => xs.filter((f) => f.type === t).length) })) });
+    drawTrend(); App.onSeg(el, 'tb', (v) => { trendBy = v; drawTrend(); });
+    CH.pie('c-type', { data: C.FU_TYPES.map((t, i) => ({ name: t, value: fus.filter((f) => f.type === t).length, color: TC[i] })), title: fmt.n(fus.length), sub: '次跟进', unit: ' 次' });
+    const w8 = Period.weeks(8), hd = []; let mx = 1; reps.forEach((r, y) => w8.forEach((x, i) => { const v = C.fus.filter((f) => f.owner === r.id && f.at >= x.a && f.at < x.b).length; mx = Math.max(mx, v); hd.push([i, y, v]); }));
+    CH.heat('c-heat', { xs: w8.map((x) => x.label + (x.cur ? '*' : '')), ys: reps.map((r) => r.name), data: hd, max: mx });
+
+    /* 逾期客户 */
+    const CHP = [['all', '全部逾期', () => true], ['A', 'A 级', (x) => x.c.tier === 'A'], ['B', 'B 级', (x) => x.c.tier === 'B'], ['C', 'C 级', (x) => x.c.tier === 'C'], ['x2', '超过要求 2 倍', (x) => x.gap > x.limit * 2], ['never', '成交后从未回访', (x) => !x.last]];
+    const cols = [
+      { t: '等级', v: (x) => x.c.tier, f: (x) => UI.tag(x.c.tier + ' 级', x.c.tier === 'A' ? 'acc' : x.c.tier === 'B' ? 'pri' : ''), x: (x) => x.c.tier, asc: 1 }, { t: '客户', v: (x) => x.c.company, f: (x) => `${esc(x.c.company)}<div class="m">${x.c.industry} · ${x.c.region}</div>`, x: (x) => x.c.company, asc: 1 },
+      { t: '负责人', v: (x) => C.rep(x.c.owner).name, f: (x) => C.rep(x.c.owner).name, nw: 1, asc: 1 }, { t: '累计成交（万元）', r: 1, v: (x) => x.c.wonAmt, f: (x) => `${fmt.wan(x.c.wonAmt)} <span class="m">${x.c.wonCount} 单</span>`, x: (x) => x.c.wonAmt },
+      { t: '最近触达', r: 1, v: (x) => -(x.last || 0), f: (x) => x.last ? fmt.ymd(x.last) : '<span style="color:var(--bad)">从未</span>', x: (x) => x.last ? fmt.ymd(x.last) : '从未' }, { t: '间隔 / 要求', r: 1, v: (x) => x.gap / x.limit, f: (x) => `${Math.floor(x.gap)} / ${x.limit} 天` , x: (x) => Math.floor(x.gap) },
+      { t: '已逾期', r: 1, v: (x) => x.over, f: (x) => `<b style="color:${x.gap > x.limit * 2 ? 'var(--bad)' : 'var(--warn)'}">${Math.floor(x.over)} 天</b>`, x: (x) => Math.floor(x.over) }, { t: '', nosort: 1, f: () => '<button class="btn sm" data-act="task">派回访任务</button>', x: () => '' },
+    ];
+    if (!CHP.find((x) => x[0] === chip)) chip = 'all';
+    const list = () => late.filter(CHP.find((x) => x[0] === chip)[2]);
+    const tb = UI.table('#t-late', { cols, rows: list(), size: 10, onRow: (x) => Detail.cust(x.c.id), onAct: (a, x) => UI.toast(`已给 ${C.rep(x.c.owner).name} 创建回访任务：${x.c.company}，3 天内完成`), empty: '没有逾期未回访的客户' });
+    const drawChips = () => { $('#chips').innerHTML = CHP.map((x) => `<span class="chip ${x[0] === chip ? 'on' : ''}" data-c="${x[0]}">${x[1]}<b>${late.filter(x[2]).length}</b></span>`).join(''); };
+    drawChips(); $('#chips').onclick = (e) => { const c = e.target.closest('.chip'); if (!c) return; chip = c.dataset.c; drawChips(); tb.set(list()); };
+    $('#b-csv').onclick = () => UI.csv('逾期未回访客户清单', cols.slice(0, -1), tb.rows());
+
+    /* 销售质量 */
+    const wd = wdays(P);
+    const rr = reps.map((r) => { const xs = fus.filter((f) => f.owner === r.id), op = open.filter((o) => o.owner === r.id), lc = late.filter((x) => x.c.owner === r.id); return { r, n: xs.length, day: xs.length / wd, visit: visit(xs), next: hasNext(xs), lead: xs.filter((f) => f.obj === 'lead').length, opp: xs.filter((f) => f.obj === 'opp').length, cust: xs.filter((f) => f.obj === 'cust').length, cov: M.rate(op.filter((o) => C.NOW - o.lastFuAt <= 7 * C.DAY).length, op.length), late: lc.length, lateA: lc.filter((x) => x.c.tier === 'A').length }; });
+    const avgDay = M.avg(rr, (x) => x.day);
+    const repCols = [
+      { t: '销售', v: (x) => x.r.name, f: (x) => `${x.r.name} <span class="m">${C.team(x.r.team).name}</span>`, x: (x) => x.r.name, nw: 1, asc: 1 }, { t: '跟进次数', r: 1, k: 'n', f: (x) => fmt.n(x.n) },
+      { t: '日均', r: 1, k: 'day', f: (x) => `<span style="color:${x.day < avgDay * .7 ? 'var(--bad)' : 'inherit'}">${x.day.toFixed(1)}</span>`, x: (x) => x.day.toFixed(1), tip: '每工作日平均跟进次数。低于全员均值 70% 标红。' },
+      { t: '面访占比', r: 1, k: 'visit', f: (x) => UI.heat(x.visit, .3, fmt.pct(x.visit, 0)), x: (x) => fmt.pct(x.visit, 0) }, { t: '约定下次占比', r: 1, k: 'next', f: (x) => UI.heat(x.next, 1, fmt.pct(x.next, 0)), x: (x) => fmt.pct(x.next, 0) },
+      { t: '线索', r: 1, k: 'lead' }, { t: '商机', r: 1, k: 'opp' }, { t: '客户回访', r: 1, k: 'cust' },
+      { t: '在手商机 7 天覆盖', r: 1, k: 'cov', f: (x) => `<span style="color:${x.cov != null && x.cov < .7 ? 'var(--bad)' : 'inherit'}">${fmt.pct(x.cov, 0)}</span>`, x: (x) => fmt.pct(x.cov, 0) },
+      { t: '逾期未回访客户', r: 1, k: 'late', f: (x) => x.late ? `${x.late} 家${x.lateA ? ` <span class="m">A 级 ${x.lateA}</span>` : ''}` : '0' },
+    ];
+    const tRep = UI.table('#t-rep', { cols: repCols, rows: rr, sort: { i: 1, dir: -1 } });
+    $('#b-csv-rep').onclick = () => UI.csv('销售跟进质量', repCols, tRep.rows());
+
+    /* 抽检 */
+    const nameOf = (f) => f.obj === 'lead' ? C.lead(f.ref).company : f.obj === 'opp' ? C.opp(f.ref).company : C.cust(f.ref).company;
+    const recent = () => { const xs = []; for (let i = fus.length - 1; i >= 0 && xs.length < 60; i--) if (!onlyNoNext || !fus[i].hasNext) xs.push(fus[i]); return xs; };
+    const tFu = UI.table('#t-fu', { size: 10, rows: recent(), onRow: (f) => f.obj === 'lead' ? Detail.lead(f.ref) : f.obj === 'opp' ? Detail.opp(f.ref) : Detail.cust(f.ref), cols: [
+      { t: '时间', v: (f) => f.at, f: (f) => `<span class="num">${fmt.dt(f.at)}</span>`, nw: 1 }, { t: '销售', v: (f) => C.rep(f.owner).name, f: (f) => C.rep(f.owner).name, nw: 1, asc: 1 },
+      { t: '对象', v: (f) => f.obj, f: (f) => UI.tag({ lead: '线索', opp: '商机', cust: '客户' }[f.obj], f.obj === 'opp' ? 'pri' : f.obj === 'lead' ? 'teal' : ''), nw: 1 }, { t: '客户', nosort: 1, f: (f) => esc(nameOf(f)) }, { t: '方式', v: (f) => f.type, f: (f) => f.type, nw: 1 },
+      { t: '跟进内容', nosort: 1, f: (f) => esc(f.note) }, { t: '下次计划', r: 1, v: (f) => f.nextAt || 0, f: (f) => f.hasNext ? fmt.date(f.nextAt) : '<span style="color:var(--warn)">未约定</span>' }] });
+    $('#only').onchange = (e) => { onlyNoNext = e.target.checked; tFu.set(recent()); };
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成交分析 · 营销销售数据看板</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="assets/base.css">
+</head>
+<body>
+<script src="vendor/echarts.min.js"></script><script src="assets/data.js"></script><script src="assets/core.js"></script><script src="assets/charts.js"></script>
+<script>
+App.mount({
+  active: 'deals', title: '成交分析', desc: '钱从哪里来：什么客户、什么产品、什么来源、花了多久成交',
+  render({ F, P, el }) {
+    const C = CRM, SRC = Object.values(C.SOURCES);
+    const won = Q.won(P), lost = Q.lost(P), d = M.deal(won, lost), pw = P.prev ? Q.won(P.prev) : null, pd = pw ? M.deal(pw, Q.lost(P.prev)) : {};
+    const cyc = M.cycle(won), pcyc = pw ? M.cycle(pw) : null, amt = M.amt;
+    const nw = won.filter((o) => !o.isOldCust), ow = won.filter((o) => o.isOldCust), big = won.filter((o) => o.amount >= 30);
+    const pnw = pw ? pw.filter((o) => !o.isOldCust) : null;
+    const seg = (xs, lo) => ({ n: xs.length, amt: amt(xs), avg: xs.length ? amt(xs) / xs.length : null, win: M.rate(xs.length, xs.length + lo.length), cyc: M.cycle(xs) });
+    const sNew = seg(nw, lost.filter((o) => !o.isOldCust)), sOld = seg(ow, lost.filter((o) => o.isOldCust));
+    const days = (o) => (o.closedAt - C.lead(o.lead).createdAt) / C.DAY;
+
+    el.innerHTML = `<div class="kpis n7">
+      ${UI.kpi({ cls: 'pri', label: '成交金额', value: fmt.wan(d.amt), unit: '万元', delta: UI.delta(d.amt, pd.amt) })}
+      ${UI.kpi({ label: '成交单数', value: d.n, unit: '单', delta: UI.delta(d.n, pd.n), foot: `赢单率 ${fmt.pct(d.win, 0)}` })}
+      ${UI.kpi({ label: '客单价', value: fmt.wan(d.avg), unit: '万元', delta: UI.delta(d.avg, pd.avg) })}
+      ${UI.kpi({ label: '平均成交周期', tip: '线索创建 → 赢单。', value: cyc == null ? '—' : cyc.toFixed(0), unit: '天', delta: UI.delta(cyc, pcyc, { abs: 1, unit: ' 天', d: 0, inv: 1 }) })}
+      ${UI.kpi({ label: '新客户成交', tip: '线索创建时该客户尚未成交过。', value: fmt.wan(amt(nw)), unit: '万元', delta: UI.delta(amt(nw), pnw && amt(pnw)), foot: `${nw.length} 单 · 占 ${fmt.pct(M.rate(amt(nw), d.amt), 0)}` })}
+      ${UI.kpi({ label: '老客户复购', value: fmt.wan(amt(ow)), unit: '万元', foot: `${ow.length} 单 · 占 ${fmt.pct(M.rate(amt(ow), d.amt), 0)}` })}
+      ${UI.kpi({ label: '大单（≥ 30 万）', value: big.length, unit: '单', foot: `${fmt.wan(amt(big))} 万元 · 占 ${fmt.pct(M.rate(amt(big), d.amt), 0)}` })}</div>
+      <div class="grid">
+        ${UI.card('月度成交', UI.chart('c-month', 290), { cls: 'c8', sub: '近 12 个月 · 新客户 / 老客户 · 万元' })}
+        ${UI.card('产品结构', UI.chart('c-prod', 290), { cls: 'c4', sub: `${P.short}成交额` })}</div>
+      <div class="grid">
+        ${UI.card('行业', UI.chart('c-ind', 260), { cls: 'c4', sub: '成交额 · 万元' })}
+        ${UI.card('区域', UI.chart('c-reg', 260), { cls: 'c4', sub: '成交额 · 万元' })}
+        ${UI.card('金额分段', UI.chart('c-band', 260), { cls: 'c4', sub: '单数与金额占比' })}</div>
+      <div class="grid">
+        ${UI.card('成交周期拆解', UI.chart('c-cyc', 230) + '<div class="note" id="n-cyc"></div>', { cls: 'c6', sub: '按来源 · 天', tip: '线索 → 商机：从线索创建到转为商机；商机 → 赢单：从商机创建到赢单。' })}
+        ${UI.card('新客户与老客户', `<table class="t"><thead><tr><th></th><th class="r">成交单数</th><th class="r">成交额（万元）</th><th class="r">客单价</th><th class="r">赢单率</th><th class="r">周期（天）</th></tr></thead><tbody>
+          ${[['新客户', sNew], ['老客户', sOld]].map((x) => `<tr><td>${x[0]}</td><td class="r">${x[1].n}</td><td class="r">${fmt.wan(x[1].amt)}</td><td class="r">${fmt.wan(x[1].avg)}</td><td class="r">${UI.heat(x[1].win, .7, fmt.pct(x[1].win, 0))}</td><td class="r">${x[1].cyc == null ? '—' : x[1].cyc.toFixed(0)}</td></tr>`).join('')}</tbody></table>
+          <div class="note" style="margin-top:10px">${sOld.win && sNew.win ? `老客户商机的赢单率 <b>${fmt.pct(sOld.win, 0)}</b>，新客户 <b>${fmt.pct(sNew.win, 0)}</b>${sOld.cyc && sNew.cyc ? `；老客户成交周期 ${sOld.cyc.toFixed(0)} 天，新客户 ${sNew.cyc.toFixed(0)} 天` : ''}。老客户的复购与转介绍成本最低，回访不能断，见<a href="followup.html">客户跟进</a>。` : '样本不足。'}</div>
+          ${UI.chart('c-hist', 150)}`, { cls: 'c6', sub: `${P.short} · 下图为成交周期分布（单）` })}</div>
+      <div class="card"><div class="hd"><h3>成交明细</h3><span class="sub">${P.label} · 共 ${won.length} 单</span><div class="ex"><button class="btn" id="b-csv">${UI.ic('dl')}导出</button></div></div><div class="bd flush"><div id="t-won"></div></div></div>`;
+
+    const mons = Period.months(12), mw = mons.map((m) => Q.won(m));
+    CH.bars('c-month', { cats: mons.map((m) => m.label + (m.cur ? '*' : '')), unit: '万元', y2: {}, barW: 30, series: [{ name: '新客户', stack: 'a', color: '#1b4f8a', unit: ' 万元', data: mw.map((xs) => +amt(xs.filter((o) => !o.isOldCust)).toFixed(1)) }, { name: '老客户', stack: 'a', color: '#8fb1d6', unit: ' 万元', data: mw.map((xs) => +amt(xs.filter((o) => o.isOldCust)).toFixed(1)) }, { name: '成交单数', line: 1, y2: 1, color: '#e8590c', unit: ' 单', data: mw.map((xs) => xs.length) }] });
+    const grp = (key) => Array.from(M.group(won, key)).map((x) => ({ k: x[0], n: x[1].length, a: amt(x[1]) })).sort((a, b) => b.a - a.a);
+    CH.pie('c-prod', { data: grp((o) => o.product).map((x) => ({ name: x.k, value: +x.a.toFixed(1) })), title: fmt.wan(d.amt), sub: '万元', unit: ' 万元' });
+    const hbar = (id, g, color) => CH.bars(id, { cats: g.map((x) => x.k), horiz: 1, legend: false, barW: 14, grid: { right: 86 }, series: [{ name: '成交额', color, unit: ' 万元', data: g.map((x) => +x.a.toFixed(1)), label: (v, i) => `${fmt.wan(v)} 万 / ${g[i].n} 单` }] });
+    hbar('c-ind', grp((o) => o.industry), '#1b4f8a'); hbar('c-reg', grp((o) => o.region), '#12908a');
+    const BAND = [['5 万以下', 0, 5], ['5–10 万', 5, 10], ['10–20 万', 10, 20], ['20–50 万', 20, 50], ['50 万以上', 50, 1e9]], bd = BAND.map((b) => won.filter((o) => o.amount >= b[1] && o.amount < b[2]));
+    CH.bars('c-band', { cats: BAND.map((b) => b[0]), pct: 1, barW: 18, series: [{ name: '单数占比', color: '#8fb1d6', data: bd.map((xs) => +(M.rate(xs.length, won.length) || 0).toFixed(3)) }, { name: '金额占比', color: '#1b4f8a', data: bd.map((xs) => +(M.rate(amt(xs), d.amt) || 0).toFixed(3)) }], tipExtra: (i) => `<br>${bd[i].length} 单 · ${fmt.wan(amt(bd[i]))} 万元` });
+    const ss = SRC.filter((s) => !F.src || s.id === F.src), cy = ss.map((s) => { const xs = won.filter((o) => o.source === s.id); return { l2o: M.avg(xs, (o) => (o.createdAt - C.lead(o.lead).createdAt) / C.DAY), o2w: M.avg(xs, (o) => (o.closedAt - o.createdAt) / C.DAY) }; });
+    CH.bars('c-cyc', { cats: ss.map((s) => s.name), horiz: 1, barW: 20, series: [{ name: '线索 → 商机', stack: 'a', color: '#8fb1d6', unit: ' 天', label: (v) => v.toFixed(0), data: cy.map((x) => x.l2o == null ? 0 : +x.l2o.toFixed(1)) }, { name: '商机 → 赢单', stack: 'a', color: '#1b4f8a', unit: ' 天', label: (v) => v.toFixed(0), data: cy.map((x) => x.o2w == null ? 0 : +x.o2w.toFixed(1)) }] });
+    const o2w = M.avg(won, (o) => (o.closedAt - o.createdAt) / C.DAY), std = M.sum(C.STAGES, (s) => s.std);
+    $('#n-cyc').innerHTML = won.length ? `商机阶段平均用时 <b>${o2w.toFixed(0)}</b> 天，四个阶段的标准时长合计 ${std} 天${o2w > std ? `，超出 ${(o2w - std).toFixed(0)} 天` : ''}。缩短周期的抓手在「线索 → 商机」的响应速度和「方案报价 / 商务谈判」两个阶段的停留。` : '本期没有成交。';
+    const HB = [['30 天内', 0, 30], ['31–45', 30, 45], ['46–60', 45, 60], ['61–90', 60, 90], ['90 天以上', 90, 1e9]];
+    CH.bars('c-hist', { cats: HB.map((b) => b[0]), legend: false, barW: 30, series: [{ name: '成交单数', color: '#7a8aa0', label: 1, unit: ' 单', data: HB.map((b) => won.filter((o) => days(o) >= b[1] && days(o) < b[2]).length) }] });
+
+    const cols = [
+      { t: '成交日期', v: (o) => o.closedAt, f: (o) => `<span class="num">${fmt.ymd(o.closedAt)}</span>`, x: (o) => fmt.ymd(o.closedAt), nw: 1 }, { t: '客户', v: (o) => o.company, f: (o) => `${esc(o.company)}<div class="m">${o.industry} · ${o.region}</div>`, x: (o) => o.company, asc: 1 },
+      { t: '客户类型', v: (o) => o.isOldCust ? 1 : 0, f: (o) => o.isOldCust ? UI.tag('老客户') : UI.tag('新客户', 'pri'), x: (o) => o.isOldCust ? '老客户' : '新客户' }, { t: '来源', v: (o) => o.source, f: (o) => UI.src(o.source), x: (o) => C.SOURCES[o.source].name }, { t: '子来源', k: 'sub', asc: 1 },
+      { t: '产品', k: 'product', asc: 1 }, { t: '销售', v: (o) => C.rep(o.owner).name, f: (o) => C.rep(o.owner).name, nw: 1, asc: 1 }, { t: '金额（万元）', r: 1, k: 'amount', f: (o) => `<b>${fmt.wan(o.amount)}</b>` },
+      { t: '周期（天）', r: 1, v: days, f: (o) => days(o).toFixed(0), x: (o) => days(o).toFixed(0) }, { t: '跟进次数', r: 1, k: 'fuCount' },
+    ];
+    const tb = UI.table('#t-won', { cols, rows: won, size: 10, sort: { i: 7, dir: -1 }, onRow: (o) => Detail.opp(o.id), empty: '本期没有成交' });
+    $('#b-csv').onclick = () => UI.csv('成交明细', cols, tb.rows());
+  },
+});
+</script>
+</body>
+</html>

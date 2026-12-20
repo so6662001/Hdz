@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>转介绍专项 · 营销销售数据看板</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="assets/base.css">
+</head>
+<body>
+<script src="vendor/echarts.min.js"></script><script src="assets/data.js"></script><script src="assets/core.js"></script><script src="assets/charts.js"></script>
+<script>
+const ST_OPEN = ['待分配', '待首联', '线索跟进中', '商机推进中'], ST_COLOR = { '待分配': '#c92a2a', '待首联': '#e8590c', '线索跟进中': '#f0a36b', '商机推进中': '#1b4f8a' };
+const AGE = [['0–7 天', 0, 7], ['8–14 天', 7, 14], ['15–30 天', 14, 30], ['31–60 天', 30, 60], ['60 天以上', 60, 1e9]];
+let chip = 'all', kw = '';
+App.mount({
+  active: 'referral', title: '转介绍专项', desc: '客服转介绍是成交率最高的来源。这里盯住每一条还没成交的转介绍：在谁手里、卡在哪一步、多久没人跟',
+  filters: ['range', 'team', 'rep'],
+  render({ F, P, el, scopeName }) {
+    const C = CRM, R = C.RULES, all = Q.refCases(), open = all.filter((c) => c.open).sort((a, b) => b.amount - a.amount), hi = open.filter((c) => c.risk >= 3), mid = open.filter((c) => c.risk === 2);
+    const urge = Store.get('crm:urge', {}), amt = (xs) => M.sum(xs, (c) => c.amount);
+    const wait = open.filter((c) => c.codes.includes('超时未分配') || c.codes.includes('超时未首联')), nofu7 = open.filter((c) => (c.st === '线索跟进中' || c.st === '商机推进中') && c.noFu > R.refFollowWarnD), nofu14 = nofu7.filter((c) => c.noFu > R.refFollowRiskD), old = open.filter((c) => c.age > 30);
+
+    /* 本期提交的转介绍（同期群）与本期成交 */
+    const coh = all.filter((c) => c.l.createdAt >= P.a && c.l.createdAt < P.b), pcoh = P.prev ? all.filter((c) => c.l.createdAt >= P.prev.a && c.l.createdAt < P.prev.b) : null;
+    const cnt = (xs, st) => xs.filter((c) => c.st === st).length;
+    const wonP = Q.won(P), lostP = Q.lost(P), csWon = wonP.filter((o) => o.source === 'CS'), csLost = lostP.filter((o) => o.source === 'CS'), oWon = wonP.filter((o) => o.source !== 'CS'), oLost = lostP.filter((o) => o.source !== 'CS');
+    const dCS = M.deal(csWon, csLost), dOther = M.deal(oWon, oLost), pCS = P.prev ? M.deal(Q.won(P.prev).filter((o) => o.source === 'CS'), Q.lost(P.prev).filter((o) => o.source === 'CS')) : {};
+    const cohLeads = coh.map((c) => c.l), rs = M.resp(cohLeads, R.csSlaH), prs = pcoh ? M.resp(pcoh.map((c) => c.l), R.csSlaH) : {};
+    const asg = cohLeads.filter((l) => l.assignedAt || C.NOW - l.createdAt > R.csAssignH * C.H), asgOk = M.rate(asg.filter((l) => l.assignedAt && l.assignedAt - l.createdAt <= R.csAssignH * C.H).length, asg.length);
+    const contacted = cohLeads.filter((l) => l.contactAt), fbRate = M.rate(contacted.filter((l) => l.feedbackAt).length, contacted.length);
+    const fn = M.funnel(cohLeads);
+
+    /* 流失：本期结束且未成交 */
+    const ended = all.filter((c) => !c.open && c.st !== '已成交' && c.end >= P.a && c.end < P.b);
+    const avoid = ended.filter((c) => c.st === '超期回收' || (c.o && c.o.lostReason === '跟进不及时'));
+
+    const flowNode = (cls, n, l, s) => `<div class="nd ${cls}"><div class="n">${n}</div><div class="l">${l}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
+    const arw = `<div class="arw">${UI.ic('arr')}</div>`;
+
+    el.innerHTML = `<div class="sec acc" style="margin-top:0"><h2>未成交盯办</h2><span><span class="snap">当前快照</span> 不随时间筛选变化 · ${scopeName}</span></div>
+      <div class="kpis n6">
+        ${UI.kpi({ cls: 'acc', label: '未成交在跟', tip: '已提交、尚未成交也未关闭的转介绍：待分配 + 待首联 + 线索跟进中 + 商机推进中。', value: open.length, unit: '条', foot: `预估金额 <b>${fmt.wan(amt(open))}</b> 万元` })}
+        ${UI.kpi({ cls: 'bad', label: '高风险', tip: '超时未分配 / 超 24 小时未首联 / 超 14 天无跟进 / 商机阶段停留超过标准 2 倍。', value: hi.length, unit: '条', foot: `${fmt.wan(amt(hi))} 万元 · 另有需关注 ${mid.length} 条` })}
+        ${UI.kpi({ cls: wait.length ? 'warn' : '', label: '超时未分配 / 未首联', tip: `分配时限 ${R.csAssignH} 小时，首联时限 ${R.csSlaH} 小时。`, value: wait.length, unit: '条', foot: `待分配 ${cnt(open, '待分配')} · 待首联 ${cnt(open, '待首联')}` })}
+        ${UI.kpi({ label: '超 7 天无跟进', value: nofu7.length, unit: '条', foot: `其中超 14 天 <b style="color:var(--bad)">${nofu14.length}</b> 条` })}
+        ${UI.kpi({ label: '账龄超 30 天', tip: '账龄 = 今天 − 客服提交转介绍的日期。', value: old.length, unit: '条', foot: `占未成交 ${fmt.pct(M.rate(old.length, open.length), 0)}` })}
+        ${UI.kpi({ label: '已催办待复查', value: open.filter((c) => urge[c.id]).length, unit: '条', foot: '催办 24 小时后自动复查' })}</div>
+      <div class="grid">
+        ${UI.card('未成交账龄 × 当前状态', UI.chart('c-age', 250), { cls: 'c6', sub: '条' })}
+        ${UI.card('风险原因分布', UI.chart('c-why', 250), { cls: 'c6', sub: '一条转介绍可同时命中多个原因' })}</div>
+      <div class="card" style="margin-bottom:14px"><div class="hd"><h3>未成交清单</h3><span class="sub">点击一行查看完整闭环时间线</span><div class="ex"><input class="inp" id="kw" placeholder="搜索客户 / 销售 / 客服" style="width:190px" value="${esc(kw)}"><button class="btn acc" id="b-urge">${UI.ic('bell')}一键催办高风险</button><button class="btn" id="b-csv">${UI.ic('dl')}导出</button></div></div>
+        <div class="bd" style="padding-bottom:10px"><div class="chips" id="chips"></div></div><div id="t-open"></div></div>
+
+      <div class="sec acc"><h2>转介绍转化效果</h2><span>${P.label} · ${P.cmp}</span></div>
+      <div class="kpis n6">
+        ${UI.kpi({ label: '转介绍线索数', value: coh.length, unit: '条', delta: UI.delta(coh.length, pcoh && pcoh.length), foot: `有效率 ${fmt.pct(fn.validRate, 0)}` })}
+        ${UI.kpi({ label: '4 小时分配达标率', value: fmt.pct(asgOk, 0), foot: '提交 → 分配到销售' })}
+        ${UI.kpi({ cls: rs.rate != null && rs.rate < .8 ? 'warn' : '', label: '24 小时首联达标率', tip: '分母 = 已首联 + 已超时仍未首联；分子 = 24 小时内首联。', value: fmt.pct(rs.rate, 0), delta: UI.delta(rs.rate, prs.rate, { pp: 1 }), foot: `中位首响 ${fmt.dur(rs.median)}` })}
+        ${UI.kpi({ label: '转介绍成交额', value: fmt.wan(dCS.amt), unit: '万元', delta: UI.delta(dCS.amt, pCS.amt), foot: `${dCS.n} 单 · 占全部成交 ${fmt.pct(M.rate(dCS.amt, M.amt(wonP)), 0)}` })}
+        ${UI.kpi({ label: '转介绍赢单率', value: fmt.pct(dCS.win, 0), delta: UI.delta(dCS.win, pCS.win, { pp: 1 }), foot: `其他来源 ${fmt.pct(dOther.win, 0)}` })}
+        ${UI.kpi({ cls: fbRate != null && fbRate < .6 ? 'warn' : '', label: '销售回执率', tip: '销售首联后在 CRM 向客服反馈进展的比例。没有回执，客服就无法答复客户，也不愿意再转介绍。', value: fmt.pct(fbRate, 0), foot: '首联后向客服反馈' })}</div>
+      <div class="card" style="margin-bottom:14px"><div class="hd"><h3>本期提交的转介绍现在走到哪了</h3><span class="sub">同期群：${P.short}提交的 ${coh.length} 条</span></div><div class="bd"><div class="flow">
+        ${flowNode('', coh.length, '客服提交', '转介绍线索')}${arw}
+        ${flowNode('open', cnt(coh, '待分配') + cnt(coh, '待首联'), '待分配 / 待首联', `分配 ${R.csAssignH} 小时 · 首联 ${R.csSlaH} 小时`)}<div class="split"></div>${flowNode('open', cnt(coh, '线索跟进中'), '线索跟进中', '已首联，尚未转商机')}<div class="split"></div>${flowNode('open', cnt(coh, '商机推进中'), '商机推进中', `${fmt.wan(amt(coh.filter((c) => c.st === '商机推进中')))} 万元`)}${arw}
+        ${flowNode('won', cnt(coh, '已成交'), '已成交', `${fmt.wan(amt(coh.filter((c) => c.st === '已成交')))} 万元 · 成交率 ${fmt.pct(M.rate(cnt(coh, '已成交'), coh.length), 0)}`)}<div class="split"></div>
+        ${flowNode('lost', cnt(coh, '已输单'), '已输单', '商机阶段流失')}<div class="split"></div>${flowNode('lost', cnt(coh, '未转化关闭'), '未转化关闭', '有效但未形成商机')}<div class="split"></div>${flowNode('lost', cnt(coh, '无效关闭'), '无效关闭', '需求不真实等')}<div class="split"></div>${flowNode('lost', cnt(coh, '超期回收'), '超期回收', '30 天没人联系')}</div></div></div>
+      <div class="grid">
+        ${UI.card('首联快慢决定成交率', UI.chart('c-resp', 250) + '<div class="note" id="n-resp"></div>', { cls: 'c6', sub: '近 12 个月、已满 60 天的转介绍', tip: '只统计提交已满 60 天的转介绍，保证它们有足够时间走完流程，各组可比。' })}
+        ${UI.card('月度趋势', UI.chart('c-trend', 290), { cls: 'c6', sub: '转介绍数、成交单数与 24 小时首联达标率' })}</div>
+
+      <div class="sec acc"><h2>谁在接、接得怎么样</h2><span>转化指标为${P.short}提交的同期群；「未成交 / 高风险」为当前快照</span></div>
+      <div class="grid">
+        ${UI.card('按接收销售', '<div id="t-rep"></div>', { cls: 'c7', flush: 1, ex: `<button class="btn sm" id="b-csv-rep">${UI.ic('dl')}导出</button>` })}
+        ${UI.card('按客服转介绍人', '<div id="t-cs"></div>', { cls: 'c5', flush: 1, sub: '用于客服激励与反馈', ex: `<button class="btn sm" id="b-csv-cs">${UI.ic('dl')}导出</button>` })}</div>
+
+      <div class="sec acc"><h2>流失复盘与管理机制</h2><span>${P.short}结束且未成交的转介绍 ${ended.length} 条</span></div>
+      <div class="grid">
+        ${UI.card('流失去向与原因', UI.chart('c-lost', 270) + `<div class="note"><b>可避免流失 ${avoid.length} 条、预估 ${fmt.wan(amt(avoid))} 万元</b>：「超期回收」（30 天无人联系）与输单原因为「跟进不及时」的商机。这部分不是客户不要，而是我们没接住。</div>`, { cls: 'c6' })}
+        ${UI.card('转介绍闭环机制', `<table class="t"><thead><tr><th>环节</th><th>时限 / 规则</th><th>超时后系统动作</th></tr></thead><tbody>
+          <tr><td class="nw">① 分配</td><td>客服提交后 ${R.csAssignH} 小时内分配到人</td><td>提醒销售主管；主管可直接分配</td></tr>
+          <tr><td class="nw">② 首联</td><td>分配后 ${R.csSlaH} 小时内首次联系客户</td><td>进入高风险清单，抄送主管；可一键改派</td></tr>
+          <tr><td class="nw">③ 回执</td><td>首联后在 CRM 向客服回执结果</td><td>计入销售「回执率」，客服端可见</td></tr>
+          <tr><td class="nw">④ 持续跟进</td><td>未成交期间跟进间隔不超过 ${R.refFollowWarnD} 天</td><td>${R.refFollowWarnD} 天提醒销售，${R.refFollowRiskD} 天升级主管并列为高风险</td></tr>
+          <tr><td class="nw">⑤ 结案</td><td>输单 / 关闭必须填写原因</td><td>同步给客服转介绍人，纳入月度复盘</td></tr>
+          <tr><td class="nw">⑥ 回收</td><td>${R.leadRecycleD} 天无人联系自动回收</td><td>回收量计入销售考核，线索重新分配</td></tr></tbody></table>
+          <div class="note" style="margin-top:10px">建议考核：销售看「24 小时首联达标率 + 回执率 + 可避免流失数」，客服看「有效转介绍数 + 成交额」，两边都能在本页看到自己的数。</div>`, { cls: 'c6' })}</div>`;
+
+    /* ---- 未成交清单 ---- */
+    const CH_DEF = [['all', '全部', () => true], ['hi', '高风险', (c) => c.risk >= 3], ['mid', '需关注', (c) => c.risk === 2], ['wait', '待分配 / 待首联', (c) => c.st === '待分配' || c.st === '待首联'], ['nofu', '超 7 天无跟进', (c) => nofu7.includes(c)], ['stall', '商机停滞 / 超期', (c) => c.codes.includes('商机停滞') || c.codes.includes('阶段超期')], ['old', '账龄超 30 天', (c) => c.age > 30], ['big', '金额 ≥ 30 万', (c) => c.amount >= 30], ['urged', '已催办', (c) => !!urge[c.id]]];
+    if (!CH_DEF.find((x) => x[0] === chip)) chip = 'all';
+    const rn = (c) => c.owner ? C.rep(c.owner).name : '未分配';
+    const cols = [
+      { t: '风险', v: (c) => c.risk, f: (c) => UI.risk(c.risk), x: (c) => ['', '正常', '需关注', '高风险'][c.risk], nw: 1 },
+      { t: '客户', v: (c) => c.l.company, f: (c) => `${esc(c.l.company)}<div class="m">${esc(c.l.sub)}${c.l.isOldCust ? ' · 老客户' : ''}</div>`, x: (c) => c.l.company, asc: 1 },
+      { t: '转介绍人', v: (c) => C.csr(c.referrer).name, f: (c) => C.csr(c.referrer).name, nw: 1, asc: 1 },
+      { t: '提交日期', v: (c) => c.l.createdAt, f: (c) => `<span class="num">${fmt.ymd(c.l.createdAt)}</span>`, x: (c) => fmt.ymd(c.l.createdAt), nw: 1 },
+      { t: '账龄', r: 1, v: (c) => Math.floor(c.age), f: (c) => fmt.days(c.age) },
+      { t: '接收销售', v: rn, f: (c) => c.owner ? rn(c) : UI.tag('未分配', 'bad'), nw: 1, asc: 1 },
+      { t: '状态 / 阶段', v: (c) => ST_OPEN.indexOf(c.st) * 10 + (c.o ? C.stageIdx(c.o.stage) : 0), f: (c) => c.o ? UI.tag(C.stage(c.o.stage).name, 'pri') : UI.tag(c.st, c.st === '线索跟进中' ? '' : 'acc'), x: (c) => c.o ? '商机·' + C.stage(c.o.stage).name : c.st, nw: 1 },
+      { t: '金额（万元）', r: 1, v: (c) => c.amount, f: (c) => fmt.wan(c.amount) + (c.o ? '' : '<span class="m"> 估</span>'), x: (c) => c.amount },
+      { t: '最近跟进', r: 1, v: (c) => -c.noFu, f: (c) => c.lastFu ? `<span style="color:${c.noFu > R.refFollowRiskD ? 'var(--bad)' : c.noFu > R.refFollowWarnD ? 'var(--warn)' : 'inherit'}">${fmt.ago(c.lastFu)}</span>` : '<span style="color:var(--bad)">无</span>', x: (c) => c.lastFu ? fmt.ymd(c.lastFu) : '无' },
+      { t: '风险原因', nosort: 1, f: (c) => (c.risk > 1 ? c.reasons.slice(0, 2).map((r) => `<div class="m" style="color:${c.risk >= 3 ? 'var(--bad)' : 'var(--warn)'}">${r}</div>`).join('') : '<span class="m">推进正常</span>') + (urge[c.id] ? `<div class="m">已催办 ${fmt.dt(urge[c.id])}</div>` : ''), x: (c) => c.reasons.join('；') },
+      { t: '操作', nosort: 1, nw: 1, f: (c) => (c.owner ? `<button class="btn sm" data-act="urge">${urge[c.id] ? '再催' : '催办'}</button> ` : '') + `<button class="btn sm" data-act="re">${c.owner ? '改派' : '分配'}</button>`, x: () => '' },
+    ];
+    const list = () => { const f = CH_DEF.find((x) => x[0] === chip)[2]; const k = kw.trim(); return open.filter((c) => f(c) && (!k || (c.l.company + rn(c) + C.csr(c.referrer).name).includes(k))); };
+    const tb = UI.table('#t-open', { cols, rows: list(), size: 12, sort: { i: 0, dir: -1 }, onRow: (c) => Detail.ref(c.id, App.rerender), onAct: (a, c) => a === 'urge' ? Act.urge([c.id], App.rerender) : Act.reassign(c.id, App.rerender), empty: '没有符合条件的转介绍' });
+    const drawChips = () => { $('#chips').innerHTML = CH_DEF.map((x) => `<span class="chip ${x[0] === chip ? 'on' : ''}" data-c="${x[0]}">${x[1]}<b>${open.filter(x[2]).length}</b></span>`).join(''); };
+    drawChips(); $('#chips').onclick = (e) => { const c = e.target.closest('.chip'); if (!c) return; chip = c.dataset.c; drawChips(); tb.set(list()); };
+    $('#kw').oninput = (e) => { kw = e.target.value; tb.set(list()); };
+    $('#b-urge').onclick = () => { const ids = hi.filter((c) => c.owner).map((c) => c.id); if (!ids.length) return UI.toast('当前没有可催办的高风险转介绍'); Act.urge(ids, App.rerender); };
+    $('#b-csv').onclick = () => UI.csv('转介绍未成交清单', cols.slice(0, -1), tb.rows());
+
+    /* ---- 图：账龄 × 状态、风险原因 ---- */
+    CH.bars('c-age', { cats: AGE.map((a) => a[0]), barW: 34, series: ST_OPEN.map((s) => ({ name: s, stack: 'a', color: ST_COLOR[s], label: 1, data: AGE.map((a) => open.filter((c) => c.st === s && c.age >= a[1] && c.age < a[2]).length) })) });
+    const why = ['超时未分配', '超时未首联', '超 14 天无跟进', '商机停滞', '超 7 天无跟进', '阶段超期', '账龄超 60 天', '无下次跟进计划', '跟进计划逾期'];
+    CH.bars('c-why', { cats: why, horiz: 1, legend: false, barW: 14, grid: { right: 40 }, series: [{ name: '条数', label: 1, data: why.map((k, i) => ({ value: open.filter((c) => c.codes.includes(k)).length, itemStyle: { color: i < 4 ? '#c92a2a' : '#d99000' } })) }] });
+
+    /* ---- 图：首联时效与转化 ---- */
+    const mature = all.filter((c) => c.l.contactAt && c.age > 60 && c.age < 365), BK = [['4 小时内', 0, 4], ['4–24 小时', 4, 24], ['24–72 小时', 24, 72], ['72 小时以上', 72, 1e9]];
+    const bk = BK.map((b) => { const xs = mature.filter((c) => c.l.respH >= b[1] && c.l.respH < b[2]); return { n: xs.length, conv: M.rate(xs.filter((c) => c.o).length, xs.length), won: M.rate(xs.filter((c) => c.st === '已成交').length, xs.length) }; });
+    CH.bars('c-resp', { cats: BK.map((b, i) => `${b[0]}\n${bk[i].n} 条`), pct: 1, barW: 30, series: [{ name: '转商机率', color: '#8fb1d6', label: 1, data: bk.map((b) => b.conv) }, { name: '成交率', color: '#e8590c', label: 1, data: bk.map((b) => b.won) }] });
+    const inT = mature.filter((c) => c.l.respH <= 24), outT = mature.filter((c) => c.l.respH > 24), rIn = M.rate(inT.filter((c) => c.st === '已成交').length, inT.length), rOut = M.rate(outT.filter((c) => c.st === '已成交').length, outT.length);
+    $('#n-resp').innerHTML = rIn && rOut ? `24 小时内首联的转介绍成交率 <b>${fmt.pct(rIn)}</b>，超过 24 小时的只有 <b>${fmt.pct(rOut)}</b>，相差 <b>${(rIn / rOut).toFixed(1)} 倍</b>。首联时效是转介绍管理里最值得考核的一个数。` : '样本不足，暂无结论。';
+
+    const mons = Period.months(12);
+    CH.bars('c-trend', { cats: mons.map((m) => m.label + (m.cur ? '*' : '')), y2: { pct: 1, max: 1 }, barW: 14, series: [
+      { name: '转介绍线索数', color: '#f0a36b', data: mons.map((m) => all.filter((c) => c.l.createdAt >= m.a && c.l.createdAt < m.b).length) },
+      { name: '成交单数', color: '#1b4f8a', data: mons.map((m) => Q.won(m).filter((o) => o.source === 'CS').length) },
+      { name: '24 小时首联达标率', line: 1, y2: 1, color: '#1c2430', data: mons.map((m) => { const r = M.resp(all.filter((c) => c.l.createdAt >= m.a && c.l.createdAt < m.b).map((c) => c.l), R.csSlaH).rate; return r == null ? null : +r.toFixed(3); }) }] });
+
+    /* ---- 表：按接收销售 ---- */
+    const repRows = Q.reps().map((r) => { const xs = coh.filter((c) => c.owner === r.id), ls = xs.map((c) => c.l), rr = M.resp(ls, R.csSlaH), ct = ls.filter((l) => l.contactAt), op = open.filter((c) => c.owner === r.id); return { r, n: xs.length, sla: rr.rate, med: rr.median, conv: M.rate(xs.filter((c) => c.o).length, xs.length), won: xs.filter((c) => c.st === '已成交').length, wonAmt: amt(xs.filter((c) => c.st === '已成交')), open: op.length, hi: op.filter((c) => c.risk >= 3).length, rec: xs.filter((c) => c.st === '超期回收').length, fb: M.rate(ct.filter((l) => l.feedbackAt).length, ct.length) }; });
+    const repCols = [
+      { t: '销售', v: (x) => x.r.name, f: (x) => `${x.r.name}<div class="m">${C.team(x.r.team).name}</div>`, x: (x) => x.r.name, nw: 1, asc: 1 }, { t: '接收', r: 1, k: 'n', f: (x) => x.n },
+      { t: '24h 首联达标', r: 1, k: 'sla', f: (x) => UI.heat(x.sla == null ? null : 1 - x.sla, .7, fmt.pct(x.sla, 0), { inv: 1 }), x: (x) => fmt.pct(x.sla, 0), tip: '底色越红代表达标率越低。' }, { t: '中位首响', r: 1, k: 'med', f: (x) => fmt.dur(x.med), x: (x) => fmt.dur(x.med) },
+      { t: '转商机率', r: 1, k: 'conv', f: (x) => fmt.pct(x.conv, 0), x: (x) => fmt.pct(x.conv, 0) }, { t: '成交', r: 1, k: 'won', f: (x) => `${x.won} 单 / ${fmt.wan(x.wonAmt)} 万`, x: (x) => x.won },
+      { t: '回执率', r: 1, k: 'fb', f: (x) => fmt.pct(x.fb, 0), x: (x) => fmt.pct(x.fb, 0) }, { t: '超期回收', r: 1, k: 'rec', f: (x) => x.rec ? `<b style="color:var(--bad)">${x.rec}</b>` : '0' },
+      { t: '未成交在手', r: 1, k: 'open', f: (x) => x.open }, { t: '高风险', r: 1, k: 'hi', f: (x) => x.hi ? `<b style="color:var(--bad)">${x.hi}</b>` : '0' },
+    ];
+    const tRep = UI.table('#t-rep', { cols: repCols, rows: repRows, sort: { i: 9, dir: -1 }, onRow: (x) => { F.rep = x.r.id; F.team = x.r.team; App.rerender(); window.scrollTo(0, 0); UI.toast(`已切换为只看 ${x.r.name}`); } });
+    $('#b-csv-rep').onclick = () => UI.csv('转介绍_按接收销售', repCols, tRep.rows());
+
+    /* ---- 表：按客服 ---- */
+    const csRows = C.cs.map((k) => { const xs = coh.filter((c) => c.referrer === k.id), f = M.funnel(xs.map((c) => c.l)), op = open.filter((c) => c.referrer === k.id), ct = xs.filter((c) => c.l.contactAt); return { k, n: xs.length, valid: f.validRate, conv: f.convRate, won: f.won, wonAmt: f.wonAmt, open: op.length, hi: op.filter((c) => c.risk >= 3).length, fb: M.rate(ct.filter((c) => c.l.feedbackAt).length, ct.length) }; });
+    const csCols = [{ t: '客服', v: (x) => x.k.name, f: (x) => x.k.name, asc: 1, nw: 1 }, { t: '转介绍', r: 1, k: 'n', f: (x) => x.n }, { t: '有效率', r: 1, k: 'valid', f: (x) => fmt.pct(x.valid, 0), x: (x) => fmt.pct(x.valid, 0) }, { t: '转商机率', r: 1, k: 'conv', f: (x) => fmt.pct(x.conv, 0), x: (x) => fmt.pct(x.conv, 0) }, { t: '成交', r: 1, k: 'wonAmt', f: (x) => `${x.won} 单 / ${fmt.wan(x.wonAmt)} 万`, x: (x) => x.wonAmt.toFixed(1) }, { t: '收到回执', r: 1, k: 'fb', f: (x) => fmt.pct(x.fb, 0), x: (x) => fmt.pct(x.fb, 0) }, { t: '未成交', r: 1, k: 'open', f: (x) => x.open }, { t: '高风险', r: 1, k: 'hi', f: (x) => x.hi ? `<b style="color:var(--bad)">${x.hi}</b>` : '0' }];
+    const tCs = UI.table('#t-cs', { cols: csCols, rows: csRows, sort: { i: 1, dir: -1 } });
+    $('#b-csv-cs').onclick = () => UI.csv('转介绍_按客服转介绍人', csCols, tCs.rows());
+
+    /* ---- 图：流失去向 ---- */
+    const lostKinds = [['超期回收', '#c92a2a', (c) => c.st === '超期回收'], ['输单：跟进不及时', '#e8590c', (c) => c.o && c.o.lostReason === '跟进不及时'], ['输单：其他原因', '#7a8aa0', (c) => c.st === '已输单' && c.o.lostReason !== '跟进不及时'], ['未转化关闭', '#a9b4c2', (c) => c.st === '未转化关闭'], ['无效关闭', '#cfd6df', (c) => c.st === '无效关闭']];
+    CH.bars('c-lost', { cats: lostKinds.map((k) => k[0]), horiz: 1, legend: false, barW: 18, grid: { right: 110 }, series: [{ name: '条数', data: lostKinds.map((k) => ({ value: ended.filter(k[2]).length, itemStyle: { color: k[1] } })), label: (v, i) => `${v} 条 / ${fmt.wan(amt(ended.filter(lostKinds[i][2])))} 万` }] });
+  },
+});
+</script>
+</body>
+</html>

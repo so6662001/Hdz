@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>来源分析 · 营销销售数据看板</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="assets/base.css">
+</head>
+<body>
+<script src="vendor/echarts.min.js"></script><script src="assets/data.js"></script><script src="assets/core.js"></script><script src="assets/charts.js"></script>
+<script>
+let trendKey = 'amt';
+const POS = { SELF: '量的基本盘。看人均开发量、老带新占比，防止只靠公司喂线索。', MKT: '花钱买来的量。看有效率、首响速度和投入产出，不看线索总数。', CS: '转化最高的来源。看首联时效和未成交盯办，每一条都不该被搁置。' };
+App.mount({
+  active: 'source', title: '来源分析', desc: '销售自开发、线上营销、客服转介绍：各自带来多少量、质量如何、最后成交了多少',
+  filters: ['range', 'team', 'rep'],
+  render({ F, P, el }) {
+    const C = CRM, R = C.RULES, SRC = Object.values(C.SOURCES);
+    const leads = Q.leads(P), pleads = P.prev ? Q.leads(P.prev) : null, on = Q.oppsNew(P), won = Q.won(P), lost = Q.lost(P), open = Q.open(), tot = M.amt(won);
+    const stat = (id) => { const L = leads.filter((l) => l.source === id), w = won.filter((o) => o.source === id), lo = lost.filter((o) => o.source === id); return { id, L, f: M.funnel(L), d: M.deal(w, lo), w, on: on.filter((o) => o.source === id), cyc: M.cycle(w), rs: id === 'SELF' ? null : M.resp(L, id === 'MKT' ? R.mktSlaH : R.csSlaH), open: open.filter((o) => o.source === id), pL: pleads ? pleads.filter((l) => l.source === id).length : null }; };
+    const ss = SRC.map((s) => stat(s.id));
+    /* 期间营销投放：按自然月投放额，跨月按天折算 */
+    const spend = (ch) => { let t = 0; for (const m of Period.months(15)) { const ov = Math.min(m.end, P.b) - Math.max(m.a, P.a); if (ov > 0) t += (C.spend[ch][m.y + '-' + String(m.m + 1).padStart(2, '0')] || 0) * ov / (m.end - m.a); } return t; };
+    const mktSpend = M.sum(C.SUBS.MKT, (x) => spend(x[0]));
+
+    const card = (x) => { const s = C.SOURCES[x.id]; return `<div class="card c4" style="border-top:3px solid ${s.color}"><div class="hd"><h3>${s.name}</h3><span class="sub">成交额占比 ${fmt.pct(M.rate(x.d.amt, tot), 0)}</span></div><div class="bd">
+      <div style="display:flex;align-items:baseline;gap:10px"><span class="num" style="font-size:28px;font-weight:600">${fmt.wan(x.d.amt)}</span><span style="color:var(--ink2)">万元成交 · ${x.d.n} 单</span></div>
+      <div class="mini" style="margin-top:10px"><div><span>线索</span><b>${fmt.n(x.L.length)}</b></div><div><span>有效率</span><b>${fmt.pct(x.f.validRate, 0)}</b></div><div><span>转商机率</span><b>${fmt.pct(x.f.convRate, 0)}</b></div><div><span>赢单率</span><b>${fmt.pct(x.d.win, 0)}</b></div></div>
+      <div class="mini" style="margin-top:-1px"><div><span>客单价（万）</span><b>${fmt.wan(x.d.avg)}</b></div><div><span>周期（天）</span><b>${x.cyc == null ? '—' : x.cyc.toFixed(0)}</b></div><div><span>${x.id === 'SELF' ? '老带新占比' : x.id === 'MKT' ? '2h 首响达标' : '24h 首联达标'}</span><b>${x.id === 'SELF' ? fmt.pct(M.rate(x.L.filter((l) => l.sub.startsWith('客户推荐')).length, x.L.length), 0) : fmt.pct(x.rs.rate, 0)}</b></div><div><span>在手（万）</span><b>${fmt.wan(M.amt(x.open))}</b></div></div>
+      <div style="margin-top:10px;color:var(--ink2);font-size:12.5px">${POS[x.id]}</div>
+      <div style="margin-top:6px;font-size:12px;color:var(--ink3)">线索量 ${UI.delta(x.L.length, x.pL) || '—'}${x.id === 'MKT' ? `　投放 ${fmt.wan(mktSpend)} 万元，投入产出 1 : ${mktSpend ? (x.d.amt / mktSpend).toFixed(1) : '—'}` : ''}${x.id === 'CS' ? '　<a href="referral.html">转介绍专项 →</a>' : ''}</div></div></div>`; };
+
+    const late = Q.lateLeads().sort((a, b) => a.assignedAt - b.assignedAt);
+    el.innerHTML = `<div class="grid">${ss.map(card).join('')}</div>
+      <div class="grid">${UI.card('来源趋势', UI.chart('c-trend', 290), { cls: 'c8', sub: '近 12 个月', ex: UI.seg('trend', [['amt', '成交额'], ['lead', '线索数'], ['opp', '新增商机']], trendKey, 'sm') })}
+        ${UI.card('量与质的错位', UI.chart('c-mix', 230) + '<div class="note" id="n-mix"></div>', { cls: 'c4', sub: `${P.short} · 各来源占比` })}</div>
+      <div class="sec"><h2>三类来源的漏斗</h2><span>同期群：${P.short}新增线索截至今天的进展</span></div>
+      <div class="grid">${ss.map((x) => UI.card(C.SOURCES[x.id].name, `<div id="fn-${x.id}"></div>`, { cls: 'c4', sub: `线索 → 成交 ${fmt.pct(x.f.wonRate)}，仍在推进 ${x.f.pending} 条` })).join('')}</div>
+      <div class="sec"><h2>渠道 / 子来源明细</h2><span>线索指标为${P.short}同期群；成交额与投放为${P.short}发生额</span><div class="ex"><button class="btn sm" id="b-csv">${UI.ic('dl')}导出</button></div></div>
+      <div class="card" style="margin-bottom:14px"><div id="t-sub"></div><div class="ft">投入产出 = 期间成交额 ÷ 期间投放额。营销线索从投放到成交平均约 ${ss[1].cyc ? ss[1].cyc.toFixed(0) : '—'} 天，看投入产出请把时间切到「本季度」或「今年」，单月数据会低估。</div></div>
+      <div class="sec"><h2>响应时效与无效原因</h2></div>
+      <div class="grid">${UI.card('线上营销：首响越快，转商机率越高', UI.chart('c-resp', 250) + '<div class="note" id="n-resp"></div>', { cls: 'c6', sub: '近 12 个月、已满 45 天的营销线索' })}
+        ${UI.card('线索为什么没转成商机', UI.chart('c-why', 290), { cls: 'c6', sub: `${P.short}关闭的线索 · 条` })}</div>
+      <div class="grid">${UI.card('超时未首联线索', '<div id="t-late"></div>', { cls: 'c6', flush: 1, sub: `<span class="snap">快照</span> 营销超 ${R.mktSlaH} 小时 / 转介绍超 ${R.csSlaH} 小时，共 ${late.length} 条` })}
+        ${UI.card('谁更擅长哪类来源', '<div id="t-fit"></div>', { cls: 'c6', flush: 1, sub: '近 180 天线索的转商机率 · 用于调整分配规则', tip: '底色越深代表该销售在这一来源上的转商机率越高。样本少于 8 条不显示。' })}</div>`;
+
+    ss.forEach((x) => { $('#fn-' + x.id).innerHTML = UI.funnel([{ name: '新增线索', value: x.f.n }, { name: '已联系', value: x.f.contacted, rateName: '联系率' }, { name: '有效线索', value: x.f.valid, rateName: '有效率' }, { name: '转为商机', value: x.f.conv, rateName: '转商机' }, { name: '赢单', value: x.f.won, rateName: '赢单', ext: x.f.won ? fmt.wan(x.f.wonAmt) + ' 万' : '' }], { color: C.SOURCES[x.id].color }); });
+
+    /* 趋势 */
+    const mons = Period.months(12);
+    const drawTrend = () => CH.bars('c-trend', { cats: mons.map((m) => m.label + (m.cur ? '*' : '')), barW: 30, unit: trendKey === 'amt' ? '万元' : trendKey === 'lead' ? '条' : '个', series: SRC.map((s) => ({ name: s.name, color: s.color, stack: 'a', data: mons.map((m) => trendKey === 'amt' ? +M.amt(Q.won(m).filter((o) => o.source === s.id)).toFixed(1) : trendKey === 'lead' ? Q.leads(m).filter((l) => l.source === s.id).length : Q.oppsNew(m).filter((o) => o.source === s.id).length) })) });
+    drawTrend(); App.onSeg(el, 'trend', (v) => { trendKey = v; drawTrend(); });
+
+    /* 量与质 */
+    const share = (xs, f) => { const t = M.sum(xs, f); return xs.map((x) => t ? +(f(x) / t).toFixed(3) : 0); };
+    const mix = [share(ss, (x) => x.L.length), share(ss, (x) => x.f.valid), share(ss, (x) => x.on.length), share(ss, (x) => x.d.amt)];
+    CH.bars('c-mix', { cats: ['线索数', '有效线索', '新增商机', '成交额'], horiz: 1, pct: 1, max: 1, barW: 22, series: SRC.map((s, i) => ({ name: s.name, color: s.color, stack: 'a', label: (v) => Math.round(v * 100) + '%', data: mix.map((m) => m[i]) })) });
+    $('#n-mix').innerHTML = `线上营销占线索 <b>${fmt.pct(mix[0][1], 0)}</b>、占成交额 <b>${fmt.pct(mix[3][1], 0)}</b>；客服转介绍占线索 <b>${fmt.pct(mix[0][2], 0)}</b>、占成交额 <b>${fmt.pct(mix[3][2], 0)}</b>。只看线索量会严重高估营销、低估转介绍。`;
+
+    /* 渠道明细 */
+    const subs = []; SRC.forEach((s) => C.SUBS[s.id].forEach((x) => { const L = leads.filter((l) => l.source === s.id && l.sub === x[0]), f = M.funnel(L), w = won.filter((o) => o.source === s.id && o.sub === x[0]), lo = lost.filter((o) => o.source === s.id && o.sub === x[0]), sp = s.id === 'MKT' ? spend(x[0]) : null; subs.push({ s, name: x[0], n: L.length, f, d: M.deal(w, lo), sp, cpl: sp && L.length ? sp * 10000 / L.length : null, cpv: sp && f.valid ? sp * 10000 / f.valid : null, roi: sp ? M.amt(w) / sp : null }); }));
+    const subCols = [
+      { t: '来源', v: (x) => x.s.name, f: (x) => UI.src(x.s.id), x: (x) => x.s.name, asc: 1 }, { t: '渠道 / 子来源', k: 'name', asc: 1 }, { t: '线索', r: 1, k: 'n', f: (x) => fmt.n(x.n) },
+      { t: '有效率', r: 1, v: (x) => x.f.validRate, f: (x) => UI.heat(x.f.validRate, 1, fmt.pct(x.f.validRate, 0)), x: (x) => fmt.pct(x.f.validRate, 0) }, { t: '转商机率', r: 1, v: (x) => x.f.convRate, f: (x) => UI.heat(x.f.convRate, .55, fmt.pct(x.f.convRate, 0)), x: (x) => fmt.pct(x.f.convRate, 0) },
+      { t: '赢单率', r: 1, v: (x) => x.d.win, f: (x) => fmt.pct(x.d.win, 0), x: (x) => fmt.pct(x.d.win, 0) }, { t: '成交', r: 1, v: (x) => x.d.n, f: (x) => x.d.n + ' 单', x: (x) => x.d.n },
+      { t: '成交额（万）', r: 1, v: (x) => x.d.amt, f: (x) => fmt.wan(x.d.amt), x: (x) => x.d.amt.toFixed(1) }, { t: '投放（万）', r: 1, k: 'sp', f: (x) => x.sp == null ? '<span class="m">—</span>' : x.sp.toFixed(1), x: (x) => x.sp == null ? '' : x.sp.toFixed(1) },
+      { t: '线索成本', tip: '投放额 ÷ 线索数', r: 1, k: 'cpl', f: (x) => x.cpl == null ? '<span class="m">—</span>' : '¥' + fmt.n(x.cpl), x: (x) => x.cpl == null ? '' : Math.round(x.cpl) }, { t: '有效线索成本', tip: '投放额 ÷ 有效线索数', r: 1, k: 'cpv', f: (x) => x.cpv == null ? '<span class="m">—</span>' : '¥' + fmt.n(x.cpv), x: (x) => x.cpv == null ? '' : Math.round(x.cpv) },
+      { t: '投入产出', r: 1, k: 'roi', f: (x) => x.roi == null ? '<span class="m">—</span>' : `<b style="color:${x.roi >= 5 ? 'var(--ok)' : x.roi < 2 ? 'var(--bad)' : 'inherit'}">1 : ${x.roi.toFixed(1)}</b>`, x: (x) => x.roi == null ? '' : x.roi.toFixed(1) },
+    ];
+    const tSub = UI.table('#t-sub', { cols: subCols, rows: subs });
+    $('#b-csv').onclick = () => UI.csv('渠道子来源明细', subCols, tSub.rows());
+
+    /* 营销首响 */
+    const mk = C.leads.filter((l) => l.source === 'MKT' && Q.byRep(l) && l.assignedAt && l.createdAt > C.NOW - 365 * C.DAY && l.createdAt < C.NOW - 45 * C.DAY);
+    const BK = [['30 分钟内', 0, .5], ['30 分钟–2 小时', .5, 2], ['2–24 小时', 2, 24], ['24 小时以上', 24, 1e9]];
+    const bk = BK.map((b) => { const xs = mk.filter((l) => l.contactAt && l.respH >= b[1] && l.respH < b[2]); return { n: xs.length, conv: M.rate(xs.filter((l) => l.opp).length, xs.length) }; });
+    const never = mk.filter((l) => !l.contactAt);
+    CH.bars('c-resp', { cats: BK.map((b, i) => `${b[0]}\n${bk[i].n} 条`).concat([`从未联系\n${never.length} 条`]), pct: 1, legend: false, barW: 34, series: [{ name: '转商机率', color: '#12908a', label: 1, data: bk.map((b) => b.conv).concat([0]) }] });
+    const fast = mk.filter((l) => l.contactAt && l.respH <= 2), slow = mk.filter((l) => l.contactAt && l.respH > 24), rf = M.rate(fast.filter((l) => l.opp).length, fast.length), rsl = M.rate(slow.filter((l) => l.opp).length, slow.length);
+    $('#n-resp').innerHTML = `${P.short} 2 小时首响达标率 <b>${fmt.pct(ss[1].rs.rate, 0)}</b>，中位首响 ${fmt.dur(ss[1].rs.median)}。2 小时内响应的转商机率 <b>${fmt.pct(rf)}</b>，拖过 24 小时只有 <b>${fmt.pct(rsl)}</b>；另有 ${never.length} 条线索从未被联系，投放费用直接浪费。`;
+
+    /* 未转化原因 */
+    const closed = C.leads.filter((l) => Q.byRep(l) && l.closedAt >= P.a && l.closedAt < P.b && l.closeReason), reasons = Array.from(M.group(closed, (l) => l.closeReason)).sort((a, b) => b[1].length - a[1].length).map((x) => x[0]);
+    CH.bars('c-why', { cats: reasons, horiz: 1, barW: 14, series: SRC.map((s) => ({ name: s.name, color: s.color, stack: 'a', data: reasons.map((r) => closed.filter((l) => l.closeReason === r && l.source === s.id).length) })) });
+
+    /* 超时未首联 */
+    UI.table('#t-late', { size: 8, rows: late, onRow: (l) => Detail.lead(l.id), cols: [
+      { t: '客户', v: (l) => l.company, f: (l) => `${esc(l.company)}<div class="m">${esc(l.sub)}</div>`, asc: 1 }, { t: '来源', v: (l) => l.source, f: (l) => UI.src(l.source) }, { t: '销售', v: (l) => C.rep(l.owner).name, f: (l) => C.rep(l.owner).name, nw: 1, asc: 1 },
+      { t: '已等待', r: 1, v: (l) => C.NOW - l.assignedAt, f: (l) => `<b style="color:var(--bad)">${fmt.dur((C.NOW - l.assignedAt) / C.H)}</b>` }, { t: '', nosort: 1, f: () => '<button class="btn sm" data-act="urge">催办</button>' }],
+      sort: { i: 3, dir: -1 }, onAct: (a, l) => Act.urge([l.id]), empty: '没有超时未首联的线索' });
+
+    /* 销售 × 来源 */
+    const base = C.leads.filter((l) => l.createdAt > C.NOW - 180 * C.DAY && l.createdAt < C.NOW - 14 * C.DAY), avg = {}; SRC.forEach((s) => { const xs = base.filter((l) => l.source === s.id); avg[s.id] = M.rate(xs.filter((l) => l.opp).length, xs.length); });
+    const fit = Q.reps().map((r) => { const o = { r }; let best = null; SRC.forEach((s) => { const xs = base.filter((l) => l.owner === r.id && l.source === s.id); o[s.id] = { n: xs.length, rate: xs.length >= 8 ? M.rate(xs.filter((l) => l.opp).length, xs.length) : null }; const idx = o[s.id].rate == null ? null : o[s.id].rate / avg[s.id]; o[s.id].idx = idx; if (idx != null && (!best || idx > best.idx)) best = { s, idx }; }); o.best = best; return o; });
+    UI.table('#t-fit', { rows: fit, cols: [{ t: '销售', v: (x) => x.r.name, f: (x) => `${x.r.name} <span class="m">${C.team(x.r.team).name}</span>`, nw: 1, asc: 1 }].concat(SRC.map((s) => ({ t: s.name, r: 1, v: (x) => x[s.id].rate, f: (x) => UI.heat(x[s.id].rate, .6, `${fmt.pct(x[s.id].rate, 0)}`) + ` <span class="m">${x[s.id].n} 条</span>`, nw: 1 }))).concat([{ t: '相对优势', v: (x) => x.best ? x.best.idx : null, f: (x) => x.best && x.best.idx >= 1.1 ? `${UI.src(x.best.s.id)} <span class="m">高于均值 ${Math.round((x.best.idx - 1) * 100)}%</span>` : '<span class="m">无明显优势</span>', nw: 1 }]),
+      sum: ['全员均值'].concat(SRC.map((s) => fmt.pct(avg[s.id], 0))).concat(['']) });
+  },
+});
+</script>
+</body>
+</html>
