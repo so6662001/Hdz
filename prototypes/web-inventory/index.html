@@ -781,6 +781,136 @@ kbd{font-family:inherit;font-size:10.5px;border:1px solid var(--line);border-bot
 .lg-sh button{width:100%;height:24px;border:0;border-radius:4px;cursor:pointer;font-size:11.5px;position:relative}
 .lg-sh .s3{background:#dcebff;color:#1d4fae}.lg-sh .s2{background:#e3f5ee;color:#0a6e55}.lg-sh .s1{background:#fff3d6;color:#8a5a00}.lg-sh .s0{background:#eef0f4;color:#8b94a7}
 .lg-sh button.ch{outline:2px solid var(--warn);outline-offset:-2px;font-weight:700}.lg-sh button u{position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:#d9534f}
+/* ---------- 数据看板（参观大屏 / 部门看板 / 领导驾驶舱）：1920×1080 画布等比缩放 ---------- */
+.ds-seg{display:flex;gap:2px;background:#182648;border:1px solid #3a4c78;border-radius:7px;padding:2px;margin-right:auto}
+.ds-seg button{height:28px;padding:0 14px;border:0;border-radius:5px;background:none;color:#b9c5e0;cursor:pointer;white-space:nowrap}
+.ds-seg button.on{background:#2f6bff;color:#fff;font-weight:600}.ds-seg button:not(.on):hover{color:#fff}
+.ds-tip{color:#8fa0c4;font-size:12px}
+.ds{position:relative;flex:1;min-width:0;overflow:hidden;background:#020814}
+.ds.full{position:fixed;inset:0;z-index:46}body.ds-full .fab{display:none}body.on-dash .fab{opacity:.28;transform:scale(.82);transform-origin:left bottom}body.on-dash .fab:hover{opacity:1}
+.ds-bar{position:absolute;right:10px;top:8px;display:flex;gap:4px;opacity:.12;transition:opacity .15s;z-index:2}.ds-bar:hover{opacity:1}
+.ds-bar a{padding:5px 10px;border-radius:5px;background:rgba(10,24,56,.92);border:1px solid #2c4a8a;color:#cfe0ff;font-size:12px;cursor:pointer;white-space:nowrap}.ds-bar a.on{background:#2f6bff;border-color:#2f6bff;color:#fff}
+.ds-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;display:flex;flex-direction:column;overflow:hidden;color:#d6e4ff;font-size:16px;line-height:1.4;
+  background:radial-gradient(1100px 520px at 50% -140px,rgba(40,100,220,.42),transparent 70%),linear-gradient(180deg,#071631,#040c1e);font-variant-numeric:tabular-nums}
+.ds-stage svg{fill:none;flex:none;vertical-align:top}
+.ds-stage svg .tv{fill:#d6e4ff;font-size:15px;font-weight:600}.ds-stage svg .tl{fill:#8ea6cf;font-size:14px}
+.ds-stage b{font-weight:600}.ds-stage em,.ds-stage i{font-style:normal}.ds-stage p,.ds-stage h1,.ds-stage h3,.ds-stage h4{margin:0}
+.ds-stage [data-act]{cursor:pointer}
+.dh{height:88px;flex:none;display:flex;align-items:center;padding:0 28px;position:relative;border-bottom:1px solid rgba(90,150,255,.22);background:linear-gradient(180deg,rgba(30,70,160,.28),transparent)}
+.dh-l{display:flex;align-items:center;gap:14px;width:560px}.dlogo{width:46px;height:46px;border-radius:11px;background:linear-gradient(135deg,#3b82f6,#1a56cf);display:grid;place-items:center;font-size:24px;font-weight:700;color:#fff}
+.dh-l b{display:block;font-size:21px;color:#fff;letter-spacing:1px}.dh-l small{font-size:14px;color:#8ea6cf}
+.dh-c{flex:1;text-align:center}.dh-c h1{font-size:38px;letter-spacing:8px;color:#fff;font-weight:700;line-height:1.2;text-shadow:0 0 22px rgba(70,150,255,.65)}.dh-c p{font-size:15px;color:#7fb4ff;letter-spacing:3px}
+.dh-r{width:560px;display:flex;align-items:center;justify-content:flex-end;gap:16px}.dh-r>b{font-size:40px;color:#fff;font-weight:600;letter-spacing:1px}.dh-r span{display:block;font-size:14px;color:#8ea6cf;text-align:right}.dh-r span:first-child{color:#d6e4ff;font-size:16px}
+.df{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:13px;color:#6f86b2;border-top:1px solid rgba(90,150,255,.14)}
+.dv{flex:1;min-height:0;display:grid;grid-template-columns:456px 1fr 456px;gap:16px;padding:16px 20px 12px}
+.dbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:14px 20px 12px}
+.dcol{display:flex;flex-direction:column;gap:16px;min-width:0;min-height:0}.dcol.dside{width:520px;flex:none}.dcol.grow{flex:1}
+.dv>.dcol>.dp:last-child{flex:1}
+.drow{display:flex;gap:16px;min-height:0}
+.dmain{flex:1;min-height:0;display:flex;gap:16px}.dmain.l3>.dcol{width:548px;flex:none}.dmain.l3>.dp.cost{width:640px;flex:none}
+.dp{display:flex;flex-direction:column;min-width:0;min-height:0;background:linear-gradient(180deg,rgba(22,48,104,.5),rgba(10,26,62,.5));border:1px solid rgba(90,150,255,.24);border-radius:8px;position:relative}
+.dp.f1,.dp.grow,.dp.flow{flex:1}.dp.f0{flex:none}
+.dp::before{content:"";position:absolute;left:-1px;top:-1px;width:18px;height:18px;border-left:2px solid #35d0ff;border-top:2px solid #35d0ff;border-radius:8px 0 0 0}
+.dp>h3{height:46px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:19px;color:#fff;font-weight:600;border-bottom:1px solid rgba(90,150,255,.14);white-space:nowrap}
+.dp>h3>i{width:4px;height:18px;border-radius:2px;background:#35d0ff;flex:none}.dp>h3>em{margin-left:auto;font-size:14px;color:#8ea6cf;font-weight:400;display:flex;align-items:center;gap:14px;min-width:0}
+.dpb{flex:1;min-height:0;padding:12px 16px 14px;display:flex;flex-direction:column;overflow:hidden}
+.dpb h4{font-size:16px;color:#9cc4ff;font-weight:600;margin:12px 0 8px;display:flex;align-items:baseline;gap:10px;padding-top:10px;border-top:1px solid rgba(90,150,255,.14)}.dpb h4 small{font-size:13px;color:#6f86b2;font-weight:400}
+.emp{color:#6f86b2;font-size:15px;padding:18px 0;text-align:center}.emp.ok{color:#2fd6a0}
+.more{font-size:14px;color:#7f97c4;padding-top:8px}
+/* 指标卡 */
+.dkr{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;flex:none}.dkr.k8{grid-template-columns:repeat(8,1fr);gap:12px}
+.dk{height:118px;padding:12px 16px;border-radius:8px;background:linear-gradient(180deg,rgba(32,70,150,.55),rgba(12,30,70,.55));border:1px solid rgba(90,150,255,.3);display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.dk>span{font-size:16px;color:#9cb6e4}.dk>b{font-size:42px;line-height:1;color:#fff;font-weight:700;white-space:nowrap}.dk>b small{font-size:17px;color:#9cb6e4;font-weight:400;margin-left:5px}.dk>b i{color:#5f78a8;margin:0 6px;font-weight:400}
+.dk>em{font-size:14px;color:#7f97c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk.g>b{color:#2fd6a0}.dk.r>b{color:#ff6b7a}.dk.r{border-color:rgba(255,107,122,.45)}
+.k8 .dk{height:112px;padding:11px 14px}.k8 .dk>b{font-size:36px}.k8 .dk>span{font-size:15px}.k8 .dk>em{font-size:13px}
+/* 今日产量条 */
+.dout{margin-bottom:13px}.dout .h{display:flex;align-items:baseline;gap:10px;font-size:16px;margin-bottom:6px}.dout .h>b{color:#fff;font-size:17px;width:76px}.dout .h>span:last-child{margin-left:auto;color:#8ea6cf}.dout .h>span b{color:#35d0ff;font-size:20px}
+.dout .h .c{font-size:13px;padding:1px 8px;border-radius:10px;background:rgba(47,214,160,.14);color:#2fd6a0}.dout.lagging .h .c{background:rgba(255,107,122,.16);color:#ff6b7a}
+.dout .bar{height:12px;border-radius:6px;background:rgba(120,160,255,.16);position:relative}.dout .bar u{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#2466e0,#35d0ff)}
+.dout.lagging .bar u{background:linear-gradient(90deg,#c0503a,#ffb648)}.dout .bar i{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8)}
+.dlg{display:flex;gap:18px;font-size:13px;color:#7f97c4;margin-top:auto;padding-top:4px}.dlg i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:6px}.dlg i.a{background:#35d0ff}.dlg i.b{width:2px;height:12px;background:#fff;vertical-align:-2px}.dlg i.r{background:#ff6b7a}
+/* 环形图 */
+.dring{position:relative;flex:none}.dring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.dring b{font-size:27px;color:#fff;line-height:1.15}.dring span{font-size:13px;color:#8ea6cf}
+.drs{display:flex;justify-content:space-between;padding:4px 2px 0}
+.dys{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:10px 12px;border-radius:6px;background:rgba(120,160,255,.08);font-size:14px;color:#8ea6cf}.dys b{color:#d6e4ff;margin-left:6px}.dys i{color:#4d6aa0}
+.dhb{display:flex;align-items:center;gap:12px;font-size:16px;flex:1;min-height:26px}.dhb>span{width:76px;color:#b9cbef}.dhb>div{flex:1;height:12px;border-radius:6px;background:rgba(120,160,255,.14)}.dhb>div u{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#2450b8,#4d8dff)}
+.dhb.w>div u{background:linear-gradient(90deg,#1f9f7c,#2fd6a0)}.dhb>b{width:66px;text-align:right;color:#fff;font-size:18px}
+/* 全流程产线 */
+.dst{display:inline-flex;align-items:center;gap:6px}.dst i{width:10px;height:10px;border-radius:50%}
+.dst i.run,.st-run>.t>i,i.st-run{background:#2fd6a0;box-shadow:0 0 8px #2fd6a0}.dst i.set,.st-set>.t>i,.st-rdy>.t>i,i.st-set,i.st-rdy{background:#4d8dff}.dst i.idle,.st-idle>.t>i,.st-off>.t>i,i.st-idle,i.st-off{background:#6f7f9f}.dst i.mnt,.st-mnt>.t>i,i.st-mnt{background:#ffb648}
+.dst i.bad{background:#ff6b7a}.dst i.warn{background:#ffb648}.dst i.info{background:#4d8dff}
+.dflow{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;min-height:0}
+.dfc{display:flex;flex-direction:column;gap:8px;position:relative;min-width:0}
+.dfc:not(:last-child):not(:nth-last-child(2))::after{content:"›";position:absolute;right:-15px;top:4px;font-size:30px;line-height:1;color:#35d0ff}
+.dfc.jg{padding-left:16px;margin-left:-6px;border-left:1px dashed rgba(90,150,255,.35)}
+.dfc-h{text-align:center;padding:7px 4px 8px;border-radius:6px;background:linear-gradient(180deg,rgba(53,208,255,.22),rgba(53,208,255,.05));border:1px solid rgba(53,208,255,.35)}.dfc-h b{display:block;font-size:20px;color:#fff;letter-spacing:2px}.dfc-h span{font-size:13px;color:#8ea6cf}
+.dl{border-radius:6px;padding:5px 10px 5px;background:rgba(14,34,78,.75);border:1px solid rgba(90,150,255,.22);border-left:3px solid #6f7f9f}
+.dl.st-run{border-left-color:#2fd6a0}.dl.st-set,.dl.st-rdy{border-left-color:#4d8dff}.dl.st-mnt{border-left-color:#ffb648}
+.dl .t{display:flex;align-items:center;gap:7px;white-space:nowrap}.dl .t i{width:9px;height:9px;border-radius:50%;flex:none}.dl .t b{font-size:15px;color:#fff;overflow:hidden;text-overflow:ellipsis}.dl .t em{margin-left:auto;font-size:12px;color:#6f86b2}
+.dl .s{font-size:14px;color:#cfe0ff;margin:1px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl .b{height:5px;border-radius:3px;background:rgba(120,160,255,.16)}.dl .b u{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#1f9f7c,#2fd6a0)}
+.dl .f{font-size:13px;color:#8ea6cf;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dl.st-run .f{color:#2fd6a0}.dl.st-set .f,.dl.st-rdy .f{color:#7fb0ff}.dl.st-mnt .f{color:#ffb648}
+.dq{padding:4px 2px 0;min-height:0;overflow:hidden}.dq h5{margin:0 0 2px;font-size:13px;font-weight:400;color:#6f86b2;display:flex;align-items:center;gap:8px}.dq h5::after{content:"";flex:1;height:1px;background:rgba(90,150,255,.2)}
+.dq p{display:grid;grid-template-columns:1fr auto;padding:4px 0;border-bottom:1px dashed rgba(90,150,255,.14);font-size:13px;white-space:nowrap}.dq p:last-child{border-bottom:0}.dq i{color:#35d0ff}.dq b{color:#d6e4ff;font-weight:400}.dq span{grid-column:1/-1;color:#9cb6e4;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.dfc-f{margin-top:auto;display:flex;justify-content:space-between;padding:8px 8px 6px;border-radius:6px;background:rgba(120,160,255,.08);white-space:nowrap}.dfc-f span{display:block;font-size:12px;color:#7f97c4}.dfc-f b{font-size:17px;color:#fff}.dfc-f small{font-size:11px;color:#7f97c4;margin-left:2px}
+/* 对比表 */
+.dcmp{width:100%;border-collapse:collapse;font-size:15px}.dcmp th{font-size:13px;color:#7f97c4;font-weight:400;text-align:right;padding:0 8px 6px;white-space:nowrap}.dcmp td{padding:3.5px 8px;border-top:1px solid rgba(90,150,255,.12);text-align:right;white-space:nowrap;color:#9cb6e4}
+.dcmp td:first-child{text-align:left;color:#cfe0ff}.dcmp td b{color:#fff;font-size:17px}.dcmp em{font-size:14px;padding:1px 9px;border-radius:10px;background:rgba(120,160,255,.14);color:#9cb6e4}.dcmp em.up{background:rgba(47,214,160,.16);color:#2fd6a0}.dcmp em.dn{background:rgba(255,107,122,.16);color:#ff6b7a}
+.ddv{display:flex;align-items:center;gap:22px;margin-bottom:4px}.ddv p{display:flex;align-items:baseline;gap:8px;font-size:15px;color:#8ea6cf;margin:7px 0}.ddv p span{width:92px}.ddv p b{font-size:26px;color:#fff;line-height:1}
+.dgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dgs div{padding:9px 12px;border-radius:6px;background:rgba(120,160,255,.08)}.dgs b{display:block;font-size:26px;color:#2fd6a0;line-height:1.2}.dgs span{font-size:13px;color:#8ea6cf}
+.dtk{display:flex;flex-direction:column;gap:9px;font-size:15px}.dtk>div{display:flex;gap:12px;align-items:baseline}.dtk i{color:#35d0ff;font-size:14px;flex:none;width:44px}.dtk span{color:#b9cbef;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dtk .ok i{color:#2fd6a0}.dtk .wa i{color:#ffb648}.dtk span b{color:#fff}.dtk.s{gap:10px}
+/* 部门看板 */
+.dtabs{display:flex;gap:10px;flex:none}.dtabs a{padding:7px 20px;border-radius:6px;border:1px solid rgba(90,150,255,.3);background:rgba(14,34,78,.6);color:#8ea6cf;font-size:15px;white-space:nowrap}.dtabs a b{font-size:18px;color:#cfe0ff;margin-right:10px}
+.dtabs a.on{background:linear-gradient(180deg,#2f6bff,#1f4fcc);border-color:#5b8cff;color:#dbe7ff}.dtabs a.on b{color:#fff}
+.b-dept .dk{height:104px}.b-dept .dk>b{font-size:38px}
+.dtb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px}
+.dtb th{height:40px;text-align:left;padding:0 10px;font-size:14px;font-weight:400;color:#7f97c4;border-bottom:1px solid rgba(90,150,255,.28);white-space:nowrap}.dtb th small{font-size:12px;color:#5f78a8;margin-left:8px}
+.dtb td{height:52px;padding:0 10px;border-bottom:1px solid rgba(90,150,255,.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfe0ff}
+.dtb .r{text-align:right}.dtb td.no{color:#fff;font-weight:600}.dtb .m{color:#7f97c4}.dtb tbody tr:hover td{background:rgba(90,150,255,.08)}
+.dtb tr.j-bad td:first-child{box-shadow:inset 3px 0 0 #ff6b7a}.dtb tr.j-warn td:first-child{box-shadow:inset 3px 0 0 #ffb648}
+.dtb em.pri{margin-left:6px;font-size:12px;padding:0 5px;border-radius:3px;background:#ff6b7a;color:#fff}
+.dtb .pc{display:inline-block;width:46px;text-align:right;color:#fff;font-weight:600;vertical-align:middle}
+.dsg{display:inline-flex;gap:3px;width:160px;vertical-align:middle}.dsg i{flex:1;height:12px;border-radius:3px;background:rgba(120,160,255,.14);overflow:hidden}.dsg i u{display:block;height:100%}
+.dsg i.dn u{background:#2fd6a0}.dsg i.rn u{background:#ffb648}.dsg i.rl{box-shadow:inset 0 0 0 1.5px #4d8dff}.dsg i.pl{background:rgba(120,160,255,.14)}
+.dtb .cur.c-warn{color:#ffb648}.dtb .cur.c-ok{color:#2fd6a0}.dtb .cur.c-pri{color:#7fb0ff}.dtb .cur.c-n{color:#b9cbef}
+.dj{display:inline-block;padding:2px 11px;border-radius:12px;font-size:14px}.dj.bad{background:rgba(255,107,122,.18);color:#ff7d8a}.dj.warn{background:rgba(255,182,72,.16);color:#ffb648}.dj.fine{background:rgba(77,141,255,.16);color:#8fb6ff}.dj.ok{background:rgba(47,214,160,.16);color:#2fd6a0}
+.dcov{display:inline-block;width:150px;height:12px;border-radius:6px;background:rgba(120,160,255,.14);vertical-align:middle;overflow:hidden}.dcov u{display:block;height:100%;background:#4d8dff}.dcov u.warn{background:#ffb648}.dcov u.bad{background:#ff6b7a}
+.dchips{display:flex;gap:6px}.dchips a{padding:3px 11px;border-radius:14px;border:1px solid rgba(90,150,255,.3);color:#9cb6e4;font-size:14px}.dchips a b{margin-left:6px;color:#6f86b2;font-weight:400}.dchips a.on{background:#2f6bff;border-color:#2f6bff;color:#fff}.dchips a.on b{color:#dbe7ff}
+.dpg{display:flex;align-items:center;gap:6px}.dpg a{width:22px;height:6px;border-radius:3px;background:rgba(120,160,255,.25)}.dpg a.on{background:#35d0ff}.dpg small{font-size:13px;color:#6f86b2;margin-left:4px}
+.dli{display:flex;flex-direction:column}.dli>div{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid rgba(90,150,255,.1)}.dli>div:last-child{border-bottom:0}
+.dli b{font-size:16px;color:#fff;white-space:nowrap}.dli span{font-size:14px;color:#8ea6cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dli em{font-size:19px;font-weight:600;color:#d6e4ff;white-space:nowrap}.dli em small{font-size:13px;font-weight:400;color:#7f97c4}
+.dli em.g{color:#2fd6a0}.dli em.r{color:#ff7d8a;font-size:16px}.dli>div>small{grid-column:1/-1;font-size:13px;color:#7f97c4;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 领导驾驶舱 */
+.dstk{display:flex;gap:3px;height:44px;margin-bottom:12px}.dstk i{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:5px;font-size:14px;color:#dbe7ff;min-width:84px;white-space:nowrap}.dstk i b{font-size:22px;color:#fff}
+.dstk .ok{background:rgba(47,214,160,.32)}.dstk .rn{background:rgba(255,182,72,.3)}.dstk .pl{background:rgba(77,141,255,.28)}
+.ddue{flex:1;min-height:84px;display:grid;grid-template-columns:repeat(7,1fr);gap:10px}.ddue>div{display:flex;flex-direction:column;align-items:center;min-height:0}
+.ddue .c{flex:1;width:34px;display:flex;flex-direction:column-reverse;border-radius:4px;background:rgba(120,160,255,.08);overflow:hidden}.ddue .c u{display:block;background:#35d0ff}.ddue .c u.r{background:#ff6b7a}
+.ddue b{font-size:16px;color:#fff;margin-top:3px}.ddue span{font-size:13px;color:#7f97c4}
+.dld{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;row-gap:9px}.dld>div{display:flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
+.dld i{width:9px;height:9px;border-radius:50%;flex:none}.dld span{width:74px;color:#cfe0ff;overflow:hidden;text-overflow:ellipsis}.dld>div>div{flex:1;height:9px;border-radius:5px;background:rgba(120,160,255,.14);overflow:hidden}.dld u{display:block;height:100%;background:#4d8dff}.dld u.hot{background:#ff6b7a}.dld u.low{background:#6f7f9f}
+.dld b{width:42px;text-align:right;color:#fff}.dld em{width:58px;font-size:12px;color:#7f97c4}
+.dals{display:flex;flex-direction:column;gap:8px}
+.dal{display:grid;grid-template-columns:96px 1fr auto;column-gap:14px;align-items:center;padding:6px 14px 6px 12px;border-radius:6px;background:rgba(14,34,78,.7);border:1px solid rgba(90,150,255,.2);border-left:4px solid #4d8dff}
+.dal>div:nth-child(2){min-width:0}.dal:hover{background:rgba(30,60,130,.7)}.dal.bad{border-left-color:#ff6b7a;background:rgba(90,24,40,.38)}.dal.warn{border-left-color:#ffb648}
+.dal .tg{font-size:14px;text-align:center;padding:3px 0;border-radius:4px;background:rgba(77,141,255,.2);color:#8fb6ff}.dal.bad .tg{background:rgba(255,107,122,.24);color:#ff8d99}.dal.warn .tg{background:rgba(255,182,72,.2);color:#ffb648}
+.dal b{font-size:17px;color:#fff;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dal p{font-size:14px;color:#9cb6e4;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dal .w{text-align:right;white-space:nowrap}.dal .w span{display:block;font-size:13px;color:#7f97c4}.dal .w a{font-size:14px;color:#35d0ff}
+.dch{display:grid;grid-template-columns:auto auto 1fr;column-gap:26px;align-items:start}.dch>div>span{font-size:14px;color:#8ea6cf;display:block}.dch>div>b{font-size:38px;color:#fff;line-height:1.15;display:block;white-space:nowrap}.dch b small{font-size:15px;font-weight:400;color:#8ea6cf;margin-left:5px}
+.dch em{font-size:14px;color:#8ea6cf;white-space:nowrap}.dch em.r,.dcb em.r,.dsv b.r{color:#ff7d8a}.dch em.g,.dcb em.g,.dsv b.g{color:#2fd6a0}
+.dcp p{display:flex;align-items:center;gap:7px;font-size:13px;color:#9cb6e4;line-height:1.55;white-space:nowrap}.dcp i{width:10px;height:10px;border-radius:2px;flex:none}.dcp b{margin-left:auto;color:#d6e4ff}
+.dcb{display:flex;flex-direction:column;gap:7px}.dcb>div{display:grid;grid-template-columns:44px 1fr 52px 56px;column-gap:10px;align-items:center;font-size:15px}.dcb span{color:#cfe0ff}
+.dcb .bar{height:16px;border-radius:3px;background:rgba(120,160,255,.1);position:relative;display:flex}.dcb .bar u{display:block;height:100%}.dcb .bar u:first-child{border-radius:3px 0 0 3px}.dcb .bar i{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff}
+.dcb b{text-align:right;color:#fff;font-size:17px}.dcb em{text-align:right;font-size:14px;color:#8ea6cf}
+.dcx{display:flex;flex-direction:column;gap:6px}.dcx>div{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;align-items:baseline;padding:6px 10px;border-radius:5px;background:rgba(90,24,40,.3);border-left:3px solid #ff6b7a}
+.dcx b{font-size:15px;color:#fff;white-space:nowrap}.dcx span{font-size:14px;color:#9cb6e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dcx em{font-size:16px;color:#ff8d99;font-weight:600;white-space:nowrap}.dcx small{grid-column:1/-1;font-size:13px;color:#8ea6cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsv{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dsv p{padding:7px 12px;border-radius:5px;background:rgba(120,160,255,.08);display:grid;grid-template-columns:1fr auto;align-items:baseline}.dsv span{font-size:14px;color:#9cb6e4}.dsv b{font-size:18px;color:#fff;white-space:nowrap}
+.dsv small{grid-column:1/-1;font-size:12.5px;color:#7f97c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dsv p.sv{background:rgba(47,214,160,.12);border:1px solid rgba(47,214,160,.35)}
+.b-visit .dk{height:104px}.b-visit .dk>b{font-size:40px}
+.b-lead .dout{margin-bottom:8px}.b-lead .dout .bar{height:9px}.b-lead .dout .h{margin-bottom:4px}.b-lead .dld{row-gap:6px}
+.b-dept .dtb td{height:50px}.b-dept .dtb.c td{height:46px}.dtk.s span{-webkit-line-clamp:1}
+.dli.one>div{grid-template-columns:96px 1fr auto 126px;padding:7px 0}.dli.one>div>small{grid-column:auto;text-align:right;margin:0}
 /* APS2-END */
 </style>
 </head>
@@ -831,6 +961,7 @@ kbd{font-family:inherit;font-size:10.5px;border:1px solid var(--line);border-bot
   <section class="page" id="page-docs" hidden></section>
   <!-- ================= 生产排程 · 智能排产 ================= -->
   <section class="page" id="page-aps" hidden></section>
+  <section class="page" id="page-dash" hidden></section>
 </main>
 
 <div id="selbar" hidden></div>
@@ -1125,12 +1256,16 @@ function sorted(rows){
 /* ---------- 顶部 ---------- */
 function renderTop(){
   const todo=actJobs().filter(j=>jobPhase(j)==='empty'||jobSoon(j)).length;
-  const tabs=[['stock','可用库存',0],['lock','锁卷 · 加工订货',todo],['map','卷板对照',0],['docs','销售单据',0],['aps','生产排程',apsBadge()]], ap=state.tab==='aps';
+  const tabs=[['stock','可用库存',0],['lock','锁卷 · 加工订货',todo],['map','卷板对照',0],['docs','销售单据',0],['aps','生产排程',apsBadge()],['dash','数据看板',0]], ap=state.tab==='aps';
   if(ap){$('#top').innerHTML=`
     <div class="brand"><span class="logo">钢</span><div><b>生产计划工作台</b><small>ERP Web · 高保真原型</small></div></div>
     <nav class="tabs">${tabs.map(([k,t,n])=>`<button class="tab ${state.tab===k?'on':''}" data-act="tab" data-tab="${k}">${t}${n?`<span class="bd">${n}</span>`:''}</button>`).join('')}</nav>
     ${apsTopHTML()}
     <div class="topr"><div class="user"><span class="avatar">${esc(plnMe().name[0])}</span>${esc(plnMe().name)} · 生产计划部</div></div>`;return}
+  if(state.tab==='dash'){$('#top').innerHTML=`
+    <div class="brand"><span class="logo">钢</span><div><b>数据看板</b><small>ERP Web · 高保真原型</small></div></div>
+    <nav class="tabs">${tabs.map(([k,t,n])=>`<button class="tab ${state.tab===k?'on':''}" data-act="tab" data-tab="${k}">${t}${n?`<span class="bd">${n}</span>`:''}</button>`).join('')}</nav>
+    ${dashTopHTML()}`;return}
   $('#top').innerHTML=`
     <div class="brand"><span class="logo">钢</span><div><b>销售工作台</b><small>ERP Web · 高保真原型</small></div></div>
     <nav class="tabs">${tabs.map(([k,t,n])=>`<button class="tab ${state.tab===k?'on':''}" data-act="tab" data-tab="${k}">${t}${n?`<span class="bd">${n}</span>`:''}</button>`).join('')}</nav>
@@ -2088,6 +2223,13 @@ function renderNotes(){
     <li><b>考虑的参数</b>：按 需求 / 库存与物料 / 工艺与产线 / 日历与人员 / 合批与套裁 / 目标与管控 列出每个参数的当前取值、用法，以及状态：已考虑、简化处理、尚未考虑。</li>
     <li><b>排班日历</b>：每条机组每天开 三班 / 两班 / 白班 / 休，点击格子切换；改班次按规则变更走闸口，先看对交期的影响再应用。目前只到机组 × 日期，没有到人和技能。</li>
     <li>算法规则的文字版见仓库 <code>docs/aps-scheduling-logic.md</code>，供编写 PRD 时引用。</li></ul>
+  <h4>18. 数据看板：参观大屏、部门看板、领导驾驶舱</h4><ul>
+    <li>顶部新增「数据看板」页签，三块看板用同一份排程和报工数据，按对象决定给看什么。画布固定 1920×1080 等比缩放；点「全屏投屏」铺满屏幕，投屏时按 1 / 2 / 3 切换，Esc 退出。</li>
+    <li><b>参观大屏</b>（来访客户、政府领导）：只讲效能 — 今日产量、设备开动率、准交率、交付周期、成材率、套裁利用率、全流程 12 条机组的实时状态和接下来要生产的规格、智能排产对比人工排程的成效。<b>不出现客户名、合同号、价格和成本</b>。</li>
+    <li><b>部门看板</b>：<b>业务部</b>看每个合同做到哪道工序、预计哪天可交付、今天能发什么、哪几单要和客户沟通交期，可按业务员筛选，超过一页自动翻页；<b>采购供应</b>看热轧原料够不够、在途何时到、酸轧上料顺序；<b>仓储发运</b>看未来 72 小时哪些货下线、去向是谁、今天能发什么。</li>
+    <li><b>领导驾驶舱</b>（生产领导、总经理）：一屏四块 — 指标、生产进度、异常与预警、生产成本。<b>异常</b>是已经发生的（报工落后、工装不到位、齐套冲突），<b>预警</b>是按当前计划将要发生的（合同延期、缺料、机组排满、变更待审批）；每条写明责任人，点击直接进到排产页面对应的工序 / 合同。</li>
+    <li><b>生产成本</b>按排程逐道工序估算：辅料能耗（镀锌按厚度和锌层算用锌量）+ 机时（人工 + 折旧）+ 换型损失 + 材料损耗（分剪余宽按废钢计），与同规格标准成本对比，列出成本偏高的批次和原因，并给出换型、余料、延期三项可以省下来的钱，以及智能排产与人工排程的成本差。</li>
+    <li>数据来源：产量、机组状态、进度、预警、成本均由当前排程和机组报工实时算出，排程一变看板跟着变。今日已完工产量、近 7 日产量、月度准交率、能耗、安全天数、一次合格率、锌锭库存、成本费率是示例值，正式系统分别接 MES 完工记录、能源计量、安环台账、仓库台账和财务标准成本。正式系统里看板只读已发布的计划，原型为了能马上看到调整效果，直接读当前排程（页头会标注「未发布调整」）。</li></ul>
   <p class="muted" style="margin-top:8px">全部为示例数据，刷新页面重置。</p>`;
 }
 
@@ -2286,12 +2428,14 @@ setInterval(()=>$$('[data-exp]').forEach(el=>{el.textContent=remainText(+el.data
 /* ---------- 渲染入口 ---------- */
 function render(){
   renderTop();
-  ['stock','lock','map','docs','aps'].forEach(t=>{$('#page-'+t).hidden=state.tab!==t});
+  ['stock','lock','map','docs','aps','dash'].forEach(t=>{$('#page-'+t).hidden=state.tab!==t});
   if(state.tab==='stock')renderStock(); else $('#selbar').hidden=true;
   if(state.tab==='lock')renderLock();
   if(state.tab==='map')renderMap();
   if(state.tab==='docs')renderDocs();
   if(state.tab==='aps')renderAps();
+  document.body.classList.toggle('on-dash',state.tab==='dash');
+  if(state.tab==='dash')renderDash();
   renderCart();
 }
 function init(){
@@ -4784,6 +4928,325 @@ Object.assign(A,{
     if(!ch.length){AP.lg.sh=null;return renderAps()}
     apsGate({type:'规则变更',obj:'排班日历',desc:`调整 ${ch.length} 个班次：${ch.slice(0,4).join('；')}${ch.length>4?' 等':''}`,min:1,apply:()=>{AP.shifts=JSON.parse(JSON.stringify(sh))},done:()=>{AP.lg.sh=null;renderAps();toast('排班已更新，计划已按新的工作时间重排；已记入变更台账','ok',4200)}})},
 });
+
+/* =====================================================================
+   数据看板：参观大屏 / 部门看板 / 领导驾驶舱
+   口径：当前排程（AP.R）+ 机组报工。历史趋势、能耗、安全、成本费率是示例参数，
+   正式系统分别取自 MES 完工记录、能源计量、安环台账和财务标准成本。
+   ===================================================================== */
+AP.dash={b:'visit',dept:'sales',full:false,pg:0,sm:''};
+const DS={},DS0=APS_H0,DS1=APS_H0+D;
+const dsMemo=(k,f)=>{const v=AP.pgV+'|'+Object.values(AP.repLog).reduce((s,a)=>s+a.length,0);if(DS.r!==AP.R||DS.v!==v){DS.r=AP.R;DS.v=v;DS.m={}}return k in DS.m?DS.m[k]:(DS.m[k]=f())};
+const dsSum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const dsSpec=o=>o.item?itShort(o.item)+(IT[o.item].lvl!=='管'&&IT[o.item].zn?' '+IT[o.item].zn:''):(o.proc==='开平'?'开平板 ':'纵剪卷 ')+t1(o.fam.t)+'×'+o.fam.w;
+const dsHm=t=>dtstr(t).slice(6),dsWhen=t=>t<DS1?dsHm(t):+dtstr(t).slice(3,5)+' 日 '+dsHm(t);
+const dsWan=v=>fmt(v/1e4,1),dsQ=v=>v<100&&Math.abs(v-Math.round(v))>.05?fmt(v,1):f0(v);
+
+/* ---------- 示例参数（正式系统由其它系统提供） ---------- */
+/* 今日 0 点到各机组当前工单开工之前已完工的产量：正式系统取 MES 完工记录 */
+const DS_ARCH={PL1:592,GL2:372,SL1:286,SL2:398,TM1:36,TM3:84,TM4:112,KP2:30,ZJ1:28};
+const DS_HIST={days:['11-24','11-25','11-26','11-27','11-28','11-29','11-30'],out:[968,1012,945,1031,1046,987,1058],
+  otd:[['7月',.902],['8月',.915],['9月',.931],['10月',.924],['11月',.948]],safe:1286,energy:58.6,water:.962,fpy:.996,zincStock:86};
+/* 成本费率：元 / 吨、元 / 小时。示例值，正式系统取财务标准成本 */
+const DS_COST={znP:22.8,znOver:1.06,scrap:2350,utilStd:.96,lateRate:.001,
+  v:{酸轧:62,镀锌:96,分剪:6,制管:46,开平:7,纵剪:6},
+  mh:{PL1:5200,GL1:3300,GL2:4100,SL1:380,SL2:460,TM1:330,TM2:400,TM3:520,TM4:640,KP1:280,KP2:360,ZJ1:300},
+  val:{酸轧:3650,镀锌:3880,分剪:4250,制管:4290},
+  chgStd:{酸轧:5,镀锌:7,分剪:1.3,制管:3.8,开平:1.8,纵剪:3.5}};
+const DS_CN=[['v','辅料能耗','#4d8dff'],['run','机时（人工 + 折旧）','#35d0ff'],['chg','换型损失','#ffb648'],['loss','材料损耗','#ff7d8a']];
+
+/* ---------- 机组此刻状态 ---------- */
+const DS_ST={run:'生产中',set:'换型中',rdy:'开机准备',idle:'待产',mnt:'检修',off:'本班不开'};
+function dsLn(l){
+  const os=AP.R.lines[l.id],now=APS_NOW,mt=MAINT.find(m=>m.line===l.id&&m.s<=now&&m.e>now);
+  const cur=os.find(o=>o.status==='生产中'&&apsDone(o)<o.qty-.05)||os.find(o=>o.s0<=now&&o.end>now),nx=os.filter(o=>o.s0>now).sort((a,b)=>a.s0-b.s0)[0];
+  let st,tx,o=cur||null;
+  if(mt){st='mnt';tx='检修 · '+mt.name;o=nx||null}
+  else if(cur&&cur.status==='生产中'){st='run';tx=`生产 ${pct(apsDone(cur)/cur.qty)} · ${dsHm(apsProj(cur))} 下线`}
+  else if(cur&&now<cur.start){st='set';tx=(cur.setup.type||'换型')+'中 · '+dsHm(cur.start)+' 开机'}
+  else if(cur){st='rdy';tx='来料上机，准备开机'}
+  else if(wHours(l.id,now,now+H)<.5){st='off';tx='本班不开'+(nx?' · 下一单 '+dsWhen(nx.s0):'');o=nx||null}
+  else{st='idle';tx=nx?'待产 · 下一单 '+dsWhen(nx.s0):'待产 · 暂无排产';o=nx||null}
+  return {l,st,tx,o,pc:o&&st==='run'?apsDone(o)/o.qty:0}}
+const dsLines=()=>dsMemo('ln',()=>LINES.map(dsLn));
+
+/* ---------- 今日产量：已完工 + 在产报工；全天计划 = 已完工 + 排程落在今天的部分 ---------- */
+function dsOut(){return dsMemo('out',()=>{const by={},ln={};
+  LINES.forEach(l=>{const x=ln[l.id]={arch:DS_ARCH[l.id]||0,done:0,now:0,plan:0,run:0,avail:wHours(l.id,DS0,DS1)};
+    AP.R.lines[l.id].forEach(o=>{const a=Math.max(o.start,DS0),b=Math.min(o.end,DS1);if(b<=a)return;
+      x.plan+=o.qty*(b-a)/(o.end-o.start);x.run+=wHours(l.id,a,b);
+      if(o.status==='生产中'){const f=(APS_NOW-a)/Math.max(1,APS_NOW-o.start);x.done+=apsDone(o)*f;x.now+=apsPlanNow(o)*f}});
+    x.plan+=x.arch;x.done+=x.arch;x.now+=x.arch;x.run=Math.min(x.avail,x.run+x.arch/l.rate);
+    const k=l.shop==='jg'?'加工':l.proc,p=by[k]||(by[k]={p:k,done:0,now:0,plan:0,run:0,avail:0});['done','now','plan','run','avail'].forEach(f=>p[f]+=x[f])});
+  const fg=['制管','加工'].map(k=>by[k]);
+  return {by,ln,fg:{done:dsSum(fg,p=>p.done),now:dsSum(fg,p=>p.now),plan:dsSum(fg,p=>p.plan)},av:dsSum(Object.values(by),p=>p.run)/dsSum(Object.values(by),p=>p.avail)}})}
+const DS_PROCS=[['酸轧','酸轧'],['镀锌','镀锌'],['分剪','分剪'],['制管','制管'],['加工','加工中心']];
+const dsStock=()=>{const m={};Object.entries(AP.stock).forEach(([k,v])=>{const l=k.split('|')[0];m[l]=(m[l]||0)+v});m.加工卷=dsSum(AP.jgCoils,c=>c.wt);return m};
+
+/* ---------- 成本：按排程逐道工序估算 ----------
+   辅料能耗 = 产量 × 工序费率（镀锌另加锌耗：按厚度和锌层算出每吨用锌量）
+   机时     = 加工小时 × 机组机时费（人工 + 折旧 + 基荷能耗）
+   换型损失 = 换型小时 × 机组机时费
+   材料损耗 =（投入 − 产出）×（来料价值 − 废钢价）；分剪的余宽按废钢计
+   标准成本 = 同规格按定额换型、分剪利用率 96% 算出来的成本 */
+const dsZn=it=>it&&it.zn?1000/(7.85*it.t)*(+it.zn.slice(1))/1000*DS_COST.znOver:0;
+function dsCostOp(o){const C=DS_COST,p=o.proc,q=o.qty,mh=C.mh[o.line],it=o.item&&IT[o.item];
+  const zn=p==='镀锌'?q*dsZn(it):0,v=q*C.v[p]+zn*C.znP,run=q/LN[o.line].rate*mh,ch=o.setup&&o.s0>=APS_NOW-1?o.setup.h:0,chg=ch*mh;
+  const dv=C.val[p]?C.val[p]-C.scrap:0,qin=o.qin||q/(YLD[p]||1),loss=(qin-q)*dv,lossS=p==='分剪'?q*(1/(C.utilStd*YLD.分剪)-1)*dv:loss;
+  return {o,q,zn,v,run,chg,ch,loss,lossS,tot:v+run+chg+loss,std:v+run+q*C.chgStd[p]+lossS}}
+function dsCostOf(R){const ops=R.ops.map(dsCostOp),by={},F=['q','zn','v','run','chg','ch','loss','lossS','tot','std'];
+  ops.forEach(c=>{const b=by[c.o.proc]||(by[c.o.proc]={p:c.o.proc,n:0});b.n++;F.forEach(k=>b[k]=(b[k]||0)+c[k])});
+  const route=k=>{let y=1,s=0;['制管','分剪','镀锌','酸轧'].forEach(p=>{const b=by[p];if(b&&b.q)s+=b[k]/b.q/y;y*=YLD[p]});return s};
+  return {ops,by,unit:route('tot'),std:route('std'),parts:DS_CN.map(([k])=>route(k)),tot:dsSum(ops,c=>c.tot),stdTot:dsSum(ops,c=>c.std),chg:dsSum(ops,c=>c.chg),ch:dsSum(ops,c=>c.ch),
+    lossX:dsSum(ops,c=>c.loss-c.lossS),znT:by.镀锌?by.镀锌.zn/by.镀锌.q:0}}
+const dsCost=()=>dsMemo('cost',()=>dsCostOf(AP.R));
+const dsAlt=id=>dsMemo('alt'+id,()=>{try{return apsRun(apsInp(),STRATS[id])}catch(e){return null}});
+const dsAltCost=id=>dsMemo('altc'+id,()=>{const R=dsAlt(id);return R?dsCostOf(R):null});
+const dsIsManual=()=>!AP.custom&&AP.strat==='manual';
+/* 两套排程的成本差：按当前各工序产量，乘以吨成本之差 */
+const dsSave=(a,b)=>dsSum(Object.values(a.by),x=>b.by[x.p]&&b.by[x.p].q?(x.tot/x.q-b.by[x.p].tot/b.by[x.p].q)*x.q:0);
+function dsCostBad(){return dsMemo('cbad',()=>dsCost().ops.map(c=>{const chgX=c.chg-c.q*DS_COST.chgStd[c.o.proc],lossX=c.loss-c.lossS,dev=c.tot-c.std;return {...c,dev,chgX,lossX,why:lossX>chgX?'nest':'chg'}})
+  .filter(c=>c.dev>1500&&c.dev/c.std>.05).sort((a,b)=>b.dev-a.dev))}
+
+/* ---------- 异常与预警汇总 ----------
+   异常 = 已经发生（报工落后、工装不到位、齐套冲突）；预警 = 按当前计划将要发生（延期、缺料、负荷顶满、审批积压） */
+const dsCusts=ds=>{const a=[...new Set(ds.filter(d=>d&&d.kind!=='MTS').map(d=>d.cust))];return a.length?a.slice(0,2).join('、')+(a.length>2?` 等 ${a.length} 家`:''):'备库计划'};
+function dsAlerts(){return dsMemo('al',()=>{
+  const R=AP.R,K=R.kpi,out=[],add=(lv,cat,t,x,who,go,tx)=>out.push({lv,cat,t,x,who,go,tx});
+  R.ops.filter(o=>apsLag(o)).forEach(o=>{const g=apsLag(o),x=APS_REP0[o.id],ds=[...o.dem].map(id=>R.byId[id]);
+    add('bad','报工落后',`${LN[o.line].name} ${o.code} 落后计划 ${f0(g.t)} 吨`,`${x?x.note+'；':''}按当前速度 ${dtstr(apsProj(o))} 下线，比计划晚 ${fmt(g.h,1)} 小时，涉及 ${dsCusts(ds)}`,'车间主任',['op',o.id],'看工序')});
+  apsToolIssues().forEach(({x,o})=>add('bad','工装未就绪',`${LN[x.line].name} ${x.name}不可用`,`${x.why}，${dtstr(x.ready)} 才能上机；${o.code} 计划 ${dtstr(o.s0)} 开工，需要换序或顺延`,'设备部',['op',o.id],'看工序'));
+  R.ops.filter(o=>o.conflict).forEach(o=>add('bad','齐套冲突',`${o.code} ${LN[o.line].name} 来料晚于开工`,`锁定在 ${dtstr(o.start)} 开工，但上道工序 ${dtstr(o.matT)} 才能供料`,'计划员',['op',o.id],'看工序'));
+  const lc=apsCons().filter(c=>c.late).sort((a,b)=>b.lateH-a.lateH);
+  lc.slice(0,4).forEach(c=>{const g=apsConPg(c).worst.g,s=AP.sug.find(x=>c.ds.some(d=>d.id===x.to));
+    add('warn','合同延期',`${c.cust} ${c.no} 预计晚 ${lateTxt(c.lateH)}`,`${f0(c.qty)} 吨，交期 ${md(c.due)}，预计 ${dtstr(c.est)} 可交付；${g.cur.t}${s?'。有调剂方案可挽回':''}`,'计划员 / 业务员',['trk',c.ds[0].id],'看进度')});
+  if(lc.length>4)add('warn','合同延期',`另有 ${lc.length-4} 单合同预计延期`,lc.slice(4).map(c=>`${c.cust} ${c.no} 晚 ${lateTxt(c.lateH)}`).join('；'),'计划员 / 业务员',['view','con'],'看合同');
+  R.dm.filter(d=>d.kind==='JG'&&apsProg(d).late).forEach(d=>add('warn','加工单延期',`${d.cust} ${d.no} 预计晚 ${lateTxt(apsProg(d).lateH)}`,`${d.jt} ${d.desc}，交期 ${md(d.due)}，预计 ${dtstr(apsProg(d).est)} 完工`,'加工中心',['trk',d.id],'看进度'));
+  R.dm.filter(d=>d.kind==='MTS'&&d.late).forEach(d=>add('info','备库延后',`${d.no} ${itShort(d.item)} 入库晚 ${lateTxt(d.lateH)}`,`备库 ${f0(d.qty)} 吨，计划 ${md(d.due)} 入库，预计 ${dtstr(d.estAll)}`,'计划员',['view','mts'],'看备库'));
+  R.short.forEach(s=>add('warn','原料缺口',`${itName(s.key)} 缺 ${f0(s.qty)} 吨`,`影响 ${s.op.code}，已按采购提前期 3 天顺延`,'采购部',['view','peg'],'看供需'));
+  R.ops.filter(o=>o.wait&&!R.short.some(s=>s.op===o)).forEach(o=>add('warn','等待到货',`${o.code} ${dsSpec(o)} 等原料`,o.wait,'采购部',['op',o.id],'看工序'));
+  const hot=LINES.filter(l=>K.load[l.id]>=.97);
+  if(hot.length)add('warn','负荷顶满',`${hot.map(l=>l.name).join('、')} 已排满`,`负荷 ${hot.map(l=>pct(K.load[l.id])).join(' / ')}，再接这些机组的急单只能挤掉别的合同`,'生产副总',['view','line'],'看机组');
+  if(AP.pend.length)add('warn','变更待审批',`${AP.pend.length} 项变更等待审批`,AP.pend.map(p=>{const e=AP.log.find(x=>x.id===p.id);return e.type+' · '+e.obj}).slice(0,2).join('；'),'生产副总',['view','chg'],'去审批');
+  MAINT.filter(m=>m.e>APS_NOW&&m.s<APS_NOW+96*H).forEach(m=>add('info','计划检修',`${LN[m.line].name} ${md(m.s)} ${m.name}`,`${dtstr(m.s)} 至 ${dsHm(m.e)} 停机，排程已避开`,'设备部',['view','line'],'看机组'));
+  if(AP.sug.length)add('info','调剂建议',`${AP.sug.length} 条调剂建议待计划员确认`,'把交期宽松的合同 / 备库的在制量调给更急的合同，可减少延期','计划员',['view','board'],'看建议');
+  const rk={bad:0,warn:1,info:2};return out.sort((a,b)=>rk[a.lv]-rk[b.lv])})}
+
+/* ---------- 图表与小部件 ---------- */
+const DS_DEFS=`<svg style="position:absolute;width:0;height:0"><defs>
+  <linearGradient id="dsg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d8dff"/><stop offset="1" stop-color="#2450b8" stop-opacity=".55"/></linearGradient>
+  <linearGradient id="dsg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35d0ff"/><stop offset="1" stop-color="#1d8fc4" stop-opacity=".55"/></linearGradient>
+  <linearGradient id="dsg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35d0ff" stop-opacity=".35"/><stop offset="1" stop-color="#35d0ff" stop-opacity="0"/></linearGradient></defs></svg>`;
+const dsSvg=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}" style="width:${w}px;height:${h}px">${b}</svg>`;
+function dsRing(p,sz,col,txt,sub){const r=sz/2-9,c=2*Math.PI*r,m=sz/2;
+  return `<div class="dring" style="width:${sz}px;height:${sz}px">${dsSvg(sz,sz,`<circle cx="${m}" cy="${m}" r="${r}" stroke="rgba(120,160,255,.16)" stroke-width="10"/><circle cx="${m}" cy="${m}" r="${r}" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c*Math.max(0,Math.min(1,p))} ${c}" transform="rotate(-90 ${m} ${m})"/>`)}<div><b>${txt}</b>${sub?`<span>${sub}</span>`:''}</div></div>`}
+function dsBars(vals,labs,w,h,o={}){const mx=Math.max(...vals,1)*1.05,n=vals.length,gx=(w-16)/n,bw=Math.min(o.bw||44,gx*.6),H0=h-28;
+  return dsSvg(w,h,vals.map((v,i)=>{const bh=Math.max(2,v/mx*(H0-26)),x=8+gx*i+(gx-bw)/2,y=H0-bh,hl=o.hl===i;
+    return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="3" fill="url(#${hl?'dsg2':'dsg1'})" ${hl&&o.dash?'fill-opacity=".5" stroke="#35d0ff" stroke-dasharray="5 3"':''}/><text x="${x+bw/2}" y="${y-8}" text-anchor="middle" class="tv">${o.f?o.f(v):f0(v)}</text><text x="${x+bw/2}" y="${h-7}" text-anchor="middle" class="tl">${labs[i]}</text>`}).join('')+`<line x1="4" x2="${w-4}" y1="${H0+.5}" y2="${H0+.5}" stroke="rgba(120,160,255,.28)"/>`)}
+function dsLine(vals,labs,w,h,o={}){const mn=o.min??Math.min(...vals)*.98,mx=o.max??Math.max(...vals)*1.01,n=vals.length,X=i=>30+(w-60)*i/(n-1),Y=v=>26+(h-60)*(1-(v-mn)/(mx-mn)),pts=vals.map((v,i)=>X(i)+','+Y(v)).join(' ');
+  return dsSvg(w,h,`<polygon points="${X(0)},${h-28} ${pts} ${X(n-1)},${h-28}" fill="url(#dsg3)"/><polyline points="${pts}" stroke="#35d0ff" stroke-width="2.5"/>`+vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="${i===n-1?5.5:3.5}" fill="${i===n-1?'#2fd6a0':'#35d0ff'}"/><text x="${X(i)}" y="${Y(v)-11}" text-anchor="middle" class="tv">${o.f?o.f(v):v}</text><text x="${X(i)}" y="${h-7}" text-anchor="middle" class="tl">${labs[i]}</text>`).join(''))}
+const dsP=(t,b,cls,ex)=>`<section class="dp ${cls||''}"><h3><i></i>${t}${ex?`<em>${ex}</em>`:''}</h3><div class="dpb">${b}</div></section>`;
+const dsK=(l,v,u,s,c)=>`<div class="dk ${c||''}"><span>${l}</span><b>${v}${u?`<small>${u}</small>`:''}</b><em>${s||''}</em></div>`;
+function dsHead(title,sub){const wk='日一二三四五六'[new Date(APS_NOW+8*H).getUTCDay()],hr=new Date(APS_NOW+8*H).getUTCHours();
+  return `<header class="dh"><div class="dh-l"><span class="dlogo">钢</span><div><b>智能工厂生产指挥中心</b><small>酸轧 · 镀锌 · 分剪 · 制管 · 卷板加工配送</small></div></div>
+    <div class="dh-c"><h1>${title}</h1><p>${sub}</p></div>
+    <div class="dh-r"><b>${dsHm(APS_NOW)}</b><div><span>${dstr(APS_NOW)} 周${wk}</span><span>${hr>=8&&hr<20?'白班 08:00 – 20:00':'夜班 20:00 – 08:00'} · 计划 V${AP.pub.ver}${AP.draft?' + 未发布调整':''}</span></div></div></header>`}
+const dsFoot=t=>`<footer class="df"><span>${t}</span><span>示例数据 · 时点 ${dstr(APS_NOW)} ${dsHm(APS_NOW)}</span></footer>`;
+/* 今日产量条：实心 = 已产，竖线 = 截至当前应产，整条 = 全天计划 */
+const DS_OUTLG='<div class="dlg"><span><i class="a"></i>已产</span><span><i class="b"></i>截至当前应产</span><span>整条 = 全天计划</span></div>';
+const dsOutRow=(p,n,full)=>{const bad=p.done<p.now*.98-1;
+  return `<div class="dout ${bad?'lagging':''}"><div class="h"><b>${n}</b>${full?`<span class="c">${bad?`落后 ${f0(p.now-p.done)} 吨`:'按计划'}</span>`:''}<span><b>${f0(p.done)}</b> / ${f0(p.plan)} 吨</span></div><div class="bar"><u style="width:${Math.min(100,p.done/p.plan*100)}%"></u><i style="left:${Math.min(100,p.now/p.plan*100)}%"></i></div></div>`};
+
+/* =====================================================================
+   一、参观大屏：只讲效能，不出现客户名、合同号、价格和成本
+   ===================================================================== */
+function dsTicker(){const ev=[];
+  AP.R.ops.filter(o=>o.status==='生产中').forEach(o=>{ev.push({at:o.start,t:`${LN[o.line].name} 开始生产 ${dsSpec(o)}`});
+    apsReps(o).forEach(r=>ev.push({at:r.at-(r.cur?0:6e4),t:`${LN[o.line].name} ${r.cur?'当班累计':r.shift.slice(6)+'报工'} ${fmt(r.qty,1)} 吨`,ok:1}))});
+  dsLines().filter(x=>x.st==='set').forEach(x=>ev.push({at:APS_NOW,t:`${x.l.name} ${x.o.setup.type||'换型'}，下一规格 ${dsSpec(x.o)}`}));
+  return ev.sort((a,b)=>b.at-a.at)}
+function dsVisit(){
+  const R=AP.R,K=R.kpi,O=dsOut(),L=dsLines(),cnt=k=>L.filter(x=>x.st===k).length,stk=dsStock(),C=dsCost();
+  const man=dsIsManual(),Km=(dsAlt('manual')||R).kpi,Kc=man?(dsAlt('bal')||R).kpi:K,mto=R.dm.filter(d=>d.kind!=='MTS'&&d.kind!=='BC');
+  const wkE=DS0+(7-((new Date(DS0+8*H).getUTCDay()+6)%7))*D,wk=mto.filter(d=>d.due<wkE),yAll=YLD.酸轧*YLD.镀锌*YLD.分剪*YLD.制管;
+  const col=(k,n,src,lines,yl)=>{const p=O.by[k],nq=lines.length>=4?0:lines.length===3?1:lines.length===2?3:5,
+    q=lines.flatMap(x=>R.lines[x.l.id].filter(o=>o.s0>APS_NOW)).sort((a,b)=>a.s0-b.s0).slice(0,nq);
+    return `<div class="dfc ${k==='加工'?'jg':''}"><div class="dfc-h"><b>${n}</b><span>${src}</span></div>
+      ${lines.map(x=>`<div class="dl st-${x.st}"><div class="t"><i></i><b>${x.l.name.replace('（中厚板）','')}</b></div>
+        <div class="s">${x.o?dsSpec(x.o):'—'}</div><div class="b"><u style="width:${x.pc*100}%"></u></div><div class="f">${x.tx}</div></div>`).join('')}
+      ${q.length?`<div class="dq"><h5>接下来</h5>${q.map(o=>`<p><i>${dsWhen(o.start)}</i><b>${f0(o.qty)} 吨</b><span>${dsSpec(o)}</span></p>`).join('')}</div>`:''}
+      <div class="dfc-f"><div><span>今日开动率</span><b>${pct(p.run/p.avail)}</b></div><div><span>${yl?'成材率':'机组'}</span><b>${yl?pct1(yl):lines.length+' 条'}</b></div></div></div>`};
+  const byP=p=>L.filter(x=>x.l.proc===p),cmp=[['订单准交率',pct(Km.otd),pct(Kc.otd),Math.round((Kc.otd-Km.otd)*100),'个点',1],['换型停机',fmt(Km.chgH,1)+' 小时',fmt(Kc.chgH,1)+' 小时',Kc.chgH-Km.chgH,'小时',-1],
+    ['分剪套裁利用率',pct1(Km.util),pct1(Kc.util),(Kc.util-Km.util)*100,'个点',1],['平均交付周期',fmt(Km.flow,1)+' 天',fmt(Kc.flow,1)+' 天',Kc.flow-Km.flow,'天',-1]];
+  const tk=dsTicker().slice(0,5),hist=DS_HIST;
+  return dsHead('生产效能大屏','全流程在线 · 一卷到底可追溯 · 智能排产')+`<div class="dv">
+  <div class="dcol">
+    ${dsP('今日产量',DS_PROCS.map(([k,n])=>dsOutRow(O.by[k],n)).join('')+DS_OUTLG,'','吨')}
+    ${dsP('质量与成材',`<div class="drs">${dsRing(yAll,132,'#2fd6a0',pct1(yAll),'综合成材率')}${dsRing(K.util,132,'#35d0ff',pct1(K.util),'套裁利用率')}${dsRing(hist.fpy,132,'#ffb648',pct1(hist.fpy),'一次合格率')}</div>
+      <div class="dys">${['酸轧','镀锌','分剪','制管'].map(p=>`<span>${p}<b>${pct1(YLD[p])}</b></span>`).join('<i>›</i>')}</div>`)}
+    ${dsP('原料与在制库存',[['热轧卷',stk.热轧卷],['冷硬卷',stk.冷硬卷],['镀锌卷',stk.镀锌卷],['带钢',stk.带钢],['成品管',stk.管],['加工用卷',stk.加工卷]].map(([n,v],i,a)=>`<div class="dhb"><span>${n}</span><div><u style="width:${v/Math.max(...a.map(x=>x[1]))*100}%"></u></div><b>${f0(v)}</b></div>`).join(''),'','吨')}
+  </div>
+  <div class="dcol">
+    <div class="dkr">${dsK('今日成品产量',f0(O.fg.done),'吨',`全天计划 ${f0(O.fg.plan)} 吨`)}${dsK('设备开动率',pct(O.av),'',`生产 ${cnt('run')} · 换型 ${cnt('set')+cnt('rdy')} · 待产 ${cnt('idle')+cnt('off')+cnt('mnt')}`)}${dsK('订单准交率',pct(K.otd),'',`在制 ${K.n} 单`,'g')}${dsK('平均交付周期',fmt(K.flow,1),'天','从排产到可交付')}${dsK('在制订单',f0(dsSum(mto,d=>d.qty)),'吨',`合同 ${mto.filter(d=>d.kind==='MTO').length} 单 · 加工 ${mto.filter(d=>d.kind==='JG').length} 单`)}</div>
+    ${dsP('全流程产线实时状态',`<div class="dflow">${col('酸轧','酸轧',`热轧卷 ${f0(stk.热轧卷)} 吨`,byP('酸轧'),YLD.酸轧)}${col('镀锌','镀锌',`冷硬卷 ${f0(stk.冷硬卷)} 吨`,byP('镀锌'),YLD.镀锌)}${col('分剪','分剪',`镀锌卷 ${f0(stk.镀锌卷)} 吨`,byP('分剪'),YLD.分剪)}${col('制管','制管',`带钢 ${f0(stk.带钢)} 吨`,byP('制管'),YLD.制管)}${col('加工','卷板加工配送',`原料卷 ${f0(stk.加工卷)} 吨`,L.filter(x=>x.l.shop==='jg'))}</div>`,'flow',
+      `<span class="dst"><i class="run"></i>生产 ${cnt('run')}</span><span class="dst"><i class="set"></i>换型 / 备机 ${cnt('set')+cnt('rdy')}</span><span class="dst"><i class="idle"></i>待产 ${cnt('idle')+cnt('off')}</span><span class="dst"><i class="mnt"></i>检修 ${cnt('mnt')}</span>`)}
+    <div class="drow">
+      ${dsP('智能排产成效',`<table class="dcmp"><thead><tr><th></th><th>人工排程</th><th>${man?'智能推荐（待采用）':'当前计划'}</th><th></th></tr></thead><tbody>${cmp.map(([n,a,b,dv,u,dir])=>`<tr><td>${n}</td><td>${a}</td><td><b>${b}</b></td><td>${Math.abs(dv)<.05?'<em>持平</em>':`<em class="${dv*dir>0?'up':'dn'}">${dv>0?'+':'−'}${fmt(Math.abs(dv),Number.isInteger(dv)?0:1)} ${u}</em>`}</td></tr>`).join('')}</tbody></table>`,'f1','同一批订单对比')}
+      ${dsP('近 7 日成品产量',dsBars([...hist.out,Math.round(O.fg.plan)],[...hist.days.map(d=>d.slice(3)+'日'),'今日'],404,150,{hl:7,dash:1,bw:30}),'f0','吨 · 今日为计划')}
+    </div>
+  </div>
+  <div class="dcol">
+    ${dsP('交付表现',`<div class="ddv">${dsRing(K.otd,138,'#2fd6a0',pct(K.otd),'订单准交率')}<div><p><span>在制订单</span><b>${K.n}</b> 单</p><p><span>本周应交</span><b>${wk.length}</b> 单</p><p><span>其中已备货</span><b>${wk.filter(d=>apsProg(d).ready>0).length}</b> 单</p></div></div>${dsLine([...hist.otd.map(x=>Math.round(x[1]*1000)/10),Math.round(K.otd*1000)/10],[...hist.otd.map(x=>x[0]),'本期'],416,150,{min:80,max:100,f:v=>v+'%'})}`)}
+    ${dsP('绿色与安全',`<div class="dgs"><div><b>${f0(hist.safe)}</b><span>安全生产（天）</span></div><div><b>${hist.energy}</b><span>吨钢综合能耗 kgce</span></div><div><b>${fmt(C.znT,1)}</b><span>吨钢锌耗 kg</span></div><div><b>${pct1(hist.water)}</b><span>废水回用率</span></div></div>`)}
+    ${dsP('生产动态',`<div class="dtk">${dsTicker().slice(0,7).map(e=>`<div class="${e.ok?'ok':''}"><i>${dsHm(e.at)}</i><span>${e.t}</span></div>`).join('')}</div>`,'f1')}
+  </div></div>`+dsFoot('产量、机组状态、准交率、利用率来自当前排程与机组报工；近 7 日产量、月度准交率、能耗、安全天数、合格率为示例，正式系统接 MES / 能源 / 安环数据')}
+
+/* =====================================================================
+   二、部门看板：业务部看订单进度，采购看原料保障，仓储看入库与发货
+   ===================================================================== */
+const DS_DEPTS=[['sales','业务部','订单生产进度'],['buy','采购供应','原料保障'],['wh','仓储发运','入库与发货']];
+const DS_SEGC={dn:'dn',stk:'dn',rn:'rn',rl:'rl',pl:'pl'};
+const dsSegs=g=>g.spot?'<i class="dn" style="flex:1"><u style="width:100%"></u></i>':g.stages.map(s=>`<i class="${DS_SEGC[s.st]}"><u style="width:${s.st==='dn'||s.st==='stk'?100:s.st==='rn'?Math.max(12,s.done/s.qty*100):0}%"></u></i>`).join('');
+const dsWeekEnd=()=>DS0+(7-((new Date(DS0+8*H).getUTCDay()+6)%7))*D;
+/* 合同 + 加工单统一成一行：交付判断 = 已备齐 / 按期 / 交期紧张（余量不足 24 小时）/ 预计延期 */
+function dsOrders(){return dsMemo('ord',()=>{
+  const rows=apsCons().map(c=>{const p=apsConPg(c),g=p.worst.g;return {kind:'MTO',id:c.ds[0].id,no:c.no,cust:c.cust,sales:c.meta.sales.split(' · ')[0],dlv:c.meta.dlv,spec:itShort(c.ds[0].item)+(c.ds.length>1?` 等 ${c.ds.length} 项`:''),qty:c.qty,due:c.due,est:c.est,lateH:c.lateH,pc:p.pc,ready:p.ready,g,pri:c.pri}});
+  AP.R.dm.filter(d=>d.kind==='JG').forEach(d=>{const g=apsProg(d);rows.push({kind:'JG',id:d.id,no:d.no,cust:d.cust,sales:'加工',dlv:'客户自提',spec:(s=>/^[\d.]/.test(s)?d.jt+' '+s:s.replace(/^\S+卷\s*/,''))(d.desc.split(' · ')[0]),qty:d.qty,due:d.due,est:g.est,lateH:g.lateH,pc:g.pc,ready:g.ready,g,pri:d.pri})});
+  rows.forEach(r=>{r.full=r.ready>=r.qty-.05;r.j=r.lateH>0.01?'bad':r.full?'ok':r.lateH>-24?'warn':'fine'});
+  const rk={bad:0,warn:1,fine:2,ok:3};return rows.sort((a,b)=>rk[a.j]-rk[b.j]||(a.j==='bad'?b.lateH-a.lateH:a.due-b.due))})}
+const DS_J={bad:r=>`预计晚 ${lateTxt(r.lateH)}`,warn:()=>'交期紧张',fine:()=>'按期',ok:()=>'已备齐'};
+function dsOrderFeed(rows){const m={};
+  rows.filter(r=>r.kind==='MTO').forEach(r=>{const c=apsCons().find(c=>c.no===r.no);apsFeed(c.ds).slice(0,4).forEach(e=>{const k=e.at+e.t;(m[k]||(m[k]={...e,cs:[]})).cs.push(r.cust)})});
+  return Object.values(m).sort((a,b)=>b.at-a.at)}
+
+function dsSales(){
+  const B=AP.dash,all=dsOrders(),mto=all.filter(r=>r.kind==='MTO'),jg=all.filter(r=>r.kind==='JG'),sms=[...new Set(mto.map(r=>r.sales))];
+  const rows=B.sm==='JG'?jg:B.sm?mto.filter(r=>r.sales===B.sm):mto,per=12,pages=Math.max(1,Math.ceil(rows.length/per)),pg=B.pg%pages,view=rows.slice(pg*per,pg*per+per);
+  const wkE=dsWeekEnd(),wk=rows.filter(r=>r.due<wkE),rdy=rows.filter(r=>r.ready>0.05),late=rows.filter(r=>r.j==='bad'),K=AP.R.kpi;
+  const chips=[['','全部合同',mto.length],...sms.map(s=>[s,s,mto.filter(r=>r.sales===s).length]),['JG','加工订货',jg.length]];
+  const feed=dsOrderFeed(rows.length?rows:mto).slice(0,4);
+  return `<div class="dkr k5">${dsK(B.sm==='JG'?'在制加工单':'在制合同',rows.length,'单',`${f0(dsSum(rows,r=>r.qty))} 吨${B.sm?'':` · 另有加工订货 ${jg.length} 单`}`)}${dsK('今日可发货',rdy.length,'单',`${f0(dsSum(rdy,r=>r.ready))} 吨已备货`,'g')}${dsK('本周到期',wk.length,'单',`已齐 ${wk.filter(r=>r.full).length} · 在产 ${wk.filter(r=>!r.full&&r.j!=='bad').length} · 延期 ${wk.filter(r=>r.j==='bad').length}`)}${dsK('预计延期',late.length,'单',late.length?'需要和客户沟通交期':'全部可按期交付',late.length?'r':'g')}${dsK('订单准交率',pct(rows.length?1-late.length/rows.length:1),'',`全厂 ${pct(K.otd)} · 目标 95%`)}</div>
+  <div class="dmain">
+    ${dsP(B.sm==='JG'?'加工订货进度':'合同生产进度',`<table class="dtb"><thead><tr><th style="width:158px">${B.sm==='JG'?'加工单号':'合同号'}</th><th style="width:100px">客户</th><th style="width:70px">${B.sm==='JG'?'类型':'业务员'}</th><th style="width:168px">规格</th><th class="r" style="width:84px">数量(吨)</th><th style="width:70px">交期</th><th style="width:232px">生产进度<small>${B.sm==='JG'?'':'酸轧 › 镀锌 › 分剪 › 制管'}</small></th><th style="width:148px">当前状态</th><th style="width:124px">预计可交付</th><th>交付判断</th></tr></thead>
+      <tbody>${view.map(r=>`<tr class="j-${r.j}" data-act="dsGo" data-k="trk" data-v="${r.id}"><td class="no">${r.no}${r.pri==='紧急'?'<em class="pri">急</em>':''}</td><td>${r.cust}</td><td class="m">${r.sales}</td><td>${r.spec}</td><td class="r">${f0(r.qty)}</td><td>${md(r.due)}</td>
+        <td><div class="dsg">${dsSegs(r.g)}</div><span class="pc">${pct(r.pc)}</span></td><td class="cur c-${r.g.cur.c||'n'}">${r.g.cur.s}</td><td>${r.full?'<span class="m">现在可发</span>':dtstr(r.est)}</td><td><span class="dj ${r.j}">${DS_J[r.j](r)}</span></td></tr>`).join('')||'<tr><td colspan="10" class="emp">没有符合条件的订单</td></tr>'}</tbody></table>`,
+      'grow',`<span class="dchips">${chips.map(([k,t,n])=>`<a class="${B.sm===k?'on':''}" data-act="dsSm" data-k="${k}">${t}<b>${n}</b></a>`).join('')}</span>${pages>1?`<span class="dpg">${Array.from({length:pages},(_,i)=>`<a class="${i===pg?'on':''}" data-act="dsPg" data-k="${i}"></a>`).join('')}<small>${pg+1} / ${pages} 页 · 自动翻页</small></span>`:''}`)}
+    <div class="dcol dside">
+      ${dsP('今日可发货',rdy.length?`<div class="dli one">${rdy.sort((a,b)=>a.due-b.due).slice(0,4).map(r=>`<div><b>${r.cust}</b><span>${r.spec}</span><em class="g">${dsQ(r.ready)}<small> / ${dsQ(r.qty)} 吨</small></em><small>${r.full?'整单可发':'可先发'} · ${r.dlv.replace('客户','')}</small></div>`).join('')}</div>`:'<div class="emp">今天还没有备齐的货</div>','',rdy.length>4?`共 ${rdy.length} 单，显示最急的 4 单`:`${rdy.length} 单`)}
+      ${dsP('需要业务跟进',late.length?`<div class="dli">${late.slice(0,3).map(r=>{const s=AP.sug.find(x=>x.to===r.id);return `<div><b>${r.cust}</b><span>${r.no}</span><em class="r">晚 ${lateTxt(r.lateH)}</em><small>交期 ${md(r.due)} → 预计 ${dtstr(r.est)} · ${r.g.cur.s}${s?' · 计划员有调剂方案':''}</small></div>`}).join('')}</div>${late.length>3?`<div class="more">另有 ${late.length-3} 单，见左表</div>`:''}`:'<div class="emp ok">没有预计延期的订单</div>','',late.length?`${late.length} 单`:'')}
+      ${dsP('进度动态',`<div class="dtk s">${feed.map(e=>`<div class="${e.c==='ok'?'ok':e.c==='warn'?'wa':''}"><i>${dsHm(e.at)}</i><span><b>${[...new Set(e.cs)].slice(0,2).join('、')}${new Set(e.cs).size>2?' 等':''}</b> ${e.t}</span></div>`).join('')}</div>`,'f1')}
+    </div></div>`}
+
+/* ---------- 采购供应：热轧原料够不够、什么时候到、哪天开始紧张 ---------- */
+function dsBuy(){
+  const R=AP.R,C=dsCost(),pl=R.ops.filter(o=>o.proc==='酸轧'),hrOf=o=>iHR(IT[o.item].t).key,keys=[...new Set([...Object.keys(AP.stock).filter(k=>k.startsWith('热轧卷')),...Object.keys(AP.arrive)])].sort((a,b)=>IT[a].t-IT[b].t);
+  const rows=keys.map(k=>{const b=R.bal[k]||{on:AP.stock[k]||0,gross:0,used:0},arr=AP.arrive[k]||[],os=pl.filter(o=>hrOf(o)===k),sh=R.short.filter(s=>s.key===k),need=b.gross||0,tr=dsSum(arr,a=>a.qty),short=dsSum(sh,s=>s.qty),end=b.on+tr-need+short;
+    return {k,on:b.on,need,arr,tr,end,short,first:os.length?Math.min(...os.map(o=>o.start)):0,st:short>0?'bad':need>0&&end<need*.15?'warn':'ok'}});
+  const on=dsSum(rows,r=>r.on),need=dsSum(rows,r=>r.need),tr=dsSum(rows,r=>r.tr),short=R.short,wait=R.ops.filter(o=>o.wait);
+  const zn7=dsSum(C.ops.filter(c=>c.o.proc==='镀锌'&&c.o.start<DS0+7*D),c=>c.zn)/1000,znD=zn7/7;
+  return `<div class="dkr k5">${dsK('热轧原料库存',f0(on),'吨',`排程期需求占库存 ${on?pct(need/on):'—'}`)}${dsK('排程期原料需求',f0(need),'吨',`覆盖到 ${md(Math.max(...pl.map(o=>o.end)))}`)}${dsK('在途',f0(tr),'吨',`${dsSum(rows,r=>r.arr.length)} 批`)}${dsK('原料缺口',short.length,'项',short.length?`合计 ${f0(dsSum(short,s=>s.qty))} 吨，已顺延排产`:'排程期内不缺料',short.length?'r':'g')}${dsK('等待到货的工单',wait.length,'道',wait.length?'到货后才能开工':'没有工单在等料',wait.length?'':'g')}</div>
+  <div class="dmain">
+    <div class="dcol grow">
+    ${dsP('热轧原料保障',`<table class="dtb"><thead><tr><th style="width:190px">原料规格</th><th class="r" style="width:120px">现有库存</th><th class="r" style="width:130px">排程期需求</th><th style="width:250px">在途（到货时间）</th><th class="r" style="width:120px">期末结余</th><th style="width:230px">需求占库存</th><th style="width:130px">最早用料</th><th>判断</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr class="j-${r.st==='ok'?'fine':r.st}"><td class="no">${itName(r.k)}</td><td class="r">${f0(r.on)}</td><td class="r">${f0(r.need)}</td><td>${r.arr.length?r.arr.map(a=>`${f0(a.qty)} 吨 · ${dtstr(a.t)} · ${a.no.split(' ')[1]||''}`).join('<br>'):'<span class="m">—</span>'}</td><td class="r">${f0(r.end)}</td>
+        <td><div class="dcov"><u class="${r.st}" style="width:${Math.min(100,r.on?r.need/r.on*100:100)}%"></u></div><span class="pc">${r.on?pct(r.need/r.on):'—'}</span></td><td>${r.first?dtstr(r.first):'<span class="m">本期不用</span>'}</td><td><span class="dj ${r.st==='ok'?'ok':r.st}">${r.st==='bad'?`缺 ${f0(r.short)} 吨`:r.st==='warn'?'结余偏紧，建议补货':'充足'}</span></td></tr>`).join('')}</tbody></table>`,'','单位：吨')}
+    ${dsP('酸轧上料计划',`<table class="dtb c"><thead><tr><th style="width:150px">上料时间</th><th style="width:130px">工单</th><th style="width:190px">领用热轧卷</th><th class="r" style="width:110px">投料(吨)</th><th class="r" style="width:90px">约(卷)</th><th style="width:40px"></th><th style="width:210px">轧成</th><th>用于</th></tr></thead>
+      <tbody>${pl.slice().sort((a,b)=>a.start-b.start).slice(0,5).map(o=>`<tr data-act="dsGo" data-k="op" data-v="${o.id}"><td class="no">${o.status==='生产中'?'正在生产':dtstr(o.start)}</td><td class="m">${o.code}</td><td>${itName(hrOf(o))}</td><td class="r">${f0(o.qty/YLD.酸轧)}</td><td class="r">${Math.ceil(o.qty/YLD.酸轧/COILT)}</td><td></td><td>${itName(o.item)} ${f0(o.qty)} 吨</td><td>${dsCusts([...o.dem].map(id=>R.byId[id]))}</td></tr>`).join('')}</tbody></table>${pl.length>5?`<div class="more">另有 ${pl.length-5} 道，按时间顺延显示</div>`:''}`,'f1',`原料库按这个顺序备卷 · 共 ${pl.length} 道`)}
+    </div>
+    <div class="dcol dside">
+      ${dsP('到货计划',Object.keys(AP.arrive).length?`<div class="dli">${Object.entries(AP.arrive).flatMap(([k,a])=>a.map(x=>({k,...x}))).sort((a,b)=>a.t-b.t).map(a=>`<div><b>${itName(a.k)}</b><span>${a.no}</span><em>${f0(a.qty)}<small> 吨</small></em><small>${dtstr(a.t)} 到货${(R.bal[a.k]||{}).transit?` · 排程已占用 ${f0(R.bal[a.k].transit)} 吨`:' · 排程暂未用到'}</small></div>`).join('')}</div>`:'<div class="emp">暂无在途</div>')}
+      ${dsP('缺料与待料',short.length||wait.length?`<div class="dli">${short.map(s=>`<div><b>${itName(s.key)}</b><span>${s.op.code}</span><em class="r">缺 ${f0(s.qty)}<small> 吨</small></em><small>已按采购提前期 3 天顺延，涉及 ${dsCusts([...s.op.dem].map(id=>R.byId[id]))}</small></div>`).join('')}${wait.filter(o=>!short.some(s=>s.op===o)).slice(0,4).map(o=>`<div><b>${dsSpec(o)}</b><span>${o.code}</span><em>${f0(o.qty)}<small> 吨</small></em><small>${o.wait}</small></div>`).join('')}</div>`:'<div class="emp ok">排程期内原料齐备，没有工单在等料</div>')}
+      ${dsP('辅料保障',`<div class="dli"><div><b>锌锭</b><span>库存 ${DS_HIST.zincStock} 吨（示例）</span><em>${fmt(zn7,1)}<small> 吨 / 7 天</small></em><small>按镀锌排程的厚度和锌层算出用量，日均 ${fmt(znD,1)} 吨，可用 ${f0(DS_HIST.zincStock/znD)} 天</small></div></div><div class="more">盐酸、轧制油、钝化液等按同样方法由排程量推算，原型未展开</div>`,'f1')}
+    </div></div>`}
+
+/* ---------- 仓储发运：什么时候有货下线、今天能发什么 ---------- */
+function dsWh(){
+  const R=AP.R,fg=R.ops.filter(o=>o.proc==='制管'||LN[o.line].shop==='jg').sort((a,b)=>a.end-b.end),in72=fg.filter(o=>o.end>APS_NOW&&o.end<APS_NOW+72*H),today=fg.filter(o=>o.end>APS_NOW&&o.end<DS1),d3=fg.filter(o=>o.end>APS_NOW&&o.end<DS0+3*D);
+  const ord=dsOrders(),rdy=ord.filter(r=>r.ready>0.05).sort((a,b)=>a.due-b.due),wkE=dsWeekEnd(),wk=ord.filter(r=>r.due<wkE),days=Array.from({length:7},(_,i)=>DS0+i*D),inn=days.map(d=>dsSum(fg.filter(o=>o.end>=Math.max(d,APS_NOW)&&o.end<d+D),o=>o.qty));
+  const to=o=>{const ds=[...o.dem].map(id=>R.byId[id]).filter(Boolean),c=[...new Set(ds.filter(d=>d.kind!=='MTS').map(d=>d.cust))],m=ds.some(d=>d.kind==='MTS');return (c.slice(0,2).join('、')+(c.length>2?` 等 ${c.length} 家`:''))+(m?(c.length?' + ':'')+'备库':'')};
+  return `<div class="dkr k5">${dsK('今日计划入库',f0(dsSum(today,o=>o.qty)),'吨',`${today.length} 批下线`)}${dsK('今日可发货',rdy.length,'单',`${f0(dsSum(rdy,r=>r.ready))} 吨已备货`,'g')}${dsK('未来 3 日入库',f0(dsSum(d3,o=>o.qty)),'吨',`${d3.length} 批，提前安排库位`)}${dsK('成品管库存',f0(dsStock().管),'吨','可用库存，不含已锁定')}${dsK('本周应发',wk.length,'单',`${f0(dsSum(wk,r=>r.qty))} 吨 · 已齐 ${wk.filter(r=>r.full).length} 单`)}</div>
+  <div class="dmain">
+    ${dsP('成品入库预告（未来 72 小时）',`<table class="dtb"><thead><tr><th style="width:130px">预计下线</th><th style="width:130px">可入库</th><th style="width:170px">机组</th><th style="width:120px">工单</th><th style="width:220px">规格</th><th class="r" style="width:96px">数量(吨)</th><th style="width:250px">去向</th><th>状态</th></tr></thead>
+      <tbody>${in72.slice(0,12).map(o=>`<tr data-act="dsGo" data-k="op" data-v="${o.id}"><td class="no">${dtstr(o.status==='生产中'?apsProj(o):o.end)}</td><td class="m">${dtstr((o.status==='生产中'?apsProj(o):o.end)+LAG[o.proc]*H)}</td><td>${LN[o.line].name.replace('（中厚板）','')}</td><td class="m">${o.code}</td><td>${dsSpec(o)}</td><td class="r">${f0(o.qty)}</td><td>${to(o)}</td>
+        <td class="cur c-${o.status==='生产中'?'warn':o.status==='已下达'?'n':'pri'}">${o.status==='生产中'?'生产中 '+pct(apsDone(o)/o.qty):o.status==='计划'?'已排产':o.status}</td></tr>`).join('')}</tbody></table>${in72.length>12?`<div class="more">另有 ${in72.length-12} 批，按时间顺延显示</div>`:''}`,'grow',`${in72.length} 批 · ${f0(dsSum(in72,o=>o.qty))} 吨 · 下线后留 2 – 4 小时检验打包`)}
+    <div class="dcol dside">
+      ${dsP('待发货清单',rdy.length?`<div class="dli">${rdy.slice(0,6).map(r=>`<div><b>${r.cust}</b><span>${r.spec}</span><em class="g">${dsQ(r.ready)}<small> / ${dsQ(r.qty)} 吨</small></em><small>${r.no} · 交期 ${md(r.due)} · ${r.dlv}${r.full?'':' · 其余在产'}</small></div>`).join('')}</div>`:'<div class="emp">今天还没有备齐的货</div>','',`${rdy.length} 单`)}
+      ${dsP('未来 7 日入库量',dsBars(inn.map(Math.round),days.map(d=>md(d)),480,214,{bw:40}),'f1','吨')}
+    </div></div>`}
+
+function dsDept(){const B=AP.dash,d=DS_DEPTS.find(x=>x[0]===B.dept);
+  return dsHead('部门协同看板',`${d[1]} · ${d[2]}`)+`<div class="dbody"><nav class="dtabs">${DS_DEPTS.map(([k,n,t])=>`<a class="${B.dept===k?'on':''}" data-act="dsDept" data-k="${k}"><b>${n}</b>${t}</a>`).join('')}</nav>${{sales:dsSales,buy:dsBuy,wh:dsWh}[B.dept]()}</div>`
+    +dsFoot({sales:'进度 = 现货已备 + 各工序报工折算；预计可交付按当前报工进度顺延。点任意一行可看该合同的完整进度',buy:'库存、需求、在途来自排程的物料平衡；锌锭库存为示例，正式系统接仓库台账',wh:'下线时间按排程和当前报工速度推算；可发货 = 现货已备 + 成品工序已报完工的量'}[B.dept])}
+
+/* =====================================================================
+   三、领导驾驶舱：进度、异常、预警、成本，一屏看完；每条都能点进去看明细
+   ===================================================================== */
+function dsLead(){
+  const R=AP.R,K=R.kpi,O=dsOut(),L=dsLines(),al=dsAlerts(),C=dsCost(),ord=dsOrders(),mto=ord.filter(r=>r.kind==='MTO'),man=dsIsManual();
+  const nBad=al.filter(a=>a.lv==='bad').length,nWarn=al.filter(a=>a.lv==='warn').length,ldAvg=dsSum(LINES,l=>K.load[l.id])/LINES.length,hot=LINES.slice().sort((a,b)=>K.load[b.id]-K.load[a.id])[0];
+  const all={done:dsSum(Object.values(O.by),p=>p.done),now:dsSum(Object.values(O.by),p=>p.now)},dv=C.unit-C.std,pubK=AP.pub.kpi;
+  const days=Array.from({length:7},(_,i)=>DS0+i*D),due=days.map(d=>{const a=ord.filter(r=>r.due>=d&&r.due<d+D);return {d,n:a.length,late:a.filter(r=>r.j==='bad').length,q:dsSum(a,r=>r.qty)}}),dmx=Math.max(1,...due.map(x=>x.n));
+  const st=[['可发货',mto.filter(r=>r.full).length,'ok'],['生产中',mto.filter(r=>!r.full&&r.g.cur.c==='warn').length,'rn'],['已下达 / 已排产',mto.filter(r=>!r.full&&r.g.cur.c!=='warn').length,'pl']];
+  /* 成本 */
+  const procs=['酸轧','镀锌','分剪','制管','开平','纵剪'].map(p=>C.by[p]).filter(Boolean),umx=Math.max(...procs.map(b=>Math.max(b.tot,b.std)/b.q)),bad=dsCostBad();
+  const other=dsAltCost(man?'bal':'manual'),save=other?(man?dsSave(C,other):dsSave(other,C)):0;
+  const lateC=apsCons().filter(c=>c.late),pen=dsSum(lateC,c=>c.amt*DS_COST.lateRate*Math.ceil(c.lateH/24));
+  const chgStd=dsSum(C.ops,c=>c.q*DS_COST.chgStd[c.o.proc]);
+  return dsHead('生产经营驾驶舱','进度 · 异常 · 预警 · 成本')+`<div class="dbody">
+  <div class="dkr k8">${dsK('订单准交率',pct(K.otd),'',`目标 95%${AP.draft?` · 已发布 V${AP.pub.ver} 为 ${pct(pubK.otd)}`:''}`,K.otd>=.95?'g':K.otd<.9?'r':'')}${dsK('预计延期',K.late,'单',K.late?`合计 ${f0(K.lateH)} 小时`:'全部按期',K.late?'r':'g')}${dsK('今日产量达成',pct(all.done/all.now),'',`已产 ${f0(all.done)} / 应产 ${f0(all.now)} 吨`,all.done<all.now*.98?'':'g')}${dsK('机组负荷',pct(ldAvg),'',`最满 ${hot.name.replace(' 制管机组','')} ${pct(K.load[hot.id])}`)}
+    ${dsK('吨管加工成本',f0(C.unit),'元',`标准 ${f0(C.std)} 元 · ${dv>0?'超':'低'} ${f0(Math.abs(dv))} 元`,dv>C.std*.02?'r':dv<0?'g':'')}${dsK('换型',K.chgN,'次',`${fmt(K.chgH,1)} 小时 · 损失 ${dsWan(C.chg)} 万元`)}${dsK('分剪套裁利用率',pct1(K.util),'',`母卷 ${K.coils} 卷 · 标准 96%`,K.util>=.96?'g':'')}${dsK('异常 / 预警',`${nBad}<i>/</i>${nWarn}`,'项',AP.pend.length?`变更待审批 ${AP.pend.length} 项`:'没有待审批的变更',nBad?'r':'')}</div>
+  <div class="dmain l3">
+    <div class="dcol">
+      ${dsP('今日产量进度',DS_PROCS.map(([k,n])=>dsOutRow(O.by[k],n,1)).join(''),'','实心 = 已产 · 竖线 = 此刻应产 · 整条 = 全天计划')}
+      ${dsP('合同交付',`<div class="dstk">${st.filter(x=>x[1]).map(([n,v,c])=>`<i class="${c}" style="flex:${v}"><b>${v}</b>${n}</i>`).join('')}</div>
+        <div class="ddue">${due.map(x=>`<div><div class="c"><u style="height:${(x.n-x.late)/dmx*100}%"></u><u class="r" style="height:${x.late/dmx*100}%"></u></div><b>${x.n||'·'}</b><span>${md(x.d)}</span></div>`).join('')}</div>
+        <div class="dlg"><span><i class="a"></i>当天到期、可按期</span><span><i class="r"></i>当天到期、预计延期</span><span>含加工单</span></div>`,'f1',`在制合同 ${mto.length} 单 · 未来 7 天到期`)}
+      ${dsP('机组负荷与状态',`<div class="dld">${L.map(x=>{const v=K.load[x.l.id];return `<div data-act="dsGo" data-k="view" data-v="line"><i class="st-${x.st}"></i><span>${x.l.name.replace('（中厚板）','').replace('机组','')}</span><div><u class="${v>=.97?'hot':v<.35?'low':''}" style="width:${v*100}%"></u></div><b>${pct(v)}</b><em>${DS_ST[x.st]}</em></div>`}).join('')}</div>`,'','未来 3 天以上的排程占用')}
+    </div>
+    ${dsP('异常与预警',`<div class="dals">${al.slice(0,8).map(a=>`<div class="dal ${a.lv}" data-act="dsGo" data-k="${a.go[0]}" data-v="${a.go[1]}"><span class="tg">${a.cat}</span><div><b>${a.t}</b><p>${a.x}</p></div><div class="w"><span>${a.who}</span><a>${a.tx} ›</a></div></div>`).join('')||'<div class="emp ok">计划健康：没有异常，也没有预警</div>'}</div>${al.length>8?`<div class="more" data-act="dsGo" data-k="view" data-v="board">另有 ${al.length-8} 项，进入排产看板查看 ›</div>`:''}`,'grow',
+      `<span class="dst"><i class="bad"></i>异常 ${nBad}（已发生）</span><span class="dst"><i class="warn"></i>预警 ${nWarn}（将发生）</span><span class="dst"><i class="info"></i>提示 ${al.length-nBad-nWarn}</span>`)}
+    ${dsP('生产成本',`<div class="dch"><div><span>吨管全流程加工成本</span><b>${f0(C.unit)}<small>元 / 吨</small></b><em class="${dv>0?'r':'g'}">比标准${dv>0?'高':'低'} ${f0(Math.abs(dv))} 元（${pct1(Math.abs(dv)/C.std)}）</em></div>
+        <div><span>本期加工费合计</span><b>${dsWan(C.tot)}<small>万元</small></b><em>标准 ${dsWan(C.stdTot)} 万元</em></div>
+        <div class="dcp">${DS_CN.map(([k,n,c],i)=>`<p><i style="background:${c}"></i>${n}<b>${f0(C.parts[i])}</b></p>`).join('')}</div></div>
+      <h4>各工序吨成本<small>元 / 吨 · 竖线 = 标准</small></h4>
+      <div class="dcb">${procs.map(b=>{const u=b.tot/b.q,s=b.std/b.q,d=u-s;return `<div><span>${b.p}</span><div class="bar">${DS_CN.map(([k,,c])=>`<u style="width:${b[k]/b.q/umx*100}%;background:${c}"></u>`).join('')}<i style="left:${s/umx*100}%"></i></div><b>${f0(u)}</b><em class="${d>s*.02?'r':d<-s*.01?'g':''}">${Math.abs(d)<.5?'持平':(d>0?'+':'−')+f0(Math.abs(d))}</em></div>`}).join('')}</div>
+      <h4>成本偏高的批次<small>比同规格标准成本高 5% 以上</small></h4>
+      <div class="dcx">${bad.slice(0,3).map(c=>`<div data-act="dsGo" data-k="op" data-v="${c.o.id}"><b>${c.o.code} ${LN[c.o.line].name.replace(' 制管机组','')}</b><span>${dsSpec(c.o)} · ${f0(c.q)} 吨</span><em>+${f0(c.dev/c.q)} 元/吨</em><small>${c.why==='nest'?`套裁利用率 ${pct1(c.o.pat.used/c.o.pat.W)}，余宽按废钢计，多损耗 ${dsWan(c.lossX)} 万元`:`${c.o.setup.type||'换型'} ${fmt(c.ch,1)} 小时摊到 ${f0(c.q)} 吨上，换型损失 ${dsWan(c.chg)} 万元`}</small></div>`).join('')||'<div class="emp ok">没有明显偏高的批次</div>'}</div>
+      <h4>可以省下来的钱</h4>
+      <div class="dsv"><p><span>换型损失</span><b>${dsWan(C.chg)} 万元</b><small>${fmt(C.ch,1)} 小时 · 定额内 ${dsWan(chgStd)} 万元</small></p><p><span>分剪余料超标准</span><b class="${C.lossX>0?'r':'g'}">${C.lossX>0?'':'−'}${dsWan(Math.abs(C.lossX))} 万元</b><small>利用率 ${pct1(K.util)} 对标准 96%</small></p><p><span>延期违约风险</span><b class="${pen?'r':'g'}">${dsWan(pen)} 万元</b><small>${lateC.length} 单 · 按合同额 0.1% / 天估</small></p>
+        <p class="sv" data-act="dsGo" data-k="wz" data-v=""><span>${man?'改用智能排产':'比人工经验排程'}</span><b class="g">${save>=0?'省':'多'} ${dsWan(Math.abs(save))} 万元</b><small>${man?'按「综合均衡」方案试算 · 点击去排产 ›':'已采用智能排产方案'}</small></p></div>`,'cost',`排程期 ${md(APS_NOW)} – ${md(K.span)} · 费率为示例`)}
+  </div></div>`+dsFoot('成本 = 排程逐道工序估算（辅料能耗 + 机时 + 换型损失 + 材料损耗），费率为示例，正式系统取财务标准成本；实际成本还需能源计量和领料数据。点任意一条可进入排产页面处理')}
+
+/* =====================================================================
+   页面外壳：三块看板切换、按 1920×1080 等比缩放、全屏投屏
+   ===================================================================== */
+const DS_BOARDS=[['visit','参观大屏','给来访客户、政府领导'],['dept','部门看板','给业务、采购、仓储'],['lead','领导驾驶舱','给生产领导、总经理']];
+function dashTopHTML(){const B=AP.dash;
+  return `<div class="ds-seg">${DS_BOARDS.map(([k,t,s])=>`<button class="${B.b===k?'on':''}" data-act="dsB" data-k="${k}" title="${s}">${t}</button>`).join('')}</div>
+    <div class="topr"><span class="ds-tip">${DS_BOARDS.find(x=>x[0]===B.b)[2]}</span><button class="btn-cart" data-act="dsFull">全屏投屏</button></div>`}
+function dsFit(){const el=$('#ds'),st=$('#dsStage');if(!el||!st)return;const w=el.clientWidth,h=el.clientHeight,s=Math.min(w/1920,h/1080);st.style.transform=`translate(${(w-1920*s)/2}px,${(h-1080*s)/2}px) scale(${s})`}
+function renderDash(){const B=AP.dash;document.body.classList.toggle('ds-full',B.full);
+  $('#page-dash').innerHTML=`<div class="ds ${B.full?'full':''}" id="ds"><div class="ds-stage b-${B.b}" id="dsStage">${DS_DEFS}${{visit:dsVisit,dept:dsDept,lead:dsLead}[B.b]()}</div>
+    ${B.full?`<div class="ds-bar">${DS_BOARDS.map(([k,t],i)=>`<a class="${B.b===k?'on':''}" data-act="dsB" data-k="${k}">${i+1} ${t}</a>`).join('')}<a data-act="dsFull">退出投屏 Esc</a></div>`:''}</div>`;dsFit()}
+Object.assign(A,{
+  dsB:el=>{AP.dash.b=el.dataset.k;AP.dash.pg=0;render()},
+  dsDept:el=>{AP.dash.dept=el.dataset.k;AP.dash.pg=0;renderDash()},
+  dsSm:el=>{AP.dash.sm=el.dataset.k;AP.dash.pg=0;renderDash()},
+  dsPg:el=>{AP.dash.pg=+el.dataset.k;renderDash()},
+  dsFull:()=>{const B=AP.dash;B.full=!B.full;
+    try{if(B.full){const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+    renderDash()},
+  /* 从看板钻到排产页面：先退出投屏，再打开对应页面 */
+  dsGo:el=>{const {k,v}=el.dataset,d=AP.R.byId[v];if(AP.dash.full)A.dsFull();
+    AP.view=k==='view'?v:k==='trk'?(d&&d.kind==='JG'?'wo':'con'):'board';goTab('aps');
+    if(k==='op')A.apsSel({dataset:{op:v,go:'1'}});else if(k==='trk')A.apsTrk({dataset:{id:v}});else if(k==='wz')A.apsWz()},
+});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&AP.dash.full){AP.dash.full=false;if(state.tab==='dash')renderDash()}else if(state.tab==='dash')dsFit()});
+window.addEventListener('resize',()=>{if(state.tab==='dash')dsFit()});
+document.addEventListener('keydown',e=>{if(state.tab!=='dash'||!AP.dash.full)return;
+  if(e.key==='Escape')A.dsFull();else if('123'.includes(e.key)){AP.dash.b=DS_BOARDS[+e.key-1][0];AP.dash.pg=0;renderDash()}});
+/* 业务看板超过一页时自动翻页 */
+setInterval(()=>{if(state.tab==='dash'&&AP.dash.b==='dept'&&AP.dash.dept==='sales'&&$('#modal').hidden){AP.dash.pg++;renderDash()}},10000);
 
 /* ---------- 启动 ---------- */
 apsCalc();apsPub('赵敏',APS_NOW-2.5*H);
