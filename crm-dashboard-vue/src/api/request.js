@@ -1,7 +1,9 @@
 /* 请求层
  * 所有接口统一返回 { code, message, data }，code === 0 为成功，这里解包后只把 data 交给页面。
  * VITE_USE_MOCK=true 时，网络层被替换成本地模拟后端（src/mock），其余逻辑完全相同；
- * 后端接口开发完成后把 VITE_USE_MOCK 设为 false 即可，页面和 src/api 下的接口定义都不需要改。 */
+ * 后端接口开发完成后把 VITE_USE_MOCK 设为 false 即可，页面和 src/api 下的接口定义都不需要改。
+ * 后端分批交付时，用 VITE_REAL_API 列出已经完成的接口前缀（如 /referrals,/dashboard），
+ * 这些前缀走真实后端，其余仍由模拟后端提供。 */
 import axios from 'axios'
 import { toast } from '@/composables/useToast'
 
@@ -12,14 +14,28 @@ const http = axios.create({
   timeout: 20000,
 })
 
+const REAL_PREFIXES = (import.meta.env.VITE_REAL_API || '')
+  .split(',')
+  .map((x) => x.trim())
+  .filter(Boolean)
+const isReal = (url) => REAL_PREFIXES.some((p) => url === p || url.startsWith(p + '/'))
+
 if (USE_MOCK) {
-  http.defaults.adapter = async (config) => (await import('@/mock')).mockAdapter(config)
+  const network = axios.getAdapter(http.defaults.adapter)
+  let mock = null
+  http.defaults.adapter = async (config) =>
+    isReal(config.url) ? network(config) : (mock ||= await import('@/mock')).mockAdapter(config)
 }
 
 http.interceptors.request.use((config) => {
   // 登录态：接入真实后端时按实际鉴权方式调整
   const token = localStorage.getItem('crm:token')
   if (token) config.headers.Authorization = `Bearer ${token}`
+  // keepalive：页面刷新或关闭时发出的请求，改用 fetch 的 keepalive，页面卸载后请求仍会送达
+  if (config.keepalive && !(USE_MOCK && !isReal(config.url))) {
+    config.adapter = 'fetch'
+    config.fetchOptions = { ...config.fetchOptions, keepalive: true }
+  }
   return config
 })
 

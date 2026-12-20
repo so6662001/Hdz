@@ -1,8 +1,9 @@
 <script setup>
 /* 下期行动项：可直接编辑的表格，改动自动保存到后端。
  * actions：汇总接口返回的 { list, statuses }；scope：当前复盘范围 { range, teamId }
- * 保存策略：文字输入停顿片刻后保存，失焦 / 选择日期 / 切换状态时立即保存；请求按先后顺序逐个发出，避免后发先至 */
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+ * 保存策略：文字输入停顿片刻后保存，失焦 / 选择日期 / 切换状态时立即保存；请求按先后顺序逐个发出，避免后发先至；
+ * 刷新或关闭页面时，停顿期内还没发出的修改会立刻发出 */
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   getReviewActions,
   createReviewAction,
@@ -53,7 +54,7 @@ async function resync() {
   } catch (e) {}
 }
 
-function flush(id) {
+function flush(id, unloading = false) {
   clearTimeout(timers.get(id))
   timers.delete(id)
   const row = rows.value.find((a) => a.id === id)
@@ -65,10 +66,13 @@ function flush(id) {
   })
   if (!Object.keys(patch).length) return
   Object.assign(old, patch)
-  enqueue(() => updateReviewAction(id, patch).catch(resync))
+  if (unloading) updateReviewAction(id, patch, { keepalive: true, silent: true }).catch(() => {})
+  else enqueue(() => updateReviewAction(id, patch).catch(resync))
 }
 
-const flushAll = () => Array.from(timers.keys()).forEach(flush)
+const flushAll = () => Array.from(timers.keys()).forEach((id) => flush(id))
+/* 页面即将卸载：不再排队等前面的请求，直接发出 */
+const flushOnUnload = () => Array.from(timers.keys()).forEach((id) => flush(id, true))
 
 function onEdit(row, immediate) {
   clearTimeout(timers.get(row.id))
@@ -128,7 +132,11 @@ watch(
   },
   { immediate: true },
 )
-onBeforeUnmount(flushAll)
+onMounted(() => window.addEventListener('pagehide', flushOnUnload))
+onBeforeUnmount(() => {
+  window.removeEventListener('pagehide', flushOnUnload)
+  flushAll()
+})
 </script>
 
 <template>

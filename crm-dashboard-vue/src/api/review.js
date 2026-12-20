@@ -10,8 +10,9 @@ export const getReviewActions = (params) => request.get('/review/actions', param
 /* 新增行动项。data：{ range, teamId, content, assignee, dueDate, status }，后四项可省略 */
 export const createReviewAction = (data) => request.post('/review/actions', data)
 
-/* 修改行动项。data：{ content, assignee, dueDate, status } 中需要修改的字段 */
-export const updateReviewAction = (id, data) => request.put(`/review/actions/${id}`, data)
+/* 修改行动项。data：{ content, assignee, dueDate, status } 中需要修改的字段；
+ * config.keepalive：页面卸载时发出，保证请求送达 */
+export const updateReviewAction = (id, data, config) => request.put(`/review/actions/${id}`, data, config)
 
 /* 删除行动项 */
 export const removeReviewAction = (id) => request.delete(`/review/actions/${id}`)
