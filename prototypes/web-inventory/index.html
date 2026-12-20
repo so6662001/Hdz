@@ -3743,7 +3743,7 @@ function apsWzRender(){
           <li><b>合批与套裁</b>：同厚度同锌层在交期窗口内合批镀锌；分剪按多规格组合配刀，余宽先为后续订单、备库提前带料。</li><li><b>有限产能排程</b>：考虑机组能力范围、换辊 / 换规格时间、班次与检修；产能按设备可用率折算。</li>
           <li><b>资源校核</b>：人员技能与人数、换辊班组、行车吊次、库位容量、轧辊寿命逐项校核，超限的自动顺延。</li><li><b>方案评估</b>：同时计算 4 套策略，按权重综合评分；并做故障模拟，给出各方案的稳健按期率。</li></ol></div></div>
       <div><div class="bx"><h5>优化目标权重</h5>${sl('due','合同准交','延期合同数与延期小时越少越好')}${sl('chg','减少换型','换辊、换规格、换刀时间越少越好')}${sl('mat','成材与周转','母卷用量少、交付周期短')}${sl('cost','成本金额','换型、余宽损耗、延期罚金、库存占用、电费合计越少越好')}
-          <div class="tip">权重用于 4 套方案的综合评分与推荐，并调节「综合均衡」方案中交期与换型的取舍。</div></div>
+          <div class="tip">权重用于 4 套方案的综合评分与推荐，并调节「综合均衡」方案中交期与换型的取舍（默认权重下与预设一致）。评分相差不到 1 分视为并列，并列时推荐延期小时更少的方案。</div></div>
         <div class="bx" style="margin-top:12px"><h5>约束与规则</h5>
           ${ck('fix','冻结生产中 / 已下达工序','已开工和已下达到机台的作业不重排',1)}${ck('keep','保留人工锁定的工序','计划员拖动或锁定过的工序保持原时间')}
           <div class="wz-sub" style="margin-left:0"><span>分剪配刀算法</span><select class="in" data-aps="wzn">${[['auto','按方案默认（成本最低用多算法择优，其余用启发式贪心）'],...NEST_ALGOS.map(a=>[a[0],a[1]+'：'+a[2].split('；')[0]])].map(([v,n])=>`<option value="${v}" ${w.nest===v?'selected':''}>${n}</option>`).join('')}</select></div><div class="wz-sub"><span>提前带料范围</span><select class="in" data-aps="wzp" ${w.smart?'':'disabled'}>${[['auto','按方案默认（7 / 10 / 14 天内的需求）'],['72','只带 3 天内的需求'],['168','只带 7 天内的需求'],['0','不提前带料']].map(([v,n])=>`<option value="${v}" ${w.pull===v?'selected':''}>${n}</option>`).join('')}</select></div>${ck('stock','自由现货优先满足合同','未预留的成品现货按优先级自动分配给合同')}
@@ -3760,7 +3760,7 @@ function apsWzRender(){
     const K=pk.R.kpi,K0=cur.R.kpi,late=pk.R.dm.filter(d=>d.late&&d.kind!=='BC'&&d.kind!=='MTS'),sg=w.sug[w.pick]||[];
     const t0=APS_H0,t1e=Math.max(...rs.map(r=>r.R.kpi.span)),T=t1e-t0,mg=LINES.filter(l=>l.shop==='pipe').map(l=>`<div><span>${l.id}</span><p>${pk.R.lines[l.id].map(o=>`${o.start>o.s0?`<i class="su" style="left:${Math.max(0,(o.s0-t0)/T*100)}%;width:${(o.start-Math.max(t0,o.s0))/T*100}%"></i>`:''}<i class="${apsOpLateR(o,pk.R)?'lt':''}" style="left:${Math.max(0,(o.start-t0)/T*100)}%;width:${(o.end-Math.max(t0,o.start))/T*100}%;background:${KCOL[o.kind]}" title="${o.code}"></i>`).join('')}</p></div>`).join('');
     body=`<table class="cmpT"><thead><tr><th>指标</th>${rs.map(r=>`<th class="${r.id===w.pick?'pk':''} ${r.id==='cur'?'cur':''}" ${r.id==='cur'?'':`data-act="apsWzPick" data-id="${r.id}"`}><b>${r.name}${r.id===w.best?' <span class="chip lock">推荐</span>':''}${r.id===w.pick?' <span class="chip pri">已选</span>':''}</b><small>${r.desc}</small></th>`).join('')}</tr></thead><tbody>
-      <tr><td>综合评分（按权重）</td>${rs.map(r=>`<td class="${r.id===w.pick?'pk':''} ${r.id===w.best?'bst':''}">${r.score.toFixed(0)}</td>`).join('')}</tr>
+      <tr><td title="评分相差不到 1 分视为并列，并列时推荐延期小时更少的方案">综合评分（按权重）${w.tie?'<div class="muted" style="font-size:11px;font-weight:400">相差不到 1 分按并列，取延期小时少的</div>':''}</td>${rs.map(r=>`<td class="${r.id===w.pick?'pk':''} ${r.id===w.best?'bst':''}">${r.score.toFixed(1)}</td>`).join('')}</tr>
       <tr><td>合同准交率</td>${col(r=>r.R.kpi.otd,false,pct)}</tr><tr><td>延期合同（单）</td>${col(r=>r.R.kpi.late,true,v=>v)}</tr><tr><td>延期合计（小时）</td>${col(r=>Math.round(r.R.kpi.lateH),true,f0)}</tr>
       <tr><td>换型次数 / 时长</td>${chgCells}</tr>
       <tr><td>其中制管换辊（次）</td>${col(r=>r.R.kpi.rollN,true,v=>v)}</tr><tr><td>分剪母卷（卷）</td>${col(r=>r.R.kpi.coils,true,v=>v)}</tr><tr><td>分剪成材利用率</td>${col(r=>+(r.R.kpi.util*100).toFixed(1),false,v=>v.toFixed(1)+'%')}</tr>
@@ -3787,14 +3787,16 @@ function apsWzRender(){
 const apsOpLateR=(o,R)=>o.lateH>0.01&&[...o.dem].some(id=>R.byId[id].late);
 function apsWzCalc(){
   const w=AP.wz,pins=w.keep?AP.pins:Object.fromEntries(Object.entries(AP.pins).filter(([k,p])=>p.status!=='锁定')),inp={...apsInp(),pins,opts:{useStock:w.stock,tools:w.tools},tools:w.tools?APS_TOOLS:[],hold:{},lock:{}};
-  const mk=k=>{const S={...STRATS[k],nest:w.nest==='auto'?STRATS[k].nest:w.nest};if(w.smart&&w.pull!=='auto')S.pull=+w.pull;if(k==='bal'){S.cK=STRATS.bal.cK*(0.4+w.w.due/50*0.6);S.cS=STRATS.bal.cS*(0.4+w.w.chg/30*0.6)}return S};
+  const mk=k=>{const S={...STRATS[k],nest:w.nest==='auto'?STRATS[k].nest:w.nest};if(w.smart&&w.pull!=='auto')S.pull=+w.pull;if(k==='bal'){S.cK=STRATS.bal.cK*(0.4+w.w.due/45*0.6);S.cS=STRATS.bal.cS*(0.4+w.w.chg/20*0.6)}return S};
   const rs=w.res=[{id:'cur',name:'当前计划',desc:apsS().id==='manual'?STRATS.manual.desc:`${apsS().name}${AP.draft?'（草稿）':`（已发布 V${AP.ver}）`}`,S:apsS(),R:AP.R},...['due','bal','cost','chg'].map(k=>({id:k,name:STRATS[k].name,desc:STRATS[k].desc,S:mk(k),R:apsRun(inp,mk(k))}))];
   rs.forEach(r=>r.risk=r.R.risk||apsRisk(r.R,r.id==='cur'?apsInp():inp));
   /* 各指标在 3 套新方案之间归一化（最好 = 1，最差 = 0），当前计划按同一标尺折算 */
   const nz=(f)=>{const vs=rs.map(f),nv=vs.slice(1),b=Math.min(...nv),wv=Math.max(...nv);return vs.map(v=>wv===b?(v<=b?1:0):Math.max(0,Math.min(1,(wv-v)/(wv-b))))};
   const s1=nz(r=>r.R.kpi.lateH+24*r.R.kpi.late+12*r.R.kpi.mtsLate),s2=nz(r=>r.R.kpi.chgH),s3a=nz(r=>r.R.kpi.coils),s3b=nz(r=>r.R.kpi.flow),s4=nz(r=>r.R.money.total),tw=(w.w.due+w.w.chg+w.w.mat+w.w.cost)||1;
   rs.forEach((r,i)=>r.score=(w.w.due*s1[i]+w.w.chg*s2[i]+w.w.mat*(s3a[i]+s3b[i])/2+w.w.cost*s4[i])/tw*100);
-  w.best=rs.slice(1).reduce((a,b)=>b.score>a.score?b:a).id;w.pick=w.best;w.inp=inp;
+  /* 评分相差不到 1 分视为并列，并列时取延期小时更少的方案 */
+  const top=Math.max(...rs.slice(1).map(r=>r.score)),tie=rs.slice(1).filter(r=>r.score>top-1),lh=r=>r.R.kpi.lateH+24*r.R.kpi.late;
+  w.tie=tie.length>1;w.best=tie.reduce((a,b)=>lh(b)<lh(a)-1e-6||(Math.abs(lh(b)-lh(a))<1e-6&&b.score>a.score)?b:a).id;w.pick=w.best;w.inp=inp;
   w.sug={};rs.slice(1).forEach(r=>w.sug[r.id]=apsSuggest(inp,r.S,r.R));
   const R=rs.find(r=>r.id===w.best).R,K=R.kpi,dm=R.dm.filter(d=>d.kind!=='JG'),stk=dm.reduce((s,d)=>s+d.fromStock,0),lot=dm.reduce((s,d)=>s+d.lot,0),cnt=p=>R.ops.filter(o=>o.proc===p).length;
   w.log=[['读取需求、库存与产线日历',`合同 ${dm.filter(d=>d.kind==='MTO').length} 笔、备库 ${dm.filter(d=>d.kind==='MTS').length} 笔、加工单 ${AP.jg.length} 张；产线 ${LINES.length} 条，冻结工序 ${AP.R.ops.filter(apsFixed).length} 道`],
