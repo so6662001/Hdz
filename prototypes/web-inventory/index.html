@@ -2579,12 +2579,16 @@ function renderNotes(){
     <li>「约束与资源 → 热轧来料厚度选择」里<b>每种冷硬卷一张工艺卡</b>：首选厚度 + 可选厚度（有先后）。例如 1.5 mm 冷硬卷，首选 3.5 mm（压下率 57%），可选依次是 3.0 mm（50%）、2.75 mm（45.5%）、4.0 mm（62.5%）。可选厚度上的按钮：‹ 提前一位、「首选」设为首选、× 去掉；虚线的是还能加的厚度，点一下加到最后。改动先暂存，走「规则变更」闸口试算后生效，记入变更台账。</li>
     <li><b>轧机能力</b>（总压下率范围，默认 40%–65%）是录入校验：工艺卡上只能加范围内的厚度；范围改小后，卡上超出的可选厚度标红、排程不用，首选超出的提示改首选。</li>
     <li><b>料怎么分（整体分配）</b>：一种热轧卷往往几道酸轧都能用，所以把所有酸轧工序和它们卡上能用的料（库存、在途）放在一起一次分完。目标按先后：① 采购缺口吨数最少 → ② 要等在途的吨数最少 → ③ 尽量用首选厚度，改用时按卡上的顺序 → ④ 其余相同时，急的工序先拿现货和首选料。一道工序可以把首选料让给只能用这种料的工序，自己改用卡上别的厚度。投料吨数不随来料厚度变，宽度要相同。</li>
-    <li><b>分料方式</b>（同一页）：默认「自动择优」— 整体分配和「按缓急依次取」（从急到缓一道一道取：首选库存 → 可选库存 → 首选在途 → 可选在途 → 采购缺口）各排一遍完整的计划，取更好的一份，比较顺序是延期合同 → 延期小时 → 备库延期 → 采购缺口 → 等在途 → 计划金额；两种分法分出来的料一样时只排一遍。也可以固定成整体分配或依次取。页面上有对比表，标出本计划在用的是哪一种、凭哪一项选的。冻结区和已下达的酸轧上一版领的料不动，两种方式都一样。</li>
+    <li><b>分料方式</b>（同一页）：默认「自动择优」— 整体分配和「按缓急依次取」（从急到缓一道一道取：首选库存 → 可选库存 → 首选在途 → 可选在途 → 采购缺口）各排一遍完整的计划，取更好的一份，比较顺序是延期合同 → 合计代价 → 延期小时 → 备库延期 → 采购缺口 → 等在途；两种分法分出来的料一样时只排一遍。<b>合计代价</b> = 延期损失（延期罚金 × 延期损失放大系数）+ 其余计划金额（换型、余宽、库存占用、电费）+ 缺口急采（采购缺口吨数 × 缺口急采加价，示例 100 元 / 吨），把延期、多采购和计划本身的花费折成钱一起比。也可以固定成整体分配或依次取。页面上有对比表，标出本计划在用的是哪一种、凭哪一项选的。冻结区和已下达的酸轧上一版领的料不动，两种方式都一样。</li>
+    <li><b>采购比价（新买的时候买哪种厚度）</b>：同一页的「采购比价」里填热轧卷基价、各厚度加价、多压 1 个点的加工费、归并让价、缺口急采加价（全部是示例值）。综合单价 = 到厂价（基价 + 厚度加价）+ 加工差（总压下率比首选每多 1 个点 × 加工费，少压为负）；每张卡列出各可选厚度比首选每吨差多少。只有厚度加价的话永远是买厚的便宜，所以把多压的加工差一起算。</li>
+    <li>「原料保障 → 采购比价」：每笔要买的热轧卷在卡上的首选和可选厚度里挑综合单价最低的；一笔如果独占一个规格，而别的笔已经在买它卡上的另一种厚度，改过去每吨多花不超过归并让价就并成一个规格。点「采购申请」先弹出比价表，默认标出建议的厚度，也可以按首选或别的厚度申请。买了可选厚度的在途单注明「代 x mm 备料」，记在首选厚度名下：首选厚度的结存和可用天数把它算进来，不再重复建议；排程把它当作卡上的可选厚度来用。缺料处理方案里的「按采购提前期下单」也按比价买。比价只比钱、只给建议，不改工艺卡，也不改开工时间。</li>
     <li><b>哪里能看到</b>：酸轧加工单的投料按厚度分行，工艺要求写明各厚度的压下率；「原料保障」里首选厚度那行注明「另用 x mm 厚的料」，顶上的厚度那行注明「顶 x mm 的缺口」；采购看板的酸轧上料计划按实际厚度列。备料仍按首选厚度备：顶上去的量算回首选厚度的日均消耗；改了首选厚度，现货销量折算的原料消耗也跟着记到新的首选厚度上。</li>
     <li>示例：3.0 mm、3.5 mm 热轧卷库存不够，两道酸轧共 118 吨改用库存的 2.75 mm（轧 1.5 mm 压下率 45%，轧 1.2 mm 压下率 56%），不用等采购。把 1.5 mm 那张卡上的 2.75 去掉，那 57 吨改用卡上的下一个 4.0 mm。关掉这一项，这 118 吨变成采购缺口，两道酸轧顺延 3 天。</li>
     <li>整体分配的示例（不带冻结的试算）：把 1.5 mm 的首选改成 3.0 mm（和 1.2 mm 抢同一种料）。依次取时，急的 1.5 mm 酸轧先把 3.0 mm 取走，1.2 mm 的酸轧缺 48 吨，3.5 mm 的 90 吨闲着，延期从 4 单变 5 单；整体分配时，1.5 mm 的酸轧只拿 99 吨 3.0 mm、另外 48 吨用 3.5 mm，1.2 mm 的酸轧拿到 48 吨 3.0 mm 加 160 吨 2.75 mm，没有缺口，延期仍是 4 单。自动择优选整体分配。</li>
     <li>反过来的示例（试算）：把库存改成要用在途料的场景，整体分配少等 42 吨在途，延期合同却是 6 单，依次取是 5 单 — 自动择优选依次取。</li>
-    <li>示例数据与简化：工艺卡和轧机能力是示例值；工艺卡只按冷硬卷厚度分，没有再分钢种和宽度段；整体分配只看吨数（缺口、等在途、偏离首选），不直接看交期，所以靠自动择优和依次取比一次；自动择优不设容差（延期小时差 1 小时也算更好），也不折算多采购的代价：料很紧的试算里它选了依次取（延期少 35 小时），比整体分配多采购 107 吨，更看重少采购时把分料方式固定成整体分配；整体分配只在热轧卷这一级做，镀锌卷、冷硬卷、带钢的替代料仍是依次取；不同来料厚度的轧制速度、能耗、轧辊消耗按一样算；一道工序混用两种厚度时多出来的规程调整时间没有计；新采购时买哪种厚度更划算（薄规格加价、规格归并）没有比较，缺口和采购建议都记在首选厚度上，不看可选厚度还有多少结存可以顶；新产母卷选宽度时只看首选厚度的料够不够；冻结区和已下达的酸轧在改工艺卡后仍用原来占的料。</li>
+    <li>料很紧的示例（试算）：两种分法延期合同都是 4 单；依次取少延期 35 小时（延期损失少 0.9 万元），但多采购 107 吨（缺口急采多 1.1 万元）、换型等多 0.7 万元，合计代价 110.4 万元对整体分配 109.4 万元 — 自动择优选整体分配。把缺口急采加价填成 0，就改选依次取。</li>
+    <li>采购比价的示例：打开时要买 3 笔（3.0 mm 348 吨、3.5 mm 633 吨、5.0 mm 443 吨）。3.5 mm 那笔是给 1.5 mm 冷硬卷备的，卡上的 3.0 mm 到厂价贵 20 元、少压 7.1 个点省 29 元，综合单价每吨少 9 元，建议买 3.0 mm，和 3.0 mm 自己那笔并成一个规格：3 个规格变 2 个，少花 0.54 万元。</li>
+    <li>示例数据与简化：工艺卡和轧机能力是示例值；工艺卡只按冷硬卷厚度分，没有再分钢种和宽度段；整体分配只看吨数（缺口、等在途、偏离首选），不直接看交期，所以靠自动择优和依次取比一次；自动择优里延期合同数排在钱前面（少 1 单就选它）；合计代价里的延期损失放大系数、缺口急采加价是示例值，多采购只按「缺口吨数 × 一个加价」折钱；整体分配只在热轧卷这一级做，镀锌卷、冷硬卷、带钢的替代料仍是依次取；不同来料厚度的轧制速度、能耗、轧辊消耗按一样算；一道工序混用两种厚度时多出来的规程调整时间没有计（排程工时不分厚度，加工差只在采购比价的钱里体现）；采购比价的价格全部是示例值，加工差只用「每多压 1 个点多少钱」一个系数，不看供应商、交期、最小起订量和运费；建议采购的吨数仍按首选厚度自己的结存算，可选厚度有多余结存时只提示「可以先顶」，不自动扣减；取整多买的部分不算成本；新产母卷选宽度时只看首选厚度的料够不够；冻结区和已下达的酸轧在改工艺卡后仍用原来占的料。</li>
   </ul>
   <p class="muted" style="margin-top:8px">全部为示例数据，刷新页面重置。</p>`;
 }
@@ -2850,6 +2854,9 @@ const LAG={酸轧:4,镀锌:6,分剪:2,制管:4,开平:2,纵剪:2};          /* �
 const HRT={1.0:2.5,1.2:3.0,1.5:3.5,2.0:4.0,2.5:4.5,3.0:5.0};   /* 冷硬卷厚度 → 热轧原料厚度（出厂默认的首选厚度；示例库存按它建） */
 /* 工艺卡：每种冷硬卷一张。p = 首选的热轧卷厚度；a = 可选厚度，按取用顺序 */
 const HR_CARD0=()=>({1:{p:2.5,a:[2.0,2.75]},1.2:{p:3.0,a:[2.75,2.5]},1.5:{p:3.5,a:[3.0,2.75,4.0]},2:{p:4.0,a:[3.5,4.5]},2.5:{p:4.5,a:[5.0]},3:{p:5.0,a:[5.5]}});
+/* 热轧卷采购比价（示例值）：到厂价 = 基价 base + 厚度加价 ext（没列的厚度不加价）；roll = 比工艺卡首选多压 1 个点总压下率，每吨多花的加工费（少压为负）；
+   mg = 归并让价：和别的采购并成一个规格时，每吨最多愿意多花这么多；prem = 缺口急采加价：计划外临时采购比正常订货每吨多花的钱（自动择优用） */
+const HR_BUY0=()=>({base:3300,ext:[[2,180],[2.5,110],[2.75,80],[3,50],[3.5,30],[4,10]],roll:4,mg:5,prem:100});
 const HR_SER=[2.0,2.5,2.75,3.0,3.5,4.0,4.5,5.0,5.5,6.0];        /* 热轧卷可采购的厚度系列（mm） */
 const PROCS=['酸轧','镀锌','分剪','制管','开平','纵剪'];
 const LINES=[
@@ -3007,7 +3014,7 @@ const APS_RULES0=()=>({
   cost:{on:true,lateK:5},                                                         /* 成本口径：延期损失 = 合同罚金 × lateK（含信誉损失） */
   risk:{on:true,derate:true,n:200,warn:0.7},                                      /* 不确定性：按可用率折算产能 + 故障模拟 */
   part:{on:true,truck:32},                                                        /* 分批交付：整车吨位 */
-  hrt:{on:true,alloc:'auto',rmin:40,rmax:65,min:10,card:HR_CARD0()},                           /* 热轧来料厚度选择：card = 逐冷硬卷厚度的工艺卡；rmin / rmax = 轧机能力（总压下率 %），超出的可选厚度不用；min = 不为不到这么多吨的零头换厚度 */
+  hrt:{on:true,alloc:'auto',rmin:40,rmax:65,min:10,card:HR_CARD0(),buy:HR_BUY0()},                           /* 热轧来料厚度选择：card = 逐冷硬卷厚度的工艺卡；rmin / rmax = 轧机能力（总压下率 %），超出的可选厚度不用；min = 不为不到这么多吨的零头换厚度 */
   mat:{on:true,lead:3,buf:4,safe:7,tgt:20,lot:25,prem:260,split:'auto',smin:20,sgap:8},                                /* 原料：采购提前期（天）、到货后入库检验缓冲（小时）、原料安全 / 目标天数、采购取整（吨） */
   mts:{on:true,mode:'yield',give:96,safe:5,tgt:10,lot:20},                        /* 备库：yield = 合同优先、备库让路；mix = 兼顾，备库按断货时刻再让合同 give 小时；peer = 现货为主，备库按断货时刻与合同同级排 */
   pick:'fit',                                                                     /* 加工中心选卷规则：fit 够用且最小 / fifo 先进先出 / exact 组合搜索 */
@@ -3042,6 +3049,24 @@ const hrAllocOf=RU=>{const a=hrCfg(RU).alloc;return a==='seq'||a==='all'?a:'auto
 const hrCardOf=(t,RU)=>{const C=hrCfg(RU);return (C.card&&C.card[t])||{p:HRT[t],a:[]}};
 const hrPref=(t,RU)=>hrCardOf(t,RU).p;
 const hrInW=(t,h,RU)=>{const C=hrCfg(RU),r=hrRed(t,h);return r>=C.rmin/100-1e-9&&r<=C.rmax/100+1e-9};
+const hrBuyOf=RU=>({...HR_BUY0(),...(hrCfg(RU).buy||{})});
+const hrExt=(h,B)=>{const x=B.ext.find(e=>e[0]===h);return x?+x[1]||0:0};
+/* 采购比价。needs = [{id,h0 首选厚度,W,g,q 吨,ts:[{t 冷硬卷厚度,w 权重}]}]：每笔要买的料，可以买首选厚度，也可以买这些工艺卡上都有的可选厚度（轧机能力范围内）。
+   每种厚度的综合单价 = 到厂价 + 加工差；d = 比买首选每吨差多少。
+   金额按需要的吨数算，不按取整后的下单吨数算：取整多买的部分进了库存，不是这次多花的钱 */
+function hrBuyPlan(needs,RU){const B=hrBuyOf(RU),C=hrCfg(RU),cards=Object.keys(C.card||HR_CARD0()).map(Number);
+  const rows=needs.map(n=>{const sw=n.ts.reduce((s,x)=>s+x.w,0)||n.ts.length||1,ws=n.ts.map(x=>({t:x.t,w:(n.ts.reduce((s,y)=>s+y.w,0)?x.w:1)/sw}));
+    const hs=ws.length?hrCands(ws[0].t,RU).map(c=>c.h).filter(h=>ws.every(x=>hrCands(x.t,RU).some(c=>c.h===h))):[n.h0];if(!hs.includes(n.h0))hs.unshift(n.h0);
+    const e0=hrExt(n.h0,B),cands=hs.map(h=>{const ext=hrExt(h,B),dr=ws.reduce((s,x)=>s+x.w*(hrRed(x.t,h)-hrRed(x.t,n.h0)),0)*100,roll=dr*B.roll;
+      return {h,std:h===n.h0,ext,price:B.base+ext,dr,roll,unit:B.base+ext+roll,d:ext-e0+roll,spec:[h,n.W,n.g||''].join('|'),use:cards.filter(t=>hrCands(t,RU).some(c=>c.h===h)).sort((a,b)=>a-b)}});
+    return {...n,cands}});
+  /* ① 每笔先各自挑综合单价最低的厚度（一样时买首选）。② 规格归并：从量小的开始，一笔如果独占一个规格，而别的笔已经在买它卡上的另一种厚度，
+     改过去每吨多花不超过 mg 元，就并过去（多花最少的那个） */
+  rows.forEach(r=>{r.alt=r.pick=r.cands.reduce((b,c)=>c.d<b.d-1e-9?c:b,r.cands[0])});
+  rows.slice().sort((a,b)=>a.q-b.q).forEach(r=>{const oth=rows.filter(x=>x!==r);if(oth.some(x=>x.pick.spec===r.pick.spec))return;
+    const c=r.cands.filter(c=>c!==r.pick&&c.d-r.pick.d<=B.mg+1e-9&&oth.some(x=>x.pick.spec===c.spec)).sort((a,b)=>a.d-b.d)[0];if(c)r.pick=c});
+  rows.forEach(r=>{r.save=-r.q*r.pick.d;r.with=rows.filter(x=>x!==r&&x.pick.spec===r.pick.spec).map(x=>x.id)});
+  return {rows,by:Object.fromEntries(rows.map(r=>[r.id,r])),n0:new Set(rows.map(r=>r.cands[0].spec)).size,n1:new Set(rows.map(r=>r.pick.spec)).size,save:rows.reduce((s,r)=>s+r.save,0),B}}
 function hrCands(t,RU){const C=hrCfg(RU),cd=hrCardOf(t,RU),out=[{h:cd.p,red:hrRed(t,cd.p),std:1}];if(!C.on)return out;
   return out.concat(cd.a.filter(h=>h!==cd.p&&hrInW(t,h,RU)).map(h=>({h,red:hrRed(t,h)})))}
 function apsSubs(k,RU,o){o=o||{};const it=IT[k],out=[];if(!it||it.lvl==='管')return out;
@@ -3820,13 +3845,17 @@ let APS_CUR=null;
 function apsHrStat(R){const pl=R.ops.filter(o=>o.proc==='酸轧'),a=R.subs.filter(x=>x.lvl==='热轧卷'&&x.thk);
   return {short:R.short.filter(x=>IT[x.key].lvl==='热轧卷').reduce((s,x)=>s+x.qty,0),tr:pl.reduce((s,o)=>s+(o.tr||[]).reduce((n,x)=>n+x.q,0),0),alt:a.reduce((s,x)=>s+x.q,0),altN:new Set(a.map(x=>x.op.id.replace(/\/2$/,''))).size,
     late:R.kpi.late,lateH:R.kpi.lateH,mts:R.kpi.mtsLate,chg:R.kpi.chgN,money:R.money.total}}
-const HR_CMP_BY=['延期合同','延期小时','备库延期','采购缺口','等在途的吨数','计划金额'];
-/* 排产入口。热轧卷分料方式是「自动择优」时：整体分配、按缓急依次取各排一遍，取更好的一份（延期合同数 → 延期小时 → 备库延期 → 采购缺口 → 等在途 → 计划金额）；
+/* 两份计划比钱时的口径：合计代价 = 延期损失（延期罚金 × 成本口径的放大系数）+ 其余计划金额（换型、余宽、库存占用、电费）+ 缺口急采（热轧卷采购缺口 × 急采加价） */
+function apsHrCost(R){const x=apsHrStat(R),RU=R.RU||APS_RULES0(),K=(RU.cost&&RU.cost.lateK)||1,B=hrBuyOf(RU);
+  x.lateK=K;x.pen=R.money.late*K;x.oth=R.money.total-R.money.late;x.buy=x.short*B.prem;x.prem=B.prem;x.tot=x.pen+x.oth+x.buy;return x}
+const HR_CMP_BY=['延期合同','合计代价','延期小时','备库延期','采购缺口','等在途的吨数'];
+/* 排产入口。热轧卷分料方式是「自动择优」时：整体分配、按缓急依次取各排一遍，取更好的一份（延期合同数 → 合计代价 → 延期小时 → 备库延期 → 采购缺口 → 等在途）；
+   合计代价见 apsHrCost：延期小时、多采购、换型和电费的差别都折成钱来比，金额按百元取整；
    两种分法分出来的料一样时只排一遍。完全打平时沿用上一版用的分法（inp.hrPick），没有上一版就用整体分配 */
 function apsRun(inp,S){const RU=inp.rules||APS_RULES0(),h=hrCfg(RU),m=hrAllocOf(RU);
   if(!h.on||m!=='auto')return apsRunS(inp,S);
   const mk=a=>apsRunS({...inp,rules:{...RU,hrt:{...h,alloc:a}}},S),A=mk('all');let best=A,cmp=null;
-  if(!A.hrAlloc.same){const B=mk('seq'),x=apsHrStat(A),y=apsHrStat(B),sc=z=>[z.late,Math.round(z.lateH),z.mts,Math.round(z.short),Math.round(z.tr),Math.round(z.money/100)],a=sc(x),b=sc(y),by=a.findIndex((v,i)=>v!==b[i]);
+  if(!A.hrAlloc.same){const B=mk('seq'),x=apsHrCost(A),y=apsHrCost(B),sc=z=>[z.late,Math.round(z.tot/100),Math.round(z.lateH),z.mts,Math.round(z.short),Math.round(z.tr)],a=sc(x),b=sc(y),by=a.findIndex((v,i)=>v!==b[i]);
     const pick=by<0?(inp.hrPick==='seq'?'seq':'all'):a[by]<b[by]?'all':'seq';best=pick==='seq'?B:A;cmp={all:x,seq:y,by}}
   best.RU=RU;best.hrAlloc={...best.hrAlloc,mode:'auto',cmp};if(!APS_CUR)apsCal(best.cal.sh,best.cal.offs);return best}
 function apsRunS(inp,S){const RU=inp.rules||APS_RULES0(),M=RU.mat||{};
@@ -5843,7 +5872,8 @@ function lgParams(){const S=apsS(),ln=p=>LINES.filter(l=>l.proc===p),ru=AP.rules
     ['各级库存','成品、带钢、镀锌卷、冷硬卷、热轧卷','从成品往上逐级扣减，只对缺口排产','y'],
     ['镀锌卷宽度','标准 1250 mm；库存另有 1000 / 1500 mm','配刀时对每种宽度各算一次，库存异宽卷利用率够就先用；'+(ru.wopt.on?'新生产的卷也在这几种宽度里优选':'新生产的卷固定为 1250 mm'),'y'],
     ['带钢宽度公差',...on('tol',ru.tol.tab.map((r,i)=>`${i?'':'≤ '}${i===ru.tol.tab.length-1?'> '+ru.tol.tab[i-1][0]:(i?'≤ ':'')+r[0]} mm：−${r[1]} / +${r[2]}`).join('；'),`公差内的其它宽度带钢可以抵库存${ru.tol.merge?'；相近宽度并成一种刀宽':''}${ru.tol.squeeze?'；负公差内收窄凑条':''}`)],
-    ['热轧来料厚度',...on('hrt',`工艺卡 ${Object.keys(ru.hrt.card).length} 张，每种冷硬卷一张：首选厚度 + 可选厚度（共 ${Object.values(ru.hrt.card).reduce((s,c)=>s+c.a.length,0)} 种）；轧机能力 ${ru.hrt.rmin}% – ${ru.hrt.rmax}%`,`冷硬卷厚度由管的壁厚定死，热轧卷厚度不是：按工艺卡，首选厚度的库存不够分时改用卡上其它可选厚度的库存，再用在途，还不够才记采购缺口。分料方式：${HR_ALLOC[hrAllocOf(ru)]}${hrAllocOf(ru)==='auto'?'（整体分配和从急到缓依次取各排一遍，取延期少的一份；整体分配的目标是缺口最少 → 等在途最少 → 尽量用首选）':hrAllocOf(ru)==='all'?'（所有酸轧放在一起分：缺口最少 → 等在途最少 → 尽量用首选）':'（从急到缓一道一道取）'}`)],
+    ['热轧来料厚度',...on('hrt',`工艺卡 ${Object.keys(ru.hrt.card).length} 张，每种冷硬卷一张：首选厚度 + 可选厚度（共 ${Object.values(ru.hrt.card).reduce((s,c)=>s+c.a.length,0)} 种）；轧机能力 ${ru.hrt.rmin}% – ${ru.hrt.rmax}%`,`冷硬卷厚度由管的壁厚定死，热轧卷厚度不是：按工艺卡，首选厚度的库存不够分时改用卡上其它可选厚度的库存，再用在途，还不够才记采购缺口。分料方式：${HR_ALLOC[hrAllocOf(ru)]}${hrAllocOf(ru)==='auto'?'（整体分配和从急到缓依次取各排一遍，先比延期合同数，再比合计代价：延期、多采购、换型、电费都折成钱；整体分配的目标是缺口最少 → 等在途最少 → 尽量用首选）':hrAllocOf(ru)==='all'?'（所有酸轧放在一起分：缺口最少 → 等在途最少 → 尽量用首选）':'（从急到缓一道一道取）'}`)],
+    ['热轧卷采购比价',...(b=>on('hrt',`基价 ${f0(b.base)} 元 / 吨；厚度加价 ${b.ext.map(e=>`${t1(e[0])} mm +${e[1]}`).join('、')}；多压 1 个点加工费 ${b.roll} 元 / 吨；归并让价 ${b.mg} 元 / 吨；缺口急采加价 ${b.prem} 元 / 吨（示例值）`,'新买热轧卷时，在工艺卡的首选和可选厚度里比综合单价（到厂价 + 加工差），能并规格的并规格；只给建议，不改排程的开工时间。缺口急采加价用在分料方式「自动择优」里，把多采购折成钱','y'))(hrBuyOf(ru))],
     ['在途到货、采购提前期',`在途采购单 ${Object.values(AP.arrive).flat().filter(a=>!a.skip).length} 张（热轧卷、外购镀锌卷、外购带钢）；到货后检验 ${MATP().buf} 小时；缺料按 ${MATP().lead} 天`,'料到并检验完之前，等它的那部分不能开工；到货改期、取消时在「原料保障」里比较几种处理办法','y'],
     ['有料的先做（拆批）',`${SPLITN[matSplitMode()]}；最小拆批 ${MATP().smin} 吨，料到齐相差 ${MATP().sgap} 小时以上；当前拆了 ${AP.R.splits.length} 道`,'一道工序的料一部分要等在途时，可拆成两批：现有料够做的先开工，等料的到货后再做，下道跟着拆。按需拆 = 拆和不拆各排一遍，拆了更好才拆','y'],
     ['现货销量与备库排法',`近 30 天日均销量 × 季节系数；当前「${MTS_MODE.find(x=>x[0]===MTSP().mode)[1]}」`,'决定备库补多少，以及备库排在合同后面、还是按现货卖完的时间与合同一起排','y'],
@@ -6137,7 +6167,7 @@ function dsSales(){
 function dsBuy(){
   const R=AP.R,C=dsCost(),pl=R.ops.filter(o=>o.proc==='酸轧'),hrOf=o=>o.hr||iHR(IT[o.item].t).key,MD=matData(R);
   /* 与「原料保障」页同一份数据：按厚度汇总，宽度和等同牌号合在一起看 */
-  const rows=MD.rows.filter(r=>r.hr).map(r=>{const us=r.ev.filter(e=>e.op&&e.q<0);return {k:r.name,on:r.on,need:r.phys,arr:MD.pos.filter(p=>!p.a.skip&&r.specs.some(x=>x.k===p.k)),end:r.after,short:r.short,days:r.days,sug:r.sug,orderBy:r.orderBy,
+  const rows=MD.rows.filter(r=>r.hr).map(r=>{const us=r.ev.filter(e=>e.op&&e.q<0);return {k:r.name,on:r.on,need:r.phys,arr:MD.pos.filter(p=>!p.a.skip&&r.specs.some(x=>x.k===p.k)),end:r.after,short:r.short,days:r.days,sug:r.sug,orderBy:r.orderBy,buyH:r.buy&&!r.buy.pick.std?r.buy.pick.h:null,
     first:us.length?Math.min(...us.map(e=>e.t)):0,st:r.st<2?'bad':r.st<4?'warn':'ok',tx:r.st===0?`缺 ${f0(r.short)} 吨`:matSt[r.st][1],t:IT[r.specs[0].k].t}}).sort((a,b)=>a.t-b.t);
   const on=MD.T.on,need=MD.T.phys,poA=MD.pos.filter(p=>!p.a.skip),nArr=Math.min(4,Object.values(AP.arrive).flat().length),cap=Math.max(2,6-nArr),tr=dsSum(poA,p=>p.a.qty),short=R.short,wait=MD.wait,sug=rows.filter(r=>r.sug&&!(r.short>0.01));
   const zn7=dsSum(C.ops.filter(c=>c.o.proc==='镀锌'&&c.o.start<DS0+7*D),c=>c.zn)/1000,znD=zn7/7;
@@ -6153,7 +6183,7 @@ function dsBuy(){
     </div>
     <div class="dcol dside">
       ${dsP('到货计划',Object.values(AP.arrive).flat().length?`<div class="dli">${Object.entries(AP.arrive).flatMap(([k,a])=>a.map(x=>({k,...x}))).sort((a,b)=>a.t-b.t).slice(0,4).map(a=>`<div><b>${itName(a.k)}</b><span>${a.no}</span><em>${f0(a.qty)}<small> 吨</small></em><small>${dtstr(a.t)} 到货${(R.bal[a.k]||{}).transit?` · 排程已占用 ${f0(R.bal[a.k].transit)} 吨`:' · 排程暂未用到'}</small></div>`).join('')}</div>`:'<div class="emp">暂无在途</div>')}
-      ${dsP('缺料、待料与采购建议',short.length||wait.length||sug.length?`<div class="dli">${short.map(s=>`<div><b>${itName(s.key)}</b><span>${s.op.code}</span><em class="r">缺 ${f0(s.qty)}<small> 吨</small></em><small>已按采购提前期 ${MATP().lead} 天顺延，涉及 ${dsCusts([...s.op.dem].map(id=>R.byId[id]))}</small></div>`).join('')}${wait.filter(o=>!short.some(s=>s.op===o)).slice(0,cap).map(o=>`<div><b>${dsSpec(o)}</b><span>${o.code}</span><em>${f0(o.qty)}<small> 吨</small></em><small>${o.wait||'等原料到货'}</small></div>`).join('')}${sug.slice(0,Math.max(1,cap-short.length-Math.min(cap,wait.length))).map(r=>`<div><b>${r.k}</b><span>建议采购</span><em>${f0(r.sug)}<small> 吨</small></em><small>计划后结存 ${f0(r.end)} 吨，可用 ${r1(r.days)} 天；最晚 ${r.orderBy<=APS_NOW+H?'今天':md(r.orderBy)} 下单</small></div>`).join('')}</div>`:'<div class="emp ok">排程期内原料齐备，没有工单在等料</div>')}
+      ${dsP('缺料、待料与采购建议',short.length||wait.length||sug.length?`<div class="dli">${short.map(s=>`<div><b>${itName(s.key)}</b><span>${s.op.code}</span><em class="r">缺 ${f0(s.qty)}<small> 吨</small></em><small>已按采购提前期 ${MATP().lead} 天顺延，涉及 ${dsCusts([...s.op.dem].map(id=>R.byId[id]))}</small></div>`).join('')}${wait.filter(o=>!short.some(s=>s.op===o)).slice(0,cap).map(o=>`<div><b>${dsSpec(o)}</b><span>${o.code}</span><em>${f0(o.qty)}<small> 吨</small></em><small>${o.wait||'等原料到货'}</small></div>`).join('')}${sug.slice(0,Math.max(1,cap-short.length-Math.min(cap,wait.length))).map(r=>`<div><b>${r.k}</b><span>建议采购</span><em>${f0(r.sug)}<small> 吨</small></em><small>计划后结存 ${f0(r.end)} 吨，可用 ${r1(r.days)} 天；最晚 ${r.orderBy<=APS_NOW+H?'今天':md(r.orderBy)} 下单${r.buyH?`；比价：买 ${t1(r.buyH)} mm 更划算`:''}</small></div>`).join('')}</div>`:'<div class="emp ok">排程期内原料齐备，没有工单在等料</div>')}
       ${dsP('辅料保障',`<div class="dli"><div><b>锌锭</b><span>库存 ${DS_HIST.zincStock} 吨（示例）</span><em>${fmt(zn7,1)}<small> 吨 / 7 天</small></em><small>按镀锌排程的厚度和锌层算出用量，日均 ${fmt(znD,1)} 吨，可用 ${f0(DS_HIST.zincStock/znD)} 天</small></div></div><div class="more">盐酸、轧制油、钝化液等按同样方法由排程量推算，原型未展开</div>`,'f1')}
     </div></div>`}
 
@@ -6253,7 +6283,7 @@ setInterval(()=>{if(state.tab==='dash'&&AP.dash.b==='dept'&&AP.dash.dept==='sale
 const RES_F=[
   {id:'tol',g:'物料',n:'带钢宽度公差',d:'找带钢现货、配刀时，宽度允许在正负公差以内'},
   {id:'sub',g:'物料',n:'牌号 / 锌层替代',d:'不同钢厂的等同牌号互相替代；锌层以高代低；以优代劣'},
-  {id:'hrt',g:'物料',n:'热轧来料厚度选择',d:'同一种冷硬卷可以用几种厚度的热轧卷来轧；每种冷硬卷一张工艺卡。几道酸轧想用同一种料时，整体分配和依次取各排一遍，取延期少的'},
+  {id:'hrt',g:'物料',n:'热轧来料厚度选择',d:'同一种冷硬卷可以用几种厚度的热轧卷来轧；每种冷硬卷一张工艺卡。几道酸轧想用同一种料时，整体分配和依次取各排一遍，取更好的一份。采购比价用的价格也在这里'},
   {id:'coil',g:'物料',n:'最小条宽与卷重',d:'分剪线最小条宽；带钢单卷重、卷径不超过下道开卷机的能力'},
   {id:'wopt',g:'物料',n:'新产母卷宽度优选',d:'要新生产的镀锌卷，按订单的条宽组合，在 1000 / 1250 / 1500 mm 里选利用率最高的宽度'},
   {id:'staff',g:'人员与设备',n:'人员技能与班组人数',d:'主操按技能上岗，操作工按班组到岗人数；配不齐的班次停机'},
@@ -6296,8 +6326,8 @@ function resFx(id,R){R=R||AP.R;const K=R.kpi,RU=R.RU;
 const hrCardBad=RU=>Object.keys(RU.hrt.card).flatMap(t=>{const c=RU.hrt.card[t];return [c.p,...c.a].filter(h=>!hrInW(+t,h,RU)).map(h=>({t:+t,h,pref:h===c.p}))});
 /* 分料方式对比：整体分配、按缓急依次取各排一遍的数字。自动择优时排产已经比过；两种分法分出来的料一样时不用再排；其余情况换另一种再排一遍，每份计划只算一次 */
 const HR_ALLOC={auto:'自动择优',all:'整体分配',seq:'按缓急依次取'},HR_CMP=new WeakMap();
-const hrAllocCmp=R=>{const A=R.hrAlloc;if(A.cmp)return A.cmp;if(A.same){const x=apsHrStat(R);return {all:x,seq:x,same:true}}
-  if(!HR_CMP.has(R)){const RU=JSON.parse(JSON.stringify(R.RU)),o=A.pick==='seq'?'all':'seq';RU.hrt.alloc=o;HR_CMP.set(R,{[A.pick]:apsHrStat(R),[o]:apsHrStat(apsRun({...apsInp(),rules:RU},apsS()))})}return HR_CMP.get(R)};
+const hrAllocCmp=R=>{const A=R.hrAlloc;if(A.cmp)return A.cmp;if(A.same){const x=apsHrCost(R);return {all:x,seq:x,same:true}}
+  if(!HR_CMP.has(R)){const RU=JSON.parse(JSON.stringify(R.RU)),o=A.pick==='seq'?'all':'seq';RU.hrt.alloc=o;HR_CMP.set(R,{[A.pick]:apsHrCost(R),[o]:apsHrCost(apsRun({...apsInp(),rules:RU},apsS()))})}return HR_CMP.get(R)};
 const hrGiveTx=o=>((o.part===2&&o.sib?o.sib:o).hrGive||[]).map(g=>`${g.op.code} ${f0(g.q)} 吨`).join('、');
 const resSw=(p,on,t)=>`<button class="sw ${on?'on':''}" data-act="resSw" data-p="${p}" title="${on?'已启用，点击关闭':'未启用，点击启用'}"><i></i>${t||''}</button>`;
 const resNum=(p,w,unit)=>`<input class="in num resin" style="width:${w||64}px" data-aps="res" data-p="${p}" value="${resGet(resRU(),p)}">${unit?`<span class="muted">${unit}</span>`:''}`;
@@ -6329,20 +6359,29 @@ hrt(R,RU){const C=RU.hrt,a=R.subs.filter(x=>x.thk),M=MATP(),hq=h=>{let on=0,tr=0
         (cd.a.map((h,i)=>ok(h)?`<span class="chip ok hc"><i>${i+1}</i>${t1(h)} mm · ${pc(t,h)}${stk(h)}${i?btn(t,h,'up','‹','提前一位'):''}${btn(t,h,'pref','首选','设为首选厚度；原来的首选改成第一个可选')}${btn(t,h,'del','×','从这张工艺卡里去掉')}</span>`
           :`<span class="chip bad hc" title="总压下率超出轧机能力 ${C.rmin}%–${C.rmax}%，排程不用">${t1(h)} mm · ${pc(t,h)} 超出轧机能力${btn(t,h,'del','×','从这张工艺卡里去掉')}</span>`).join('')||'<span class="muted">只用首选厚度</span>')+(used>0.5?`<div class="sub">本计划改用其它厚度 ${f0(used)} 吨</div>`:''),
         more.map(h=>`<a class="chip hc add" data-act="hrtCard" data-t="${t}" data-h="${h}" data-op="add" title="加到可选厚度的最后；总压下率 ${pc(t,h)}">+ ${t1(h)} mm · ${pc(t,h)}${stk(h)}</a>`).join('')||'<span class="muted">-</span>']}};
-  return resHow(`客户订的是管。管的壁厚定下带钢、镀锌卷、冷硬卷的厚度（一一对应）；<b>冷硬卷到热轧卷不是一一对应</b>：同一种冷硬卷可以用几种厚度的热轧卷来轧。哪几种能用、先用哪种，由<b>工艺卡</b>定：每种冷硬卷一张卡，写明首选厚度和可选厚度（有先后）。一种热轧卷往往几道酸轧都能用，所以排程把所有酸轧工序和它们卡上能用的料放在一起<b>整体分配</b>，目标按先后是：① 采购缺口最少 → ② 要等在途的吨数最少 → ③ 尽量用首选厚度，改用时按卡上的顺序 → ④ 其余相同时，急的工序先拿现货和首选料。整体分配只看吨数，不看交期，所以分料方式默认是<b>自动择优</b>：再按「从急到缓依次取」排一遍，两份计划比延期，取好的那份。投料吨数不随来料厚度变（= 冷硬卷产量 ÷ 酸轧成材率 ${YLD.酸轧}），宽度要相同。`)+
+  return resHow(`客户订的是管。管的壁厚定下带钢、镀锌卷、冷硬卷的厚度（一一对应）；<b>冷硬卷到热轧卷不是一一对应</b>：同一种冷硬卷可以用几种厚度的热轧卷来轧。哪几种能用、先用哪种，由<b>工艺卡</b>定：每种冷硬卷一张卡，写明首选厚度和可选厚度（有先后）。一种热轧卷往往几道酸轧都能用，所以排程把所有酸轧工序和它们卡上能用的料放在一起<b>整体分配</b>，目标按先后是：① 采购缺口最少 → ② 要等在途的吨数最少 → ③ 尽量用首选厚度，改用时按卡上的顺序 → ④ 其余相同时，急的工序先拿现货和首选料。整体分配只看吨数，不看交期，所以分料方式默认是<b>自动择优</b>：再按「从急到缓依次取」排一遍，两份计划先比延期合同数，再比合计代价（延期、多采购、换型、电费都折成钱），取好的那份。投料吨数不随来料厚度变（= 冷硬卷产量 ÷ 酸轧成材率 ${YLD.酸轧}），宽度要相同。`)+
   resSec('工艺卡：每种冷硬卷一张','蓝色 = 首选；绿色 = 可选，序号就是取用顺序；虚线 = 轧机能力范围内、还没列入的厚度，点一下加到最后。示例数据，正式系统由工艺部门维护',
     lgTb(['冷硬卷厚度','首选热轧厚度 · 总压下率','可选厚度，按取用顺序','还能加的厚度'],Object.keys(C.card).map(Number).sort((x,y)=>x-y).map(row))+
     `<div class="muted" style="margin-top:6px;font-size:12px">可选厚度上的三个按钮：‹ 提前一位、「首选」设为首选（原来的首选改成第一个可选）、× 去掉。改动先暂存，点右上角「试算影响并应用」后生效。</div>`)+
   resSec('分料方式','几道酸轧想用同一种热轧卷时怎么分',(()=>{const m=hrAllocOf(RU),A=R.hrAlloc,pk=A.pick,ot=pk==='seq'?'all':'seq',C=R.RU.hrt.on?hrAllocCmp(R):null,x=C&&C[pk],
-      d=(u,v,f)=>{const e=v-u;return Math.abs(e)<0.5?f(v):`${f(v)} <span class="${e<0?'okc':'badc'}">${e>0?'+':'−'}${f(Math.abs(e))}</span>`},w1=v=>(+v).toFixed(1),
-      row=k=>{const z=C[k],me=k===pk;return {me,c:[`${HR_ALLOC[k]}${me?' <span class="chip pri">本计划在用</span>':''}`,...(me?[f0(z.short),f0(z.tr),f0(z.alt),z.late,f0(z.lateH),z.chg,resWan(z.money)]:[d(x.short,z.short,f0),d(x.tr,z.tr,f0),d(x.alt,z.alt,f0),d(x.late,z.late,String),d(x.lateH,z.lateH,f0),d(x.chg,z.chg,String),d(x.money/1e4,z.money/1e4,w1)])]}},
-      byTx=()=>{const c=A.cmp,i=c.by,v=z=>[z.late+' 单',f0(z.lateH)+' 小时',z.mts+' 笔',f0(z.short)+' 吨',f0(z.tr)+' 吨',resWan(z.money)+' 万元'][i];return i<0?'两份计划的延期、缺口、等在途、金额都一样，用整体分配':`<b>${HR_CMP_BY[i]}</b>更少（${HR_ALLOC[pk]} ${v(c[pk])}，${HR_ALLOC[ot]} ${v(c[ot])}）`},
-      note=!C?'':A.mode==='auto'?(C.same?'这份计划里两种分法分出来的料完全一样，只排了一遍。':`自动择优：两种方式各排了一遍，本计划用的是<b>${HR_ALLOC[pk]}</b> — ${byTx()}。比较顺序：延期合同 → 延期小时 → 备库延期 → 采购缺口 → 等在途 → 计划金额。`)
-        :(C.same?'这份计划里两种分法分出来的料完全一样。':`本计划固定用${HR_ALLOC[pk]}。`)+(m!=='auto'&&!C.same?'改成「自动择优」后每次排产都会两种各排一遍，取延期少的。':'');
-    return `<div class="apsrow" style="gap:12px;flex-wrap:wrap"><span>分料方式 <select class="in" data-aps="res" data-p="hrt.alloc">${Object.keys(HR_ALLOC).map(k=>`<option value="${k}" ${m===k?'selected':''}>${HR_ALLOC[k]}${k==='auto'?'（两种各排一遍，取延期少的）':k==='all'?'（缺口和等料最少）':'（先到先得）'}</option>`).join('')}</select></span>
+      d=(u,v,f)=>{const e=v-u;return Math.abs(e)<0.5?f(v):`${f(v)} <span class="${e<0?'okc':'badc'}">${e>0?'+':'−'}${f(Math.abs(e))}</span>`},w1=v=>(+v).toFixed(1),dm=(u,v)=>{const e=(v-u)/1e4;return Math.abs(e)<0.05?w1(v/1e4):`${w1(v/1e4)} <span class="${e<0?'okc':'badc'}">${e>0?'+':'−'}${w1(Math.abs(e))}</span>`},
+      row=k=>{const z=C[k],me=k===pk;return {me,c:[`${HR_ALLOC[k]}${me?' <span class="chip pri">本计划在用</span>':''}`,...(me?[f0(z.short),f0(z.tr),f0(z.alt),z.late,f0(z.lateH),resWan(z.pen),resWan(z.oth),resWan(z.buy),`<b>${resWan(z.tot)}</b>`]:[d(x.short,z.short,f0),d(x.tr,z.tr,f0),d(x.alt,z.alt,f0),d(x.late,z.late,String),d(x.lateH,z.lateH,f0),dm(x.pen,z.pen),dm(x.oth,z.oth),dm(x.buy,z.buy),dm(x.tot,z.tot)])]}},
+      byTx=()=>{const c=A.cmp,i=c.by,v=z=>[z.late+' 单',(z.tot/1e4).toFixed(2)+' 万元',f0(z.lateH)+' 小时',z.mts+' 笔',f0(z.short)+' 吨',f0(z.tr)+' 吨'][i];return i<0?`两份计划的延期、合计代价、缺口、等在途都一样，${A.pick==='seq'?'沿用上一版用的依次取':'用整体分配'}`:`<b>${HR_CMP_BY[i]}</b>更${i===1?'低':'少'}（${HR_ALLOC[pk]} ${v(c[pk])}，${HR_ALLOC[ot]} ${v(c[ot])}）`},
+      note=!C?'':A.mode==='auto'?(C.same?'这份计划里两种分法分出来的料完全一样，只排了一遍。':`自动择优：两种方式各排了一遍，本计划用的是<b>${HR_ALLOC[pk]}</b> — ${byTx()}。比较顺序：延期合同 → 合计代价 → 延期小时 → 备库延期 → 采购缺口 → 等在途。`)
+        :(C.same?'这份计划里两种分法分出来的料完全一样。':`本计划固定用${HR_ALLOC[pk]}。`)+(m!=='auto'&&!C.same?'改成「自动择优」后每次排产都会两种各排一遍，取更好的一份。':'');
+    return `<div class="apsrow" style="gap:12px;flex-wrap:wrap"><span>分料方式 <select class="in" data-aps="res" data-p="hrt.alloc">${Object.keys(HR_ALLOC).map(k=>`<option value="${k}" ${m===k?'selected':''}>${HR_ALLOC[k]}${k==='auto'?'（两种各排一遍，取更好的）':k==='all'?'（缺口和等料最少）':'（先到先得）'}</option>`).join('')}</select></span>
         <span class="muted" style="font-size:12px">整体分配：所有酸轧一起算，一道工序可以把首选料让给只能用这种料的工序，自己改用卡上别的厚度；只看吨数，不看交期。依次取：从急到缓一道一道取，先取的把料占了，后面的可能缺料，而它用不上的厚度闲着。</span></div>`+
-      (C?lgTb(['两种方式对比（同样的输入）','#采购缺口（吨）','#等在途（吨）','#改用其它厚度（吨）','#延期合同（单）','#延期（小时）','#换型（次）','#计划金额（万元）'],['all','seq'].map(row))+
-      `<div class="muted" style="margin-top:6px;font-size:12px">${note}冻结 / 已下达的酸轧上一版领的料不动，两种方式都一样。</div>`:resNone('未启用：热轧卷只按工艺卡首选厚度取料，从急到缓依次取。'))})())+
+      (C?lgTb(['两种方式对比（同样的输入）','#采购缺口（吨）','#等在途（吨）','#改用其它厚度（吨）','#延期合同（单）','#延期（小时）','#延期损失（万元）','#其余计划金额（万元）','#缺口急采（万元）','#合计代价（万元）'],['all','seq'].map(row))+
+      `<div class="muted" style="margin-top:6px;font-size:12px">${note}</div><div class="muted" style="margin-top:4px;font-size:12px">合计代价 = 延期损失 + 其余计划金额 + 缺口急采。延期损失 = 延期罚金 × ${x.lateK}（「成本金额」里的延期损失放大系数）；其余计划金额 = 换型、余宽、库存占用、电费；缺口急采 = 采购缺口 × ${f0(x.prem)} 元 / 吨（下面「采购比价」里的缺口急采加价）。冻结 / 已下达的酸轧上一版领的料不动，两种方式都一样。</div>`:resNone('未启用：热轧卷只按工艺卡首选厚度取料，从急到缓依次取。'))})())+
+  resSec('采购比价','新买热轧卷时，卡上几种厚度哪种更划算。示例值，正式系统取采购合同价和财务标准成本',(()=>{const B=hrBuyOf(RU),ts=Object.keys(C.card).map(Number).sort((x,y)=>x-y),sg=v=>(v>0?'+':v<0?'−':'')+f0(Math.abs(v)),
+      rows=ts.map(t=>{const r=hrBuyPlan([{id:'x',h0:hrPref(t,RU),W:COILW,q:1,ts:[{t,w:1}]}],RU).rows[0],b=r.alt,c0=r.cands[0];
+        return {me:!b.std,c:[`<b>${t1(t)} mm</b>`,`${t1(c0.h)} mm · ${f0(c0.price)}`,r.cands.slice(1).map(c=>`<span class="chip ${c.d<-0.5?'ok':''} hc" title="到厂价 ${f0(c.price)} 元 / 吨（比首选 ${sg(c.ext-c0.ext)}）；总压下率比首选${c.dr>=0?'多':'少'} ${Math.abs(c.dr).toFixed(1)} 个点，加工差 ${sg(c.roll)} 元 / 吨">${t1(c.h)} mm · ${sg(c.ext-c0.ext)} ${c.roll>=0?'+':'−'} ${f0(Math.abs(c.roll))} = <b>${sg(c.d)||'0'}</b></span>`).join('')||'<span class="muted">只有首选厚度</span>',
+          b.std?'<span class="muted">首选最划算</span>':`买 <b>${t1(b.h)} mm</b> 每吨少 ${f0(-b.d)} 元`]}});
+    return `<div class="apsrow" style="gap:18px;flex-wrap:wrap"><span>热轧卷基价 ${resNum('hrt.buy.base',64,'元 / 吨')}</span><span title="比工艺卡首选厚度多压 1 个百分点的总压下率，每吨多花的电、轧辊和机时；少压就少花">多压 1 个点的加工费 ${resNum('hrt.buy.roll',46,'元 / 吨')}</span>
+        <span title="和别的采购并成同一种规格时，每吨最多愿意多花这么多；填 0 就只比单价">归并让价 ${resNum('hrt.buy.mg',46,'元 / 吨')}</span><span title="计划外临时采购比正常订货每吨多花的钱（现货加价、零担运费）；分料方式「自动择优」用它折算多采购的代价">缺口急采加价 ${resNum('hrt.buy.prem',52,'元 / 吨')}</span></div>
+      <div class="apsrow" style="gap:14px;flex-wrap:wrap;margin:8px 0"><span class="muted">厚度加价（元 / 吨）</span>${B.ext.map((e,i)=>`<span>${t1(e[0])} mm ${resNum('hrt.buy.ext.'+i+'.1',50)}</span>`).join('')}<span class="muted">其余厚度不加价</span></div>`+
+      lgTb(['冷硬卷厚度','首选 · 到厂价（元 / 吨）','可选厚度：到厂价差 ± 加工差 = 综合单价比首选','只看钱的话'],rows)+
+      `<div class="muted" style="margin-top:6px;font-size:12px">综合单价 = 到厂价（基价 + 厚度加价）+ 加工差（总压下率比首选每多 1 个点 × ${B.roll} 元 / 吨）。这张表只比钱；首选厚度是工艺定的（板形、轧制稳定性），不因为贵几块钱就自动改。用在两处：①「原料保障」里每笔建议采购给出买哪种厚度更划算，采购申请可以按那个厚度下；② 分料方式「自动择优」比合计代价时，采购缺口按缺口急采加价折成钱。排程的开工时间不受这些价格影响。</div>`})())+
   resSec('轧机能力与零头','录入校验用：工艺卡上只能列总压下率在这个范围内的厚度',`<div class="apsrow" style="gap:18px;flex-wrap:wrap"><span>总压下率 ${resNum('hrt.rmin',52,'%')} ～ ${resNum('hrt.rmax',52,'%')}</span>
       <span title="可选厚度只剩一点零头、又补不齐缺口时不用，免得为几吨料换一次轧制规程">不到 ${resNum('hrt.min',46,'吨')} 的零头不换厚度</span></div>
     <div class="muted" style="margin-top:6px;font-size:12px">总压下率 = 1 − 冷硬卷厚度 ÷ 热轧卷厚度。太小，冷硬卷硬度和板形达不到要求；太大，轧制力和道次不够、容易断带。范围改小后，卡上超出的可选厚度标红、排程不用。热轧卷厚度系列：${HR_SER.map(t1).join(' / ')} mm。</div>`)+
@@ -6407,10 +6446,10 @@ function apsResHTML(){const R=AP.R,RU=resRU(),f=RES_F.find(x=>x.id===AP.res)||RE
       ${dirty?`<span class="chip warn">已改 ${ch.length} 项，未生效</span><button class="btn sm" data-act="resReset">撤销</button><button class="btn sm pri" data-act="resOk">试算影响并应用</button>`:`<span class="chip ok">已启用 ${RES_F.filter(x=>AP.rules[x.id].on).length} / ${RES_F.length} 项</span>`}</div>
     <div class="res"><div class="res-l">${grp.map(g=>`<em>${g}</em>${RES_F.filter(x=>x.g===g).map(x=>{const fx=resFx(x.id,R),on=RU[x.id].on;return `<div class="res-f ${x.id===f.id?'on':''} ${on?'':'off'}" data-act="resPick" data-id="${x.id}">${resSw(x.id+'.on',on)}<div><b>${x.n}${fx.warn?`<span class="chip warn">${fx.warn}</span>`:''}</b><span>${AP.rules[x.id].on?fx.t:'未启用'}</span></div></div>`}).join('')}`).join('')}</div>
       <div class="res-r" id="resDet"><div class="res-h"><h4>${f.n}</h4><span>${f.d}</span>${RU[f.id].on?'':'<span class="chip">未启用：下面的数字是关闭状态下的结果</span>'}</div>${RES_D[f.id](R,RU)}</div></div></div>`}
-function resChanges(){const a=AP.rules,b=AP.resEd,out=[],lab={on:'启用',alloc:'分料方式',rmin:'轧机能力 总压下率下限（%）',rmax:'轧机能力 总压下率上限（%）',min:'零头门槛（吨）',merge:'相近宽度并刀',squeeze:'收窄凑条',zn:'锌层以高代低',znMax:'锌层最多高出',n:'数量 / 次数',gain:'利用率门槛',lateK:'延期损失系数',derate:'按可用率折算',warn:'预警门槛',truck:'整车吨位'};
+function resChanges(){const a=AP.rules,b=AP.resEd,out=[],lab={on:'启用',alloc:'分料方式',base:'热轧卷基价（元 / 吨）',roll:'多压 1 个点的加工费（元 / 吨）',mg:'归并让价（元 / 吨）',prem:'缺口急采加价（元 / 吨）',rmin:'轧机能力 总压下率下限（%）',rmax:'轧机能力 总压下率上限（%）',min:'零头门槛（吨）',merge:'相近宽度并刀',squeeze:'收窄凑条',zn:'锌层以高代低',znMax:'锌层最多高出',n:'数量 / 次数',gain:'利用率门槛',lateK:'延期损失系数',derate:'按可用率折算',warn:'预警门槛',truck:'整车吨位'};
   const cardTx=c=>`首选 ${t1(c.p)}，可选 ${c.a.map(t1).join(' / ')||'无'}`;
   const walk=(x,y,p,nm)=>{if(p[0]==='hrt'&&p[1]==='card'&&p.length===3){if(JSON.stringify(x)!==JSON.stringify(y))out.push(`${nm} 工艺卡 冷硬卷 ${t1(+p[2])} mm：${cardTx(x)} → ${cardTx(y)}`)}
-    else if(x&&typeof x==='object'){Object.keys(x).forEach(k=>walk(x[k],y[k],p.concat(k),nm))}else if(x!==y){const k=p[p.length-1];out.push(`${nm}${p[1]==='tab'?' 公差表':k==='on'?'':' '+(lab[k]||k)}：${typeof x==='boolean'?(y?'开启':'关闭'):k==='alloc'?HR_ALLOC[x]+' → '+HR_ALLOC[y]:x+' → '+y}`)}};
+    else if(x&&typeof x==='object'){Object.keys(x).forEach(k=>walk(x[k],y[k],p.concat(k),nm))}else if(x!==y){const k=p[p.length-1];out.push(`${nm}${p[1]==='tab'?' 公差表':p[2]==='ext'?` 厚度加价 ${t1(a.hrt.buy.ext[+p[3]][0])} mm（元 / 吨）`:k==='on'?'':' '+(lab[k]||k)}：${typeof x==='boolean'?(y?'开启':'关闭'):k==='alloc'?HR_ALLOC[x]+' → '+HR_ALLOC[y]:x+' → '+y}`)}};
   RES_F.forEach(f=>walk(a[f.id],b[f.id],[f.id],f.n));if(a.pick!==b.pick)out.push(`加工中心选卷规则：${a.pick} → ${b.pick}`);return out}
 function resInput(t,e){if(e.type!=='change')return;const p=t.dataset.p,v=t.tagName==='SELECT'?t.value:num(t.value);if(t.tagName!=='SELECT'&&!(v>=0)){toast('请输入不小于 0 的数字','warn');return renderAps()}
   resSet(p,v);const y=$('#resDet').scrollTop;renderAps();$('#resDet').scrollTop=y}
@@ -6480,29 +6519,38 @@ const _matM=new WeakMap();
 function matData(R){R=R||AP.R;const M=MATP(),sig=AP.season+JSON.stringify(M)+JSON.stringify(AP.arrive),c0=_matM.get(R);if(c0&&c0.sig===sig)return c0;
   const now=R.now,end=now+APS_DAYS*D,sr=matHrRate(R.RU),ks=new Set(),isHR=k=>IT[k]&&IT[k].lvl==='热轧卷';
   Object.keys(AP.stock).forEach(k=>isHR(k)&&AP.stock[k]>0&&ks.add(k));Object.keys(R.bal).forEach(k=>isHR(k)&&ks.add(k));Object.keys(AP.arrive).forEach(k=>AP.arrive[k].length&&ks.add(k));Object.keys(sr).forEach(k=>ks.add(k));
-  const specs=[...ks].map(k=>{const b=R.bal[k]||{on:AP.stock[k]||0,gross:0,used:0,net:0},pos=R.arr[k]||[],subOut=b.subOut||0,subIn=b.subIn||0,tr=b.transit||0,sh=R.short.filter(s=>s.key===k),
+  /* 代备在途：比价后买的是可选厚度（a.for = 首选厚度那一组）。没被工序用掉的部分记在首选厚度名下，不算那个厚度自己的结存 */
+  const gidOf=k=>isHR(k)?'HR'+IT[k].t:k,gids=new Set([...ks].map(gidOf)),isFor=(a,k)=>a.for&&a.for!==gidOf(k)&&gids.has(a.for),cred={};
+  const specs=[...ks].map(k=>{const b=R.bal[k]||{on:AP.stock[k]||0,gross:0,used:0,net:0},pa=R.arr[k]||[],pos=pa.filter(a=>!isFor(a,k)),subOut=b.subOut||0,subIn=b.subIn||0,tr=b.transit||0,sh=R.short.filter(s=>s.key===k),
       short=sh.reduce((s,x)=>s+x.qty,0),left=Math.max(0,R.stockLeft[k]||0),trFree=pos.reduce((s,a)=>s+a.qty,0),ev=[];
     Object.keys(R.takes).forEach(id=>{const t=R.takes[id];if(t.k!==k||!(t.q>0.01))return;const o=R.opById[id.split('~')[0]];if(o)ev.push({k,t:Math.max(now,o.start),q:-t.q,op:o,sub:id.includes('~')})});
     R.ops.forEach(o=>(o.tr||[]).forEach(x=>{if(x.a.k===k)ev.push({k,t:Math.max(now,o.start),q:-x.q,op:o,po:x.a})}));
-    pos.forEach(a=>ev.push({k,t:a.t+M.buf*H,q:a.q0,po:a,in:1}));sh.forEach(s=>ev.push({k,t:Math.max(now,s.op.start),q:-s.qty,op:s.op,short:1}));
+    pos.forEach(a=>ev.push({k,t:a.t+M.buf*H,q:a.q0,po:a,in:1}));pa.filter(a=>isFor(a,k)).forEach(a=>{if(a.q0-a.qty>0.01)ev.push({k,t:a.t+M.buf*H,q:a.q0-a.qty,po:a,in:1});if(a.qty>0.01)(cred[a.for]=cred[a.for]||[]).push(a)});sh.forEach(s=>ev.push({k,t:Math.max(now,s.op.start),q:-s.qty,op:s.op,short:1}));
     const thkIn=R.subs.filter(s=>s.thk&&s.need===k).reduce((s,x)=>s+x.q,0),thkOut=R.subs.filter(s=>s.thk&&s.k===k),thkOutQ=thkOut.reduce((s,x)=>s+x.x,0);
     return {k,hr:isHR(k),on:b.on,use:b.used,subOut,subIn,thkIn,thkOutQ,thkBy:[...new Set(R.subs.filter(s=>s.thk&&s.need===k).map(s=>s.h))].sort((a,b)=>a-b),thkFor:[...new Set(thkOut.map(s=>s.h0))].sort((a,b)=>a-b),tr,short,left,trFree,after:left+trFree,phys:b.used+tr+short,sr:sr[k]||0,ev}});
   /* 同一厚度的热轧卷不分宽度和等同牌号合在一起看够不够：投哪种宽度由配刀决定，备料按厚度备 */
   const gm={};specs.forEach(x=>{const id=x.hr?'HR'+IT[x.k].t:x.k;(gm[id]=gm[id]||{id,hr:x.hr,t:IT[x.k].t,name:x.hr?`热轧卷 ${t1(IT[x.k].t)} mm`:itName(x.k),specs:[]}).specs.push(x)});
   const rows=Object.values(gm).map(g=>{const S=f=>g.specs.reduce((s,x)=>s+(f(x)||0),0);g.specs.sort((a,b)=>b.phys-a.phys||b.on-a.on);
-    Object.assign(g,{on:S(x=>x.on),use:S(x=>x.use),tr:S(x=>x.tr),short:S(x=>x.short),after:S(x=>x.after),trFree:S(x=>x.trFree),phys:S(x=>x.phys),sr:S(x=>x.sr),ev:g.specs.flatMap(x=>x.ev).sort((a,b)=>a.t-b.t||(b.in||0)-(a.in||0))});
+    const cr=cred[g.id]||[],crQ=cr.reduce((s,a)=>s+a.qty,0);g.cred=cr;g.credQ=crQ;
+    Object.assign(g,{on:S(x=>x.on),use:S(x=>x.use),tr:S(x=>x.tr),short:S(x=>x.short),after:S(x=>x.after)+crQ,trFree:S(x=>x.trFree)+crQ,phys:S(x=>x.phys),sr:S(x=>x.sr),ev:g.specs.flatMap(x=>x.ev).concat(cr.map(a=>({k:a.k,t:a.t+M.buf*H,q:a.qty,po:a,in:1,alt:1}))).sort((a,b)=>a.t-b.t||(b.in||0)-(a.in||0))});
     /* 别的厚度顶上的量算回首选厚度的消耗：备料仍按工艺卡首选厚度备，顶上的厚度不因此多备 */
     g.thkIn=S(x=>x.thkIn);g.thkOut=S(x=>x.thkOutQ);g.pr=Math.max(0,g.phys+g.thkIn-g.thkOut)/APS_DAYS;if(g.pr<0.05)g.pr=0;const rate=g.rate=g.hr?Math.max(g.pr,g.sr):0,safeQ=g.safeQ=M.safe*rate,tgtQ=g.tgtQ=M.tgt*rate;let v=g.on,tS=rate>0&&v<safeQ-0.01?now:null;
     g.ev.forEach(e=>{v+=e.q;e.v=v;if(rate>0){if(v<safeQ-0.01){if(tS==null)tS=e.t}else tS=null}});if(tS==null&&rate>0)tS=end+(v-safeQ)/rate*D;
     const lack=g.short+Math.max(0,tgtQ-g.after),sx=g.specs.filter(x=>x.short>0.01).sort((a,b)=>b.short-a.short)[0];
-    g.sug=rate>0&&lack>0.5?Math.ceil(lack/M.lot)*M.lot:0;g.orderBy=g.sug?(g.short>0.01?now:Math.max(now,tS-(M.lead*24+M.buf)*H)):null;
+    g.lack=rate>0&&lack>0.5?lack:0;g.sug=rate>0&&lack>0.5?Math.ceil(lack/M.lot)*M.lot:0;g.orderBy=g.sug?(g.short>0.01?now:Math.max(now,tS-(M.lead*24+M.buf)*H)):null;
     g.buyK=(sx||g.specs.find(x=>IT[x.k].W===COILW&&!IT[x.k].g)||g.specs[0]).k;g.days=rate>0?g.after/rate:null;
     g.st=g.short>0.01?0:rate>0&&g.after<safeQ-0.01?1:g.tr>0.01?2:rate>0&&g.after<tgtQ-0.01?3:rate>0?4:g.thkOut>0.5?6:5;return g})
     .sort((a,b)=>a.st-b.st||(b.hr-a.hr)||(a.days??1e9)-(b.days??1e9));
+  /* 采购比价：每笔要买的料（缺口 + 补到目标天数），在首选厚度和工艺卡上的可选厚度里比综合单价；几张卡的首选是同一种厚度时，只比它们卡上都有的厚度，加工差按用量加权 */
+  const RUp=R.RU||AP.rules,useT={};R.ops.forEach(o=>{if(o.proc==='酸轧'&&o.fam)useT[o.fam.t]=(useT[o.fam.t]||0)+(o.hrQty||0)});Object.keys(SALES30).forEach(n=>{const t=P[n].t;useT[t]=(useT[t]||0)+SALES30[n]*AP.season/MAT_YT/MAT_UT*APS_DAYS});
+  const cardT=Object.keys(hrCfg(RUp).card||{}).map(Number),byT={};rows.forEach(g=>{if(g.hr)byT[g.t]=g});
+  const BP=hrBuyPlan(rows.filter(g=>g.hr&&g.lack>0).map(g=>({id:g.id,h0:g.t,W:IT[g.buyK].W,g:IT[g.buyK].g,q:g.lack,ts:cardT.filter(t=>hrPref(t,RUp)===g.t).map(t=>({t,w:useT[t]||0}))})).filter(n=>n.ts.length),RUp);
+  BP.rows.forEach(b=>{const g=rows.find(x=>x.id===b.id);g.buy=b;g.buyK2=b.pick.std?g.buyK:iHRh(b.pick.h,b.W,b.g).key;b.name=g.name;b.sug=g.sug;b.short=g.short;
+    b.cands.forEach(c=>{const o=byT[c.h];c.ex=!c.std&&o&&!(o.lack>0)?Math.max(0,o.after-(o.tgtQ||0)):0;c.exN=o?o.name:''})});
   const LV=['管','带钢','镀锌卷','冷硬卷','热轧卷'],lv=LV.map(l=>{const bs=Object.values(R.bal).filter(b=>IT[b.key]&&IT[b.key].lvl===l),s=f=>bs.reduce((a,b)=>a+(f(b)||0),0);return {l,gross:s(b=>b.gross)-s(b=>b.subOut),used:s(b=>b.used),sub:s(b=>b.subOut),tr:s(b=>b.transit),net:Math.max(0,s(b=>b.net))}});
   const wait=R.ops.filter(o=>(o.tr&&o.tr.length)||o.hrShort>0.01).sort((a,b)=>a.start-b.start);
   const pos=Object.keys(AP.arrive).flatMap(k=>AP.arrive[k].map(a=>{const ra=(R.arr[k]||[]).find(x=>x.no===a.no),use=ra?ra.use:[],ready=a.t+M.buf*H;return {k,a,use,used:use.reduce((s,u)=>s+u.q,0),ready,slack:use.length?Math.min(...use.map(u=>u.op.start-ready))/H:null}})).sort((a,b)=>a.a.t-b.a.t);
-  const hr=rows.filter(r=>r.hr),T=f=>hr.reduce((s,r)=>s+(f(r)||0),0),c={sig,rows,lv,wait,pos,sens:{},T:{on:T(r=>r.on),phys:T(r=>r.phys),own:T(r=>r.use),tr:T(r=>r.tr),short:T(r=>r.short),after:T(r=>r.after),rate:T(r=>r.rate),sug:T(r=>r.sug)},short:R.short.reduce((s,x)=>s+x.qty,0)};
+  const hr=rows.filter(r=>r.hr),T=f=>hr.reduce((s,r)=>s+(f(r)||0),0),c={sig,rows,lv,wait,pos,buy:BP,sens:{},T:{on:T(r=>r.on),phys:T(r=>r.phys),own:T(r=>r.use),tr:T(r=>r.tr),short:T(r=>r.short),after:T(r=>r.after),rate:T(r=>r.rate),sug:T(r=>r.sug)},short:R.short.reduce((s,x)=>s+x.qty,0)};
   _matM.set(R,c);return c}
 const matShift=(k,no,fn)=>{const o={};Object.keys(AP.arrive).forEach(x=>{o[x]=AP.arrive[x].map(a=>x===k&&a.no===no?fn({...a}):{...a}).filter(Boolean)});return o};
 const matMtsLater=(R0,R)=>R.dm.filter(d=>d.kind==='MTS'&&R0.byId[d.id]&&d.estAll-R0.byId[d.id].estAll>H).length;
@@ -6526,9 +6574,22 @@ function matChart(r){const M=MATP(),now=APS_NOW,end=now+APS_DAYS*D,W=760,Hh=150,
     ${r.ev.filter(e=>e.in&&e.t<=end).map(e=>`<g><line x1="${X(e.t)}" x2="${X(e.t)}" y1="${py}" y2="${Hh-20}" stroke="#0f9d84" stroke-dasharray="2 2"/><text x="${X(e.t)+4}" y="${py+9}" font-size="10" fill="#0b7a66">到货 +${f0(e.q)}</text></g>`).join('')}
   </svg>`}
 function matDetail(r){const R=AP.R,M=MATP();
-  const rows=r.ev.map(e=>({me:e.short,c:[dtstr(e.t),r.hr?`×${IT[e.k].W}${IT[e.k].g?' '+IT[e.k].g:''}`:'',e.in?`<span class="okc">在途 ${e.po.no} 到货，检验后可用</span>`:`${resOpA(e.op)} ${LN[e.op.line].name.replace('联合机组','')} 开工${e.short?' <b class="badc">缺料</b>':e.po?`，用在途 ${e.po.no}`+((s=(e.op.subs||[]).find(y=>y.k===e.k&&y.thk&&y.tr))=>s?`，顶 ${t1(s.h0)} mm 的缺口轧 ${t1(s.cr)} mm 冷硬卷（总压下率 ${Math.round(s.red*100)}%）`:'')():e.sub?((s=(e.op.subs||[]).find(y=>y.k===e.k&&y.thk&&!y.tr))=>s?`，顶 ${t1(s.h0)} mm 的缺口轧 ${t1(s.cr)} mm 冷硬卷（总压下率 ${Math.round(s.red*100)}%）`:'，作为替代料借给别的规格')():''}`,e.in?'-':matDemA(e.op),`<b class="${e.q>0?'okc':e.short?'badc':''}">${e.q>0?'+':'−'}${f0(Math.abs(e.q))}</b>`,`<span class="${e.v<-0.5?'badc b':e.v<r.safeQ-0.01&&r.rate?'warnc':''}">${f0(e.v)}</span>`]}));
+  const rows=r.ev.map(e=>({me:e.short,c:[dtstr(e.t),r.hr?`×${IT[e.k].W}${IT[e.k].g?' '+IT[e.k].g:''}`:'',e.in?`<span class="okc">在途 ${e.po.no} 到货，检验后可用${e.alt?`（买的是 ${t1(IT[e.k].t)} mm，代 ${t1(r.t)} mm 备料）`:e.po.for&&e.po.for!==r.id?`（代 ${t1(+e.po.for.slice(2))} mm 备料，这里只记被工序用掉的部分）`:''}</span>`:`${resOpA(e.op)} ${LN[e.op.line].name.replace('联合机组','')} 开工${e.short?' <b class="badc">缺料</b>':e.po?`，用在途 ${e.po.no}`+((s=(e.op.subs||[]).find(y=>y.k===e.k&&y.thk&&y.tr))=>s?`，顶 ${t1(s.h0)} mm 的缺口轧 ${t1(s.cr)} mm 冷硬卷（总压下率 ${Math.round(s.red*100)}%）`:'')():e.sub?((s=(e.op.subs||[]).find(y=>y.k===e.k&&y.thk&&!y.tr))=>s?`，顶 ${t1(s.h0)} mm 的缺口轧 ${t1(s.cr)} mm 冷硬卷（总压下率 ${Math.round(s.red*100)}%）`:'，作为替代料借给别的规格')():''}`,e.in?'-':matDemA(e.op),`<b class="${e.q>0?'okc':e.short?'badc':''}">${e.q>0?'+':'−'}${f0(Math.abs(e.q))}</b>`,`<span class="${e.v<-0.5?'badc b':e.v<r.safeQ-0.01&&r.rate?'warnc':''}">${f0(e.v)}</span>`]}));
   return resSec(`${r.name} 的结存推演`,` · 现有 ${f0(r.on)} 吨 → 计划做完还剩 ${f0(r.after)} 吨${r.trFree>0.5?`（含没用上的在途 ${f0(r.trFree)} 吨）`:''}；日均消耗按 ${r1(r.rate)} 吨估${r.sr>r.pr?'（现货销量折算）':'（本计划用量 ÷ '+APS_DAYS+' 天）'}${r.thkIn>0.5?`；首选厚度不够的 ${f0(r.thkIn)} 吨改用了 ${[...new Set(r.specs.flatMap(x=>x.thkBy))].map(t1).join(' / ')} mm 厚的料，记在那个厚度的结存里`:''}${r.thkOut>0.5?`；其中 ${f0(r.thkOut)} 吨是顶 ${[...new Set(r.specs.flatMap(x=>x.thkFor))].map(t1).join(' / ')} mm 的缺口，不算这个厚度自己的消耗`:''}`,
     matChart(r)+(rows.length?lgTb(['时间','宽度','事件','用在哪些需求上','#数量(吨)','#结存(吨)'],rows):resNone('计划区间内没有工序用到这个规格，也没有在途到货。')))}
+const matSg=v=>(v>0.5?'+':v<-0.5?'−':'')+f0(Math.abs(v));
+const matBuyWhy=(b,BP)=>{const x=[],p=b.pick,o=b.with.map(id=>BP.by[id]).filter(Boolean);
+  if(o.length)x.push(`和 ${o.map(y=>`${y.name.replace('热轧卷 ','')} 要买的 ${f0(y.q)} 吨`).join('、')}并成一个规格`);
+  if(b.alt!==p)x.push(`单价最低的是 ${b.alt.std?'首选':t1(b.alt.h)+' mm'}；为了并规格改买 ${t1(p.h)} mm，每吨多花 ${r1(p.d-b.alt.d)} 元（不超过归并让价 ${f0(BP.B.mg)} 元）`);
+  const ex=b.cands.filter(c=>c.ex>0.5);if(ex.length)x.push(`卡上的可选厚度有多余结存（超出它自己的目标天数）：${ex.map(c=>`${t1(c.h)} mm ${f0(c.ex)} 吨`).join('、')}，可以先顶，不一定要买`);return x.join('；')};
+function matBuySec(c){const BP=c.buy,M=MATP(),rows=BP.rows.filter(b=>b.cands.length>1);if(!rows.length)return '';
+  const ch=BP.rows.filter(b=>!b.pick.std),T=BP.rows.reduce((s,b)=>s+b.q,0);
+  return resSec('采购比价',` · 要买的 ${BP.rows.length} 笔共 ${f0(T)} 吨：工艺卡上几种厚度都能轧，比一比买哪种划算`,lgTb(['要补的料（工艺卡首选）','#需要（吨）','卡上能买的厚度 · 综合单价比首选（元 / 吨）','建议买','#每吨差（元）','#这笔合计（万元）','说明',''],
+    rows.map(b=>({me:!b.pick.std,c:[`<b>${b.name}</b><div class="sub">轧 ${b.ts.map(x=>t1(x.t)).join(' / ')} mm 冷硬卷</div>`,`${f0(b.q)}<div class="sub">取整 ${f0(b.sug)}${b.short>0.5?`，含缺口 ${f0(b.short)}`:''}</div>`,
+      b.cands.map(x=>`<span class="chip ${x===b.pick?'pri':''} hc" title="到厂价 ${f0(x.price)} 元 / 吨；加工差 ${matSg(x.roll)||'0'} 元 / 吨（总压下率比首选${x.dr>=0?'多':'少'} ${Math.abs(x.dr).toFixed(1)} 个点）；综合单价 ${f0(x.unit)} 元 / 吨。卡上有它的冷硬卷：${x.use.map(t1).join(' / ')} mm">${t1(x.h)} mm${x.std?' 首选':' '+(matSg(x.d)||'0')}</span>`).join(''),
+      `<span style="white-space:nowrap">${b.pick.std?`首选 ${t1(b.pick.h)} mm`:`<b class="okc">${t1(b.pick.h)} mm</b>`}</span>`,b.pick.std?'<span class="muted">0</span>':`<b class="${b.pick.d<0?'okc':'warnc'}">${matSg(b.pick.d)||'0'}</b>`,b.pick.std?'<span class="muted">0</span>':`<b class="${b.save>0?'okc':'warnc'}">${b.save>0?'−':'+'}${(Math.abs(b.save)/1e4).toFixed(2)}</b>`,
+      `<span class="sub">${matBuyWhy(b,BP)||(b.pick.std?'首选厚度的综合单价最低':'综合单价最低')}</span>`,`<span style="white-space:nowrap">${b.short>0.5?`<a class="lnk" data-act="matShort" data-k="${c.rows.find(r=>r.id===b.id).buyK}">处理方案</a>`:`<a class="lnk" data-act="matBuy" data-k="${b.id}">采购申请</a>`}</span>`]})))
+    +resHow(`综合单价 = 到厂价（基价 ${f0(BP.B.base)} 元 / 吨 + 厚度加价）+ 加工差（总压下率比首选每多 1 个点 ${BP.B.roll} 元 / 吨，少压为负）；价格在「约束与资源 → 热轧来料厚度选择 → 采购比价」里维护，都是示例值。每笔先挑综合单价最低的厚度；再看规格归并：一笔如果独占一个规格，而别的笔已经在买它卡上的另一种厚度，改过去每吨多花不超过 ${f0(BP.B.mg)} 元就并过去，量小的先并。${ch.length?`按首选买是 ${BP.n0} 个规格；按建议买是 <b>${BP.n1}</b> 个规格，${BP.save>=0?'少':'多'}花 <b>${(Math.abs(BP.save)/1e4).toFixed(2)}</b> 万元。`:'这次每笔都是买首选厚度最划算。'}金额按需要的吨数算，取整多买的部分进了库存，不算这次多花的钱。建议采购的吨数仍按首选厚度自己的结存算，没有扣掉可选厚度的多余结存，有多余时在说明里提示。买了可选厚度以后，这批在途记在首选厚度名下（代备），首选厚度不再重复建议采购；排程照常把它当作卡上的可选厚度来用。比价只比钱，买不买可选厚度由采购和工艺定。`))}
 function apsMatHTML(){const R=AP.R,M=MATP(),c=matData(R),T=c.T,now=APS_NOW,lv=Object.fromEntries(c.lv.map(x=>[x.l,x]));
   if(!c.rows.some(r=>r.id===AP.matK))AP.matK=(c.rows.find(r=>r.ev.length)||c.rows[0]).id;
   const sp=c.wait.filter(o=>o.part===2).length,sel=c.rows.find(r=>r.id===AP.matK),hot=c.pos.filter(p=>p.slack!=null&&p.slack<24),sug=c.rows.filter(r=>r.sug),ob=sug.length?Math.min(...sug.map(r=>r.orderBy)):null,nShort=c.rows.filter(r=>r.short>0.01).length;
@@ -6553,15 +6614,16 @@ function apsMatHTML(){const R=AP.R,M=MATP(),c=matData(R),T=c.T,now=APS_NOW,lv=Ob
       ${resSec('二、原料够不够',' · 热轧卷按厚度合并，外购的镀锌卷、带钢单列；点一行看它的结存推演',`<table class="mini-t lg-t mat-t"><thead><tr><th>规格</th><th class="num">库存</th><th class="num">本计划用量</th><th class="num">用库存</th><th class="num">用在途</th><th class="num">缺口</th><th class="num">计划后结存</th><th class="num">日均消耗</th><th>还能用几天</th><th>状态</th><th class="num">建议采购</th><th>最晚下单</th><th></th></tr></thead><tbody>
         ${c.rows.map(r=>r.specs.map((x,i)=>`<tr class="${r.id===AP.matK?'me':''} ${i?'':'g0'}" data-act="matPick" data-k="${r.id}" style="cursor:pointer"><td><b>${itName(x.k)}</b>${x.subIn-x.thkIn>0.5?`<div class="sub">另用等同牌号 ${f0(x.subIn-x.thkIn)} 吨</div>`:''}${x.thkIn>0.5?`<div class="sub">另用 ${x.thkBy.map(t1).join(' / ')} mm 厚的料 ${f0(x.thkIn)} 吨</div>`:''}${x.subOut-x.thkOutQ>0.5?`<div class="sub">其中借给别的规格 ${f0(x.subOut-x.thkOutQ)} 吨</div>`:''}${x.thkOutQ>0.5?`<div class="sub">其中顶 ${x.thkFor.map(t1).join(' / ')} mm 的缺口 ${f0(x.thkOutQ)} 吨</div>`:''}</td>
           <td class="num">${f0(x.on)}</td><td class="num">${x.phys>0.5?f0(x.phys):'<span class="muted">0</span>'}</td><td class="num">${x.use>0.5?f0(x.use):'<span class="muted">0</span>'}</td><td class="num">${x.tr>0.5?f0(x.tr):'<span class="muted">0</span>'}</td><td class="num">${x.short>0.5?`<b class="badc">${f0(x.short)}</b>`:'<span class="muted">0</span>'}</td>
-          <td class="num b">${f0(x.after)}${x.trFree>0.5?`<div class="sub" style="font-weight:400">含在途 ${f0(x.trFree)}</div>`:''}</td>
+          <td class="num b">${f0(x.after+(i?0:r.credQ||0))}${x.trFree>0.5?`<div class="sub" style="font-weight:400">含在途 ${f0(x.trFree)}</div>`:''}${!i&&r.credQ>0.5?`<div class="sub" style="font-weight:400">含代备在途 ${[...new Set(r.cred.map(a=>t1(IT[a.k].t)))].join(' / ')} mm ${f0(r.credQ)}</div>`:''}</td>
           ${i?'':`<td class="num gc" rowspan="${r.specs.length}" title="本计划用量折日均 ${r1(r.pr)} 吨；现货销量折算 ${r1(r.sr)} 吨；取大的">${r.rate?r1(r.rate):'<span class="muted">-</span>'}</td>
           <td class="gc" rowspan="${r.specs.length}">${r.days==null?'<span class="muted">-</span>':`<div class="dbar"><u class="${r.days<M.safe?'b':r.days<M.tgt?'w':'g'}" style="width:${Math.min(100,r.days/30*100)}%"></u><i style="left:${M.safe/30*100}%"></i><i style="left:${M.tgt/30*100}%"></i></div>${r.days>99?'99+':r1(r.days)} 天${r.specs.length>1?`<div class="sub">结存合计 ${f0(r.after)} 吨</div>`:''}`}</td>
-          <td class="gc" rowspan="${r.specs.length}"><span class="chip ${matSt[r.st][0]}">${matSt[r.st][1]}</span></td><td class="num gc" rowspan="${r.specs.length}">${r.sug?`<b>${f0(r.sug)}</b>`:'<span class="muted">-</span>'}</td><td class="gc" rowspan="${r.specs.length}">${r.sug?(r.orderBy<=now+H?'<b class="badc">今天</b>':md(r.orderBy)):'<span class="muted">-</span>'}</td>
+          <td class="gc" rowspan="${r.specs.length}"><span class="chip ${matSt[r.st][0]}">${matSt[r.st][1]}</span></td><td class="num gc" rowspan="${r.specs.length}">${r.sug?`<b>${f0(r.sug)}</b>${r.buy&&!r.buy.pick.std?`<div class="sub okc" style="white-space:nowrap">比价：买 ${t1(r.buy.pick.h)} mm</div>`:''}`:'<span class="muted">-</span>'}</td><td class="gc" rowspan="${r.specs.length}">${r.sug?(r.orderBy<=now+H?'<b class="badc">今天</b>':md(r.orderBy)):'<span class="muted">-</span>'}</td>
           <td class="gc" rowspan="${r.specs.length}" style="white-space:nowrap">${r.short>0.5?`<a class="lnk" data-act="matShort" data-k="${r.buyK}">处理方案</a>`:r.sug?`<a class="lnk" data-act="matBuy" data-k="${r.id}">采购申请</a>`:''}</td>`}</tr>`).join('')).join('')}</tbody>
         <tfoot><tr><td class="b">热轧卷合计</td><td class="num b">${f0(T.on)}</td><td class="num b">${f0(T.phys)}</td><td class="num">${f0(T.own)}</td><td class="num">${f0(T.tr)}</td><td class="num">${f0(T.short)}</td><td class="num b">${f0(T.after)}</td><td class="num">${r1(T.rate)}</td><td>${T.rate?r1(T.after/T.rate)+' 天':''}</td><td></td><td class="num b">${f0(T.sug)}</td><td></td><td></td></tr></tfoot></table>`
         +resHow(`计划后结存 = 库存 − 本计划用掉的 + 没用上的在途。日均消耗取两个数里大的：本计划用量 ÷ ${APS_DAYS} 天、现货日均销量折算成热轧卷（÷ 综合成材率 ${(MAT_YT*100).toFixed(1)}% ÷ 套裁利用率 ${MAT_UT*100}%）。建议采购 = 缺口 + 补到 ${M.tgt} 天用量，按 ${M.lot} 吨取整；最晚下单 = 结存跌破 ${M.safe} 天用量的那天 − 采购提前期 ${M.lead} 天 − 到货检验 ${M.buf} 小时。`))}
       ${sel?matDetail(sel):''}
-      ${resSec('三、在途采购单',` · 热轧卷、外购镀锌卷、外购带钢都在这里；料不到，等它的那部分不开工　<a class="lnk" data-act="matNew">登记在途采购单</a>`,c.pos.length?lgTb(['采购单','物料','#数量(吨)','预计到货','检验后可用','计划占用','到货富余','晚到会怎样',''],c.pos.map(p=>({c:[`<b>${p.a.no}</b>${p.a.skip?'<div class="sub warnc">本次排程不等它，到货后转库存</div>':p.a.req?'<div class="sub">采购申请，待采购确认</div>':p.a.urgent?'<div class="sub">紧急外购</div>':''}`,itName(p.k),f0(p.a.qty),dtstr(p.a.t),dtstr(p.ready),p.use.length?`${f0(p.used)} 吨 · ${p.use.map(u=>resOpA(u.op)).join(' ')}`:'<span class="muted">没有工序等它</span>',
+      ${matBuySec(c)}
+      ${resSec('三、在途采购单',` · 热轧卷、外购镀锌卷、外购带钢都在这里；料不到，等它的那部分不开工　<a class="lnk" data-act="matNew">登记在途采购单</a>`,c.pos.length?lgTb(['采购单','物料','#数量(吨)','预计到货','检验后可用','计划占用','到货富余','晚到会怎样',''],c.pos.map(p=>({c:[`<b>${p.a.no}</b>${p.a.skip?'<div class="sub warnc">本次排程不等它，到货后转库存</div>':p.a.req?`<div class="sub">采购申请，待采购确认${p.a.for&&p.a.for!==('HR'+IT[p.k].t)?`；代 ${t1(+p.a.for.slice(2))} mm 备料`:''}</div>`:p.a.urgent?'<div class="sub">紧急外购</div>':''}`,itName(p.k),f0(p.a.qty),dtstr(p.a.t),dtstr(p.ready),p.use.length?`${f0(p.used)} 吨 · ${p.use.map(u=>resOpA(u.op)).join(' ')}`:'<span class="muted">没有工序等它</span>',
           p.slack==null?'<span class="muted">-</span>':p.slack<1?'<b class="warnc">到货就用</b>':`${p.slack<48?r1(p.slack)+' 小时':r1(p.slack/24)+' 天'}`,p.a.skip?'<span class="muted">不参与排程</span>':p.use.length?sens(p):'<span class="muted">晚到不影响本期计划</span>',`<a class="lnk" data-act="matChg" data-k="${p.k}" data-no="${esc(p.a.no)}">到货变化</a>`]})))
         +resHow(`到货富余 = 用这批料的工序的计划开工时间 −（到货 + 检验 ${M.buf} 小时）。富余为 0 说明工序就在等这批货，晚一天计划就推一天。供应商通知改期、少发或取消时，点「到货变化」先比较几种处理办法再决定。`):resNone('目前没有在途采购单。<a class="lnk" data-act="matNew">登记一张</a>'))}
       ${resSec('四、等料的工序',` · ${c.wait.length} 道${sp?`，其中 ${sp} 道已拆批`:''} · 有料先做：${SPLITN[matSplitMode()]}`,c.wait.length?lgTb(['工序','机组','用料','#需要(吨)','料从哪来','料最早可用','计划开工','有料的先做','关系到'],c.wait.map(o=>{const tr=o.tr||[],rdy=Math.max(...tr.map(x=>x.a.t+M.buf*H),o.hrShort>0.01?now+M.lead*24*H:0),tm=o.proc==='制管',need=o.hrQty||o.qin||r1(o.qty/YLD.制管),own=need-tr.reduce((s,x)=>s+x.q,0)-(o.hrShort||0);
@@ -6595,8 +6657,9 @@ function matOpts(c){const R0=AP.R,M=MATP(),base=apsInpX(),now=APS_NOW,out=[],isP
       const sk=out[out.length-1];if(sk.short>0.5)cutOpt(JSON.parse(JSON.stringify(sk.arrive)),'');
       if(uses.length&&IT[c.k].lvl==='热轧卷')buyOpt(matShift(c.k,c.no,a=>c.cancel?null:chg(a)),uses)}}
   else{const sh=R0.short.filter(s=>s.key===c.k),q=sh.reduce((s,x)=>s+x.qty,0),a1=cur(),t=Math.ceil((now+M.lead*24*H)/H)*H;
-    (a1[c.k]=a1[c.k]||[]).push({t,qty:Math.ceil(q/M.lot)*M.lot,no:matPoNo(),req:true});
-    out.push(run({id:'req',name:'按采购提前期下单',arrive:a1,desc:`生成采购申请 ${itName(c.k)} ${Math.ceil(q/M.lot)*M.lot} 吨，要求 ${dtstr(t)} 前到货；缺料工序等到货后开工（现计划就是按这个时间估的）`}));
+    const rw=matData(R0).rows.find(r=>r.specs.some(x=>x.k===c.k)),pk=rw&&rw.buy&&!rw.buy.pick.std?rw.buy.pick:null,kb=pk?iHRh(pk.h,IT[c.k].W,IT[c.k].g).key:c.k;   /* 比价后可选厚度更划算的，缺口按那个厚度买 */
+    (a1[kb]=a1[kb]||[]).push({t,qty:Math.ceil(q/M.lot)*M.lot,no:matPoNo(),req:true});
+    out.push(run({id:'req',name:'按采购提前期下单',arrive:a1,desc:`生成采购申请 ${itName(kb)} ${Math.ceil(q/M.lot)*M.lot} 吨，要求 ${dtstr(t)} 前到货；缺料工序等到货后开工（现计划就是按这个时间估的）${pk?`。比价：卡上的 ${t1(pk.h)} mm 综合单价比首选 ${t1(IT[c.k].t)} mm 每吨 ${matSg(pk.d)||'0'} 元${rw.buy.with.length?'，还能和别的采购并成一个规格':''}`:''}`}));
     /* 改投其它宽度：同厚度别的宽度有现货时，缺料批次放宽利用率门槛改用它配刀 */
     const wl=AP.rules.wopt,alt=wl.on?run({id:'alt',name:'改用其它宽度的现货',arrive:cur(),rules:{...AP.rules,wopt:{...wl,loss:0.2}},desc:''}):null;
     if(alt&&alt.short<q-0.5){const ws=[...new Set(alt.R.nests.filter(n=>n.wopt.some(x=>x.pick&&x.lack)).map(n=>n.wopt.find(x=>x.pick).W))];
@@ -6660,10 +6723,20 @@ Object.assign(A,{
     AP.matc=null;closeModal();
     apsGate({type:o.id==='req'?'采购申请':'原料到货',obj:isPo?`${po.no} ${itName(c.k)}`:itName(c.k),desc:`${what}；处理：${o.name}${o.cutT?`，备库减量 ${f0(o.cutT)} 吨`:''}${o.buyT?`，外购镀锌卷 ${f0(o.buyT)} 吨`:''}`,min:1,reason:'原料未到 / 不齐套',force:'原料到货变化',
       apply:()=>{AP.arrive=JSON.parse(JSON.stringify(arr));if(dem)AP.demands=JSON.parse(JSON.stringify(dem));if(o.rules)AP.rules=o.rules},done:()=>{AP.view='mat';AP.poSeq=(AP.poSeq||0)+2;renderAps();toast(`已按「${o.name}」处理，计划已重排；已记入变更台账`,'ok',4200)}})},
-  matBuy:el=>{const M=MATP(),r=matData().rows.find(x=>x.id===el.dataset.k);if(!r||!r.sug)return;const k=r.buyK;const t=Math.ceil((APS_NOW+M.lead*24*H)/H)*H,no=matPoNo();
-    confirmBox('生成采购申请',`<b>${itName(k)}</b> ${f0(r.sug)} 吨，按采购提前期 ${M.lead} 天，要求 <b>${dtstr(t)}</b> 前到货。<br>生成后进入「在途采购单」，排程把它当作在途料使用；采购确认交期后如有变化，在那里登记「到货变化」。`,()=>{closeModal();
-      apsGate({type:'采购申请',obj:`${no} ${itName(k)}`,desc:`${f0(r.sug)} 吨，要求 ${dtstr(t)} 前到货；${r.short>0.5?`补缺口 ${f0(r.short)} 吨，其余`:''}补到 ${M.tgt} 天用量`,reason:'原料未到 / 不齐套',
-        apply:()=>{AP.arrive={...AP.arrive,[k]:[...(AP.arrive[k]||[]),{t,qty:r.sug,no,req:true}]}},done:()=>{AP.view='mat';AP.matK=r.id;AP.poSeq=(AP.poSeq||0)+1;renderAps();toast(`已生成采购申请 ${no}，已记入变更台账`,'ok',4200)}})},'生成申请')},
+  matBuy:el=>{const M=MATP(),c=matData(),r=c.rows.find(x=>x.id===el.dataset.k);if(!r||!r.sug)return;const b=r.buy,t=Math.ceil((APS_NOW+M.lead*24*H)/H)*H;
+    if(!b||b.cands.length<2)return confirmBox('生成采购申请',`<b>${itName(r.buyK)}</b> ${f0(r.sug)} 吨，按采购提前期 ${M.lead} 天，要求 <b>${dtstr(t)}</b> 前到货。<br>生成后进入「在途采购单」，排程把它当作在途料使用；采购确认交期后如有变化，在那里登记「到货变化」。`,()=>A.matBuyOk({dataset:{k:r.id,h:r.t}}),'生成申请');
+    openModal(`<div class="md-h"><b>采购申请 · 买哪种厚度</b><span class="sub">${r.name} 建议采购 ${f0(r.sug)} 吨（需要 ${f0(r.lack)} 吨，按 ${M.lot} 吨取整），要求 ${dtstr(t)} 前到货</span></div>
+      <div class="md-b"><table class="mini-t lg-t mat-o"><thead><tr><th>买哪种厚度</th><th>卡上有它的冷硬卷</th><th class="num">到厂价</th><th class="num">加工差</th><th class="num">综合单价</th><th class="num">比首选（元 / 吨）</th><th class="num">这笔合计（元）</th><th>说明</th><th></th></tr></thead><tbody>
+        ${b.cands.map(x=>`<tr class="${x===b.pick?'me':''}"><td style="white-space:nowrap"><b>${t1(x.h)} mm</b>${x.std?' <span class="chip">首选</span>':''}${x===b.pick?' <span class="chip ok">建议</span>':''}</td><td>${x.use.map(t1).join(' / ')} mm</td><td class="num">${f0(x.price)}</td><td class="num">${matSg(x.roll)||'0'}</td><td class="num b">${f0(x.unit)}</td>
+          <td class="num ${x.d<-0.5?'okc b':x.d>0.5?'warnc':''}">${x.std?'-':matSg(x.d)||'0'}</td><td class="num ${x.d<-0.5?'okc':''}">${x.std?'-':matSg(x.d*b.q)||'0'}</td>
+          <td class="sub">${[x.std?'工艺卡首选':`总压下率比首选${x.dr>=0?'多':'少'} ${Math.abs(x.dr).toFixed(1)} 个点`,x===b.pick&&b.with.length?`和 ${b.with.map(id=>c.buy.by[id]).map(y=>`${y.name.replace('热轧卷 ','')} 要买的 ${f0(y.q)} 吨`).join('、')}并成一个规格`:'',x.ex>0.5?`现有结存比它自己的目标多 ${f0(x.ex)} 吨，可以先顶`:''].filter(Boolean).join('；')}</td>
+          <td><button class="btn sm ${x===b.pick?'pri':''}" data-act="matBuyOk" data-k="${r.id}" data-h="${x.h}" style="white-space:nowrap">按这个厚度申请</button></td></tr>`).join('')}</tbody></table>
+        <div class="tip" style="margin:10px 0 0">综合单价 = 到厂价 + 加工差，示例值。买可选厚度时，这批在途记在 ${t1(r.t)} mm 名下（代备），排程把它当作工艺卡上的可选厚度来用。比价只比钱；首选厚度是工艺定的，要不要换由采购和工艺商量。生成后进入「在途采购单」，采购确认交期后如有变化，在那里登记「到货变化」。</div></div>
+      <div class="md-f"><span class="sp"></span><button class="btn" data-act="closeModal">先不申请</button></div>`,'w-lg')},
+  matBuyOk:el=>{const M=MATP(),r=matData().rows.find(x=>x.id===el.dataset.k);if(!r||!r.sug)return;const h=+el.dataset.h,alt=h!==r.t,x=r.buy&&r.buy.cands.find(y=>y.h===h),k=alt?iHRh(h,IT[r.buyK].W,IT[r.buyK].g).key:r.buyK,t=Math.ceil((APS_NOW+M.lead*24*H)/H)*H,no=matPoNo();
+    if(!$('#modal').hidden)closeModal();
+    apsGate({type:'采购申请',obj:`${no} ${itName(k)}`,desc:`${f0(r.sug)} 吨，要求 ${dtstr(t)} 前到货；${r.short>0.5?`补缺口 ${f0(r.short)} 吨，其余`:''}补到 ${M.tgt} 天用量${alt?`；比价后买 ${t1(h)} mm（工艺卡首选 ${t1(r.t)} mm），综合单价每吨 ${matSg(x?x.d:0)||'0'} 元，记在 ${t1(r.t)} mm 名下`:''}`,reason:'原料未到 / 不齐套',
+      apply:()=>{AP.arrive={...AP.arrive,[k]:[...(AP.arrive[k]||[]),{t,qty:r.sug,no,req:true,...(alt?{for:r.id}:{})}]}},done:()=>{AP.view='mat';AP.matK=r.id;AP.poSeq=(AP.poSeq||0)+1;renderAps();toast(`已生成采购申请 ${no}，已记入变更台账`,'ok',4200)}})},
 });
 
 /* =====================================================================
