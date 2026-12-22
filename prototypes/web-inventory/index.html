@@ -289,6 +289,29 @@ body:has(#mmask:not([hidden])) #selbar{display:none}
 .steps .on{color:var(--pri);font-weight:600}.steps .on i{background:var(--pri);border-color:var(--pri);color:#fff}
 .steps .done{color:var(--ok)}.steps .done i{background:var(--ok2);border-color:var(--ok);color:var(--ok)}
 
+/* ---------- v3：发送报价 / 表格内上下键换行 ---------- */
+.grid input.in{scroll-margin:42px 8px 14px}
+.grid.cart tbody tr:focus-within td,.dtab .grid tbody tr:focus-within td{background:#f1f6ff}
+.grid.cart tbody tr.err:focus-within td{background:#ffefef}
+.kh{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--tx3);white-space:nowrap}
+.kh kbd{font:11px/16px monospace;border:1px solid var(--line);border-radius:3px;padding:0 5px;color:var(--tx2);background:#f6f7fa}
+.modal.w-xl{width:min(1140px,96vw)}
+.qt{display:grid;grid-template-columns:292px minmax(0,1fr);gap:16px;align-items:start}
+.qt-o{display:flex;flex-direction:column;gap:10px;font-size:12.5px}
+.qt-o .hr{height:26px;padding:0 10px;font-size:12px}.qt-o .hr.on{background:var(--pri2);border-color:var(--pri);color:var(--pri)}
+.qt-o .cks{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.qt-o .hint{font-size:11.5px;color:var(--tx3);margin-top:-5px;line-height:1.5}
+.qt-o .warns{display:flex;flex-direction:column;gap:5px;align-items:flex-start}.qt-o .warns .chip{height:auto;min-height:20px;white-space:normal;line-height:1.5;padding:1px 8px}
+.qt-kv{display:grid;grid-template-columns:72px 1fr;gap:6px 8px}.qt-kv span{color:var(--tx3)}.qt-kv b{font-weight:500}
+.qt-log{display:flex;flex-direction:column;gap:3px;color:var(--tx2)}
+.qt-p{min-width:0}.qt-ph{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px}
+.qt-wx{background:#ededed;border-radius:8px;padding:14px 14px 16px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.qt-wx small{color:#8a8a8a;font-size:11px;align-self:center;margin-bottom:4px}
+.qt-bub{position:relative;background:#95ec69;color:#111;border-radius:6px;padding:9px 12px;font-size:13px;line-height:1.75;white-space:pre-wrap;word-break:break-all;max-width:100%;user-select:text}
+.qt-bub:after{content:"";position:absolute;right:-5px;top:12px;border:6px solid transparent;border-left-color:#95ec69;border-right:0}
+.qt .paper{padding:20px 22px;font-size:12px}.qt .paper h2{font-size:19px}.qt .paper table{font-size:11.5px}.qt .paper th,.qt .paper td{padding:3px 5px}
+.dr-foot .acts .btn.lg{padding:0 14px}
+
 /* ---------- v2：加工订货单（多卷 / 结算方式） ---------- */
 .srcs{display:flex;flex-direction:column;gap:4px}
 .srow{display:grid;grid-template-columns:14px minmax(240px,1.2fr) minmax(180px,2fr) 110px 150px 36px;align-items:center;gap:10px;padding:4px 8px;border:1px solid var(--line2);border-radius:6px;cursor:pointer;font-size:12px}
@@ -1637,7 +1660,8 @@ function cartTableHTML(){
       <tbody>${state.cart.map(cartRow).join('')}</tbody></table>`
     :`<div class="empty" style="padding:36px 20px">${IC.box}暂无明细<br>在「可用库存」勾选现货加入；客户要的订货规格（期货）点下方「添加非现货」直接录入；加工成品在「锁卷 · 加工订货」中加入</div>`)
     +`<div class="addrow"><button class="btn sm" data-act="goStockAdd">${IC.plus}从可用库存添加现货</button><button class="btn sm ns" data-act="nsOpen">${IC.plus}添加非现货（期货 / 订货规格）</button>
-      <span class="muted">现货数量不够时，超出部分可在该行一键「转为非现货」</span></div>${nsBarHTML()}`;
+      <span class="muted">现货数量不够时，超出部分可在该行一键「转为非现货」</span>
+      ${n?`<span class="kh"><kbd>↑</kbd><kbd>↓</kbd>同一栏上下换行<kbd style="margin-left:8px">Enter</kbd>下一格</span>`:''}</div>${nsBarHTML()}`;
 }
 function cartSumHTML(){
   const ch=state.ch;
@@ -1651,14 +1675,15 @@ function renderCart(){
   const el=$('#cart'); el.hidden=!state.cartOpen; $('#cmask').hidden=!state.cartOpen; if(!state.cartOpen){el.innerHTML='';return}
   const n=state.cart.length, cnt=t=>state.cart.filter(l=>t.includes(l.type)).length;
   el.innerHTML=`
-    <div class="dr-h">${IC.cart}<b>暂存清单</b><span class="muted">${n} 条${n?`（现货 ${cnt(['stock'])} · 非现货 ${cnt(['ns'])} · 加工 ${cnt(['out','src','fee'])}）`:''} · 暂存不占用库存，保存销售订单后占用</span><button class="xbtn" data-act="closeCart">×</button></div>
+    <div class="dr-h">${IC.cart}<b>暂存清单</b><span class="muted">${n} 条${n?`（现货 ${cnt(['stock'])} · 非现货 ${cnt(['ns'])} · 加工 ${cnt(['out','src','fee'])}）`:''} · 暂存不占用库存，保存销售订单后占用</span><span data-r="qchip">${quoteChipHTML()}</span><button class="xbtn" data-act="closeCart">×</button></div>
     <div class="dr-form">${cartFormHTML(false)}</div>
     <div class="dr-batch">${cartBatchHTML()}</div>
     <div class="dr-body">${cartTableHTML()}</div>
     <div class="dr-foot">${cartSumHTML()}
       <div class="acts"><button class="btn ghost" data-act="cartClear" ${n?'':'disabled'}>清空</button>
-        <button class="btn lg" data-act="genDoc" data-type="订单" ${n?'':'disabled'}>${IC.doc}生成销售订单</button>
-        <button class="btn lg pri" data-act="genDoc" data-type="合同" ${n?'':'disabled'}>${IC.doc}生成销售合同</button></div>
+        <button class="btn lg" data-act="quoteOpen" ${n?'':'disabled'} title="把清单生成报价发给客户：不占库存，清单保留，客户确认后再下单">${IC.send}发送报价</button>
+        <button class="btn lg" data-act="genDoc" data-type="合同" ${n?'':'disabled'} title="生成销售合同">${IC.doc}销售合同</button>
+        <button class="btn lg pri" data-act="genDoc" data-type="订单" ${n?'':'disabled'} title="生成销售订单，保存后占用现货库存">${IC.cart}销售下单</button></div>
     </div>`;
   patchCartSum();
 }
@@ -1668,6 +1693,7 @@ function patchCartSum(){
   const t=cartTotals(), set=(k,v)=>$$(`[data-sum="${k}"]`).forEach(e=>e.textContent=v);
   set('qty',f0(t.qty)); set('wt',f3(t.wt)); set('gross',fmt(t.gross)); set('disc',t.disc?'-'+fmt(t.disc):'0.00'); set('final',fmt(t.final));
   $$('[data-r="credit"]').forEach(e=>e.innerHTML=creditHTML());
+  $$('[data-r="qchip"]').forEach(e=>e.innerHTML=quoteChipHTML());
 }
 function patchCartRow(l,skip){
   $$(`tr[data-line="${l.id}"]`).forEach(tr=>{
@@ -1804,6 +1830,7 @@ function commitDoc(d,o={}){
   d.lines.forEach(l=>bindDoc(l,order?order.no:d.no,occupy));
   [d,order].filter(Boolean).forEach(x=>{x.log=[{t:x.createdAt||now(),who,text:`保存并提交审核${x.type==='订单'?'，已占用现货库存':''}`}]});
   state.docs.unshift(d); if(order)state.docs.unshift(order);
+  quoteBind(order||d);
   state.cart=[]; state.sel.clear(); state.ns=null;
   Object.assign(state.ch,{customer:'',orderDisc:'',freight:'',note:''});
   return order||d;
@@ -1851,7 +1878,7 @@ const stepsHTML=(type,cur)=>`<div class="steps">${STEPS[type].map((s,i)=>`<span 
 function docNewHTML(type){
   const n=state.cart.length, low=state.cart.filter(l=>lineMsgs(l).some(m=>m[0]==='warnc')).length, c=cust(state.ch.customer), over=c&&c.used+cartTotals().final>c.credit, nNs=state.cart.filter(l=>l.type==='ns').length;
   return `<div class="docpage">
-    <div class="dp-h"><a class="lnk" data-act="docBack">‹ 销售单据</a><b>新建销售${type}</b><span class="chip warn">草稿 · 未保存</span>${stepsHTML(type,0)}<span class="sp"></span>
+    <div class="dp-h"><a class="lnk" data-act="docBack">‹ 销售单据</a><b>新建销售${type}</b><span class="chip warn">草稿 · 未保存</span><span data-r="qchip">${quoteChipHTML()}</span>${stepsHTML(type,0)}<span class="sp"></span>
       <button class="btn" data-act="docPreview">${IC.doc}打印预览</button><button class="btn" data-act="docBack">暂不保存，返回</button><button class="btn pri" data-act="docSave">保存并提交审核</button></div>
     <div class="dp-b">
       <div class="card"><h4>基本信息<span class="muted">${type}编号保存后自动生成 · 单据日期 ${dstr(now())}</span></h4><div class="dp-form">${cartFormHTML(true)}</div></div>
@@ -1891,13 +1918,200 @@ function docViewHTML(d){
       <span class="sub">${isO?'现货明细已占用对应卡号库存':'合同不占用库存，下推销售订单后占用'}</span></div></div>`;
 }
 
+/* ---------- 销售报价（暂存清单「发送报价」） ----------
+ * 报价不占库存、不生成合同 / 订单：发送或复制后留一条报价记录（含当时明细的快照），暂存清单原样保留。
+ * 客户确认后：清单还在就直接「销售下单」；清单已换成别的客户，从报价记录「转销售下单」按报价时的价格带回清单。 */
+IC.send='<svg viewBox="0 0 16 16"><path d="M14.6 1.4L1.2 6.6l4.3 1.9 1.9 4.9 7.2-12zM6.4 8.1l5-3.8-3.6 4.6-.3 2.1-1.1-2.9z"/></svg>';
+Object.assign(state,{quotes:[],qt:null,lastQuote:null,docSeg:'docs'}); state.seqNo.报价=0;
+const QVALID=[['30m','30 分钟'],['2h','2 小时'],['day','当日下班前'],['3d','3 天']];
+const QCH={wx:'微信发送',copy:'复制文字',img:'导出报价单'};
+const qValidTo=(k,t)=>k==='30m'?t+H/2:k==='2h'?t+2*H:k==='3d'?t+3*D:Math.max(Date.parse(dstr(t)+'T17:30:00+08:00'),t+H);
+const quoteBy=no=>state.quotes.find(q=>q.no===no);
+const qStat=q=>q.link?['ok','已转'+q.linkType]:now()>q.validTo?['','已过期']:['pri','有效'];
+const cartSig=()=>JSON.stringify([state.ch.customer,state.ch.orderDisc,state.ch.freight,state.cart.map(l=>[l.id,l.qty,l.weight,l.mode,r2(dealPrice(l)),lineAmt(l),l.name2])]);
+function curQuote(){ if(!state.cart.length)state.lastQuote=null; return state.lastQuote?quoteBy(state.lastQuote.no):null }
+function quoteChipHTML(){
+  const q=curQuote(); if(!q)return '';
+  const same=state.lastQuote.sig===cartSig(), exp=now()>q.validTo;
+  return `<a class="chip ${same?(exp?'':'ok'):'warn'}" style="cursor:pointer" data-act="quoteView" data-no="${q.no}" title="点击查看报价内容">${same?`已报价 ${q.no} · ${exp?'已过期':'有效至 '+dtstr(q.validTo)}`:`报价 ${q.no} 之后明细有改动，建议重新发送`}</a>`;
+}
+function quoteDraft(o,t){
+  const d=draftDoc('报价');
+  return {customer:d.customer,salesman:d.salesman,settle:d.settle,delivery:d.delivery,dueDate:d.dueDate,lines:d.lines,totals:d.totals,t,validTo:qValidTo(o.valid,t),o:{...o},snap:JSON.stringify(state.cart),ch:{...state.ch}};
+}
+const qNote=l=>l.type==='ns'?`订货，交期 ${l.due}`:l.type==='out'?`${l.jt}加工，交期 ${l.due}`:l.type==='src'?`含代${l.jt}`:l.type==='fee'?'':'现货';
+const qPrice=l=>fmt(l.deal,Math.round(l.deal*100)%100?2:0);
+function quoteText(q){
+  const o=q.o, c=cust(q.customer), t=q.totals, ls=q.lines, bang=ls.some(l=>l.mode==='过磅'&&l.type!=='fee'), hasNs=ls.some(l=>l.type==='ns'), est=bang?'约 ':'';
+  const row=(l,i)=>{
+    const fee=l.type==='fee', b=l.mode==='过磅'&&!fee?'约 ':'', nt=qNote(l);
+    const seg=[`${i+1}. ${l.name2}${fee?'':' '+[l.material,o.origin&&l.origin!=='不限'?l.origin:''].filter(Boolean).join(' ')}`];
+    if(fee)seg.push(o.amt?`${f3(l.pq)} ${l.pqu}`:''); else seg.push(o.amt?`${l.qty?l.qty+' '+l.unit+' / ':''}${b}${f3(l.weight)} 吨`:'');
+    seg.push(`${qPrice(l)} 元/${l.pqu}${TON(l.mode)&&!fee?`（${l.mode}）`:''}`);
+    if(o.amt)seg.push(`${b}${fmt(l.amount)} 元`);
+    return seg.filter(Boolean).join('｜')+(nt&&nt!=='现货'?`〔${nt}〕`:'')+(o.card&&l.card?`\n　 卡号 ${l.card}${l.wh?' · '+l.wh:''}`:'');
+  };
+  const L=[`【报价】${SELLER}`,`${c?`${c.short} ${c.contact}，您好`:'您好'}！${dtstr(q.t)} 报价如下（含税）：`,...ls.map(row)];
+  if(o.amt){L.push(`合计：${est}${f3(t.wt)} 吨，${est}${fmt(t.amt)} 元`); if(t.od||t.fr)L.push(`${t.od?`整单优惠 -${fmt(t.od)} 元　`:''}${t.fr?`运费 +${fmt(t.fr)} 元　`:''}应付合计 ${est}${fmt(t.final)} 元`)}
+  L.push(`结算：${q.settle}｜交货：${q.delivery}，${q.dueDate}`,`报价有效期至 ${dtstr(q.validTo)}，逾期请重新确认价格。`);
+  if(bang)L.push('过磅计价的重量、金额为预估，以出库磅单为准。');
+  if(hasNs)L.push('订货规格的交期以到货通知为准，允许 ±5% 溢短装。');
+  if(o.note.trim())L.push(o.note.trim());
+  L.push(`业务员：${q.salesman}`);
+  return L.join('\n');
+}
+function quotePaper(q){
+  const o=q.o, c=cust(q.customer)||{}, t=q.totals, st=q.no?qStat(q):null, bang=q.lines.some(l=>l.mode==='过磅'&&l.type!=='fee');
+  return `<div class="paper">${st?`<span class="wm" style="border-color:var(--${st[0]==='ok'?'ok':st[0]==='pri'?'pri':'tx3'});color:var(--${st[0]==='ok'?'ok':st[0]==='pri'?'pri':'tx3'})">${st[1]}</span>`:'<span class="wm">预览 · 未发送</span>'}
+    <h2>报价单</h2>
+    <div class="pm"><span>报价单号：<b>${q.no||'（发送后自动生成）'}</b></span><span>报价时间：${dtstr(q.t)}　有效期至：<b>${dtstr(q.validTo)}</b></span></div>
+    <div class="pp"><div>报价方：${SELLER}</div><div>客户：${esc(q.customer||'-')}</div><div>业务员：${esc(q.salesman)}</div><div>联系人：${esc(c.contact||'-')}</div><div>结算方式：${q.settle}</div><div>交货方式：${q.delivery}　交货日期：${q.dueDate}</div></div>
+    <table><thead><tr><th>序</th><th>品名规格</th><th>材质</th>${o.origin?'<th>产地</th>':''}<th>数量</th>${o.amt?'<th>重量(吨)</th>':''}<th>计价方式</th><th>单价(含税)</th>${o.amt?'<th>金额(元)</th>':''}<th>交货</th>${o.card?'<th>卡号 / 仓库</th>':''}</tr></thead><tbody>
+    ${q.lines.map((l,i)=>{const fee=l.type==='fee';return `<tr><td>${i+1}</td><td class="l" style="white-space:nowrap">${esc(l.name2)}</td><td>${esc(l.material)||'-'}</td>${o.origin?`<td>${esc(l.origin)||'-'}</td>`:''}<td class="r">${fee||!l.qty?'-':l.qty+' '+l.unit}</td>${o.amt?`<td class="r">${fee?'-':f3(l.weight)}</td>`:''}
+      <td>${l.mode}</td><td class="r">${qPrice(l)} 元/${l.pqu}</td>${o.amt?`<td class="r">${fmt(l.amount)}</td>`:''}<td>${qNote(l)||'-'}</td>${o.card?`<td>${l.card?esc(l.card)+(l.wh?'<br>'+esc(l.wh):''):'-'}</td>`:''}</tr>`}).join('')}</tbody></table>
+    ${o.amt?`<div class="pm" style="margin-bottom:6px"><span>合计：数量 ${f0(t.qty)}　重量 <b>${f3(t.wt)}</b> 吨　货款 ${fmt(t.amt)} 元${t.od?`　整单优惠 -${fmt(t.od)}`:''}${t.fr?`　运费 ${fmt(t.fr)}`:''}</span><span>应付合计：<b>¥${fmt(t.final)}</b>（${rmbUpper(t.final)}）</span></div>`:''}
+    <p style="color:#444">说明：1. 以上为含税价，报价在有效期内有效，逾期请重新确认；报价不锁定库存，以下单时的可用库存为准。${bang?'2. 过磅计价的重量、金额为预估，以出库磅单为准。':''}${o.note.trim()?'　附言：'+esc(o.note.trim()):''}</p>
+  </div>`;
+}
+function renderQuote(){
+  const s=state.qt; if(!s)return;
+  const isNew=s.mode==='new', rec=s.no&&quoteBy(s.no), q=isNew?Object.assign(quoteDraft(s.o,now()),{no:rec?rec.no:''}):rec; if(!q)return closeModal();
+  const c=cust(q.customer), st=qStat(q), t=q.totals;
+  const low=isNew?state.cart.filter(l=>lineMsgs(l).some(m=>m[0]==='warnc'&&m[1].includes('底价'))).length:0, nNs=q.lines.filter(l=>l.type==='ns').length;
+  const left=isNew?`
+      <label class="fld"><span>客户</span><select class="in" data-qt="customer">${custOpts(state.ch.customer,'未指定客户（可先报价）')}</select></label>
+      <div class="hint">${c?`联系人 ${esc(c.contact)} · 默认结算 ${c.settle}`:'未建档的新客户可先「复制文字」发出，下单前再选客户'}</div>
+      <div class="fld"><span>报价有效期</span><div class="hrs">${QVALID.map(([k,n])=>`<button class="hr ${s.o.valid===k?'on':''}" data-act="qtValid" data-k="${k}">${n}</button>`).join('')}</div></div>
+      <div class="hint">有效至 <b>${dtstr(q.validTo)}</b>；过期后转下单会提醒重新确认价格</div>
+      <div class="fld"><span>报价内容</span><div class="cks">
+        <label class="ck"><input type="checkbox" data-qt="amt" ${s.o.amt?'checked':''}>显示重量与金额（取消则只报单价）</label>
+        <label class="ck"><input type="checkbox" data-qt="origin" ${s.o.origin?'checked':''}>显示产地 / 钢厂</label>
+        <label class="ck"><input type="checkbox" data-qt="card" ${s.o.card?'checked':''}>显示卡号与仓库</label></div></div>
+      <label class="fld"><span>附言</span><input class="in" data-qt="note" value="${esc(s.o.note)}" placeholder="选填，如：量大可议，当天提货"></label>
+      <div class="warns">${low?`<span class="chip warn">${low} 条成交价低于内部底价，客户确认下单时需主管审批</span>`:''}${nNs?`<span class="chip ns">含非现货 ${nNs} 条，报价中已标注订货交期</span>`:''}
+        <span class="chip">${q.lines.length} 条 · ${f3(t.wt)} 吨 · ¥${fmt(t.final)}</span></div>`
+    :`<div class="qt-kv"><span>报价单号</span><b>${q.no}</b><span>客户</span><b>${esc(q.customer)||'未指定客户'}</b><span>报价时间</span><b>${dtstr(q.t)}</b><span>有效期至</span><b>${dtstr(q.validTo)} <span class="chip ${st[0]}">${st[1]}</span></b>
+        <span>明细</span><b>${q.lines.length} 条 · ${f3(t.wt)} 吨</b><span>报价金额</span><b>¥${fmt(t.final)}</b><span>业务员</span><b>${esc(q.salesman)}</b>
+        <span>关联单据</span><b>${q.link?`<a class="lnk" data-act="viewDoc" data-no="${q.link}">${q.link}</a>`:'<span class="muted">尚未下单</span>'}</b></div>
+      <div class="fld"><span>发送记录</span><div class="qt-log">${q.sends.map(x=>`<div><span class="muted">${dtstr(x.t)}</span>　${QCH[x.ch]}</div>`).join('')}</div></div>
+      <div class="hint" style="margin-top:0">「转销售下单」按报价时的数量与价格带回暂存清单，库存按当前可用重新校验。</div>`;
+  openModal(`<div class="md-h">${IC.send}<b>${isNew?'发送报价':'销售报价 '+q.no}</b><span class="sub">${isNew?'报价不占用库存；发出后暂存清单原样保留，客户确认后直接「销售下单」':'报价记录 · 内容为发送时的快照'}</span><button class="xbtn" data-act="closeModal">×</button></div>
+    <div class="md-b"><div class="qt"><div class="qt-o">${left}</div>
+      <div class="qt-p"><div class="qt-ph"><div class="seg2 sm"><button class="${s.view==='text'?'on':''}" data-act="qtTab" data-k="text">微信文字</button><button class="${s.view==='paper'?'on':''}" data-act="qtTab" data-k="paper">报价单（图片 / PDF）</button></div>
+        <span class="muted">${s.view==='text'?'发到微信 / QQ 的文字，客户在手机上直接能看':'带抬头的报价单，适合发图片或 PDF 给采购走流程'}</span></div><div id="qtPrev"></div></div></div></div>
+    <div class="md-f"><span class="sub">${isNew?(rec?`已生成报价记录 ${rec.no}，再次发送会更新这条记录`:'发送、复制或导出后生成报价记录，可在「销售单据 › 报价记录」查看'):`已发送 ${q.sends.length} 次`}</span><span class="sp"></span>
+      <button class="btn" data-act="quoteSend" data-ch="copy">复制文字</button><button class="btn" data-act="quoteSend" data-ch="img">导出图片 / PDF</button>
+      ${isNew?`<button class="btn pri" data-act="quoteSend" data-ch="wx">${IC.send}发送给客户（微信）</button>`
+        :`<button class="btn" data-act="quoteSend" data-ch="wx" ${q.customer?'':'disabled'}>再次发送（微信）</button>${q.link?'':`<button class="btn pri" data-act="quoteOrder" data-no="${q.no}">${IC.cart}转销售下单</button>`}`}</div>`,'w-xl');
+  quotePrev(q);
+}
+function quotePrev(q){
+  const s=state.qt, el=$('#qtPrev'); if(!s||!el)return;
+  q=q||(s.mode==='new'?Object.assign(quoteDraft(s.o,now()),{no:s.no||''}):quoteBy(s.no));
+  el.innerHTML=s.view==='text'?`<div class="qt-wx"><small>${dtstr(q.t)}</small><div class="qt-bub">${esc(quoteText(q))}</div></div>`:quotePaper(q);
+}
+function quoteOpen(){
+  if(!state.cart.length)return toast('明细为空','warn');
+  if(state.cart.some(lineErr))return toast('明细中存在数量超出可用库存或计价数量为 0 的行，请先修正再报价（现货不够可转为非现货）','warn',4500);
+  const last=curQuote();
+  state.qt={mode:'new',no:last?last.no:'',view:'text',o:last?{...last.o}:{valid:'day',amt:true,origin:true,card:false,note:''}}; renderQuote();
+}
+/* 生成 / 更新报价记录：同一张清单反复发送只保留一条记录 */
+function quoteCommit(o,t,no){
+  const d=quoteDraft(o,t); let q=no&&quoteBy(no);
+  if(q&&!q.link)Object.assign(q,d); else{q=Object.assign(d,{no:'BJ'+ymd(t)+'-'+pad(++state.seqNo.报价,3),sends:[],link:'',linkType:''});state.quotes.unshift(q)}
+  state.lastQuote={no:q.no,sig:cartSig()};
+  return q;
+}
+function copyText(s){
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;left:-999px;top:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).catch(fb); else fb();
+}
+function quoteSend(ch){
+  const s=state.qt; if(!s)return; const isNew=s.mode==='new'; let q;
+  if(isNew){
+    if(ch==='wx'&&!state.ch.customer){toast('请先选择客户；发给未建档的客户可用「复制文字」','warn');const e=$('[data-qt="customer"]');e&&e.focus();return}
+    q=quoteCommit(s.o,now(),s.no); s.no=q.no;
+  }else q=quoteBy(s.no);
+  if(!q)return;
+  q.sends.push({t:now(),ch});
+  if(ch==='copy')copyText(quoteText(q));
+  const c=cust(q.customer), tail=isNew?`，已记录为 ${q.no}`:'';
+  if(ch==='wx'&&isNew){closeModal();state.qt=null;render();
+    return toast(`报价 ${q.no} 已通过微信发给 ${esc(c.short)} ${esc(c.contact)}，有效至 ${dtstr(q.validTo)}；暂存清单已保留，客户确认后点「销售下单」`,'ok',5500)}
+  renderQuote(); patchCartSum(); if(state.tab==='docs'&&!state.docView)renderDocs();
+  toast(ch==='copy'?`报价文字已复制，可直接粘贴到微信 / QQ${tail}`:ch==='img'?`报价单图片 / PDF 已导出（演示）${tail}`:`已再次通过微信发给 ${esc(c.short)} ${esc(c.contact)}`,'ok',4000);
+}
+/* 把报价快照带回暂存清单：加工明细若已被其他单据占用或已解锁则跳过 */
+function quoteToCart(q){
+  state.cart.forEach(unlinkLine); state.ns=null; let drop=0;
+  state.cart=JSON.parse(q.snap).filter(l=>{
+    const lk=l.lockId&&lockById(l.lockId), j=l.jobId&&jobById(l.jobId), p=lk&&l.plateId&&lk.plates.find(x=>x.id===l.plateId);
+    const ok=l.type==='stock'?!!item(l.itemId):l.type==='out'?!!p&&!p.docNo&&!p.inCart:l.type==='src'?!!lk&&!lk.docNo&&!lk.inCart:l.type==='fee'?!!j&&!j.feeDoc&&!j.feeInCart:true;
+    if(!ok){drop++;return false}
+    if(l.type==='out')p.inCart=true; if(l.type==='src')lk.inCart=true; if(l.type==='fee')j.feeInCart=true;
+    return true});
+  Object.assign(state.ch,q.ch); state.lastQuote={no:q.no,sig:cartSig()};
+  return drop;
+}
+function quoteOrder(no){
+  const q=quoteBy(no); if(!q||q.link)return;
+  const go=drop=>{closeModal();state.qt=null;state.cartOpen=false;state.tab='docs';state.docView={mode:'new',type:'订单'};render();
+    const exp=now()>q.validTo, chg=state.lastQuote&&state.lastQuote.sig!==cartSig();
+    toast(`${drop==null?`按暂存清单当前明细下单${chg?'（报价后有改动）':''}`:`已按报价 ${q.no} 带入 ${state.cart.length} 条明细${drop?`，${drop} 条加工明细已被占用或解锁未带入`:''}`}${exp?`；报价已于 ${dtstr(q.validTo)} 过期，请与客户重新确认价格后再保存`:'，核对后保存即占用库存'}`,exp||drop?'warn':'ok',exp?6500:4500)};
+  if(state.lastQuote&&state.lastQuote.no===no&&state.cart.length)return go();
+  if(state.cart.length)confirmBox('转销售下单',`暂存清单里还有 <b>${state.cart.length}</b> 条其他明细${state.ch.customer?`（${esc(cshort(state.ch.customer))}）`:''}，转下单会用报价 <b>${q.no}</b> 的明细替换它们。`,()=>go(quoteToCart(q)),'替换并下单');
+  else go(quoteToCart(q));
+}
+/* 保存合同 / 订单时回写来源报价 */
+function quoteBind(d){
+  const q=state.lastQuote&&quoteBy(state.lastQuote.no); state.lastQuote=null;
+  if(!q||q.link||(q.customer&&q.customer!==d.customer))return;
+  q.link=d.no; q.linkType=d.type; d.log.push({t:now(),who:d.salesman||'王磊',text:`来源报价 ${q.no}（${dtstr(q.t)} 报价）`});
+}
+const docSegHTML=()=>`<div class="seg2"><button class="${state.docSeg==='docs'?'on':''}" data-act="docSeg" data-k="docs">合同 / 订单</button><button class="${state.docSeg==='quotes'?'on':''}" data-act="docSeg" data-k="quotes">报价记录${state.quotes.length?' '+state.quotes.length:''}</button></div>`;
+function quoteListHTML(){
+  return `<div class="mapwrap"><table class="grid"><thead><tr><th>报价单号</th><th>客户</th><th>报价时间</th><th class="num">明细</th><th class="num">重量(吨)</th><th class="num">报价金额(元)</th><th>有效期至</th><th>发送</th><th>状态</th><th>关联单据</th><th>操作</th></tr></thead><tbody>
+    ${state.quotes.length?state.quotes.map(q=>{const st=qStat(q);return `<tr><td><a class="lnk b" data-act="quoteView" data-no="${q.no}">${q.no}</a></td><td>${esc(q.customer)||'<span class="muted">未指定客户</span>'}</td><td>${dtstr(q.t)}</td>
+      <td class="num">${q.lines.length} 条${q.lines.some(l=>l.type==='out'||l.type==='src')?' <span class="tag pl">含加工</span>':''}${q.lines.some(l=>l.type==='ns')?' <span class="tag ns">含非现货</span>':''}</td><td class="num">${f3(q.totals.wt)}</td><td class="num b">${fmt(q.totals.final)}</td>
+      <td>${dtstr(q.validTo)}</td><td>${[...new Set(q.sends.map(x=>QCH[x.ch]))].join('、')} <span class="muted">${q.sends.length} 次</span></td><td><span class="chip ${st[0]}">${st[1]}</span></td>
+      <td>${q.link?`<a class="lnk" data-act="viewDoc" data-no="${q.link}">${q.link}</a>`:'<span class="muted">-</span>'}</td>
+      <td><button class="btn sm" data-act="quoteView" data-no="${q.no}">查看</button>${q.link?'':` <button class="btn sm ${st[0]==='pri'?'pri':''}" data-act="quoteOrder" data-no="${q.no}">转销售下单</button>`}</td></tr>`}).join('')
+      :`<tr><td colspan="11"><div class="empty">${IC.box}暂无报价记录<br>在暂存清单底部点「发送报价」</div></td></tr>`}</tbody></table></div>`;
+}
+document.addEventListener('change',e=>{
+  const t=e.target, k=t.dataset&&t.dataset.qt, s=state.qt; if(!k||!s)return;
+  if(k==='customer'){state.ch.customer=t.value;const c=cust(t.value);if(c)state.ch.settle=c.settle;renderCartViews()}
+  else if(t.type==='checkbox')s.o[k]=t.checked; else return;
+  renderQuote();
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.qt==='note'&&state.qt){state.qt.o.note=t.value;quotePrev()}});
+
+/* ---------- 表格内 ↑ ↓ 换行 ----------
+ * 光标在明细表的输入框里按 ↓ / ↑，跳到下一行 / 上一行的同一栏并全选（只读、禁用的格跳过，找不到就停在原地）；下拉框保留原生的上下选值。 */
+function gridMove(a,dir){
+  const td=a.closest('td'), tr=td&&td.parentElement; if(!tr||!tr.closest('tbody'))return null;
+  const f=a.dataset.field, col=td.cellIndex, k=$$('input',td).indexOf(a);
+  for(let r=tr;(r=dir>0?r.nextElementSibling:r.previousElementSibling);){
+    const x=f?$$(`input[data-field]`,r).find(e=>e.dataset.field===f):r.cells[col]&&$$('input',r.cells[col])[k];
+    if(x&&!x.disabled&&!x.readOnly&&/^(text|search|tel)?$/.test(x.getAttribute('type')||''))return x;
+  }
+  return null;
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp'||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing)return;
+  const a=e.target; if(!a||a.tagName!=='INPUT'||!/^(text|search|tel)?$/.test(a.getAttribute('type')||'')||a.hasAttribute('list')||!a.closest('td'))return;
+  const x=gridMove(a,e.key==='ArrowDown'?1:-1); if(!x)return;
+  e.preventDefault(); x.focus(); x.select(); x.scrollIntoView({block:'nearest'});
+});
+
 /* ---------- 销售单据 ---------- */
 function renderDocs(){
   const v=state.docView, el=$('#page-docs');
   if(v&&v.mode==='new'){el.innerHTML=docNewHTML(v.type);patchCartSum();return}
   if(v&&v.mode==='view'){const d=state.docs.find(x=>x.no===v.no);if(d){el.innerHTML=docViewHTML(d);return}state.docView=null}
   const n=state.cart.length;
-  el.innerHTML=`<div class="pg2"><div class="lkhead"><h3>销售单据</h3><span class="muted">销售合同与销售订单；点击单据编号进入单据页，单据页内可打印预览</span><span style="flex:1"></span>
+  el.innerHTML=`<div class="pg2"><div class="lkhead"><h3>销售单据</h3>${docSegHTML()}<span class="muted">${state.docSeg==='quotes'?'从暂存清单发出的报价；客户确认后「转销售下单」，按报价时的数量与价格带回清单':'销售合同与销售订单；点击单据编号进入单据页，单据页内可打印预览'}</span><span style="flex:1"></span>
       ${n?`<span class="chip warn">暂存清单有 ${n} 条未生成单据</span>`:''}<button class="btn" data-act="genDoc" data-type="合同">${IC.plus}新建销售合同</button><button class="btn pri" data-act="genDoc" data-type="订单">${IC.plus}新建销售订单</button></div>
     <div class="mapwrap"><table class="grid"><thead><tr><th>单据编号</th><th>类型</th><th>客户</th><th>日期</th><th class="num">明细</th><th class="num">重量(吨)</th><th class="num">金额(元)</th><th>结算</th><th>关联单据</th><th>状态</th><th>操作</th></tr></thead><tbody>
     ${state.docs.length?state.docs.map(d=>`<tr><td><a class="lnk b" data-act="viewDoc" data-no="${d.no}">${d.no}</a></td><td><span class="chip ${d.type==='合同'?'pri':'ok'}">销售${d.type}</span></td><td>${esc(d.customer)}</td><td>${d.date}</td>
@@ -1905,6 +2119,7 @@ function renderDocs(){
       <td>${d.link?`<a class="lnk" data-act="viewDoc" data-no="${d.link}">${d.link}</a>`:'<span class="muted">-</span>'}</td><td><span class="chip ${d.status==='已审核'?'ok':'warn'}">${d.status}</span></td>
       <td><button class="btn sm" data-act="viewDoc" data-no="${d.no}">打开</button> <button class="btn sm" data-act="paperDoc" data-no="${d.no}">打印预览</button>${d.type==='合同'&&!d.link?` <button class="btn sm pri" data-act="pushOrder" data-no="${d.no}">下推销售订单</button>`:''}</td></tr>`).join('')
       :`<tr><td colspan="11"><div class="empty">${IC.box}暂无单据</div></td></tr>`}</tbody></table></div></div>`;
+  if(state.docSeg==='quotes')$('.mapwrap',el).outerHTML=quoteListHTML();
 }
 
 /* ---------- 锁卷 / 锁板弹窗 ---------- */
@@ -2213,7 +2428,11 @@ function renderNotes(){
     <li><b>计价数量</b>：理计 = 理重；过磅 = 重量 × 开单系数；点数 = 数量；平方 = 面积；长度 = 总长度。<b>金额 = 计价数量 × 成交价</b>。计价数量、金额均可手改（改金额反算单价）。</li>
     <li>切换计价方式时，吨价与按件 / 平方 / 米单价按单件理重自动折算；开单系数仅过磅时生效，默认 1。</li>
     <li><b>品名规格2</b>：开单 / 打印用的品名规格，默认带出库存品名规格，可改为客户要求的叫法；合同、订单打印取品名规格2。</li>
-    <li>校验：超可用数量标红并禁止保存（可一键把超出部分转为非现货）；低于底价走价格审批；超信用额度走信用审批。</li></ul>
+    <li>校验：超可用数量标红并禁止保存（可一键把超出部分转为非现货）；低于底价走价格审批；超信用额度走信用审批。</li>
+    <li>底部三个并列出口：<b>发送报价</b>、<b>销售合同</b>、<b>销售下单</b>（主按钮，高亮）。</li>
+    <li><b>发送报价</b>：把清单生成「微信文字」或「报价单（图片 / PDF）」发给客户，可选有效期（30 分钟 / 2 小时 / 当日下班前 / 3 天）、是否显示重量金额、产地、卡号。报价<b>不占库存</b>，清单原样保留并标出「已报价」；报价后改了明细会提示重新发送。</li>
+    <li>报价留痕在「销售单据 › 报价记录」：有效 / 已过期 / 已转订单；客户确认后「转销售下单」，按报价时的数量与价格带回清单，库存按当前可用重新校验，过期的提醒重新确认价格；保存订单后回写关联单据。</li>
+    <li><b>键盘</b>：光标在明细表的输入框里按 <b>↓ / ↑</b> 跳到下一行 / 上一行的同一栏并全选（只读、禁用的格自动跳过），<b>Enter</b> 跳到下一格；加工订货的明细表同样适用。下拉框保留上下键选值。</li></ul>
   <h4>3. 非现货（期货 / 订货规格）</h4><ul><li>入口：暂存清单 / 单据页底部「添加非现货」、库存工具栏、搜索无结果时。</li><li>录入条在明细表下方，不弹窗：粘贴客户原话「智能识别」，或直接填品名、规格、数量 / 重量、单价、交货期、货源，回车连续添加。</li><li>库存有同规格时自动带出件重与挂牌价；现货不够时在该行点「超出部分转为非现货」自动拆行。</li><li>非现货不占库存，保存订单后生成采购订货需求。</li></ul>
   <h4>4. 销售订单 / 合同（页面）</h4><ul><li>「生成销售订单 / 合同」进入<b>单据页</b>：表头、明细可继续编辑，保存并提交审核后生成单号。</li><li><b>打印预览</b>保留：单据页右上角随时预览纸面效果；已保存单据在列表和单据页都能预览。</li><li>订单保存即占用现货库存；合同可勾选同时生成订单，或稍后下推。</li></ul>
   <h4>5. 锁卷 · 加工订货</h4><ul><li>一张<b>加工订货单</b>可包含<b>多个卷</b>（多卷合并开平）：一次勾选多卷锁定，或在加工单内「追加锁卷」；一种板可跨卷分配（「跨卷排板」），明细行可改来源卷。</li>
@@ -2403,6 +2622,14 @@ const A={
   pushOrder:el=>{const d=state.docs.find(x=>x.no===el.dataset.no);if(!d||d.link)return;const o=JSON.parse(JSON.stringify(d));o.type='订单';o.no=nextNo('订单');o.link=d.no;o.date=dstr(now());o.status='待审核';d.link=o.no;
     o.lines.forEach(l=>bindDoc(l,o.no,true));o.log=[{t:now(),who:d.salesman,text:`由销售合同 ${d.no} 下推生成，已占用现货库存`}];d.log.push({t:now(),who:d.salesman,text:`下推销售订单 ${o.no}`});
     state.docs.unshift(o);state.docView={mode:'view',no:o.no};state.tab='docs';render();toast(`已由合同 ${d.no} 下推销售订单 ${o.no}，库存已占用`)},
+  /* 销售报价 */
+  quoteOpen:()=>quoteOpen(),
+  qtValid:el=>{state.qt.o.valid=el.dataset.k;renderQuote()},
+  qtTab:el=>{state.qt.view=el.dataset.k;renderQuote()},
+  quoteSend:el=>quoteSend(el.dataset.ch),
+  quoteView:el=>{if(!quoteBy(el.dataset.no))return;state.qt={mode:'view',no:el.dataset.no,view:'text'};renderQuote()},
+  quoteOrder:el=>quoteOrder(el.dataset.no),
+  docSeg:el=>{state.docSeg=el.dataset.k;renderDocs()},
   /* 锁卷 / 锁板 */
   lockOne:el=>openLockModal([el.dataset.id]),
   lockSel:el=>{const its=[...state.sel].map(item).filter(Boolean);openLockModal(its.filter(el.dataset.k==='plate'?canCut:canLock).map(x=>x.id))},
@@ -2543,6 +2770,11 @@ function init(){
   const n1=mkLine({type:'ns',name:it.sub,spec:it.spec,material:it.material,origin:it.origin,unit:it.unit,qty:10,mode:'理计',price:3720,basePrice:3720,uTheo:it.theoWt,uWt:it.theoWt,uLen:lenOf(it),due:dstr(T0+12*D),supply:'钢厂订货'}); calcLine(n1);
   seed([outLine(L3,L3.plates[0])],A3,'XSDD'+ymd(T0-D)+'-002',{h:1,status:'已审核'});
   seed([s1,n1],A6,'XSDD'+ymd(T0-D)+'-004',{h:6,status:'待审核'});
+  /* 预置两条报价记录：一条仍有效（可演示转销售下单），一条已过期 */
+  const qseed=(ids,cu,h,valid,note)=>{state.cart=ids.map(([id,n,dp])=>{const l=stockLine(item(id));l.qty=n;l.price+=dp||0;calcLine(l);return l});Object.assign(state.ch,{customer:cu,settle:cust(cu).settle});
+    quoteCommit({valid,amt:true,origin:true,card:false,note},T0-h*H).sends.push({t:T0-h*H,ch:'wx'});state.cart=[];state.lastQuote=null;state.ch.customer=''};
+  qseed([['261126-03',12,-10],['261125-01',20,-10]],A2,50,'day','');
+  qseed([['261015-08',20,-20],['261015-09',30,0],['261022-03',6,-15]],A1,19,'3d','量大可议，当天可提');
   Object.assign(state.ch,{settle:'款到发货'});
   state.activeJob=J1.id; state.expanded.add('261118-03');
   renderSide(); renderQuick(); render();
