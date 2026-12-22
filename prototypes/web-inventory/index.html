@@ -290,6 +290,11 @@ body:has(#mmask:not([hidden])) #selbar{display:none}
 .steps .done{color:var(--ok)}.steps .done i{background:var(--ok2);border-color:var(--ok);color:var(--ok)}
 
 /* ---------- v3：发送报价 / 表格内上下键换行 ---------- */
+.grid input.in{scroll-margin:42px 8px 14px}
+.grid.cart tbody tr:focus-within td,.dtab .grid tbody tr:focus-within td{background:#f1f6ff}
+.grid.cart tbody tr.err:focus-within td{background:#ffefef}
+.kh{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--tx3);white-space:nowrap}
+.kh kbd{font:11px/16px monospace;border:1px solid var(--line);border-radius:3px;padding:0 5px;color:var(--tx2);background:#f6f7fa}
 .modal.w-xl{width:min(1140px,96vw)}
 .qt{display:grid;grid-template-columns:292px minmax(0,1fr);gap:16px;align-items:start}
 .qt-o{display:flex;flex-direction:column;gap:10px;font-size:12.5px}
@@ -981,7 +986,8 @@ function cartTableHTML(){
       <tbody>${state.cart.map(cartRow).join('')}</tbody></table>`
     :`<div class="empty" style="padding:36px 20px">${IC.box}暂无明细<br>在「可用库存」勾选现货加入；客户要的订货规格（期货）点下方「添加非现货」直接录入；加工成品在「锁卷 · 加工订货」中加入</div>`)
     +`<div class="addrow"><button class="btn sm" data-act="goStockAdd">${IC.plus}从可用库存添加现货</button><button class="btn sm ns" data-act="nsOpen">${IC.plus}添加非现货（期货 / 订货规格）</button>
-      <span class="muted">现货数量不够时，超出部分可在该行一键「转为非现货」</span></div>${nsBarHTML()}`;
+      <span class="muted">现货数量不够时，超出部分可在该行一键「转为非现货」</span>
+      ${n?`<span class="kh"><kbd>↑</kbd><kbd>↓</kbd>同一栏上下换行<kbd style="margin-left:8px">Enter</kbd>下一格</span>`:''}</div>${nsBarHTML()}`;
 }
 function cartSumHTML(){
   const ch=state.ch;
@@ -1407,6 +1413,24 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.qt==='note'&&state.qt){state.qt.o.note=t.value;quotePrev()}});
 
+/* ---------- 表格内 ↑ ↓ 换行 ----------
+ * 光标在明细表的输入框里按 ↓ / ↑，跳到下一行 / 上一行的同一栏并全选（只读、禁用的格跳过，找不到就停在原地）；下拉框保留原生的上下选值。 */
+function gridMove(a,dir){
+  const td=a.closest('td'), tr=td&&td.parentElement; if(!tr||!tr.closest('tbody'))return null;
+  const f=a.dataset.field, col=td.cellIndex, k=$$('input',td).indexOf(a);
+  for(let r=tr;(r=dir>0?r.nextElementSibling:r.previousElementSibling);){
+    const x=f?$$(`input[data-field]`,r).find(e=>e.dataset.field===f):r.cells[col]&&$$('input',r.cells[col])[k];
+    if(x&&!x.disabled&&!x.readOnly&&/^(text|search|tel)?$/.test(x.getAttribute('type')||''))return x;
+  }
+  return null;
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp'||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing)return;
+  const a=e.target; if(!a||a.tagName!=='INPUT'||!/^(text|search|tel)?$/.test(a.getAttribute('type')||'')||a.hasAttribute('list')||!a.closest('td'))return;
+  const x=gridMove(a,e.key==='ArrowDown'?1:-1); if(!x)return;
+  e.preventDefault(); x.focus(); x.select(); x.scrollIntoView({block:'nearest'});
+});
+
 /* ---------- 销售单据 ---------- */
 function renderDocs(){
   const v=state.docView, el=$('#page-docs');
@@ -1733,7 +1757,8 @@ function renderNotes(){
     <li>校验：超可用数量标红并禁止保存（可一键把超出部分转为非现货）；低于底价走价格审批；超信用额度走信用审批。</li>
     <li>底部三个并列出口：<b>发送报价</b>、<b>销售合同</b>、<b>销售下单</b>（主按钮，高亮）。</li>
     <li><b>发送报价</b>：把清单生成「微信文字」或「报价单（图片 / PDF）」发给客户，可选有效期（30 分钟 / 2 小时 / 当日下班前 / 3 天）、是否显示重量金额、产地、卡号。报价<b>不占库存</b>，清单原样保留并标出「已报价」；报价后改了明细会提示重新发送。</li>
-    <li>报价留痕在「销售单据 › 报价记录」：有效 / 已过期 / 已转订单；客户确认后「转销售下单」，按报价时的数量与价格带回清单，库存按当前可用重新校验，过期的提醒重新确认价格；保存订单后回写关联单据。</li></ul>
+    <li>报价留痕在「销售单据 › 报价记录」：有效 / 已过期 / 已转订单；客户确认后「转销售下单」，按报价时的数量与价格带回清单，库存按当前可用重新校验，过期的提醒重新确认价格；保存订单后回写关联单据。</li>
+    <li><b>键盘</b>：光标在明细表的输入框里按 <b>↓ / ↑</b> 跳到下一行 / 上一行的同一栏并全选（只读、禁用的格自动跳过），<b>Enter</b> 跳到下一格；加工订货的明细表同样适用。下拉框保留上下键选值。</li></ul>
   <h4>3. 非现货（期货 / 订货规格）</h4><ul><li>入口：暂存清单 / 单据页底部「添加非现货」、库存工具栏、搜索无结果时。</li><li>录入条在明细表下方，不弹窗：粘贴客户原话「智能识别」，或直接填品名、规格、数量 / 重量、单价、交货期、货源，回车连续添加。</li><li>库存有同规格时自动带出件重与挂牌价；现货不够时在该行点「超出部分转为非现货」自动拆行。</li><li>非现货不占库存，保存订单后生成采购订货需求。</li></ul>
   <h4>4. 销售订单 / 合同（页面）</h4><ul><li>「生成销售订单 / 合同」进入<b>单据页</b>：表头、明细可继续编辑，保存并提交审核后生成单号。</li><li><b>打印预览</b>保留：单据页右上角随时预览纸面效果；已保存单据在列表和单据页都能预览。</li><li>订单保存即占用现货库存；合同可勾选同时生成订单，或稍后下推。</li></ul>
   <h4>5. 锁卷 · 加工订货</h4><ul><li>一张<b>加工订货单</b>可包含<b>多个卷</b>（多卷合并开平）：一次勾选多卷锁定，或在加工单内「追加锁卷」；一种板可跨卷分配（「跨卷排板」），明细行可改来源卷。</li>
