@@ -994,6 +994,34 @@ table.cmpT tr.sub2 td{color:var(--tx3);font-size:11.5px;padding-top:2px;padding-
 .mts-f{flex-wrap:wrap;row-gap:4px}.mts-f span{white-space:nowrap}.mts-f .sp{display:none}.mts-f .btn{margin-left:auto}
 .mts-g{font-size:11.5px;color:var(--tx3);font-weight:400}.mts-g.b{color:var(--bad)}.mts-g.w{color:#b36b00}.mts-g.g{color:#0b7a66}
 .mts-m p{margin:3px 0 0;display:flex;gap:0 10px;flex-wrap:wrap}.mts-m p span b{font-size:12.5px}
+/* ---------- 生产协同 ---------- */
+.co{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px 10px;background:#f5f7fb}
+.co-flow{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.co-st{position:relative;background:#fff;border:1px solid var(--line);border-top:3px solid var(--line);border-radius:8px;padding:6px 10px 7px;font-size:12px;line-height:1.5}
+.co-st:not(:last-child)::after{content:'';position:absolute;right:-15px;top:50%;width:7px;height:7px;border-top:2px solid #9aa6bd;border-right:2px solid #9aa6bd;transform:translateY(-50%) rotate(45deg)}
+.co-st em{font-style:normal;color:var(--tx2);font-weight:600}.co-st b{font-size:16px}.co-st small{font-size:11.5px;font-weight:400;color:var(--tx2);margin-left:8px}
+.co-st.z2{border-top-color:#3aa981}.co-st.z1{border-top-color:#e0a21a}.co-st.z0{border-top-color:#d9534f}.co-st.zr{border-top-color:var(--pri)}
+.co-g{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr 1.2fr 1.25fr .95fr;gap:8px}
+.co-col{min-width:0;min-height:0;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.co-col>h5{flex:none;margin:0;padding:0 10px;height:36px;font-size:13.5px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line2);background:#fafbfd}
+.co-col>h5 small{font-weight:400;color:var(--tx3);font-size:11.5px}.co-col>h5 .btn{margin-left:auto}
+.co-b{flex:1;min-height:0;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.55}
+.co-b>*{flex:none}
+.co-b h6{margin:4px 0 0;font-size:11.5px;color:var(--tx2);font-weight:600}
+.co-tip{background:#f4f7fd;border-radius:6px;padding:5px 8px;color:var(--tx2);font-size:11.5px}
+.co-c{border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.co-c.w{border-color:#f0d49a;background:#fffaf0}.co-c.bad{border-color:#f3c3c3;background:#fff7f7}.co-c.ok{border-color:#bfe5d8;background:#f4fbf8}
+.co-c .t{display:flex;align-items:center;gap:6px;justify-content:space-between}.co-c .acts{display:flex;gap:6px;margin-top:5px}
+.co-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-items:center;padding:4px 2px 5px;border-bottom:1px dashed var(--line2)}
+.co-r>.sub{grid-column:1/-1;font-size:11.5px}.co-r>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-r.pre{opacity:.72}.co-r .btn.sm{height:22px}
+.co-ln{border:1px solid var(--line);border-radius:6px;padding:5px 8px 2px}.co-ln .t{display:flex;justify-content:space-between;align-items:center}.co-ln .co-r:last-child{border-bottom:0}
+.co-l{display:inline-flex;gap:4px;margin-left:4px;vertical-align:1px}
+.co-l i{font-style:normal;font-size:11px;padding:0 6px;border-radius:9px;line-height:16px;border:1px solid;cursor:help}
+.co-l i.ok{color:#0b7a66;border-color:#bfe5d8;background:#f0faf6}.co-l i.wt{color:#9a5200;border-color:#f0d49a;background:#fff7e6}.co-l i.no{color:var(--bad);border-color:#f3c3c3;background:#fff5f5}
+.co-m{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 6px;padding:4px 2px 5px;border-bottom:1px dashed var(--line2)}
+.co-m time{color:var(--tx3);font-size:11px;white-space:nowrap}
+.co-to{display:inline-flex;gap:3px;flex-wrap:wrap;color:var(--tx3);vertical-align:1px}.co-to i{font-style:normal;font-size:10.5px;padding:0 5px;border-radius:3px;background:var(--pri2);color:var(--pri);line-height:16px}
 /* APS2-END */
 </style>
 </head>
@@ -2531,6 +2559,17 @@ function renderNotes(){
     <li><b>采购建议</b>：计划后结存低于目标天数或本计划有缺口的厚度，给出建议采购量（补到目标天数，按整批取整）和最晚下单日（跌破安全库存的那天 − 采购提前期 − 检验时间）。点「采购申请」生成一张在途单进入排程。采购提前期、检验时间、安全 / 目标天数、取整批量在页面顶部可改。</li>
     <li><b>现货为主的企业</b>：「备库计划」页右上角可选三种排法 — <b>合同优先</b>（备库排在合同后面，有空档才做）/ <b>兼顾</b>（备库按现货卖完的时间排，但再让合同几天）/ <b>现货为主</b>（备库按现货卖完的时间排，和合同同等对待）。每种排法都按当前需求整体排一遍，列出延期合同、在排备库平均缺货天数和少卖的吨数，点击先看前后对比再决定是否改用。备库建议表新增「卖完 → 补货」列和「原料」列，并可一键勾选所有低于安全库存的规格。</li>
     <li>示例数据与简化：日均销量、采购提前期、外购加价为示例值；示例里成品现货大多已经卖完，所以「现货为主」的代价显得偏大；拆批只拆成两批（等料的一批等最晚到的那单货），两批可能排成相邻的两张加工单；外购带钢不顶客户直接订的带钢；外购带钢、外购镀锌卷的货款不在「计划金额」里（计划金额只算厂内加工、换型、延期等），所以登记外购料后计划金额会下降，不能直接当成省了这么多钱；配刀批次里已有分剪单进入冻结区的，登记外购带钢后刀型不动、多出的带钢转入带钢库，点「智能排产」重排才会把分剪量减下来；采购申请只在原型内生成在途单，未对接采购系统；锌锭之外的辅料未展开。</li></ul>
+  <h4>21. 生产协同：计划怎么变成车间的指令</h4><ul>
+    <li>「执行」下新增「生产协同」页，回答：料分批到、生产连续做、排程又要提前排，<b>车间怎么知道什么时候做、指令怎么收到、采购 / 仓库 / 计划 / 车间怎么配合</b>。</li>
+    <li><b>一份计划分三段</b>（页面顶部）：72 小时以后是预排，给采购（要货时间表）和销售（预计交期）；24–72 小时给仓库和车间做准备（备料预告、备辊备人）；24 小时内下达成作业指令。车间只执行已下达的。</li>
+    <li><b>下达看时间，开工看条件</b>：计划员在「计划」栏逐道或全部下达，下达后仓库栏生成备料单、车间栏出现「接收」。每道作业有三个灯 —「料」「机组」「换型」，都绿才开工，不绿的写明在等什么。料没到的可以带「等料」标记下达。草稿计划要先发布才能下达。</li>
+    <li><b>采购栏</b>：每张在途单的预计到厂、最晚到厂（最早用料的工序开工 − 到货检验）、宽裕多少。「登记到货」可以只登记一部分吨数（分批到）；「到货有变化」进入原料保障的处理办法比较。</li>
+    <li><b>到货登记不改计划</b>：登记后等料的批次标出「已到 x / y 吨」，计划员点「试算」— 系统把已到的料转入库存重排一遍：等料的工序没变化就保持原计划；能提前或拆批的进变更闸口，看清对其它合同的影响再决定。</li>
+    <li><b>仓库栏</b>：72 小时内到货清单、已下达工序的备料单（开工前 2 小时送到上料位，点「已送达」后车间的「料」灯变绿）、24–72 小时备料预告。</li>
+    <li><b>车间栏</b>：每台机组的在产进度和接下来两道作业；「班次作业单」是机组终端、班组长手机和打印件共用的一张，列本班要做的吨数、时段、换型、投料和料的情况。</li>
+    <li><b>消息栏</b>：每条变化只发给受影响的部门（动到 24 小时内的发车间和仓库，原料类发采购和仓库，影响交期的发销售），和变更台账同源。</li>
+    <li>原型边界：时间固定在 12-01 10:30 不走，开工和报工是示例数据；「已送达」「接收」只记录、不影响排程；消息没有真的推送。</li>
+  </ul>
   <p class="muted" style="margin-top:8px">全部为示例数据，刷新页面重置。</p>`;
 }
 
@@ -3696,7 +3735,7 @@ const apsCalCur=()=>{APS_CUR={sh:AP.shifts,offs:AP.R?AP.R.offs:[]};apsCal(APS_CU
 const apsS=()=>AP.custom||STRATS[AP.strat];
 function apsCalc(){AP.R=apsRun(apsInp(),apsS());apsCalCur();AP.risk=null;AP.sug=apsSuggest(apsInp(),apsS(),AP.R);if(AP.sel&&!AP.R.opById[AP.sel])AP.sel=null}
 function apsChanged(){AP.draft=true;apsCalc();render()}
-const apsSnap=()=>JSON.stringify({shifts:AP.shifts,pending:AP.pending,strat:AP.strat,custom:AP.custom,pins:AP.pins,transfers:AP.transfers,trSeq:AP.trSeq,dSeq:AP.dSeq,demands:AP.demands,jg:AP.jg,opts:AP.opts,pushed:AP.pushed,cons:AP.cons,seqNo:AP.seqNo,hold:AP.hold,fence:AP.fence,lock:AP.lock,rules:AP.rules,downs:AP.downs,subOk:AP.subOk,arrive:AP.arrive});
+const apsSnap=()=>JSON.stringify({shifts:AP.shifts,pending:AP.pending,strat:AP.strat,custom:AP.custom,pins:AP.pins,transfers:AP.transfers,trSeq:AP.trSeq,dSeq:AP.dSeq,demands:AP.demands,jg:AP.jg,opts:AP.opts,pushed:AP.pushed,cons:AP.cons,seqNo:AP.seqNo,hold:AP.hold,fence:AP.fence,lock:AP.lock,rules:AP.rules,downs:AP.downs,subOk:AP.subOk,arrive:AP.arrive,stock:AP.stock});
 function apsPub(by,at){AP.draft=false;AP.cmpPub=false;AP.pub={ver:AP.ver,at,by,kpi:AP.R.kpi,R:AP.R,name:apsS().name,snap:apsSnap(),pos:Object.fromEntries(AP.R.ops.map(o=>[o.id,{l:o.line,s:o.start,e:o.end,c:o.code}]))}}
 const apsMoved=o=>{const p=AP.pub.pos[o.id];return p&&(p.l!==o.line||Math.abs(p.s-o.start)>18e5)?p:null};
 
@@ -3732,9 +3771,9 @@ const apsBadge=()=>AP.R?AP.R.kpi.late:0;
 function renderAps(){
   const el=$('#page-aps'),g0=$('#apsGt');if(g0){AP.sx=g0.scrollLeft;AP.sy=g0.scrollTop}
   if(AP.scrollTo)apsBfReveal(AP.scrollTo);if(AP.view!=='board')AP.bfPop=null;
-  const nav=[['需求',[['con','订货合同'],['mts','备库计划'],['pool','需求池']]],['排程',[['board','排产看板'],['peg','供需与调剂'],['mat','原料保障'],['nest','分剪配刀'],['res','约束与资源'],['logic','排产逻辑']]],['执行',[['line','机组作业计划'],['wo','生产加工单']]],['管控',[['chg','变更管控',AP.pend.length]]]];
+  const nav=[['需求',[['con','订货合同'],['mts','备库计划'],['pool','需求池']]],['排程',[['board','排产看板'],['peg','供需与调剂'],['mat','原料保障'],['nest','分剪配刀'],['res','约束与资源'],['logic','排产逻辑']]],['执行',[['co','生产协同'],['line','机组作业计划'],['wo','生产加工单']]],['管控',[['chg','变更管控',AP.pend.length]]]];
   AP.mk={pd:new Set(AP.pend.flatMap(p=>p.c.ops||[])),tl:new Set(apsToolIssues().map(i=>i.o.id))};
-  const body={board:apsBoardHTML,pool:apsPoolHTML,peg:apsPegHTML,line:apsLineHTML,nest:apsNestHTML,con:apsConHTML,mts:apsMtsHTML,wo:apsWoHTML,chg:apsChgHTML,logic:apsLogicHTML,res:apsResHTML,mat:apsMatHTML}[AP.view]();
+  const body={board:apsBoardHTML,pool:apsPoolHTML,peg:apsPegHTML,line:apsLineHTML,nest:apsNestHTML,con:apsConHTML,mts:apsMtsHTML,wo:apsWoHTML,chg:apsChgHTML,logic:apsLogicHTML,res:apsResHTML,mat:apsMatHTML,co:apsCoHTML}[AP.view]();
   el.innerHTML=`<div class="aps">
     <div class="aps-h"><div class="navg">${nav.map(([g,vs])=>`<em>${g}</em><span class="seg2">${vs.map(([k,t,n])=>`<button class="${AP.view===k?'on':''}" data-act="apsView" data-v="${k}">${t}${n?`<i>${n}</i>`:''}</button>`).join('')}</span>`).join('')}</div>
       <span class="sp" title="计划区间 12-01 ～ 12-15 · 排产时刻 ${dtstr(APS_NOW)}"></span>
@@ -6432,6 +6471,168 @@ Object.assign(A,{
     confirmBox('生成采购申请',`<b>${itName(k)}</b> ${f0(r.sug)} 吨，按采购提前期 ${M.lead} 天，要求 <b>${dtstr(t)}</b> 前到货。<br>生成后进入「在途采购单」，排程把它当作在途料使用；采购确认交期后如有变化，在那里登记「到货变化」。`,()=>{closeModal();
       apsGate({type:'采购申请',obj:`${no} ${itName(k)}`,desc:`${f0(r.sug)} 吨，要求 ${dtstr(t)} 前到货；${r.short>0.5?`补缺口 ${f0(r.short)} 吨，其余`:''}补到 ${M.tgt} 天用量`,reason:'原料未到 / 不齐套',
         apply:()=>{AP.arrive={...AP.arrive,[k]:[...(AP.arrive[k]||[]),{t,qty:r.sug,no,req:true}]}},done:()=>{AP.view='mat';AP.matK=r.id;AP.poSeq=(AP.poSeq||0)+1;renderAps();toast(`已生成采购申请 ${no}，已记入变更台账`,'ok',4200)}})},'生成申请')},
+});
+
+/* =====================================================================
+   生产协同：计划提前排，开工看条件。
+   同一份计划按时间分三段发给不同的人：72 小时以后给采购（要货时间表），24–72 小时给仓库和车间（备料预告、备辊备人），
+   24 小时内下达到机组（作业指令）。开工不看日期看条件：料到上料位、上道下线、换型完成。
+   到货登记 / 到货变化 / 备料送达 / 接收指令 / 报工 这些事件把四个部门串起来，每条都留消息。
+   ===================================================================== */
+Object.assign(AP,{co:{kit:{},ack:{},msgs:[],rcv:{}}});
+const CO_ROLE={buy:'采购',wh:'仓库',plan:'计划',shop:'车间',sale:'销售'},CO_KIT=2;   /* 备料提前量：开工（含换型）前 2 小时送到上料位 */
+const coFin=p=>p.status==='生产中'&&apsDone(p)>=p.qty-0.05;
+const coIn24=o=>o.s0<APS_NOW+RULE.frz*H;
+const coHm=t=>dtstr(t).slice(6);
+/* 到货登记是事实，不改计划：rcv[采购单号]={no,k,q 累计到货,q0 原单吨数,at}。料到了要不要提前做，由计划员试算后决定 */
+const coPo=(k,no)=>(AP.arrive[k]||[]).find(a=>a.no===no),coNo=no=>no.split(' ')[0];
+const coPend=r=>{const a=coPo(r.k,r.no);return Math.max(0,Math.min(r.q,r1(r.q-(r.q0-(a?a.qty:0)))))};   /* 已到厂、但计划里还按在途算的吨数 */
+const coFull=r=>r&&r.q>=r.q0-0.05;
+function coArr(o){const tr=o.tr||[];if(!tr.length)return null;const need=tr.reduce((s,x)=>s+x.q,0),rs=tr.map(x=>AP.co.rcv[x.a.no]).filter(Boolean),have=tr.reduce((s,x)=>{const r=AP.co.rcv[x.a.no];return s+(r?Math.min(x.q,coPend(r)):0)},0);
+  return have>0.05?{all:have>=need-0.05,have:r1(have),need:r1(need),nos:[...new Set(rs.map(r=>coNo(r.no)))].join('、')}:null}
+/* 开工条件：料（外部来料 / 上道转序 / 仓库备料）与换型 */
+function coCond(o){
+  let ext=matUpWait(o),note='';const ar=ext&&coArr(ext),kit=AP.co.kit[o.id];
+  if(ar&&ar.all){note=`${ar.nos} 已到货放行`;if(ext!==o)note=`上道 ${ext.code} 的料已到（${ar.nos}）`;ext=null}
+  const pre=o.preds.filter(p=>!coFin(p)),feed=!ext&&pre.length>0&&o.matT>APS_NOW;
+  const mat=ext?['no',(ext===o?`等${o.wait}`:`等上道 ${ext.code}（${ext.wait}）`)+(ar?`；已到 ${f0(ar.have)} / ${f0(ar.need)} 吨`:'')]:feed?['wt',`上道 ${pre.map(p=>p.code).join('、')} 下线后直接转序，${dtstr(o.matT)} 够开`]:kit?['ok',`料已送到上料位（${coHm(kit)}）`]:['wt',note?`${note}，等仓库送到上料位`:'库里有料，等仓库送到上料位'];
+  const su=o.setup.h?[o.s0+o.setup.h*H<=APS_NOW?'ok':'wt',`${o.setup.type} ${o.setup.h} 小时，${dtstr(o.s0)} 开始`]:['ok','不换型，接着上一批做'];
+  const L=AP.R.lines[o.line],pv=L[L.indexOf(o)-1],mc=pv&&!coFin(pv)?['wt',`上一批 ${pv.code} 预计 ${dtstr(pv.status==='生产中'?apsProj(pv):pv.end)} 做完`]:['ok','机组空着'];
+  const bad=[mat,mc,su].find(x=>x[0]!=='ok');
+  return {ext,feed,kit,mat,mc,su,ar,note,bad,wh:!ext&&!feed}}
+const coLights=o=>{const c=coCond(o);return `<span class="co-l"><i class="${c.mat[0]}" title="${c.mat[1]}">料</i><i class="${c.mc[0]}" title="${c.mc[1]}">机组</i><i class="${c.su[0]}" title="${c.su[1]}">换型</i></span>`};
+function coSay(from,to,text){AP.co.msgs.unshift({at:now(),from,to,text})}
+function coMsgs(){
+  const R=AP.R,n24=R.ops.filter(coIn24).length,pos=Object.keys(AP.arrive).reduce((s,k)=>s+AP.arrive[k].filter(a=>!a.skip).length,0);
+  const seed=[{at:AP.pub.at,from:AP.pub.by+' · 计划员',to:['buy','wh','shop','sale'],text:`发布计划 V${AP.pub.ver}：采购收到要货时间表（在途 ${pos} 张），仓库收到 ${RULE.frz} 小时备料单，车间收到 ${RULE.frz} 小时内 ${n24} 道作业的预告，销售看到各合同预计交期`},
+    {at:AP.pub.at+5*60e3,from:'机组终端',to:['plan'],text:`白班各机组已查看当班作业；在产 ${R.ops.filter(o=>o.status==='生产中').length} 道按计划进行`}];
+  const lg=AP.log.filter(e=>e.status!=='已放弃').slice(0,10).map(e=>{const im=e.imp||{},to=new Set(['plan']);
+    if(im.frz||e.zone===0){to.add('shop');to.add('wh')}else if(e.zone===1)to.add('wh');
+    if(/原料|采购/.test(e.type)){to.add('buy');to.add('wh')}
+    if(im.late||/插单|合同|优先级/.test(e.type))to.add('sale');
+    return {at:e.at,from:e.by,to:[...to],text:`${e.type} ${e.obj}${e.status==='待审批'?'（待审批，未生效）':''}：动了 ${im.ops||0} 道工序${im.frz?`，其中冻结区 ${im.frz} 道`:''}${im.late?`，新增延期 ${im.late} 单`:''}`,log:1}});
+  return [...AP.co.msgs,...lg,...seed].sort((a,b)=>b.at-a.at)}
+const coMsgHTML=m=>`<div class="co-m"><time>${dtstr(m.at)}</time><span><b>${m.from}</b> <span class="co-to">→${m.to.map(r=>`<i>${CO_ROLE[r]}</i>`).join('')}</span></span><span></span><span class="sub">${m.text}</span></div>`;
+
+function coBuy(c,M){
+  const R=AP.R,ps=c.pos.filter(p=>!p.a.skip),ord=p=>coFull(AP.co.rcv[p.a.no])?2:p.slack==null?1:0;
+  const pos=ps.sort((a,b)=>ord(a)-ord(b)||(a.slack||0)-(b.slack||0)||a.a.t-b.a.t).map(p=>{const first=p.use.slice().sort((a,b)=>a.op.start-b.op.start)[0],tight=p.slack!=null&&p.slack<24,r=AP.co.rcv[p.a.no],pd=r?coPend(r):0,left=r?r1(r.q0-r.q):p.a.qty;
+    if(coFull(r))return `<div class="co-c ok"><div class="t"><b>${p.a.no}</b><span class="chip ok">已到货放行</span></div><div>${itName(p.k)} <b>${f0(r.q0)}</b> 吨 · ${dtstr(r.at)} 登记</div><div class="sub">计划仍按原定 ${dtstr(p.a.t)} 用这批料；要提前做，由计划员试算后决定</div></div>`;
+    return `<div class="co-c ${tight?'w':''}"><div class="t"><b>${p.a.no}</b><span class="chip ${first?(tight?'warn':'ok'):''}">${first?`宽裕 ${lateTxt(p.slack)}`:'没有工序在等'}</span></div>
+      <div>${itName(p.k)} <b>${f0(r?r.q0:p.a.qty)}</b> 吨${r?` · <b class="okc">已到 ${f0(r.q)} 吨</b>，还差 ${f0(left)} 吨`:''}<br>${r?'余下的':''}预计 <b>${dtstr(p.a.t)}</b> 到厂</div>
+      <div class="sub">${first?`最晚 <b>${dtstr(first.op.start-M.buf*H)}</b> 到厂：${first.op.code} ${dtstr(first.op.start)} 开工要用 ${f0(first.q)} 吨，到货后检验 ${M.buf} 小时${p.use.length>1?`；共 ${p.use.length} 道工序等它`:''}`:'到货后转库存，晚几天不影响现有计划'}</div>
+      <div class="acts"><button class="btn sm pri" data-act="coRecv" data-k="${p.k}" data-no="${p.a.no}">登记到货</button><button class="btn sm" data-act="matChg" data-k="${p.k}" data-no="${p.a.no}">到货有变化</button></div></div>`}).join('');
+  const sk={};R.short.forEach(s=>(sk[s.key]=sk[s.key]||{q:0,ops:[]},sk[s.key].q+=s.qty,sk[s.key].ops.push(s.op.code)));
+  const short=Object.keys(sk).map(k=>`<div class="co-c bad"><div class="t"><b>缺 ${itName(k)}</b><span class="chip bad">${f0(sk[k].q)} 吨</span></div><div class="sub">${sk[k].ops.join('、')} 在等；没有在途可用，暂按采购提前期 ${M.lead} 天估算开工</div><div class="acts"><button class="btn sm pri" data-act="apsView" data-v="mat">去下采购申请</button></div></div>`).join('');
+  const rc=Object.values(AP.co.rcv).filter(r=>!coPo(r.k,r.no)).map(r=>`<div class="co-c ok"><div class="t"><b>${r.no}</b><span class="chip ok">已到货放行</span></div><div>${itName(r.k)} <b>${f0(r.q)}</b> 吨 · ${dtstr(r.at)} 登记</div><div class="sub">已转入库存，计划已按「料在库里」重排</div></div>`).join('');
+  return `<div class="co-col"><h5>采购<small>跟催到货</small></h5><div class="co-b">
+    <div class="co-tip">收到的是<b>要货时间表</b>：每张在途单最晚哪天到、谁在等。到一批登记一批；晚了、少了就报变化。</div>
+    ${short}${pos||'<div class="muted">没有在途采购单</div>'}${rc}</div></div>`}
+
+function coWh(c,M,ops24){
+  const rcv=c.pos.filter(p=>!p.a.skip&&(p.a.t<APS_NOW+RULE.slush*H||AP.co.rcv[p.a.no])).map(p=>{const r=AP.co.rcv[p.a.no];return r?`<div class="co-r"><span><b>${dtstr(r.at)}</b> 已收 ${p.a.no}</span><span class="chip ok">${f0(r.q)} / ${f0(r.q0)} 吨</span><span class="sub">${itName(p.k)}；已检验放行入库${coFull(r)?'':`，余下 ${f0(r.q0-r.q)} 吨预计 ${dtstr(p.a.t)} 到`}</span></div>`:`<div class="co-r"><span><b>${dtstr(p.a.t)}</b> 收 ${p.a.no}</span><span class="chip">${f0(p.a.qty)} 吨</span><span class="sub">${itName(p.k)}；卸车检验 ${M.buf} 小时，<b>${dtstr(p.ready)}</b> 放行可上线</span></div>`}).join('');
+  const all=ops24.filter(o=>o.status!=='生产中'&&coCond(o).wh).sort((a,b)=>a.s0-b.s0),todo=all.filter(apsFixed),pre=all.filter(o=>!apsFixed(o)),wait=ops24.filter(o=>o.status!=='生产中'&&coCond(o).ext),done=todo.filter(o=>AP.co.kit[o.id]).length;
+  const row=o=>{const t=o.s0-CO_KIT*H,k=AP.co.kit[o.id],rel=apsFixed(o);
+    return `<div class="co-r ${rel?'':'pre'}"><span><b>${o.code}</b> ${LN[o.line].name}</span>${!rel?'<span class="chip">未下达</span>':k?`<span class="chip ok">已送达 ${coHm(k)}</span>`:`<button class="btn sm pri" data-act="coKit" data-op="${o.id}">已送达</button>`}
+      <span class="sub">${apsWoMat(o).map(r=>`${r[0]} <b>${fmt(r[1],1)}</b> 吨`).join('；')}<br>${k?'':(t<=APS_NOW?(rel?'<b class="warnc">现在就送</b>':'<b>下达后马上要送</b>'):`<b>${dtstr(t)}</b> 前送到上料位`)+' · '}${dtstr(o.s0)} ${o.setup.h?'开始换型':'开工'}</span></div>`};
+  const sl=AP.R.ops.filter(o=>!coIn24(o)&&o.s0<APS_NOW+RULE.slush*H);
+  return `<div class="co-col"><h5>仓库<small>收货 · 备料</small><span class="chip ${todo.length-done?'warn':'ok'}" style="margin-left:auto">待送 ${todo.length-done} · 已送达 ${done}</span></h5><div class="co-b">
+    <div class="co-tip">收到的是<b>备料单</b>：${RULE.frz} 小时内要开工的工序，开工前 ${CO_KIT} 小时把料送到机组上料位。上道下线直接转序的不经仓库。</div>
+    ${rcv?`<h6>收货检验（${RULE.slush} 小时内到货）</h6>${rcv}`:''}
+    <h6>备料单（已下达 ${todo.length} 道）</h6>${todo.map(row).join('')||`<div class="muted">计划员还没下达；下达后这里生成备料单</div>`}
+    ${pre.length?`<h6>${RULE.frz} 小时内、还没下达 ${pre.length} 道（先看着，不动料）</h6>${pre.slice(0,4).map(row).join('')}${pre.length>4?`<div class="sub">还有 ${pre.length-4} 道，下达后进备料单</div>`:''}`:''}
+    ${wait.length?`<div class="co-c w">${wait.map(o=>o.code).join('、')} 的料还没到，到货放行后才出现在备料单里</div>`:''}
+    <h6>备料预告（${RULE.frz}–${RULE.slush} 小时）</h6><div class="sub">还有 ${sl.length} 道要上线，其中 ${sl.filter(o=>coCond(o).wh).length} 道从仓库领料；只预告，不动料，进入 ${RULE.frz} 小时后转成备料单。</div></div></div>`}
+
+function coPlan(c,ops24){
+  const R=AP.R,todo=ops24.filter(o=>!apsFixed(o)).sort((a,b)=>a.start-b.start),nf=todo.filter(o=>coCond(o).feed).length,ne=todo.filter(o=>coCond(o).ext).length;
+  const row=o=>{const cd=coCond(o);return `<div class="co-r"><span><b>${dtstr(o.start)}</b> 开工 · <b>${o.code}</b> ${LN[o.line].name}</span><button class="btn sm" data-act="coRel" data-op="${o.id}">下达</button>
+    <span class="sub">${apsOpT(o)} ${f0(o.qty)} 吨 · ${cd.ext?`<b class="badc">${cd.mat[1]}</b>`:cd.feed?cd.mat[1]:'库存料齐'}${o.s0-CO_KIT*H<=APS_NOW?' · <b class="warnc">该下达了</b>':''}</span></div>`};
+  const wt=c.wait.map(o=>{const a=(o.tr||[])[0],sp=o.part?matSplitTxt(o):'',ar=coArr(o);
+    return `<div class="co-c ${ar?'ok':'w'}"><div class="t"><b>${o.code}</b><span class="chip ${ar?'ok':'warn'}">${ar?(ar.all?'料已到厂':`已到 ${f0(ar.have)} / ${f0(ar.need)} 吨`):o.part===1?'有料先做':o.part===2?'等料的一批':'整批等料'}</span></div><div>${LN[o.line].name} · ${apsOpT(o)} <b>${f0(o.qty)}</b> 吨 · 预排 <b>${dtstr(o.start)}</b> 开工</div>
+      ${ar?`<div class="sub">${ar.nos} ${ar.all?'已到货放行':`先到了 ${f0(ar.have)} 吨`}，计划还没动。料先到不等于先做：提前会占别的合同的机时${ar.all?'':'，只做到的这部分还要多换一次型'}。先试算，划算再改。</div><div class="acts"><button class="btn sm pri" data-act="coPull">试算：${ar.all?'提前做':'到的先做'}</button></div>`
+        :`<div class="sub">${sp||`${matWaitTxt(o)}${a?`；${coNo(a.a.no)} 放行后才算料齐`:''}。${matNoSplit(o).replace(/^整批等：/,'')||''}`}</div>
+      <div class="sub">按期到：进入 ${RULE.frz} 小时后照常下达。晚到：采购报变化，系统顺延这一批并列出受影响的合同。分批到：到一批登记一批，可试算「到的先做」。</div>`}</div>`}).join('');
+  return `<div class="co-col"><h5>计划<small>下达 · 调整</small><button class="btn sm pri" data-act="coRelAll" ${todo.length&&!AP.draft?'':'disabled'} title="${AP.draft?'请先发布计划':''}">全部下达（${todo.length}）</button></h5><div class="co-b">
+    <div class="co-tip"><b>下达看时间，开工看条件</b>：${RULE.frz} 小时内的工序下达到机组，车间据此备辊、排人；料没到位的带着「等料」标记下达，机组不会提前开。</div>
+    ${AP.draft?`<div class="co-c bad"><b>计划有改动还没发布</b><div class="sub">车间和仓库看到的仍是 V${AP.pub.ver}。右上角「发布计划 V${AP.ver+1}」后才推送新指令。</div></div>`:''}
+    ${AP.pend.length?`<div class="co-c w"><b>${AP.pend.length} 项变更等生产经理审批</b> <a class="lnk" data-act="apsView" data-v="chg">去看</a></div>`:''}
+    <h6>${RULE.frz} 小时内待下达 ${todo.length} 道：库存料齐 ${todo.length-nf-ne}，等上道转序 ${nf}，等外部来料 ${ne}</h6>${todo.map(row).join('')||'<div class="muted">都已下达</div>'}
+    <h6>等外部来料的批次 ${c.wait.length}</h6>${wt||'<div class="muted">没有工序在等在途料</div>'}</div></div>`}
+
+function coShop(ops24){
+  const R=AP.R,sh=apsShift(APS_NOW),ls=LINES.filter(l=>R.lines[l.id].some(o=>coIn24(o)));
+  const card=l=>{const os=R.lines[l.id].filter(coIn24),run=os.filter(o=>o.status==='生产中'),nx=os.filter(o=>o.status!=='生产中').slice(0,2),more=os.length-run.length-nx.length;
+    return `<div class="co-ln"><div class="t"><b>${l.name}</b><a class="lnk" data-act="coSheet" data-l="${l.id}">班次作业单</a></div>
+      ${run.map(o=>{const dn=apsDone(o),lg=apsLag(o);return `<div class="co-r run"><span><span class="chip warn">在产</span> <a class="lnk" data-act="apsWoGo" data-op="${o.id}" title="看加工单"><b>${o.code}</b></a> ${apsOpT(o)}</span><span>${f0(dn)} / ${f0(o.qty)} 吨</span><span class="sub">预计 <b>${dtstr(apsProj(o))}</b> 完工${lg?`，<b class="warnc">落后 ${r1(lg.h)} 小时</b>`:'，按计划'}</span></div>`}).join('')}
+      ${nx.map(o=>{const rel=apsFixed(o),ak=AP.co.ack[o.id],cd=coCond(o);return `<div class="co-r ${rel?'':'pre'}"><span><a class="lnk" data-act="apsWoGo" data-op="${o.id}" title="看加工单"><b>${o.code}</b></a> ${apsOpT(o)} ${f0(o.qty)} 吨</span>${rel?(ak?`<span class="chip ok">已接收 ${coHm(ak)}</span>`:`<button class="btn sm pri" data-act="coAck" data-op="${o.id}">接收</button>`):'<span class="chip">预排 · 未下达</span>'}
+        <span class="sub"><b>${dtstr(o.start)}</b> 开工 ${coLights(o)}<br>${cd.bad?cd.bad[1]:`<b class="okc">条件齐，${rel?'可以开工':'下达后即可开工'}</b>`}</span></div>`}).join('')}
+      ${more>0?`<div class="sub" style="padding:3px 2px">之后还有 ${more} 道，见班次作业单</div>`:''}</div>`};
+  return `<div class="co-col"><h5>车间<small>作业指令 · ${sh.n}</small></h5><div class="co-b">
+    <div class="co-tip">机组终端和班组长手机上看到的就是这一栏：<b>已下达的才执行</b>，预排的只用来准备。「料」「机组」「换型」三个灯都绿就开工，哪个不绿写明在等什么。</div>
+    ${ls.map(card).join('')}</div></div>`}
+
+function apsCoHTML(){
+  const R=AP.R,M=MATP(),c=matData(R),ops24=R.ops.filter(coIn24),run=R.ops.filter(o=>o.status==='生产中'),rel=ops24.filter(o=>o.status==='已下达').length,sl=R.ops.filter(o=>!coIn24(o)&&o.s0<APS_NOW+RULE.slush*H),fr=R.ops.filter(o=>o.s0>=APS_NOW+RULE.slush*H),lag=run.filter(o=>apsLag(o)).length,ms=coMsgs();
+  const st=(z,t,n,x)=>`<div class="co-st ${z}"><em>${t}</em><div><b>${n}</b></div><div class="sub">${x}</div></div>`;
+  return `<div class="ap-main"><div class="ap-bar"><b>生产协同</b><span class="muted" style="font-size:12px">计划提前排到 ${APS_DAYS} 天；车间只执行已下达的指令，开工看料和换型是否到位。料分批到：有料的一批先下达，等料的一批跟着到货走</span><span class="sp"></span>
+      <span class="sub">计划 V${AP.pub.ver} · ${dtstr(AP.pub.at)} 发布${AP.draft?' · <b class="warnc">有未发布的改动</b>':''}</span></div>
+    <div class="co">
+      <div class="co-flow">
+        ${st('z2',`${RULE.slush} 小时以后 · 预排`,`${fr.length} 道`,'给采购和销售：要货时间表、预计交期。车间不执行，可以自由调整')}
+        ${st('z1',`${RULE.frz}–${RULE.slush} 小时 · 确认`,`${sl.length} 道`,'给仓库和车间：备料预告，准备轧辊、模具和人。改动要填原因')}
+        ${st('z0',`${RULE.frz} 小时内 · 下达`,`${ops24.length-run.length} 道<small>已下达 ${rel} · 待下达 ${ops24.length-run.length-rel}</small>`,'发到机组终端和班组长手机，仓库按它备料。改动要生产经理批')}
+        ${st('zr','开工 · 报工',`在产 ${run.length} 道${lag?`<small class="warnc">落后 ${lag} 道</small>`:''}`,'料到上料位、换型完成才开工；每班报工，落后和异常自动提醒计划员')}
+      </div>
+      <div class="co-g">${coBuy(c,M)}${coWh(c,M,ops24)}${coPlan(c,ops24)}${coShop(ops24)}
+        <div class="co-col"><h5>消息<small>谁在什么时候收到什么</small></h5><div class="co-b">
+          <div class="co-tip">每条变化只通知受影响的部门：待办进各自工作台；动到 ${RULE.frz} 小时内的，同时推企业微信和机组终端。</div>${ms.map(coMsgHTML).join('')}</div></div>
+      </div></div></div>`}
+
+/* 班次作业单：机组当班和下一班要做的工序，车间按它执行、交接 */
+function coSheet(lid){
+  const R=AP.R,l=LN[lid],sh=apsShift(APS_NOW),s0=sh.e-12*H,nx=apsShift(sh.e+60e3),os=R.lines[lid];
+  const rows=(a,b)=>os.filter(o=>o.s0<b&&o.end>a).map((o,i)=>{const cd=coCond(o),run=o.status==='生产中',ov=Math.max(0,Math.min(o.end,b)-Math.max(o.start,a)),sq=o.qty*ov/Math.max(1,o.end-o.start);
+    return `<tr><td>${i+1}</td><td><b>${o.code}</b></td><td class="l">${apsOpT(o)}</td><td class="r">${f0(o.qty)}</td><td class="r"><b>${f0(sq)}</b></td><td>${ov>0?`${coHm(Math.max(o.start,a))} – ${coHm(Math.min(o.end,b))}`:'只换型'}${o.end>b?'，下一班接着做':''}</td><td>${o.setup.h&&o.s0>=a-6e4?`${o.setup.type} ${o.setup.h}h`:'-'}</td>
+      <td class="l">${apsWoMat(o).map(r=>`${r[0]} ${fmt(r[1],1)} 吨`).join('<br>')}</td><td class="l">${run?'在产':cd.mat[1]}</td><td>${run?'在产':apsFixed(o)?'已下达':'预排'}</td></tr>`}).join('')||'<tr><td colspan="10">本班无作业</td></tr>';
+  const tb=(t,a,b)=>`<h4>${t}（${dtstr(a)} – ${dtstr(b)}）</h4><table><thead><tr><th>序</th><th>加工单</th><th>产出规格</th><th>总量(吨)</th><th>本班做(吨)</th><th>本班时段</th><th>换型</th><th>投料</th><th>料的情况</th><th>状态</th></tr></thead><tbody>${rows(a,b)}</tbody></table>`;
+  openModal(`<div class="md-h">${IC.doc}<b>班次作业单 · ${l.name}</b><span class="sub">机组终端、班组长手机和车间打印的是同一张；计划重排后自动换版</span><button class="xbtn" data-act="closeModal">×</button></div>
+    <div class="md-b" style="background:#eef1f6"><div class="paper"><span class="wm" style="border-color:var(--pri);color:var(--pri)">计划 V${AP.pub.ver}</span><h2>班次作业单</h2>
+      <div class="pm"><span>机组：<b>${l.name}</b>　${l.rate} 吨/时</span><span>打印时间：${dtstr(APS_NOW)}　计划员：${AP.pub.by}</span></div>
+      ${tb(sh.n,s0,sh.e)}${l.cal==='24'?tb(nx.n,sh.e,nx.e):''}
+      <p style="color:#444">执行规则：1. 只做状态为「已下达」的加工单，「预排」仅供备辊、排人。2. 料到上料位、换型完成后开工，并在机组终端点「开工」；料没到不要换线等料，报计划员。3. 每班结束前报工（合格量、次品、停机原因）。4. 计划变更以机组终端最新版本为准，本单作废。</p>
+      <div class="sign"><div>交班班长：　　　　　　时间：</div><div>接班班长：　　　　　　时间：</div></div></div></div>
+    <div class="md-f"><span class="sp"></span><button class="btn" data-act="mock" data-m="已发送打印任务（演示）">打印</button><button class="btn" data-act="mock" data-m="已推送到班组长企业微信（演示）">推送到班组长手机</button><button class="btn pri" data-act="closeModal">关闭</button></div>`,'w-xl')}
+
+Object.assign(A,{
+  coRecv:el=>{const k=el.dataset.k,no=el.dataset.no,a=coPo(k,no);if(!a)return;const r0=AP.co.rcv[no],left=r0?r1(r0.q0-r0.q):a.qty;
+    confirmBox('登记到货',`<b>${no}</b>　${itName(k)} ${r0?`共 ${f0(r0.q0)} 吨，已到 ${f0(r0.q)} 吨`:`<b>${f0(a.qty)}</b> 吨`}，${r0?'余下的':''}原定 ${dtstr(a.t)} 到货。<br>
+      <div style="margin:10px 0 6px">本次到厂并检验放行 <input class="in" id="coq" style="width:80px;text-align:right" value="${left}"> 吨　<span class="sub">分批到的，到多少登多少</span></div>
+      <span class="sub">登记只记「料到了」，<b>不改计划</b>；等这批料的工序要不要提前，由计划员试算后决定。</span>`,()=>{const q=r1(+$('#coq').value);if(!(q>0)||q>left+0.05)return toast(`请输入 0 – ${left} 之间的吨数`,'warn');closeModal();
+        const r=AP.co.rcv[no]=r0?{...r0,q:r1(r0.q+q),at:now()}:{no,k,q,q0:a.qty,at:now()},us=AP.R.ops.filter(o=>(o.tr||[]).some(x=>x.a.no===no)).map(o=>o.code);
+        coSay('仓库',['buy','plan','shop'],`${no} ${itName(k)} 到货 ${f0(q)} 吨并检验放行${coFull(r)?'，整单到齐':`（累计 ${f0(r.q)} / ${f0(r.q0)} 吨）`}${us.length?`；等它的工序：${us.join('、')}`:''}`);
+        renderAps();toast(us.length?`已登记。计划没变；要提前做，到「计划」栏点「试算」`:'已登记，已通知计划员和车间','ok',4500)},'确认到货')},
+  coPull:()=>{const rs=Object.values(AP.co.rcv).map(r=>({r,q:coPend(r),a:coPo(r.k,r.no)})).filter(x=>x.q>0.05&&x.a);if(!rs.length)return;
+    const tg=rs.map(x=>({k:x.r.k,no:x.r.no,qty:r1(x.a.qty-x.q)})),st={};rs.forEach(x=>st[x.r.k]=r1((st[x.r.k]??(AP.stock[x.r.k]||0))+x.q));const sum=rs.reduce((s,x)=>s+x.q,0),nos=rs.map(x=>coNo(x.r.no)).join('、');
+    const apply=()=>{const ar={...AP.arrive};tg.forEach(t=>{ar[t.k]=(ar[t.k]||[]).map(a=>a.no===t.no?{...a,qty:t.qty}:a).filter(a=>a.qty>0.05)});AP.arrive=ar;AP.stock={...AP.stock,...st}};
+    /* 先自己排一遍：等料的工序没动（不够整批、拆开不划算）就不改计划，只告诉计划员结论 */
+    const snap=apsSnap(),R0=AP.R;let R2;try{apsGuard();apply();R2=apsRun(apsInp(),apsS())}finally{Object.assign(AP,JSON.parse(snap));apsCalCur()}
+    const ws=R0.ops.filter(o=>(o.tr||[]).some(x=>rs.some(y=>y.r.no===x.a.no))),id0=o=>o.id.replace(/\/2$/,'');
+    const how=ws.map(o=>{const n=R2.ops.filter(x=>id0(x)===id0(o)).sort((a,b)=>a.start-b.start),m0=R0.ops.filter(x=>id0(x)===id0(o)).length;
+      if(n.length>m0)return {ch:1,t:`${o.code} 拆成两批：${n.map(x=>`${f0(x.qty)} 吨 ${dtstr(x.start)} 开工`).join('，')}`};
+      const x=n.find(x=>x.id===o.id)||n[0];if(!x)return {ch:0,t:''};const dh=(x.start-o.start)/H;
+      return Math.abs(dh)<0.5?{ch:0,t:`${o.code} 仍是 ${dtstr(x.start)} 开工${x.tr&&x.tr.length?'（到的不够整批，拆开做不划算，等余下的料）':''}`}:{ch:1,t:`${o.code} ${dtstr(o.start)} → <b>${dtstr(x.start)}</b> 开工（${dh<0?'提前':'推后'} ${lateTxt(dh)}）`}});
+    if(!how.some(x=>x.ch)){coSay(ME,['buy','wh'],`${nos} 已到的 ${f0(sum)} 吨试算过：${how.map(x=>x.t).join('；').replace(/<[^>]+>/g,'')}，计划不变`);renderAps();return toast(`试算过：${how.map(x=>x.t).join('；')||'没有工序能因此提前'}。计划不变`,'ok',6000)}
+    apsGate({type:'原料到货',obj:`${nos} 已到货 ${f0(sum)} 吨，等料的工序提前`,desc:`${how.filter(x=>x.ch).map(x=>x.t).join('；')}。下面是对其它合同的影响，不划算就取消，计划保持不变`,min:1,force:'原料到货变化',apply,
+      done:()=>{coSay(ME,['shop','wh','sale'],`${nos} 已到货的 ${f0(sum)} 吨转入库存，${how.filter(x=>x.ch).map(x=>x.t).join('；').replace(/<[^>]+>/g,'')}；发布后推送新的作业指令和备料单`);AP.view='co';renderAps();toast('计划已按到货重排；发布后推送给车间和仓库','ok',4500)}})},
+  coKit:el=>{const o=AP.R.opById[el.dataset.op];if(!o)return;AP.co.kit[o.id]=now();coSay('仓库',['shop','plan'],`${o.code} 的料已送到 ${LN[o.line].name} 上料位`);renderAps()},
+  coAck:el=>{const o=AP.R.opById[el.dataset.op];if(!o)return;AP.co.ack[o.id]=now();coSay(LN[o.line].name,['plan'],`班长已接收作业指令 ${o.code}，${dtstr(o.start)} 开工`);renderAps()},
+  coRel:el=>{const o=AP.R.opById[el.dataset.op];if(!o)return;if(AP.draft)return toast('当前为草稿计划，请先发布再下达','warn');const cd=coCond(o),code=o.code,ln=LN[o.line].name,t=dtstr(o.start);
+    coSay(ME,['shop','wh'],`${code} 下达到 ${ln}：${t} 开工${cd.ext?'，带「等料」标记':cd.feed?'，料由上道下线直接转序':'，仓库按备料单送料'}`);apsRelease([o]);toast(`${code} 已下达到 ${ln}`)},
+  coRelAll:()=>{if(AP.draft)return toast('当前为草稿计划，请先发布再下达','warn');const os=AP.R.ops.filter(o=>coIn24(o)&&!apsFixed(o));if(!os.length)return;
+    const nl=new Set(os.map(o=>o.line)).size,ne=os.filter(o=>coCond(o).ext).length;coSay(ME,['shop','wh'],`下达 ${RULE.frz} 小时内 ${os.length} 道作业到 ${nl} 台机组${ne?`，其中 ${ne} 道带「等料」标记`:''}；仓库备料单同步更新`);
+    const n=apsRelease(os);toast(`已下达 ${n} 道作业到 ${nl} 台机组，仓库备料单已更新`,'ok',4000)},
+  coSheet:el=>coSheet(el.dataset.l),
 });
 
 /* ---------- 启动 ---------- */
