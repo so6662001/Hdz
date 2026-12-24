@@ -2543,7 +2543,7 @@ function renderNotes(){
     <li>指标口径：今日产量 = 今日已完工 + 在产工单的报工量；全天计划 = 已完工 + 排程落在今天的量；设备开动率 = 今日生产小时（已发生 + 已排程，不含换型）÷ 排班可用小时；综合成材率 = 四道工序成材率连乘；吨管全流程加工成本 = 各工序吨成本按成材率折算到成品管后相加；交付判断 = 已备齐 / 按期 / 交期紧张（余量不足 24 小时）/ 预计延期。</li>
     <li>数据来源：产量、机组状态、进度、预警、成本均由当前排程和机组报工实时算出，排程一变看板跟着变。今日已完工产量、近 7 日产量、月度准交率、能耗、安全天数、一次合格率、锌锭库存、成本费率是示例值，正式系统分别接 MES 完工记录、能源计量、安环台账、仓库台账和财务标准成本。正式系统里看板只读已发布的计划，原型为了能马上看到调整效果，直接读当前排程（页头会标注「未发布调整」）。</li></ul>
   <h4>19. 约束与资源：公差、替代、配刀算法可选、现场约束、成本与风险</h4><ul>
-    <li>排程导航新增「约束与资源」页：左边 13 项约束，每项一个开关；右边是这一项的规则说明、主数据（可改参数）和它<b>在当前计划里实际起的作用</b>（哪几笔需求、哪几道工序受影响）。改开关或参数按「规则变更」走闸口：先试算对交期、换型的影响，再决定是否应用，并记入变更台账。</li>
+    <li>排程导航新增「约束与资源」页：左边 14 项约束，每项一个开关；右边是这一项的规则说明、主数据（可改参数）和它<b>在当前计划里实际起的作用</b>（哪几笔需求、哪几道工序受影响）。改开关或参数按「规则变更」走闸口：先试算对交期、换型的影响，再决定是否应用，并记入变更台账。</li>
     <li><b>带钢宽度公差</b>：按条宽分档的正负公差表。三处用到 — ① 制管要的带钢规格没有现货时，先找宽度落在公差内的其它带钢抵用（宽一点的按宽度比例多耗料）；② 同一批里条宽相差在公差内的两种带钢并成一种刀宽；③ 差几毫米排不下一条时，自己制管用的带钢在负公差内收窄凑进去。客户直接订的带钢按合同宽度，不做公差替代、也不收窄。</li>
     <li><b>牌号 / 锌层替代</b>：牌号对照表把不同钢厂、不同标准的等同牌号归成一组（Q195 = SPHC，DC01 = SPCC = St12，DX51D+Z = SGCC），并定义哪些可以以优代劣（自动 / 需确认）。规则：所有需求先取正品规，不够的才找替代料；等同牌号自动用；锌层只能以高代低且不超过设定差值；需确认的以优代劣先占料、发布前由质量 / 业务点「确认可用」；列入「不允许替代」的客户只用同牌号。</li>
     <li><b>配刀算法可选</b>：「分剪配刀」页顶部可在 人工两宽度拼刀 / 一卷一种宽度 / 启发式贪心 / 分支定界 / 多算法择优 之间切换；「算法对比」把同一份需求用五种算法各算一遍，列出母卷数、利用率、刀型数、余宽损耗、计划金额和耗时。每个批次标注理论下限（按总宽度和总条数算出的最少卷数）和是否已证明用卷最少；分支定界搜索超过 2 万个节点会停下并标注「未证完」。加工中心选卷规则也有三种可选。</li>
@@ -2601,6 +2601,15 @@ function renderNotes(){
     <li>加工差三种填法的试算（数是随手填的，只为走通算法）：分段（50% 以下 10 元、50%～60% 12 元、60% 以上 15 元）时 1.5 mm 买 2.75 mm 每吨少 141 元，4.0 mm 顶 3.5 mm 每吨贵 192 元以上；1.5 mm 的卡单填每点 6 元时少 80 元、贵 91 元以上；1.5 mm 的卡填吨加工费表（3.5 mm 180 元、2.75 mm 90 元）时少 100 元，没填的 3.0 mm 从 2.75 mm 推出 136 元；这三种建议采购都还是 1,425 吨。<b>如果加工费不随来料厚度变</b>（卡上每种厚度填同一个吨加工费，比如都是 10 元），比价只剩到厂价的 5～10 元，4.0 mm 顶 3.5 mm 每吨省 6 元、顶 319 吨，建议采购 1,100 吨，3.0 mm 和 3.5 mm 两笔并成 2.75 mm 一个规格。</li>
     <li>采购比价的示例（「多余结存」选「不顶」时）：要买 3 笔（3.0 mm 348 吨、3.5 mm 633 吨、5.0 mm 443 吨）。3.5 mm 那笔是给 1.5 mm 冷硬卷备的，卡上的 2.75 mm 到厂价少 10 元、少压 11.7 个点省 117 元，综合单价每吨少 127 元，建议买 2.75 mm，少花 8.04 万元；3.0 mm 那笔建议买 2.5 mm（到厂价少 10 元、少压 8 个点省 80 元，每吨少 90 元），少花 3.13 万元；5.0 mm 首选最划算。合计少花 11.17 万元，仍是 3 个规格：3.0 mm 那笔改买 2.75 mm 去并规格每吨要多花 48.6 元，超过归并让价 10 元；让价调到 49 元以上才并。</li>
     <li>示例数据与简化：工艺卡和轧机能力是示例值；工艺卡只按冷硬卷厚度分，没有再分钢种和宽度段；整体分配只看吨数（缺口、等在途、偏离首选），不直接看交期，所以靠自动择优和依次取比一次；自动择优里延期合同数排在采购缺口和钱前面（少 1 单就选它）；延期合同一样多、缺口相差超过零头门槛时用缺口小的，除非它的延期小时多出超过 8 小时（88 组库存的试算里人工经验排程有 13 组因此改用缺口小的那份，少采购 42～108 吨，延期小时最多多 2.6 小时；另有 2 组缺口小的那份延期多 35、78 小时，没有按缺口选）；8 小时是示例值，比的是延期小时合计，不分是哪张合同；合计代价里的延期损失放大系数是示例值，多采购只按「缺口吨数 × 一个加价」折钱；整体分配只在热轧卷这一级做，镀锌卷、冷硬卷、带钢的替代料仍是依次取；轧制速度和规程调整已计入排程工时，但小时产量表、规程调整时间（0.3 小时 / 次）都是示例值，不是实测，等现场数据；示例表里每张卡的首选厚度都填 80 吨 / 时，没有区分厚料和薄料本身的产量差别，其余厚度只按「比首选多压或少压几个点」推，没有分钢种、宽度和道次；依赖这张表的数字（计划金额、少混省多少、改选整体分配的加价门槛）换成实测值以后都会变；能耗、轧辊消耗仍按一样算；「多混一种厚度值不值」只看吨数和钱，不看交期，靠再排完整的计划来对照：全部少混、全部照原样混、逐处试；逐处试每次只改一处，三处以上不是所有组合都排，每种分法最多多排 6 遍；示例数据下它改变结果的不多、差别也小（88 组库存 × 三种策略的试算里只有人工经验排程 3 组变了，合计代价低 200～300 元，延期和缺口不变，没有变差的；这是不设打平门槛时的数，500 元的门槛下这 3 组算打平、仍用全部少混），代价是去掉两处时要排四遍（原来两遍）；打平门槛 500 元是示例值，比着一次规程调整 1,560 元定的，不是按估算误差实测出来的；它只拿两份计划两两比，少混对照里算打平留在全部少混以后，再和另一种分法比时不回头看被放掉的那几份；算打平不看等在途的吨数；自动择优算打平以后，有上一版的沿用上一版、不看规程调整次数，没有上一版的才比次数；规程调整次数只用在打平的时候，没有放进比较顺序，次数按整份计划数；算打平的两份延期小时可以不一样，按次数取的时候不再看延期小时（门槛填到 5,000 元的试算里有一组因此用了延期多 38 小时、规程调整少 2 次、合计代价低 2,415 元的依次取，默认 500 元下没有碰到）；148 组库存 × 三种策略的试算里，500 元的门槛和不设相比有 7 组计划变了（都是留在全部少混），合计代价高 122～338 元，采购缺口最多多 10 吨，延期不变；它是分完以后逐个试，不保证找到规程调整次数最少的分法（整体分配去掉一种料以后别的厚度会补进来，有时依次取能找到而它找不到，靠自动择优兜住）；「不把现货、在途料换成采购」管少混这一步，「不为省钱选多采购的分法」管自动择优在两份计划之间挑，两条都用零头门槛这一个数，固定用一种分法时只有前一条；这条限制挡掉的去法里有的排出来延期更少（固定用一种分法时个别场景多延期 1 单，自动择优没有），少混这一步不排计划、看不出来；第 ② 条是经验规则；两道工序之间的规程调整按「轧同一种冷硬卷的工序挨着轧」估；规程调整只算同一种冷硬卷换来料厚度，换牌号、换宽度没有算；加工差（每点 10 元）只在采购比价和顶还是买的钱里体现，和排程里多用的机时没有合并；加工差按压下率算，每点 10 元（公司提供，各段、各厚度一样）；吨加工费表不用填（公司确认按每点 10 元算）；热轧卷价格按公司提供的加价表，表里没有的厚度（6.0 mm）、宽度、牌号不加价；不看供应商、交期、最小起订量和运费；顶还是买的结论跟加工费走（1 元 / 点以上 4.0 mm 都不顶 3.5 mm；加工费不随来料厚度变的话顶 319 吨）；计划金额里各级库存的货值、机时费、电价仍是示例值，只有资金成本换成了年化 10%；晚付天数按日均消耗匀速推算，不看那个厚度以后的计划和在途；几笔料用同一种多余结存时按先后各算各的，没有合在一起找最省的分法；不算少一个规格、少占库位这类没法折成钱的好处；多余按厚度合计算、不分宽度，口径固定为超出自己的目标天数；顶的料不锁定，只是在建议采购里扣掉；长期靠可选厚度轧合不合适由工艺定；取整多买的部分不算成本；新产母卷选宽度时只看首选厚度的料够不够；冻结区和已下达的酸轧在改工艺卡后仍用原来占的料。</li>
+  </ul>
+  <h4>23. 合同齐套：多规格合同一起发货，延期按整单算</h4><ul>
+    <li><b>怎么标</b>：「新建订货合同」有两个以上规格时，下方多一个「发货要求」，默认「整单齐套发货」，可以改成「各规格可分开发货」。齐套合同各行交期统一，改一行其它行跟着改；每行的可承诺交期显示的是整单时间，并注明本行自己几点完工、整单等第几行。已有的多规格合同（各规格交期相同）在合同详情的「发货要求」里改，走变更闸口。拆成两批交付的合同、插单试算接进来的合同默认不是齐套。</li>
+    <li><b>整单怎么算</b>：整单可交付时间 = 最晚完工的那个规格。每个规格的延期、延期罚金、成品出库都按整单时间算，先完工的规格在成品库等齐。统计时一份齐套合同算一单：顶部指标、准交率明细、延期清单、变更闸口里的新增延期、故障模拟的稳健按期率都是这个口径；清单里列的是决定整单时间的那个规格。齐套合同不出分批交付建议，调剂建议只帮决定整单时间的规格找货。</li>
+    <li><b>放后</b>：整单已经赶不上交期时，先完工的规格再早做也发不了货。四套智能策略下，把这些规格的排产交期放到「整单可交付时间 − 提前量（示例 8 小时）」再排一版，让出的产能给别的合同。新排法延期合同更少、延期小时更少、备库延期更少（依次比），或者三项一样而计划金额省 500 元以上，并且这份合同整单没有晚出 4 小时以上，才采用；最多 3 轮。决定整单时间的规格不放，能按期的齐套合同不动，合同交期不变。人工经验排程不做放后。</li>
+    <li><b>在哪看</b>：合同列表的合同号后有「齐套」标记；合同详情有「发货要求」一行，产品行上分别显示「本规格完工」和「整单可交付」，决定整单时间的行标「整单等它」，放后的行写明排产交期放到几点。「约束与资源 → 合同齐套」列出每份齐套合同、各规格完工时间和每一轮放后试算的对照（延期合同、延期小时、备库延期、计划金额、整单早了还是晚了、采用或没采用的原因），三个参数（提前量、整单最多再晚、金额门槛）和放后开关都在这里。「排产逻辑」的合同块结尾也有同样的说明。</li>
+    <li>示例（综合均衡，新签南京重工：圆 Φ26.9×2.0 350 吨 + 方 50×50×2.0 300 吨，交期 12-04，按插单接入）：各规格分开发货时 43 单里延期 6 单、247 小时；整单齐套不放后 42 单里延期 5 单、214 小时，整单 12-07 18:46；放后把方管的排产交期放到 12-07 10:46，延期 4 单、195 小时，备库延期 3 → 2 笔，计划金额 98.6 → 98.1 万元，整单 12-07 16:58（早 2 小时），江苏华建原来晚 13 小时的一单按期了。</li>
+    <li>试算：随机 80 份交期偏紧的齐套合同 × 四套策略共 320 次，181 次有可放后的规格，39 次采用（16 次延期合同更少、11 次延期小时更少、3 次备库延期更少、9 次只省金额），合计少延期 20 单、少 432 小时，没有一次比不放后差。示例数据里的合同都是单规格，默认计划不受影响。</li>
+    <li>简化：放后是先排一版再试着放的外层比较，每试一轮多排一遍整份计划；只把先完工的规格往后放，不把最晚的规格往前提；能按期的齐套合同不压缩先完工规格的等待时间；各规格交期不同的合同不能设齐套。</li>
   </ul>
   <p class="muted" style="margin-top:8px">全部为示例数据，刷新页面重置。</p>`;
 }
@@ -3034,6 +3043,10 @@ const APS_RULES0=()=>({
   cost:{on:true,lateK:5},                                                         /* 成本口径：延期损失 = 合同罚金 × lateK（含信誉损失） */
   risk:{on:true,derate:true,n:200,warn:0.7},                                      /* 不确定性：按可用率折算产能 + 故障模拟 */
   part:{on:true,truck:32},                                                        /* 分批交付：整车吨位 */
+  /* 合同齐套：多规格的合同标了「整单齐套」的，各规格一起发货 — 整单的可交付时间 = 最晚完工的那个规格，延期按整单算一次。
+     relax：整单已经赶不上交期时，先完工的规格不用抢在原交期前做，把它们的排产交期放到「整单可交付时间 − lead 小时」，产能让给别的合同；
+     排出来延期合同更少 → 延期小时更少 → 备库延期更少 → 计划金额省 save 元以上才采用；被放后的齐套合同整单因此晚出 slip 小时以上的不采用。max = 最多试几轮 */
+  kit:{on:true,relax:true,lead:8,slip:4,save:500,max:3},
   hrt:{on:true,alloc:'auto',gapFirst:true,gapLate:8,tie:500,rmin:40,rmax:65,min:10,card:HR_CARD0(),buy:HR_BUY0(),spd:HR_SPD0()},                           /* 热轧来料厚度选择：card = 逐冷硬卷厚度的工艺卡；rmin / rmax = 轧机能力（总压下率 %），超出的可选厚度不用；min = 不为不到这么多吨的零头换厚度 */
   mat:{on:true,lead:3,buf:4,safe:7,tgt:20,lot:25,prem:260,split:'auto',smin:20,sgap:8,alt:'cost'},                                /* 原料：采购提前期（天）、到货后入库检验缓冲（小时）、原料安全 / 目标天数、采购取整（吨） */
   mts:{on:true,mode:'yield',give:96,safe:5,tgt:10,lot:20},                        /* 备库：yield = 合同优先、备库让路；mix = 兼顾，备库按断货时刻再让合同 give 小时；peer = 现货为主，备库按断货时刻与合同同级排 */
@@ -3064,6 +3077,9 @@ function apsMcf(n,E,s,t){const g=Array.from({length:n},()=>[]),es=[];
   return E.map((_,i)=>es[i*2].f)}
 const hrRed=(t,h)=>1-t/h;
 const hrCfg=RU=>(RU&&RU.hrt)||APS_RULES0().hrt;
+const kitCfg=RU=>(RU&&RU.kit)||APS_RULES0().kit;
+/* 数合同、列延期清单时，一份齐套合同只留一行：留决定整单时间的那个规格（不在清单里就留第一行） */
+const kitOne=a=>{const seen={};a.forEach(d=>{if(d.kitN&&(seen[d.kit]==null||d.kitLast===d.id))seen[d.kit]=d.id});return a.filter(d=>!d.kitN||seen[d.kit]===d.id)};
 /* 分料方式：auto 自动择优（两种各排一遍取更好的）/ all 整体分配 / seq 按缓急依次取 */
 /* 打平门槛（元）：两份计划延期合同一样多、延期没有更少、采购缺口没有少出零头门槛以上、合计代价只低了不到这个数的算打平，不换做法。0 = 不设 */
 const hrTieOf=RU=>{const v=hrCfg(RU).tie;return v==null?500:Math.max(0,+v||0)};
@@ -3350,6 +3366,8 @@ function apsRun1(inp,S,RU,offs,DL){
   /* 1. 需求 + 调剂（调剂 = 把 A 的现货预留 / 在制批次改配给 B，并为 A 生成补产需求） */
   const dm=inp.demands.map(d=>({...d,resv:d.resv||0,ext:[],extOps:[],given:0,giveLot:0,fromStock:0,auto:0,lot:0,fg:[],kids:[]})),byId={};dm.forEach(d=>byId[d.id]=d);
   if(S.fifo)dm.forEach(d=>{if(d.pri==='紧急')d.seq-=1000});   /* 人工排程：按接单先后，仅紧急单插队 */
+  /* 合同齐套放后：整单赶不上交期时，先完工的规格按放后的交期排（inp.kitDue，由 apsRun 试算后给出）；排完在第 9 步把交期换回合同交期再算延期 */
+  const KIT=kitCfg(RU),KD=KIT.on&&inp.kitDue||null;if(KD)dm.forEach(d=>{const t=KD[d.id];if(t>d.due){d.due0=d.due;d.due=t}});
   (inp.transfers||[]).forEach(tr=>{const a=byId[tr.from],b=byId[tr.to];if(!a||!b)return;
     if(tr.src==='stock'){a.resv=Math.max(0,a.resv-tr.qty);b.resv+=tr.qty}else{b.ext.push({from:a.id,qty:tr.qty});a.giveLot+=tr.qty}
     a.given+=tr.qty;(a.out=a.out||[]).push(tr);(b.inn=b.inn||[]).push(tr);
@@ -3830,9 +3848,16 @@ function apsRun1(inp,S,RU,offs,DL){
   dm.forEach(d=>{const fg=d.fg.concat(d.extOps);d.est=fg.length?Math.max(...fg.map(o=>o.end+LAG[o.proc]*H)):now;
     d.chain=ops.filter(o=>o.dem.has(d.id)).sort((a,b)=>a.start-b.start);
     d.state=!fg.length?'现货':d.chain.some(o=>o.status==='生产中')?'生产中':d.chain.every(o=>o.status==='已下达'||o.status==='生产中')?'已下达':'已排产'});
+  dm.forEach(d=>{if(d.due0!=null){d.kdue=d.due;d.due=d.due0;delete d.due0}});
   dm.forEach(d=>{d.estAll=Math.max(d.est,...d.kids.map(k=>k.est));d.lateH=(d.estAll-d.due)/H;d.late=d.lateH>0.01});
+  /* 合同齐套：同一合同（d.kit）两个以上规格一起发货。整单可交付时间 = 最晚的那个规格；每个规格的 estAll / lateH / late 都换成整单的（发货、罚金、出库都按它），
+     自己的完工时间留在 estOwn / lateHOwn / lateOwn。指标里一份齐套合同只算一单，延期小时 = 整单可交付时间 − 最早的交期 */
+  R.kits=[];if(KIT.on){const g={};dm.forEach(d=>{if(d.kit&&d.kind==='MTO')(g[d.kit]=g[d.kit]||[]).push(d)});
+    Object.keys(g).forEach(k=>{const ds=g[k];if(ds.length<2)return;const est=Math.max(...ds.map(d=>d.estAll)),last=ds.reduce((a,b)=>b.estAll>a.estAll?b:a),due=Math.min(...ds.map(d=>d.due));
+      ds.forEach(d=>{d.estOwn=d.estAll;d.lateHOwn=d.lateH;d.lateOwn=d.late;d.kitN=ds.length;d.kitLast=last.id;d.estAll=est;d.lateH=(est-d.due)/H;d.late=d.lateH>0.01});
+      R.kits.push({con:k,cust:ds[0].cust,ids:ds.map(d=>d.id),est,due,lateH:(est-due)/H,late:(est-due)/H>0.01,last:last.id,qty:ds.reduce((s,d)=>s+d.qty,0)})})}
   /* 分批交付：赶不上交期的合同，到交期为止能先交多少 = 现货 + 交期前已下线的部分，按整车吨位向下取整 */
-  if(RU.part.on)dm.forEach(d=>{d.part=null;if(!d.late||d.kind!=='MTO'||d.kids.length||d.ext.length)return;let q=d.fromStock;
+  if(RU.part.on)dm.forEach(d=>{d.part=null;if(!d.late||d.kind!=='MTO'||d.kids.length||d.ext.length||d.kitN)return;let q=d.fromStock;   /* 齐套合同要一起发，不建议分批 */
     d.fg.forEach(o=>{const te=d.due-LAG[o.proc]*H,sh=o.proc==='分剪'?o.pat.cuts.reduce((s,c)=>s+c.for.filter(f=>f.d===d).reduce((a,f)=>a+f.qty,0),0):Math.min(o.qty,d.lot);
       q+=o.end<=te?sh:o.start>=te?0:sh*wHours(o.line,o.start,te)/Math.max(1e-6,wHours(o.line,o.start,o.end))});
     const tk=RU.part.truck,q1=Math.floor(Math.min(q,d.qty)/tk+1e-6)*tk;if(q1>=tk&&q1<=d.qty-tk/2)d.part={q:q1,raw:r1(q),rest:r1(d.qty-q1),t2:d.estAll}});
@@ -3840,7 +3865,8 @@ function apsRun1(inp,S,RU,offs,DL){
   ops.forEach(o=>{if(o.part===2)o.code=o.sib.code+'B'});ops.forEach(o=>{if(o.part===1)o.code+='A'});   /* 拆批的两张单：同一个单号加 A（先做）、B（等料） */
   R.dm=dm;R.byId=byId;R.opById={};ops.forEach(o=>R.opById[o.id]=o);
   const mto=dm.filter(d=>d.kind!=='MTS'&&d.kind!=='BC'),mts=dm.filter(d=>d.kind==='MTS'),hz=APS_H0+APS_DAYS*D,span=Math.max(now+D,...ops.map(o=>o.end));
-  const K=R.kpi={n:mto.length,late:mto.filter(d=>d.late).length,lateH:mto.reduce((s,d)=>s+Math.max(0,d.lateH),0),mtsLate:mts.filter(d=>d.late).length,
+  const one=mto.filter(d=>!d.kitN);
+  const K=R.kpi={n:one.length+R.kits.length,late:one.filter(d=>d.late).length+R.kits.filter(g=>g.late).length,lateH:one.reduce((s,d)=>s+Math.max(0,d.lateH),0)+R.kits.reduce((s,g)=>s+Math.max(0,g.lateH),0),mtsLate:mts.filter(d=>d.late).length,
     chgN:0,chgH:0,rollN:0,span,ops:ops.length,load:{},coils:R.nests.reduce((s,n)=>s+n.coils,0),coils0:R.nests.reduce((s,n)=>s+n.coils0,0),coilsS:R.nests.reduce((s,n)=>s+n.coilsS,0)};
   K.otd=K.n?(K.n-K.late)/K.n:1;K.cw=R.nests.reduce((s,n)=>s+n.cw,0);K.cwS=R.nests.reduce((s,n)=>s+n.cwS,0);
   K.util=R.nests.length?R.nests.reduce((s,n)=>s+n.used,0)/R.nests.reduce((s,n)=>s+n.cw,0):0;K.util0=R.nests.length?R.nests.reduce((s,n)=>s+n.used0,0)/(K.coils0*COILW):0;K.utilS=R.nests.length?R.nests.reduce((s,n)=>s+n.usedS,0)/R.nests.reduce((s,n)=>s+n.cwS,0):0;
@@ -3856,7 +3882,7 @@ function apsRun1(inp,S,RU,offs,DL){
 /* ---------- 智能调剂建议：对延期合同，试算「从同规格、交期更晚的合同 / 备库调出」是否净改善 ---------- */
 function apsSuggest(inp,S,R){
   const out=[];
-  R.dm.filter(d=>d.late&&(d.kind==='MTO')&&d.lot>0.01).forEach(b=>{let best=null;
+  R.dm.filter(d=>d.late&&(d.kind==='MTO')&&d.lot>0.01&&(!d.kitN||d.kitLast===d.id)).forEach(b=>{let best=null;   /* 齐套合同只帮决定整单时间的那个规格找货 */
     R.dm.filter(a=>a.id!==b.id&&a.item===b.item&&a.kind!=='BC'&&a.kind!=='JG'&&a.kind!=='NB'&&!a.noswap&&(a.due>b.due||a.kind==='MTS')).forEach(a=>{
       const tries=[];if(a.fromStock>0.01)tries.push({src:'stock',qty:Math.min(b.lot,a.fromStock)});
       if(a.fg[0]&&a.fg[0].end+LAG[a.fg[0].proc]*H<b.est-H)tries.push({src:'lot',qty:Math.min(b.lot,a.lot)});
@@ -3923,19 +3949,21 @@ function apsCapCheck(R,RU,inp){const out={crane:[],bays:[],zones:[],fix:[]},CON=
 function apsRisk(R,inp){const RU=R.RU,REL=inp.rel||APS_REL0(),N=RU.risk.n,now=R.now;apsCal(inp.shifts||APS_SHIFT0(),R.offs);
   let sd=20261201;const rnd=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},ex=m=>-Math.log(1-rnd())*m;
   const pois=l=>{let k=0,p=Math.exp(-l),s=p;const u=rnd();while(u>s&&k<20){k++;p*=l/k;s+=p}return k};
-  const ord=R.ops.slice().sort((a,b)=>a.s0-b.s0),dms=R.dm.filter(d=>d.kind!=='MTS'&&d.kind!=='BC'),hit={},ends={},otd=[];dms.forEach(d=>{hit[d.id]=0;ends[d.id]=[]});
+  const ord=R.ops.slice().sort((a,b)=>a.s0-b.s0),dms=R.dm.filter(d=>d.kind!=='MTS'&&d.kind!=='BC'),hit={},ends={},otd=[],NN=kitOne(dms).length;dms.forEach(d=>{hit[d.id]=0;ends[d.id]=[]});
   for(let it=0;it<N;it++){const fr={},E=new Map();
     ord.forEach(o=>{const ln=o.line,run=o.status==='生产中';let h=o.qty/(LN[ln].rate*(o.rf||1))+(o.xh||0)+(o.ah||0)+(o.xl||0);if(run)h*=Math.min(1,Math.max(0,(o.end-now)/Math.max(1,o.end-o.start)));
       let dn=0;for(let i=pois(h/REL.mtbf[ln]);i>0;i--)dn+=ex(REL.mttr[ln]);if(rnd()<REL.rework)dn+=h*0.3;
       let rdy=o.rel>now&&o.wait&&rnd()<REL.arrLate[0]?o.rel+ex(REL.arrLate[1])*H:0;o.preds.forEach(p=>{rdy=Math.max(rdy,E.get(p)+LAG[p.proc]*H)});
       let start;if(run)start=now;else{const s0=wNext(ln,Math.max(o.s0,fr[ln]||0));start=Math.max(wAdd(ln,s0,o.setup.h),o.start);if(start<rdy)start=wNext(ln,rdy)}
       const end=wAdd(ln,start,h+dn);E.set(o,end);fr[ln]=end});
-    let ok=0;dms.forEach(d=>{let e=now;d.fg.concat(d.extOps).forEach(o=>{e=Math.max(e,E.get(o)+LAG[o.proc]*H)});d.kids.forEach(k=>k.fg.forEach(o=>{e=Math.max(e,E.get(o)+LAG[o.proc]*H)}));
-      if(e<=d.due+6e4){hit[d.id]++;ok++}ends[d.id].push(e)});
-    otd.push(dms.length?ok/dms.length:1)}
+    /* 齐套合同：每次模拟里整单的完成时间 = 最晚的那个规格，各规格的按期概率都按整单算；稳健按期率里一份齐套合同算一单 */
+    const es={};dms.forEach(d=>{let e=now;d.fg.concat(d.extOps).forEach(o=>{e=Math.max(e,E.get(o)+LAG[o.proc]*H)});d.kids.forEach(k=>k.fg.forEach(o=>{e=Math.max(e,E.get(o)+LAG[o.proc]*H)}));es[d.id]=e});
+    (R.kits||[]).forEach(g=>{const m=Math.max(...g.ids.map(id=>es[id]));g.ids.forEach(id=>es[id]=m)});
+    let ok=0;dms.forEach(d=>{const e=es[d.id],on=e<=d.due+6e4;if(on)hit[d.id]++;if(on&&(!d.kitN||d.kitLast===d.id))ok++;ends[d.id].push(e)});
+    otd.push(NN?ok/NN:1)}
   const by={};dms.forEach(d=>{const a=ends[d.id].sort((x,y)=>x-y);by[d.id]={p:hit[d.id]/N,p50:a[Math.floor(N/2)],p90:a[Math.floor(N*0.9)]}});
   otd.sort((a,b)=>a-b);
-  R.risk={n:N,by,otd:otd.reduce((s,x)=>s+x,0)/N,otdLo:otd[Math.floor(N*0.1)],otdHi:otd[Math.floor(N*0.9)],risky:dms.filter(d=>!d.late&&by[d.id].p<RU.risk.warn).sort((a,b)=>by[a.id].p-by[b.id].p)};if(APS_CUR)apsCal(APS_CUR.sh,APS_CUR.offs);return R.risk}
+  R.risk={n:N,by,otd:otd.reduce((s,x)=>s+x,0)/N,otdLo:otd[Math.floor(N*0.1)],otdHi:otd[Math.floor(N*0.9)],risky:kitOne(dms).filter(d=>!d.late&&by[d.id].p<RU.risk.warn).sort((a,b)=>by[a.id].p-by[b.id].p)};if(APS_CUR)apsCal(APS_CUR.sh,APS_CUR.offs);return R.risk}
 /* 界面当前展示的那份计划所用的日历。试算别的方案会临时改日历，算完恢复 */
 let APS_CUR=null;
 /* 热轧卷分料的几项数字：采购缺口、等在途、改用其它厚度的吨数，加上延期、换型、金额 */
@@ -3958,7 +3986,25 @@ const HR_CMP_BY=['延期合同','合计代价','延期小时','备库延期','�
    两种分法里「少混一种厚度」的那一步起了作用时，全部照原样混的也排一遍作对照，去掉了几处的再逐处试（去掉这一处、保留那一处），同样的比较顺序，取最好的一份。
    hrt.tie（打平门槛，默认 500 元，0 = 不设）：按上面的顺序赢的那一份，延期合同和另一份一样多、延期小时和备库延期没有更少、采购缺口没有少出零头门槛以上、合计代价只低了不到这个数的，算打平，不换做法 —
    少混对照里留在全部少混，自动择优里沿用上一版用的分法（没有上一版时用规程调整次数少的那一份，次数一样用整体分配）。合计代价是估出来的，几百元在误差之内，不为这点钱换料、换分法 */
-function apsRun(inp,S){const RU=inp.rules||APS_RULES0(),h=hrCfg(RU),m=hrAllocOf(RU);
+/* 排产入口。合同齐套放后：先照常排一版；有齐套合同整单赶不上交期的，把其中先完工的规格的排产交期放到「整单可交付时间 − lead 小时」再排一版，
+   延期合同数 → 延期小时 → 备库延期 更少，或者这三项一样、计划金额省 save 元以上，而且被放后的齐套合同整单没有晚出 slip 小时以上才采用；
+   采用后再看还有没有可放的，最多 max 轮。决定整单时间的那个规格（每一轮里最晚完工的）不放。人工经验排程按接单先后排，不看交期，放后不起作用，不试 */
+function apsRun(inp,S){const RU=inp.rules||APS_RULES0(),C=kitCfg(RU);
+  let best=apsRunH(inp.kitDue?{...inp,kitDue:null}:inp,S);const log=[];let kd={};
+  if(C.on&&C.relax&&!S.fifo&&best.kits.length){
+    const sc=R=>[R.kpi.late,Math.round(R.kpi.lateH),R.kpi.mtsLate,Math.round(R.money.total)],MIN=+C.save||0,lead=(+C.lead||0)*H,SLIP=Math.max(0,+C.slip||0)*H,anc=new Set(),
+      lt=(a,b)=>{for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]<b[i];return b[3]-a[3]>=Math.max(1,MIN)};
+    for(let it=0;it<(C.max||3);it++){const nx={...kd},ch=[];best.kits.forEach(g=>anc.add(g.last));
+      best.kits.forEach(g=>{if(!g.late)return;const t=g.est-lead;g.ids.forEach(id=>{const d=best.byId[id];if(anc.has(id)||d.estOwn>t-H||d.due>=t-H||Math.abs((nx[id]||0)-t)<H)return;
+        ch.push({id,no:d.no,con:g.con,due:d.due,from:nx[id]||d.due,to:t,own:d.estOwn,est:g.est});nx[id]=t})});
+      if(!ch.length)break;
+      const R2=apsRunH({...inp,kitDue:nx},S),e0={},worse=[];best.kits.forEach(g=>e0[g.con]=g.est);
+      new Set(ch.map(c=>c.con)).forEach(c=>{const g=R2.kits.find(x=>x.con===c);if(g&&g.est>e0[c]+SLIP+6e4)worse.push({con:c,h:(g.est-e0[c])/H,est:g.est})});
+      const a=sc(R2),b=sc(best),ok=!worse.length&&lt(a,b);ch.forEach(c=>{const d=R2.byId[c.id];c.own2=d.estOwn;c.est2=d.estAll});
+      log.push({it:it+1,ch,sc:a,base:b,ok,worse,by:a[0]!==b[0]?0:a[1]!==b[1]?1:a[2]!==b[2]?2:3});
+      if(!ok)break;best=R2;kd=nx}}
+  best.kitDue=kd;best.kitLog=log;if(!APS_CUR)apsCal(best.cal.sh,best.cal.offs);return best}
+function apsRunH(inp,S){const RU=inp.rules||APS_RULES0(),h=hrCfg(RU),m=hrAllocOf(RU);
   if(!h.on)return apsRunS(inp,S);
   const sc=z=>[z.late,Math.round(z.tot/100),Math.round(z.lateH),z.mts,Math.round(z.short),Math.round(z.tr)],diff=(x,y)=>{const a=sc(x),b=sc(y),by=a.findIndex((v,i)=>v!==b[i]);return {by,less:by>=0&&a[by]<b[by]}},
     /* W 按顺序赢了 L，但只是钱上低了不到打平门槛：延期合同一样多，延期小时（取整）、备库延期都没有更少，采购缺口也没有少出零头门槛以上
@@ -4107,7 +4153,7 @@ function renderAps(){
 function apsKpiHTML(){
   const R=AP.R,K=apsKpiOf(R),K0=apsKpi0(),A0=R.kpi,sc=!!K.sc,L=kdLines(R);
   const dl=(v,v0,low,f)=>AP.draft&&v!=null&&v0!=null&&Math.abs(v-v0)>1e-6?`<i class="dl ${(v<v0)===low?'g':'r'}">${v>v0?'↑':'↓'} ${f(Math.abs(v-v0))}</i>`:'';
-  const late=kdDems(R).filter(d=>d.late),bn=L.length?L.reduce((a,b)=>K.load[a.id]>=K.load[b.id]?a:b):null,av=a=>a.reduce((s,l)=>s+K.load[l.id],0)/a.length;
+  const late=kitOne(kdDems(R).filter(d=>d.late)),bn=L.length?L.reduce((a,b)=>K.load[a.id]>=K.load[b.id]?a:b):null,av=a=>a.reduce((s,l)=>s+K.load[l.id],0)/a.length;
   const tm=LINES.filter(l=>l.proc==='制管'),bnA=LINES.reduce((a,b)=>A0.load[a.id]>=A0.load[b.id]?a:b),all=t=>`<i class="kall">全厂 ${t}</i>`;
   const stuck=sc?late.filter(d=>{const w=apsLateWhy(d,R);return w.line&&L.some(l=>l.id===w.line)}).length:0,T='title="点击查看构成与明细"';
   return (apsBfScoped()?apsKscHTML():'')+`
@@ -4189,8 +4235,8 @@ function apsSideHTML(){
     fd=d=>!on||((!find||apsBfDem(d)||d.kids.some(apsBfDem))&&(!sc||inL(d)||d.kids.some(inL)));
   if(AP.pend.length){n+=AP.pend.length;h+=`<div class="al sug"><div class="t">${IC.warn}${AP.pend.length} 项变更待审批</div>${AP.pend.map(p=>{const e=AP.log.find(x=>x.id===p.id);return `${e.type} · ${e.obj}`}).join('<br>')}<br><span class="muted">审批通过前计划保持不变</span><div class="acts"><button class="btn sm lock" data-act="apsView" data-v="chg">去审批</button></div></div>`}
   apsToolIssues().filter(i=>fo(i.o)).forEach(i=>{n++;h+=`<div class="al bad"><div class="t">${IC.warn}轧辊未就绪 · ${i.o.code}</div>${apsOpT(i.o)} 计划 ${dtstr(i.o.s0)} 上 ${LN[i.o.line].name}，但 ${i.x.name}${i.x.why}，<b>${dtstr(i.x.ready)}</b> 才就绪。<br><span class="muted">这类问题以往到开工前才发现，只能临时调计划。</span><div class="acts"><button class="btn sm" data-act="apsSel" data-op="${i.o.id}" data-stay="1">定位</button><button class="btn sm lock" data-act="apsToolOn">纳入约束并重排</button></div></div>`});
-  R.dm.filter(d=>d.late&&d.kind!=='BC'&&fd(d)).sort((a,b)=>a.due-b.due).forEach(d=>{n++;
-    h+=`<div class="al ${d.kind==='MTS'?'warn':'bad'}"><div class="t">${IC.warn}${d.cust} 预计晚 ${lateTxt(d.lateH)}</div>${d.no} · ${dSpecS(d)} ${f0(d.qty)} 吨<br>交期 ${md(d.due)} 18:00，预计 ${dtstr(d.estAll)} 可交付${d.note?`<br><span class="muted">${d.note}</span>`:''}
+  kitOne(R.dm.filter(d=>d.late&&d.kind!=='BC'&&fd(d))).sort((a,b)=>a.due-b.due).forEach(d=>{n++;
+    h+=`<div class="al ${d.kind==='MTS'?'warn':'bad'}"><div class="t">${IC.warn}${d.cust} 预计晚 ${lateTxt(d.lateH)}</div>${d.kitN?`${d.kit} · 整单齐套 ${d.kitN} 个规格，等 ${dSpecS(d)} ${f0(d.qty)} 吨`:`${d.no} · ${dSpecS(d)} ${f0(d.qty)} 吨`}<br>交期 ${md(d.due)} 18:00，预计 ${dtstr(d.estAll)} 可交付${d.note?`<br><span class="muted">${d.note}</span>`:''}
       <div class="acts"><button class="btn sm" data-act="apsFocusD" data-id="${d.id}">定位工序</button>${d.kind==='MTO'?`<button class="btn sm" data-act="apsTr" data-to="${d.id}">调剂</button>`:''}</div></div>`});
   AP.sug.filter(s=>fd(R.byId[s.to])).forEach(s=>{n++;h+=apsSugHTML(s)});
   R.ops.filter(o=>o.conflict&&fo(o)).forEach(o=>{n++;h+=`<div class="al warn"><div class="t">${IC.warn}齐套冲突 · ${o.code}</div>${LN[o.line].name} ${apsOpT(o)} 锁定在 ${dtstr(o.start)} 开工，但上道工序 ${dtstr(o.matT)} 才能供料。<div class="acts"><button class="btn sm" data-act="apsSel" data-op="${o.id}">查看</button><button class="btn sm" data-act="apsPin" data-op="${o.id}">解除锁定</button></div></div>`});
@@ -4490,7 +4536,7 @@ function apsWzRender(){
     const rs=w.res,pk=rs.find(r=>r.id===w.pick),cur=rs[0],col=(f,low,fm)=>{const vs=rs.map(f),b=low?Math.min(...vs):Math.max(...vs),wv=low?Math.max(...vs):Math.min(...vs);
       return rs.map((r,i)=>`<td class="${r.id===w.pick?'pk':''} ${b!==wv&&vs[i]===b?'bst':b!==wv&&vs[i]===wv?'wst':''}">${fm(vs[i])}</td>`).join('')};
     const chgCells=rs.map(r=>{const vs=rs.map(x=>x.R.kpi.chgH),b=Math.min(...vs),wv=Math.max(...vs),v=r.R.kpi.chgH;return `<td class="${r.id===w.pick?'pk':''} ${b!==wv&&v===b?'bst':b!==wv&&v===wv?'wst':''}">${r.R.kpi.chgN} 次 / ${r1(v)} h</td>`}).join('');
-    const K=pk.R.kpi,K0=cur.R.kpi,late=pk.R.dm.filter(d=>d.late&&d.kind!=='BC'&&d.kind!=='MTS'),sg=w.sug[w.pick]||[];
+    const K=pk.R.kpi,K0=cur.R.kpi,late=kitOne(pk.R.dm.filter(d=>d.late&&d.kind!=='BC'&&d.kind!=='MTS')),sg=w.sug[w.pick]||[];
     const t0=APS_H0,t1e=Math.max(...rs.map(r=>r.R.kpi.span)),T=t1e-t0,mg=LINES.filter(l=>l.shop==='pipe').map(l=>`<div><span>${l.id}</span><p>${pk.R.lines[l.id].map(o=>`${o.start>o.s0?`<i class="su" style="left:${Math.max(0,(o.s0-t0)/T*100)}%;width:${(o.start-Math.max(t0,o.s0))/T*100}%"></i>`:''}<i class="${apsOpLateR(o,pk.R)?'lt':''}" style="left:${Math.max(0,(o.start-t0)/T*100)}%;width:${(o.end-Math.max(t0,o.start))/T*100}%;background:${KCOL[o.kind]}" title="${o.code}"></i>`).join('')}</p></div>`).join('');
     body=`<table class="cmpT"><thead><tr><th>指标</th>${rs.map(r=>`<th class="${r.id===w.pick?'pk':''} ${r.id==='cur'?'cur':''}" ${r.id==='cur'?'':`data-act="apsWzPick" data-id="${r.id}"`}><b>${r.name}${r.id===w.best?' <span class="chip lock">推荐</span>':''}${r.id===w.pick?' <span class="chip pri">已选</span>':''}</b><small>${r.desc}</small></th>`).join('')}</tr></thead><tbody>
       <tr><td title="评分相差不到 1 分视为并列，并列时推荐延期小时更少的方案">综合评分（按权重）${w.tie?'<div class="muted" style="font-size:11px;font-weight:400">相差不到 1 分按并列，取延期小时少的</div>':''}</td>${rs.map(r=>`<td class="${r.id===w.pick?'pk':''} ${r.id===w.best?'bst':''}">${r.score.toFixed(1)}</td>`).join('')}</tr>
@@ -4651,8 +4697,8 @@ function apsInput(t,e,skip){
   else if(k==='pubrisk'){$('#apsPubBtn').disabled=!t.checked}
   else if(k==='conq'){if(skip)return;AP.conQ=t.value;$('#apsConT').innerHTML=apsConRows(apsCons())}
   else if(k==='woq'){if(skip)return;AP.woQ=t.value;$('#apsWoT').innerHTML=apsWoRows(apsWoList())}
-  else if(k==='nc'){if(skip)return;AP.nc[t.dataset.k]=t.value;if(t.dataset.k!=='remark')apsNcRender()}
-  else if(k==='ncl'){if(skip)return;const l=AP.nc.lines[+t.dataset.i],f=t.dataset.k;l[f]=t.value;if(f==='lvl'){const it=apsItemsOf(l.lvl)[0];l.item=it.key;l.price=apsPrice(it.key)}if(f==='item')l.price=apsPrice(l.item);if(f==='qty'||f==='price')apsNcFill();else apsNcRender()}
+  else if(k==='nc'){if(skip)return;AP.nc[t.dataset.k]=t.value;if(t.dataset.k==='kit')apsNcKitDue();if(t.dataset.k!=='remark')apsNcRender()}
+  else if(k==='ncl'){if(skip)return;const l=AP.nc.lines[+t.dataset.i],f=t.dataset.k;l[f]=t.value;if(f==='lvl'){const it=apsItemsOf(l.lvl)[0];l.item=it.key;l.price=apsPrice(it.key)}if(f==='item')l.price=apsPrice(l.item);if(f==='due')apsNcKitDue(l.due);if(f==='qty'||f==='price')apsNcFill();else apsNcRender()}
   else if(k==='ce'){if(skip)return;AP.ce[t.dataset.k]=t.value}
   else if(k==='nw'){if(skip)return;AP.nw[t.dataset.k]=t.value}
   else if(k==='rp'){if(skip)return;AP.rp[t.dataset.k]=t.value}
@@ -4728,7 +4774,7 @@ function apsDiff(R0,R2){
   const mv=[],zn=[0,0,0];
   R2.ops.forEach(o=>{const p=R0.opById[o.id];if(!p)return;if(p.line!==o.line||Math.abs(p.start-o.start)>18e5){mv.push({o,p});zn[zoneOf(Math.min(p.s0,o.s0))]++}});
   const dm=[];R2.dm.forEach(d=>{const p=R0.byId[d.id];if(!p||d.kind==='BC')return;const dh=(d.estAll-p.estAll)/H;if(Math.abs(dh)>1||d.late!==p.late)dm.push({d,p,dh,newLate:d.late&&!p.late,fixed:!d.late&&p.late})});
-  const con=x=>x.d.kind!=='MTS';
+  const con=x=>x.d.kind!=='MTS'&&(!x.d.kitN||x.d.kitLast===x.d.id);   /* 齐套合同整单算一单，留决定整单时间的那个规格 */
   return {mv,zn,dm,added:R2.ops.filter(o=>!R0.opById[o.id]),gone:R0.ops.filter(o=>!R2.opById[o.id]),
     newLate:dm.filter(x=>x.newLate&&con(x)),fixed:dm.filter(x=>x.fixed&&con(x)),later:dm.filter(x=>x.dh>1&&con(x)),sooner:dm.filter(x=>x.dh<-1&&con(x)),mtsLate:dm.filter(x=>x.newLate&&!con(x)),
     cf:R2.ops.filter(o=>o.conflict&&!(R0.opById[o.id]||{}).conflict),K0:R0.kpi,K2:R2.kpi};
@@ -4841,7 +4887,7 @@ function apsToolIssues(R){R=R||AP.R;const out=[];if(AP.opts.tools)return out;
 
 /* ---------- 发布前体检 ---------- */
 function apsChecks(){
-  const R=AP.R,K=R.kpi,out=[],late=R.dm.filter(d=>d.late&&d.kind!=='MTS'&&d.kind!=='BC'),tl=apsToolIssues(),cf=R.ops.filter(o=>o.conflict);
+  const R=AP.R,K=R.kpi,out=[],late=kitOne(R.dm.filter(d=>d.late&&d.kind!=='MTS'&&d.kind!=='BC')),tl=apsToolIssues(),cf=R.ops.filter(o=>o.conflict);
   out.push(AP.pend.length?{lv:'warn',t:'变更审批',x:`${AP.pend.length} 项变更待审批，未计入本版计划；审批通过后会产生新的草稿`,act:['apsView','chg','去审批']}:{lv:'ok',t:'变更审批',x:'没有待审批的变更'});
   out.push(late.length?{lv:'warn',t:'合同交期',x:`${late.length} 单预计延期：${late.map(d=>`${d.cust}（晚 ${lateTxt(d.lateH)}）`).join('、')}`,act:['apsView','con','看合同']}:{lv:'ok',t:'合同交期',x:`${K.n} 单合同 / 加工单全部可按期交付`});
   out.push(cf.length||R.short.length?{lv:cf.length?'bad':'warn',t:'物料齐套',x:[cf.length?`${cf.length} 道工序开工时间早于上道供料（${cf.map(o=>o.code).join('、')}）`:'',R.short.length?`热轧原料缺口 ${f0(R.short.reduce((s,x)=>s+x.qty,0))} 吨，已按采购提前期顺延`:''].filter(Boolean).join('；')}:{lv:'ok',t:'物料齐套',x:'各工序开工前上道均可供料；热轧原料无缺口'});
@@ -4893,7 +4939,7 @@ function apsCons(){
   R.dm.filter(d=>d.kind==='MTO').forEach(d=>{const no=d.con||d.no;(m[no]||(m[no]={no,cust:d.cust,ds:[],meta:AP.cons[no]||{price:{},swap:true,sales:'-',sign:'',pay:'-',dlv:'-'}})).ds.push(d)});
   return Object.values(m).map(c=>{const ds=c.ds,S=f=>ds.reduce((s,d)=>s+f(d),0);
     c.qty=S(d=>d.qty);c.amt=S(d=>d.qty*(c.meta.price[d.id]||apsPrice(d.item)));c.due=Math.min(...ds.map(d=>d.due));c.est=Math.max(...ds.map(d=>apsProg(d).est));c.late=ds.some(d=>apsProg(d).late);c.lateH=Math.max(...ds.map(d=>apsProg(d).lateH));
-    c.tr=ds.some(d=>d.given||d.inn);c.pri=ds.map(d=>d.pri).sort((a,b)=>PSHIFT[a]-PSHIFT[b])[0];
+    c.tr=ds.some(d=>d.given||d.inn);c.kit=ds.some(d=>d.kitN);c.kitF=ds.some(d=>d.kit);c.pri=ds.map(d=>d.pri).sort((a,b)=>PSHIFT[a]-PSHIFT[b])[0];
     c.state=ds.every(d=>d.state==='现货'&&!d.kids.length)?'现货可发':ds.some(d=>d.state==='生产中')?'生产中':ds.every(d=>d.state==='已下达'||d.state==='现货')?'已下达':'已排产';
     return c}).sort((a,b)=>a.due-b.due||(a.no<b.no?-1:1))}
 const apsConSt=c=>`<span class="chip ${c.state==='现货可发'?'ok':c.state==='生产中'?'warn':c.state==='已下达'?'':'pri'}">${c.state}</span>`;
@@ -4903,16 +4949,25 @@ function apsConRows(cs){
   if(!rows.length)return `<tr><td colspan="14"><div class="empty">${IC.box}没有符合条件的合同</div></td></tr>`;
   return rows.map(c=>{const d0=c.ds[0],out=c.ds.reduce((s,d)=>s+d.given,0),inn=c.ds.reduce((s,d)=>s+(d.inn||[]).reduce((x,t)=>x+t.qty,0),0);
     return `<tr class="${c.late?'lt':''} ${AP.conSel===c.no?'on':''}" data-act="apsConSel" data-no="${c.no}" style="cursor:pointer">
-      <td><b>${c.no}</b>${c.meta.swap===false?' <span class="chip" title="专料专用，不参与调剂">专料</span>':''}</td><td>${c.cust}</td><td>${c.meta.sales.split(' · ')[0]}</td><td>${(c.meta.sign||'').slice(5)}</td>
+      <td><b>${c.no}</b>${c.meta.swap===false?' <span class="chip" title="专料专用，不参与调剂">专料</span>':''}${c.kit?' <span class="chip pri" title="整单齐套：各规格一起发货，整单的可交付时间看最晚完工的规格，延期按整单算一次">齐套</span>':''}</td><td>${c.cust}</td><td>${c.meta.sales.split(' · ')[0]}</td><td>${(c.meta.sign||'').slice(5)}</td>
       <td>${dSpec(d0)}${c.ds.length>1?` <span class="muted">等 ${c.ds.length} 项</span>`:''}</td><td class="num b">${f0(c.qty)}</td><td class="num">${f0(apsConPg(c).ready)}</td>
       <td><span class="chip ${PRIC[c.pri]}">${c.pri}</span></td><td>${md(c.due)}</td><td>${apsConMini(c)}</td>
       <td>${c.state==='现货可发'?'<span class="okc">现货</span>':dtstr(c.est)}</td><td>${c.late?`<b class="badc">晚 ${lateTxt(c.lateH)}</b>`:`<span class="okc">早 ${lateTxt(c.lateH)}</span>`}</td>
       <td>${out?`<span class="chip warn">调出 ${f0(out)}</span>`:''}${inn?`<span class="chip ok">调入 ${f0(inn)}</span>`:''}${!out&&!inn?'<span class="muted">-</span>':''}</td><td>${apsConSt(c)}</td></tr>`}).join('');
 }
+/* 合同详情里的「发货要求」：多规格合同才有。齐套 = 各规格一起发货，整单看最晚完工的规格 */
+function apsConKitRow(c){const ds=c.ds;if(ds.length<2)return '';
+  const lk=(v,t)=>`<a class="lnk" style="margin-left:8px" data-act="apsConKit" data-no="${c.no}" data-v="${v}">${t}</a>`;
+  if(c.kit){const last=AP.R.byId[ds[0].kitLast],rx=ds.filter(d=>d.kdue).length;
+    return `<span>发货要求</span><div><span class="chip pri">整单齐套</span> ${ds.length} 个规格一起发货。整单 <b>${dtstr(c.est)}</b> 可交付，等的是 <b>${itShort(last.item)}</b>；延期按整单算一次${rx?`。整单赶不上交期，${rx} 个先完工的规格放后排` :''}。${lk('','改为可分开发货')}</div>`}
+  if(c.kitF)return `<span>发货要求</span><div><span class="chip">整单齐套</span> 「合同齐套」规则未启用，现在按各规格分开算 <a class="lnk" data-act="apsResGo" data-k="kit">去启用 ›</a></div>`;
+  if(ds.some(d=>d.split||ds.some(x=>x.split===d.id)))return `<span>发货要求</span><div>已拆成两批交付，各批按自己的交期算</div>`;
+  return `<span>发货要求</span><div>各规格可分开发货，延期按规格各算各的。${ds.every(d=>d.due===ds[0].due)?lk('1','改为整单齐套'):' <span class="muted">（各规格交期不同，不能设齐套）</span>'}</div>`}
 function apsConPanel(c){
   const m=c.meta;
   const line=d=>{const g=apsProg(d);return `<div class="lcard ${g.late?'lt':''}"><div class="apsrow"><b>${itName(d.item)}</b><span class="chip ${PRIC[d.pri]}">${d.pri}</span><span style="flex:1"></span><span><b>${f0(d.qty)}</b> 吨 × ${f0(m.price[d.id]||apsPrice(d.item))} 元</span></div>
-      <div class="apsrow"><span class="sub">交期 <b>${md(d.due)}</b></span><span class="sub">预计可交付 <b>${d.chain.length||d.kids.length?dtstr(g.est):'现货'}</b></span>${g.late?`<span class="chip bad">晚 ${lateTxt(g.lateH)}</span>`:`<span class="chip ok">早 ${lateTxt(g.lateH)}</span>`}</div>
+      <div class="apsrow"><span class="sub">交期 <b>${md(d.due)}</b></span>${d.kitN?`<span class="sub">本规格完工 <b>${d.chain.length||d.kids.length?dtstr(d.estOwn):'现货'}</b></span><span class="sub">整单可交付 <b>${dtstr(g.est)}</b></span>`:`<span class="sub">预计可交付 <b>${d.chain.length||d.kids.length?dtstr(g.est):'现货'}</b></span>`}${g.late?`<span class="chip bad">${d.kitN?'整单':''}晚 ${lateTxt(g.lateH)}</span>`:`<span class="chip ok">${d.kitN?'整单':''}早 ${lateTxt(g.lateH)}</span>`}${d.kitN&&d.kitLast===d.id&&c.ds.length>1?'<span class="chip warn" title="这个规格最晚完工，整单的可交付时间由它决定">整单等它</span>':''}</div>
+      ${d.kdue?`<div class="sub" style="white-space:normal">整单赶不上交期，这个规格不用抢在交期前做：排产交期放到 <b>${dtstr(d.kdue)}</b>，产能让给别的合同；合同交期不变。<a class="lnk" data-act="apsResGo" data-k="kit">看放后的对照 ›</a></div>`:''}
       <div class="apsrow" style="gap:6px"><div class="pgs" style="flex:1">${apsPgSegs(d)}</div><b class="${PGCC[g.cur.c]}">${g.cur.s}</b><b>${pct(g.pc)}</b>${apsPgFlags(g,false)}</div>
       ${apsPgList(d)}
       <div class="apsrow">${d.chain.length?`<button class="btn sm" data-act="apsFocusD" data-id="${d.id}">看甘特</button>`:''}<button class="btn sm" data-act="apsPegD" data-id="${d.id}">看供需</button>${d.lot>0.01?`<button class="btn sm" data-act="apsTr" data-to="${d.id}">调剂货源</button>`:''}<button class="btn sm" data-act="apsConEdit" data-id="${d.id}">合同变更</button></div></div>`};
@@ -4922,6 +4977,7 @@ function apsConPanel(c){
     ${apsPgHead({pc:p.pc,ready:p.ready,qty:c.qty,cur:p.worst.g.cur,est:c.est,due:c.due,late:c.late,lateH:c.lateH,spot:c.state==='现货可发',flags:p.gs.map(x=>apsPgFlags(x.g,false)).join('')})}
     <div class="kvl"><span>客户</span><b>${c.cust}</b><span>业务员</span><div>${m.sales}</div><span>签订日期</span><div>${m.sign||'-'}</div><span>结算 / 交货</span><div>${m.pay} · ${m.dlv}</div>
       <span>合同金额</span><div><b>${fmt(c.amt/1e4,1)}</b> 万元（${f0(c.qty)} 吨）</div><span>调剂策略</span><div>${m.swap===false?'<span class="chip">专料专用</span> 不参与调剂':'<span class="chip ok">允许调剂</span> 货源可临时让给更急的客户，系统自动补产'}</div>
+      ${apsConKitRow(c)}
       ${m.remark?`<span>备注</span><div>${esc(m.remark)}</div>`:''}</div>
     <div><div class="b">产品行进度（${c.ds.length}）<span class="muted" style="font-weight:400;margin-left:6px">点加工单号看报工明细</span></div>${c.ds.map(line).join('')}</div>
     <div><div class="b" style="margin-bottom:4px">进度动态<span class="muted" style="font-weight:400;margin-left:6px">开工、报工、下达、调剂、变更</span></div>${apsFeedHTML(c.ds,6)}</div>
@@ -4942,23 +4998,27 @@ function apsConHTML(){
 }
 
 /* ---------- 新建订货合同：逐行试算可承诺交期，挤占他人即按插单走审批 ---------- */
+/* 整单齐套的新合同各行交期统一：改一行，其它行跟着改 */
+const apsNcKitDue=due=>{const n=AP.nc;if(!n.kit||n.lines.length<2)return;const d=due||n.lines.map(l=>l.due).sort()[0];n.lines.forEach(l=>l.due=d)};
 const apsNcLine=lvl=>{const it=lvl==='管'?P.f50:apsItemsOf(lvl)[0];return {lvl,item:it.key,qty:100,price:apsPrice(it.key),due:dstr(APS_NOW+10*D)}};
 function apsNcCalc(){
   const n=AP.nc,ls=n.lines.filter(l=>num(l.qty)>0);n.res=null;if(!ls.length)return;
-  const ds=ls.map((l,i)=>({id:'NC'+i,no:'（新合同）',kind:'MTO',cust:n.cust,item:l.item,qty:num(l.qty),due:dueT(l.due),pri:n.pri,seq:901+APS_UID+i,noswap:!n.swap}));
+  const kit=n.kit&&ls.length>1,ds=ls.map((l,i)=>({id:'NC'+i,no:'（新合同）',kind:'MTO',cust:n.cust,item:l.item,qty:num(l.qty),due:dueT(l.due),pri:n.pri,seq:901+APS_UID+i,noswap:!n.swap,...(kit?{con:'（新合同）',kit:'（新合同）'}:{})}));
   const R2=apsRun({...apsInpX(),demands:[...AP.demands,...AP.jg,...ds]},apsS()),df=apsDiff(AP.R,R2),by=new Map(ls.map((l,i)=>[l,R2.byId['NC'+i]]));
   const j=apsJudge({type:'新签合同',dem:ds.map(d=>d.id)},AP.R,R2,df),lateL=ls.filter(l=>by.get(l).late);
   const jump=df.later.length>=RULE.later;   /* 推后 3 个以上合同 = 插队 */
   n.res={df,by,z:j.z,why:j.why,lateL,appr:j.lv===2||(jump&&apsQuotaUsed()>=RULE.quota),v:j.lv===2||jump?'rush':lateL.length?'late':'ok'};
 }
 function apsNcCell(l){const x=AP.nc.res&&AP.nc.res.by.get(l);if(!x)return '<span class="muted">-</span>';
-  const e=x.chain.length?dtstr(x.estAll):'现货可发';
-  return `<b class="${x.late?'badc':'okc'}">${e}</b> ${x.late?`<span class="chip bad">晚 ${lateTxt(x.lateH)}</span> <a class="lnk" data-act="apsNcDue" data-i="${AP.nc.lines.indexOf(l)}">按此交期</a>`:`<span class="chip ok">富余 ${lateTxt(x.lateH)}</span>`}
-    <div class="sub">${x.fromStock>0.01?`现货 ${f0(x.fromStock)} 吨`:''}${x.fromStock>0.01&&x.lot>0.01?' + ':''}${x.lot>0.01?`排产 ${f0(x.lot)} 吨：${x.chain.map(o=>o.proc).filter((p,i,a)=>a.indexOf(p)===i).join(' → ')}`:''}</div>`}
+  const e=x.chain.length||x.kitN?dtstr(x.estAll):'现货可发',own=x.kitN?`<div class="sub">整单齐套：${x.kitLast===x.id?'整单等这一行':`本行 ${x.chain.length?dtstr(x.estOwn)+' 完工':'现货可发'}，等第 ${AP.nc.lines.indexOf([...AP.nc.res.by.keys()].find(k=>AP.nc.res.by.get(k).id===x.kitLast))+1} 行`}</div>`:'';
+  return `${x.kitN?'<span class="muted">整单 </span>':''}<b class="${x.late?'badc':'okc'}">${e}</b> ${x.late?`<span class="chip bad">晚 ${lateTxt(x.lateH)}</span> <a class="lnk" data-act="apsNcDue" data-i="${AP.nc.lines.indexOf(l)}">按此交期</a>`:`<span class="chip ok">富余 ${lateTxt(x.lateH)}</span>`}
+    <div class="sub">${x.fromStock>0.01?`现货 ${f0(x.fromStock)} 吨`:''}${x.fromStock>0.01&&x.lot>0.01?' + ':''}${x.lot>0.01?`排产 ${f0(x.lot)} 吨：${x.chain.map(o=>o.proc).filter((p,i,a)=>a.indexOf(p)===i).join(' → ')}`:''}</div>${own}`}
 function apsNcSum(){
   const n=AP.nc,r=n.res;if(!r)return '<div class="tip" style="margin:0">填写产品行后，系统自动试算每一行的可承诺交期。</div>';
   const df=r.df,used=apsQuotaUsed(),oth=df.later.filter(x=>!x.newLate);
   if(r.v==='ok')return `<div class="al ok"><div class="t okc">${IC.ok}评审结论：可按期交付，可直接签订</div>各行均能在期望交期前交付${oth.length?`；${oth.length} 个现有合同的预计交付会推后但不延期（${oth.slice(0,3).map(x=>x.d.cust+' +'+lateTxt(x.dh)).join('、')}）`:'，不影响现有合同'}。保存后进入需求池并排入草稿计划。</div>`;
+  if(r.v==='late'&&r.by.get(r.lateL[0]).kitN){const x=r.by.get(r.lateL[0]),ll=[...r.by.keys()].find(k=>r.by.get(k).id===x.kitLast);
+    return `<div class="al warn"><div class="t">${IC.warn}评审结论：期望交期做不到</div>整单齐套发货，最早 <b>${dtstr(x.estAll)}</b> 可交付（等第 ${n.lines.indexOf(ll)+1} 行 ${itShort(ll.item)} 完工），比期望晚 ${lateTxt(x.lateH)}。可点「按此交期」与客户确认；或者把发货要求改为「各规格可分开发货」，先完工的规格先发；如客户坚持原交期，把优先级改为「紧急」后走插单审批。</div>`}
   if(r.v==='late')return `<div class="al warn"><div class="t">${IC.warn}评审结论：期望交期做不到</div>${r.lateL.map(l=>`第 ${n.lines.indexOf(l)+1} 行最早 <b>${dtstr(r.by.get(l).estAll)}</b> 可交付，比期望晚 ${lateTxt(r.by.get(l).lateH)}`).join('；')}。可点「按此交期」与客户确认；如客户坚持原交期，把优先级改为「紧急」后走插单审批。</div>`;
   return `<div class="al ${r.appr?'bad':'warn'}"><div class="t">${IC.warn}评审结论：属于插单，${r.appr?'需审批':'需填写原因并占用插单额度'}</div>${df.newLate.length?`按此交期接单会使 <b class="badc">${df.newLate.map(x=>`${x.d.cust}（晚 ${lateTxt(x.d.lateH)}）`).join('、')}</b> 延期`:`要排进去需把 ${df.later.length} 个现有合同的预计交付推后（不延期）：${df.later.slice(0,4).map(x=>x.d.cust+' +'+lateTxt(x.dh)).join('、')}`}${r.lateL.length?`；且第 ${r.lateL.map(l=>n.lines.indexOf(l)+1).join('、')} 行仍晚于期望交期`:''}。
     换型 ${r1(df.K0.chgH)} → ${r1(df.K2.chgH)} 小时，连带移动 ${df.mv.length} 道工序。本周插单已用 <b>${used}</b> / ${RULE.quota} 次。<br>建议：放宽交期；或先查同规格现货 / 在制批次能否调剂。</div>`;
@@ -4981,7 +5041,7 @@ function apsNcRender(){
           <td class="num"><input class="in num" style="width:80px" data-aps="ncl" data-i="${i}" data-k="qty" value="${l.qty}"></td><td class="num"><input class="in num" style="width:80px" data-aps="ncl" data-i="${i}" data-k="price" value="${l.price}"></td>
           <td class="num b" id="nc-a-${i}">${fmt(num(l.qty)*num(l.price)/1e4,2)}</td><td><input class="in" type="date" data-aps="ncl" data-i="${i}" data-k="due" value="${l.due}"></td>
           <td id="nc-e-${i}" style="white-space:normal">${apsNcCell(l)}</td><td>${n.lines.length>1?`<a class="lnk" data-act="apsNcDel" data-i="${i}">删除</a>`:''}</td></tr>`).join('')}</tbody></table>
-      <div class="apsrow" style="margin:8px 0 12px"><button class="btn sm" data-act="apsNcAdd" data-l="管">${IC.plus}加镀锌带管</button><button class="btn sm" data-act="apsNcAdd" data-l="带钢">${IC.plus}加镀锌带钢</button><button class="btn sm" data-act="apsNcAdd" data-l="镀锌卷">${IC.plus}加镀锌卷</button><span style="flex:1"></span><span id="apsNcTot">${apsNcTot()}</span></div>
+      <div class="apsrow" style="margin:8px 0 12px"><button class="btn sm" data-act="apsNcAdd" data-l="管">${IC.plus}加镀锌带管</button><button class="btn sm" data-act="apsNcAdd" data-l="带钢">${IC.plus}加镀锌带钢</button><button class="btn sm" data-act="apsNcAdd" data-l="镀锌卷">${IC.plus}加镀锌卷</button>${n.lines.length>1?`<span style="margin-left:10px" title="整单齐套：各规格一起发货，交期统一，整单的可交付时间看最晚完工的规格，延期按整单算一次。分开发货：各规格各按自己的交期算">发货要求</span>${sel('kit',[['1','整单齐套发货（一起发，交期统一）'],['','各规格可分开发货']],240)}`:''}<span style="flex:1"></span><span id="apsNcTot">${apsNcTot()}</span></div>
       <div id="apsNcSum">${apsNcSum()}</div>
     </div>
     <div class="md-f" id="apsNcFoot">${apsNcFoot()}</div>`,'w-xl');
@@ -4989,8 +5049,8 @@ function apsNcRender(){
 /* 合同 / 插单落地：生成需求 + 合同档案，统一走变更闸口 */
 function apsAddContract(o){
   const con='HT'+ymd(APS_NOW).slice(2)+'-'+pad(++APS_CNO),ls=o.lines,ids=ls.map(()=>'D'+(100+ ++APS_UID)),price={};ls.forEach((l,i)=>price[ids[i]]=num(l.price)||apsPrice(l.item));
-  apsGate({type:o.rush?'插单':'新签合同',obj:`${con} ${o.cust}`,desc:ls.map(l=>`${itName(l.item)} ${f0(num(l.qty))} 吨，交期 ${md(l.due)}`).join('；')+`（${o.pri}）`,dem:ids,min:o.rush?1:0,reason:o.rush?'':'新签合同',
-    apply:()=>{ls.forEach((l,i)=>AP.demands.push({id:ids[i],no:ls.length>1?con+'/'+(i+1):con,con,kind:'MTO',cust:o.cust,item:l.item,qty:num(l.qty),due:l.due,pri:o.pri,seq:800+(+ids[i].slice(1)),noswap:!o.swap,note:o.note||''}));
+  apsGate({type:o.rush?'插单':'新签合同',obj:`${con} ${o.cust}`,desc:ls.map(l=>`${itName(l.item)} ${f0(num(l.qty))} 吨，交期 ${md(l.due)}`).join('；')+`（${o.pri}${o.kit&&ls.length>1?'，整单齐套发货':''}）`,dem:ids,min:o.rush?1:0,reason:o.rush?'':'新签合同',
+    apply:()=>{const kit=!!o.kit&&ls.length>1;ls.forEach((l,i)=>AP.demands.push({id:ids[i],no:ls.length>1?con+'/'+(i+1):con,con,kind:'MTO',cust:o.cust,item:l.item,qty:num(l.qty),due:l.due,pri:o.pri,seq:800+(+ids[i].slice(1)),noswap:!o.swap,note:o.note||'',...(kit?{kit:con}:{})}));
       AP.cons[con]={sign:dstr(APS_NOW),sales:o.sales||SALESMEN[0],pay:o.pay||PAYS[0],dlv:o.dlv||DLVS[0],swap:!!o.swap,price,remark:o.remark||''}},
     done:R=>{AP.view='con';AP.conSel=con;AP.conF='all';AP.conQ='';renderAps();const est=Math.max(...ids.map(id=>R.byId[id].estAll));toast(`${con} 已进入需求池并排产，预计 ${dtstr(est)} 可交付`,'ok',5000)}});
 }
@@ -5001,21 +5061,26 @@ function apsConEditRender(){
       <label class="fld"><span>数量（吨）　原 ${f0(d.qty)}</span><input class="in num" data-aps="ce" data-k="qty" value="${e.qty}"></label>
       <label class="fld"><span>交期　原 ${md(d.due)}</span><input class="in" type="date" data-aps="ce" data-k="due" value="${e.due}"></label>
       <label class="fld"><span>优先级　原 ${d.pri}</span><select class="in" data-aps="ce" data-k="pri">${['紧急','高','普通','低'].map(p=>`<option ${p===e.pri?'selected':''}>${p}</option>`).join('')}</select></label></div>
-      <div class="tip">客户改量、改期都按「合同变更」处理：下一步先看对其他合同和冻结区的影响，再决定是否变更。${d.given?`该合同已调出 ${f0(d.given)} 吨，数量不能低于此值。`:''}</div></div>
+      <div class="tip">客户改量、改期都按「合同变更」处理：下一步先看对其他合同和冻结区的影响，再决定是否变更。${d.given?`该合同已调出 ${f0(d.given)} 吨，数量不能低于此值。`:''}${d.kitN?`这份合同整单齐套发货，改交期时 ${d.kitN} 个规格一起改。`:''}</div></div>
     <div class="md-f"><span class="sp"></span><button class="btn" data-act="closeModal">取消</button><button class="btn pri" data-act="apsConEditOk">下一步：影响分析</button></div>`,'w-md');
 }
 Object.assign(A,{
   apsConSel:el=>{AP.conSel=AP.conSel===el.dataset.no?null:el.dataset.no||null;renderAps()},
-  apsNc:()=>{AP.nc={cust:'苏州锦程',sales:SALESMEN[0],pay:PAYS[0],dlv:DLVS[0],pri:'普通',swap:'1',remark:'',lines:[apsNcLine('管')],res:null};apsNcRender()},
-  apsNcAdd:el=>{AP.nc.lines.push(apsNcLine(el.dataset.l));apsNcRender()},
+  apsNc:()=>{AP.nc={cust:'苏州锦程',sales:SALESMEN[0],pay:PAYS[0],dlv:DLVS[0],pri:'普通',swap:'1',remark:'',kit:'1',lines:[apsNcLine('管')],res:null};apsNcRender()},
+  apsNcAdd:el=>{AP.nc.lines.push(apsNcLine(el.dataset.l));apsNcKitDue(AP.nc.lines[0].due);apsNcRender()},
   apsNcDel:el=>{AP.nc.lines.splice(+el.dataset.i,1);apsNcRender()},
-  apsNcDue:el=>{const l=AP.nc.lines[+el.dataset.i],x=AP.nc.res.by.get(l);l.due=dstr(x.estAll+6*H);apsNcRender()},
+  apsNcDue:el=>{const l=AP.nc.lines[+el.dataset.i],x=AP.nc.res.by.get(l);l.due=dstr(x.estAll+6*H);apsNcKitDue(l.due);apsNcRender()},
   apsNcOk:()=>{const n=AP.nc,r=n.res;if(!r||r.v==='late')return;const ls=n.lines.filter(l=>num(l.qty)>0).map(l=>({item:l.item,qty:l.qty,price:l.price,due:dueT(l.due)}));AP.nc=null;closeModal();
-    apsAddContract({cust:n.cust,pri:n.pri,sales:n.sales,pay:n.pay,dlv:n.dlv,swap:n.swap,remark:n.remark,lines:ls,rush:r.v==='rush'})},
+    apsAddContract({cust:n.cust,pri:n.pri,sales:n.sales,pay:n.pay,dlv:n.dlv,swap:n.swap,remark:n.remark,lines:ls,rush:r.v==='rush',kit:n.kit&&ls.length>1})},
+  /* 合同详情里改发货要求：整单齐套 / 各规格可分开发货，走变更闸口 */
+  apsConKit:el=>{const no=el.dataset.no,v=el.dataset.v,c=apsCons().find(x=>x.no===no);if(!c)return;
+    apsGate({type:'合同变更',obj:`${no} ${c.cust}`,desc:v?`发货要求：各规格可分开发货 → 整单齐套发货（${c.ds.length} 个规格一起发，延期按整单算）`:'发货要求：整单齐套发货 → 各规格可分开发货（延期按规格各算各的）',dem:c.ds.map(d=>d.id),min:1,
+      apply:()=>AP.demands.forEach(x=>{if(x.kind==='MTO'&&(x.con||x.no)===no){if(v)x.kit=no;else delete x.kit}}),
+      done:R=>{renderAps();toast(v?`${no} 已改为整单齐套，整单预计 ${dtstr(Math.max(...c.ds.map(d=>R.byId[d.id].estAll)))} 可交付`:`${no} 已改为各规格可分开发货`,'ok',5000)}})},
   apsConEdit:el=>{const d=AP.R.byId[el.dataset.id];AP.ce={id:d.id,qty:d.qty,due:dstr(d.due),pri:d.pri};apsConEditRender()},
   apsConEditOk:()=>{const e=AP.ce,d=AP.R.byId[e.id],q=num(e.qty),due=dueT(e.due);if(!(q>0)||q<d.given)return toast('数量不合法','warn');
-    const ch=[];if(q!==d.qty)ch.push(`数量 ${f0(d.qty)} → ${f0(q)} 吨`);if(due!==d.due)ch.push(`交期 ${md(d.due)} → ${md(due)}`);if(e.pri!==d.pri)ch.push(`优先级 ${d.pri} → ${e.pri}`);if(!ch.length)return toast('没有改动');
-    AP.ce=null;closeModal();apsGate({type:'合同变更',obj:`${d.no} ${d.cust}`,desc:ch.join('；'),dem:[d.id],min:1,apply:()=>{const x=AP.demands.find(y=>y.id===d.id);x.qty=q;x.due=due;x.pri=e.pri;if((x.resv||0)>q)x.resv=q},
+    const ch=[];if(q!==d.qty)ch.push(`数量 ${f0(d.qty)} → ${f0(q)} 吨`);if(due!==d.due)ch.push(`交期 ${md(d.due)} → ${md(due)}${d.kitN?`（整单齐套，${d.kitN} 个规格一起改）`:''}`);if(e.pri!==d.pri)ch.push(`优先级 ${d.pri} → ${e.pri}`);if(!ch.length)return toast('没有改动');
+    AP.ce=null;closeModal();apsGate({type:'合同变更',obj:`${d.no} ${d.cust}`,desc:ch.join('；'),dem:[d.id],min:1,apply:()=>{const x=AP.demands.find(y=>y.id===d.id);x.qty=q;x.due=due;x.pri=e.pri;if((x.resv||0)>q)x.resv=q;if(x.kit)AP.demands.forEach(y=>{if(y.kit===x.kit)y.due=due})},
       done:R=>toast(`${d.no} 已变更并重排，预计 ${dtstr(R.byId[d.id].estAll)} 可交付`,'ok',5000)})},
 });
 
@@ -5310,7 +5375,7 @@ function apsProg(d){
   else cur={s:'待排产',t:'尚未排入计划',c:''};
   const lag=d.chain.map(apsLag).filter(Boolean).sort((a,b)=>b.t-a.t)[0]||null;
   /* 成品工序实际落后时，预计交付按当前进度顺延（只顺延、不提前，提前量等下次滚动排产确认） */
-  const slip=Math.max(0,...d.fg.filter(o=>o.status==='生产中').map(o=>apsProj(o)-o.end)),est=d.estAll+(slip>.5*H?slip:0),lateH=(est-d.due)/H;
+  const slip=Math.max(0,...d.fg.filter(o=>o.status==='生产中').map(o=>apsProj(o)-o.end)),sl=slip>.5*H?slip:0,est=d.kitN?Math.max(d.estAll,d.estOwn+sl):d.estAll+sl,lateH=(est-d.due)/H;   /* 齐套合同：整单时间不早于本规格顺延后的完工 */
   d.pgV=AP.pgV;return d.pg={seq,stages,prod,pc,ready,own,exts,kids,cur,lag,spot,est,lateH,late:lateH>0.01,slip:slip>.5*H?slip:0,wait:d.chain.find(o=>o.wait),cf:d.chain.find(o=>o.conflict)}}
 function apsConPg(c){
   const gs=c.ds.map(d=>({d,g:apsProg(d)})),worst=gs.slice().sort((a,b)=>a.g.pc-b.g.pc||b.g.est-a.g.est)[0];
@@ -5629,7 +5694,7 @@ const apsKs=()=>apsBfScoped()&&AP.ksc!=='all';
 function apsKpiOf(R){R=R||AP.R;if(!apsKs())return R.kpi;const sig=apsScSig();if(R._ks&&R._ks.sig===sig)return R._ks;
   const op=o=>apsBfSc(o,R),dem=d=>apsBfScDem(d,R)||d.kids.some(k=>apsBfScDem(k,R)),A0=R.kpi,now=APS_NOW,sum=(a,f)=>a.reduce((x,y)=>x+f(y),0);
   const ds=R.dm.filter(d=>d.kind!=='MTS'&&d.kind!=='BC'&&dem(d)),mts=R.dm.filter(d=>d.kind==='MTS'&&dem(d)),ops=R.ops.filter(op),ns=R.nests.filter(n=>n.ops.some(op)),fl=ds.filter(d=>d.fg.length);
-  const K={sc:true,sig,all:A0,op,ds,opL:ops,nests:ns,lines:apsScLines(R),n:ds.length,late:ds.filter(d=>d.late).length,lateH:sum(ds,d=>Math.max(0,d.lateH)),mtsLate:mts.filter(d=>d.late).length,
+  const K={sc:true,sig,all:A0,op,ds,opL:ops,nests:ns,lines:apsScLines(R),n:kitOne(ds).length,late:kitOne(ds).filter(d=>d.late).length,lateH:sum(kitOne(ds),d=>Math.max(0,d.lateH)),mtsLate:mts.filter(d=>d.late).length,
     chgN:0,chgH:0,rollN:0,span:Math.max(now+D,...ops.map(o=>o.end)),ops:ops.length,load:A0.load,coils:sum(ns,n=>n.coils),coils0:sum(ns,n=>n.coils0),coilsS:sum(ns,n=>n.coilsS)};
   K.otd=K.n?(K.n-K.late)/K.n:null;K.cw=sum(ns,n=>n.cw);K.cwS=sum(ns,n=>n.cwS);const u=(k,c)=>ns.length&&c?sum(ns,n=>n[k])/c:null;K.util=u('used',K.cw);K.util0=u('used0',K.coils0*COILW);K.utilS=u('usedS',K.cwS);
   ops.forEach(o=>{if(o.setup&&o.setup.h>0&&o.s0>=now-1){K.chgN++;K.chgH+=o.setup.h;if(o.setup.type==='换辊')K.rollN++}});
@@ -5669,7 +5734,7 @@ function apsLineDay(l,i){const a=Math.max(APS_NOW,APS_H0+i*D),b=APS_H0+(i+1)*D;i
   let busy=0;AP.R.lines[l.id].forEach(o=>{const x=Math.max(o.s0,a),y=Math.min(o.end,b);if(y>x)busy+=wHours(l.id,x,y)});return Math.min(1,busy/av)}
 
 const KD={
-  otd(){const R=AP.R,K=apsKpiOf(R),K0=apsKpi0(),ds=kdDems(R),late=ds.filter(d=>d.late),risk=ds.filter(d=>!d.late&&d.lateH>-24&&(d.chain.length||d.kids.length)),tab=AP.kd.tab||(late.length?'late':'all');
+  otd(){const R=AP.R,K=apsKpiOf(R),K0=apsKpi0(),ds=kitOne(kdDems(R)),late=ds.filter(d=>d.late),risk=ds.filter(d=>!d.late&&d.lateH>-24&&(d.chain.length||d.kids.length)),tab=AP.kd.tab||(late.length?'late':'all');
     const grp=(name,col,key,order)=>{const m={};ds.forEach(d=>{const k=key(d);(m[k]=m[k]||[]).push(d)});const ks=order?order.filter(k=>m[k]):Object.keys(m).sort((a,b)=>m[b].length-m[a].length);
       return `<div class="kd-c"><h6>${name}</h6><table class="mini-t"><thead><tr><th>${col}</th><th class="num">单数</th><th class="num">延期</th><th>准交率</th></tr></thead><tbody>${ks.map(k=>{const a=m[k],l=a.filter(d=>d.late).length,r=(a.length-l)/a.length;
         return `<tr><td>${k}</td><td class="num">${a.length}</td><td class="num ${l?'badc b':'muted'}">${l||'-'}</td><td>${kdBar(r,r<.8?'b':r<1?'w':'g')}${pct(r)}</td></tr>`}).join('')}</tbody></table></div>`};
@@ -5683,9 +5748,9 @@ const KD={
         <div class="kd-c"><h6>按交期日<span class="muted">绿 = 按期，红 = 延期</span></h6><div class="kd-cols">${cols}</div></div></div>
         <div class="kd-lh"><h6>明细</h6>${kdTabs([['late','延期',late.length],['risk','有风险',risk.length],['all','全部',ds.length]],tab)}<span class="muted">点击一行查看生产进度</span></div>
         <table class="mini-t kd-t"><thead><tr><th>单号</th><th>类型</th><th>客户</th><th>品名规格</th><th class="num">数量(吨)</th><th>优先级</th><th>交期</th><th>预计可交付</th><th>偏差</th><th>生产进度</th><th></th></tr></thead><tbody>
-        ${list.map(d=>`<tr class="${d.late?'lt':''}" data-act="apsTrk" data-id="${d.id}"><td><b>${d.no}</b></td><td>${kChip(d)}</td><td>${d.cust}</td><td>${dSpecS(d)}</td><td class="num">${f0(d.qty)}</td><td><span class="chip ${PRIC[d.pri]}">${d.pri}</span></td><td>${md(d.due)}</td><td>${kdEst(d)}</td><td>${kdDev(d)}</td><td>${kdPg(d)}</td><td>${d.chain.length?`<a class="lnk" data-act="apsKdDem" data-id="${d.id}">看板定位</a>`:''}</td></tr>`).join('')||`<tr><td colspan="11" class="muted" style="text-align:center;padding:18px">没有符合条件的单据</td></tr>`}</tbody></table>`,
-      def:'口径：预计可交付时间不晚于合同交期（当天 18:00）记为按期；统计订货合同与加工单，不含备库计划和调剂补产。'}},
-  late(){const R=AP.R,K=apsKpiOf(R),K0=apsKpi0(),ds=kdDems(R).filter(d=>d.late).sort((a,b)=>b.lateH-a.lateH),why=ds.map(d=>apsLateWhy(d,R)),byL={},inL=id=>!K.sc||K.lines.some(l=>l.id===id),sgs=AP.sug.filter(s=>ds.some(d=>d.id===s.to)),out=why.filter(w=>w.line&&!inL(w.line)).length;
+        ${list.map(d=>`<tr class="${d.late?'lt':''}" data-act="apsTrk" data-id="${d.id}"><td><b>${d.kitN?d.kit:d.no}</b>${d.kitN?` <span class="chip pri" title="整单齐套：${d.kitN} 个规格一起发货，这里列的是决定整单时间的规格">齐套 ${d.kitN} 项</span>`:''}</td><td>${kChip(d)}</td><td>${d.cust}</td><td>${dSpecS(d)}</td><td class="num">${f0(d.qty)}</td><td><span class="chip ${PRIC[d.pri]}">${d.pri}</span></td><td>${md(d.due)}</td><td>${kdEst(d)}</td><td>${kdDev(d)}</td><td>${kdPg(d)}</td><td>${d.chain.length?`<a class="lnk" data-act="apsKdDem" data-id="${d.id}">看板定位</a>`:''}</td></tr>`).join('')||`<tr><td colspan="11" class="muted" style="text-align:center;padding:18px">没有符合条件的单据</td></tr>`}</tbody></table>`,
+      def:'口径：预计可交付时间不晚于合同交期（当天 18:00）记为按期；统计订货合同与加工单，不含备库计划和调剂补产。整单齐套的合同算一单，按最晚完工的规格算。'}},
+  late(){const R=AP.R,K=apsKpiOf(R),K0=apsKpi0(),ds=kitOne(kdDems(R).filter(d=>d.late)).sort((a,b)=>b.lateH-a.lateH),why=ds.map(d=>apsLateWhy(d,R)),byL={},inL=id=>!K.sc||K.lines.some(l=>l.id===id),sgs=AP.sug.filter(s=>ds.some(d=>d.id===s.to)),out=why.filter(w=>w.line&&!inL(w.line)).length;
     why.forEach(w=>{if(w.line)byL[w.line]=(byL[w.line]||0)+1});const top=Object.keys(byL).sort((a,b)=>byL[b]-byL[a]);
     const tons=ds.reduce((s,d)=>s+d.qty,0),amt=ds.filter(d=>d.kind==='MTO').reduce((s,d)=>s+d.qty*apsPrice(d.item),0),man=AP.strat==='manual'&&!AP.custom,alt=man&&ds.length?apsKdAlt():null;
     return {title:'延期合同',val:K.late+' 单',sub:`合计 ${f0(K.lateH)} 小时`,cls:K.late?'bad':'good',d0:K0.late+' 单',
@@ -5749,7 +5814,7 @@ const KD={
   load(){const R=AP.R,K=apsKpiOf(R),L=kdLines(R),def='口径：负荷 = 已排工时（含换型）÷ 可用工时；区间 = 现在到该机组最后一批完工（不少于 3 天、不超过计划区间）。检修与非工作班次不计入可用工时。';
     if(!L.length)return {title:'瓶颈机组负荷',val:'—',sub:'本范围内没有机组',stats:[],body:`<div class="empty">${IC.box}本范围内没有机组；切到「全厂」可查看全部机组负荷</div>`,def};
     const nd=Math.min(12,Math.max(8,Math.ceil((R.kpi.span-APS_H0)/D))),days=[...Array(nd).keys()],bn=L.reduce((a,b)=>K.load[a.id]>=K.load[b.id]?a:b),hot=L.filter(l=>K.load[l.id]>=.95),cold=L.reduce((a,b)=>K.load[a.id]<=K.load[b.id]?a:b),byLn=AP.pcfg.mode==='line';
-    const tm=L.filter(l=>l.proc==='制管'),av=a=>a.reduce((s,l)=>s+K.load[l.id],0)/a.length,lateAt={};kdDems(R).filter(d=>d.late).forEach(d=>{const w=apsLateWhy(d,R);if(w.line&&L.some(l=>l.id===w.line))lateAt[w.line]=(lateAt[w.line]||0)+1});
+    const tm=L.filter(l=>l.proc==='制管'),av=a=>a.reduce((s,l)=>s+K.load[l.id],0)/a.length,lateAt={};kitOne(kdDems(R).filter(d=>d.late)).forEach(d=>{const w=apsLateWhy(d,R);if(w.line&&L.some(l=>l.id===w.line))lateAt[w.line]=(lateAt[w.line]||0)+1});
     const cell=v=>v==null?'<td class="off">休</td>':`<td style="background:${v>=.95?'#e5484d':v>=.8?'#f0883e':v>=.5?'#4f8cff':v>.02?'#a9c6ff':'#f2f5fa'};color:${v>=.5?'#fff':v>.02?'#1f3b73':'#a9b2c3'}">${Math.round(v*100)}</td>`;
     const hd=days.map(i=>{const d=new Date(APS_H0+i*D+8*H),wd=d.getUTCDay();return `<th class="${wd%6?'':'we'}">${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}<small>周${'日一二三四五六'[wd]}</small></th>`}).join('');
     const rows=PROCS.map(p=>L.filter(l=>l.proc===p).map((l,i,a)=>{const ops=R.lines[l.id],ld=K.load[l.id],last=ops.length?ops[ops.length-1].end:0;
@@ -5957,9 +6022,10 @@ function lgOpWhy(o){const a=[];if(o.part)a.push(o.part===1?`拆批：有料的�
   return a.length?`<span class="warnc" style="white-space:normal">${a.join('；')}</span>`:'<span class="muted">—</span>'}
 function lgChain(d){const S=apsS();
   return lgTb(['工序','加工单','机组','换型','开工','完工','最晚完工','余量','约束影响'],d.chain.map(o=>{const sl=(o.due-o.end)/H;return {c:[o.proc,`<a class="lnk" data-act="apsSel" data-op="${o.id}" data-go="1">${o.code}</a>`,LN[o.line].name,o.setup&&o.setup.h?`${o.setup.type} ${o.setup.h} h`:'—',dtstr(o.start),dtstr(o.end),o.due<1e15?dtstr(o.due):'—',o.due<1e15?`<b class="${sl<0?'badc':'okc'}">${sl<0?'超 ':''}${lateTxt(sl)}</b>`:'—',lgOpWhy(o)]}}))
-    +`<div class="lg-end ${d.late?'bad':'ok'}">预计可交付 <b>${dtstr(d.estAll)}</b>，交期 ${dtstr(d.due)}：${d.late?`<b class="badc">晚 ${lateTxt(d.lateH)}</b>`:`<b class="okc">富余 ${lateTxt(-d.lateH)}</b>`}${(()=>{const K=AP.rules.risk.on&&apsRiskNow(),x=K&&K.by[d.id];return x?`；故障模拟 ${K.n} 次，按期概率 <b class="${x.p<AP.rules.risk.warn?'badc':'okc'}">${pct(x.p)}</b>（一半情形 ${dtstr(x.p50)} 前完成，九成情形 ${dtstr(x.p90)} 前完成）`:''})()}</div>`
+    +`<div class="lg-end ${d.late?'bad':'ok'}">${d.kitN?`本规格 <b>${d.chain.length||d.kids.length?dtstr(d.estOwn):'现货'}</b> ${d.chain.length||d.kids.length?'完工':'可发'}；合同 ${d.kit} 整单齐套（${d.kitN} 个规格一起发货），${d.kitLast===d.id?'整单等的就是这个规格，':`要等 ${itShort(AP.R.byId[d.kitLast].item)}，`}整单`:''}预计可交付 <b>${dtstr(d.estAll)}</b>，交期 ${dtstr(d.due)}：${d.late?`<b class="badc">晚 ${lateTxt(d.lateH)}</b>`:`<b class="okc">富余 ${lateTxt(-d.lateH)}</b>`}${(()=>{const K=AP.rules.risk.on&&apsRiskNow(),x=K&&K.by[d.id];return x?`；故障模拟 ${K.n} 次，按期概率 <b class="${x.p<AP.rules.risk.warn?'badc':'okc'}">${pct(x.p)}</b>（一半情形 ${dtstr(x.p50)} 前完成，九成情形 ${dtstr(x.p90)} 前完成）`:''})()}</div>`
+    +(d.kdue?`<div class="lg-alt">合同齐套放后：整单赶不上交期，这个规格不用抢在交期前做，排产交期放到 <b>${dtstr(d.kdue)}</b>（整单可交付时间往前留 ${kitCfg(AP.rules).lead} 小时；上表的「最晚完工」按它倒推），产能让给别的合同。合同交期不变。<a class="lnk" data-act="apsResGo" data-k="kit">看放后的对照 ›</a></div>`:'')
     +(d.part&&AP.rules.part.on?`<div class="lg-alt ok">分批交付：到交期可先交 <b>${f0(d.part.q)} 吨</b>（按 ${AP.rules.part.truck} 吨整车取整），余 ${f0(d.part.rest)} 吨 ${dtstr(d.part.t2)} 交。<a class="lnk" data-act="apsResGo" data-k="part">去拆分 ›</a></div>`:'')}
-const lgSchedRule=()=>{const S=apsS();return S.fifo?'人工经验排程：按接单先后逐道工序排到最早能开工的机组，只有「紧急」单插队；已排工序之间放得下的空档会利用。':`串行排程：每一步在「最早可开工时刻 + ${S.look} 小时」的窗口内，从所有上道已排完的工序里挑综合代价最小的，放到能做它的机组上。${S.money?`代价按金额算（元）= 换型和到寿换辊小时 × 机组机时费 + 预计延期小时 × 合同每小时延期损失 + 紧急度差 × ${S.cK} + 完工时刻 × ${S.cE} + 阻塞更紧急工序的小时 × ${S.cB}`:`代价 = 紧急度差（小时）× ${S.cK} + 换型小时 × ${S.cS} + 完工时刻 × ${S.cE} + 阻塞更紧急工序的代价 × ${S.cB}`}；阻塞代价超过 ${S.hold} 小时的排法先让机组等一等。已排工序之间放得下的空档优先利用；冻结区和已下达的工序原位不动。工作时间按排班日历、检修计划、缺员停机和登记的故障停机扣除；${AP.rules.risk.on&&AP.rules.risk.derate?'小时产能按设备可用率折算；':''}${AP.rules.crew.on?'换辊要等换辊班组有空；':''}${AP.rules.life.on?'轧辊 / 刀片到寿时在工序里插入换备件时间；':''}排完后再校核行车吊次和库容，超限的把交期富余最多的工序顺延后重排。`};
+const lgSchedRule=()=>{const S=apsS();return S.fifo?'人工经验排程：按接单先后逐道工序排到最早能开工的机组，只有「紧急」单插队；已排工序之间放得下的空档会利用。':`串行排程：每一步在「最早可开工时刻 + ${S.look} 小时」的窗口内，从所有上道已排完的工序里挑综合代价最小的，放到能做它的机组上。${S.money?`代价按金额算（元）= 换型和到寿换辊小时 × 机组机时费 + 预计延期小时 × 合同每小时延期损失 + 紧急度差 × ${S.cK} + 完工时刻 × ${S.cE} + 阻塞更紧急工序的小时 × ${S.cB}`:`代价 = 紧急度差（小时）× ${S.cK} + 换型小时 × ${S.cS} + 完工时刻 × ${S.cE} + 阻塞更紧急工序的代价 × ${S.cB}`}；阻塞代价超过 ${S.hold} 小时的排法先让机组等一等。已排工序之间放得下的空档优先利用；冻结区和已下达的工序原位不动。工作时间按排班日历、检修计划、缺员停机和登记的故障停机扣除；${AP.rules.risk.on&&AP.rules.risk.derate?'小时产能按设备可用率折算；':''}${AP.rules.crew.on?'换辊要等换辊班组有空；':''}${AP.rules.life.on?'轧辊 / 刀片到寿时在工序里插入换备件时间；':''}排完后再校核行车吊次和库容，超限的把交期富余最多的工序顺延后重排。${AP.rules.kit&&AP.rules.kit.on&&AP.rules.kit.relax&&!S.fifo?'有整单齐套的合同赶不上交期时，把其中先完工的规格放后再排一版，更好才采用。':''}`};
 function lgTrace(d){
   const R=AP.R,S=apsS(),st=[],T=(t,rule,body)=>st.push({t,rule,body});
   if(d.kind==='JG'){const o=d.fg[0],q=o&&o.pool;
@@ -6020,7 +6086,7 @@ function lgParams(){const S=apsS(),ln=p=>LINES.filter(l=>l.proc===p),ru=AP.rules
     ['数量、交期、优先级',`排序键 = 交期 + 优先级偏移（紧急 −48 h、高 −24 h、低 +24 h）`,'所有需求按排序键从急到缓分配库存、合批和上线','y'],
     ['需求类型','订货合同 / 备库计划 / 加工单 / 调剂补产',(S.mts>0?`备库计划后移 ${S.mts} 小时给合同让路`:'当前方案备库计划与合同按交期同等排队')+'；备库计划不占成品现货','y'],
     ['现货预留、调剂','预留量、调出 / 调入记录','预留现货先扣；调剂把现货或在制批次改配，并为调出方生成补产需求','y'],
-    ['整单齐套交付','一张合同多个规格','逐个规格独立排产，整单交期取最晚的规格；没有「必须同时完工」的约束','p'],
+    ['整单齐套交付',...on('kit',`标了「整单齐套」的多规格合同；放后提前量 ${kitCfg(ru).lead} 小时`,`各规格一起发货：整单可交付时间取最晚完工的规格，延期、罚金、成品出库按整单算，一份合同算一单；${kitCfg(ru).relax?'整单赶不上交期时，先完工的规格放后排，更好才采用':'放后没有打开'}。没有标的合同各规格各算各的`)],
     ['分批交付、最小发货量',...on('part',`整车 ${ru.part.truck} 吨`,'赶不上交期的合同，按整车算出到交期能先交多少；确认后拆成两批各自排产。拆不拆由业务和客户确认，系统不自动拆')]]],
   ['库存与物料',[
     ['各级库存','成品、带钢、镀锌卷、冷硬卷、热轧卷','从成品往上逐级扣减，只对缺口排产','y'],
@@ -6432,7 +6498,7 @@ document.addEventListener('keydown',e=>{if(state.tab!=='dash'||!AP.dash.full)ret
 setInterval(()=>{if(state.tab==='dash'&&AP.dash.b==='dept'&&AP.dash.dept==='sales'&&$('#modal').hidden){AP.dash.pg++;renderDash()}},10000);
 
 /* =====================================================================
-   约束与资源：公差、替代、人员、换辊班组、行车、库位、寿命、卷重、母卷宽度、成本、不确定性、分批交付
+   约束与资源：公差、替代、人员、换辊班组、行车、库位、寿命、卷重、母卷宽度、成本、不确定性、分批交付、合同齐套
    每项都能开关、能改参数；改动先暂存，试算影响后经变更闸口生效
    ===================================================================== */
 const RES_F=[
@@ -6448,7 +6514,8 @@ const RES_F=[
   {id:'store',g:'人员与设备',n:'库位',d:'各库区的预计库存不超过库容'},
   {id:'cost',g:'目标与风险',n:'成本金额',d:'换型、余宽、延期、库存占用、电费都折成金额，参与方案比较和「成本最低」策略'},
   {id:'risk',g:'目标与风险',n:'设备故障等不确定性',d:'产能按设备可用率折算；故障模拟给出每笔合同的按期概率'},
-  {id:'part',g:'目标与风险',n:'分批交付',d:'赶不上交期的合同，按整车算出到期能先交多少'}];
+  {id:'part',g:'目标与风险',n:'分批交付',d:'赶不上交期的合同，按整车算出到期能先交多少'},
+  {id:'kit',g:'目标与风险',n:'合同齐套',d:'多规格合同整单一起发货：可交付时间看最晚完工的规格，延期按整单算；整单赶不上交期时，先完工的规格放后排'}];
 const resRU=()=>AP.resEd||AP.rules,resDirty=()=>!!AP.resEd&&JSON.stringify(AP.resEd)!==JSON.stringify(AP.rules);
 const resEdit=()=>AP.resEd||(AP.resEd=JSON.parse(JSON.stringify(AP.rules)));
 /* 路径里的 ~ 代表键名里的小数点（1~5 = 冷硬卷 1.5 mm 的卡） */
@@ -6477,6 +6544,7 @@ function resFx(id,R){R=R||AP.R;const K=R.kpi,RU=R.RU;
   if(id==='store'){const d=resDelays(R,/超库容/),ov=R.cap.zones.filter(z=>z.over).length,pk=R.cap.zones.reduce((a,b)=>b.peak/b.z.cap>a.peak/a.z.cap?b:a);return {n:d.length,warn:ov,t:`${d.length?`推后 ${d.length} 道工序；`:''}${ov?`仍有 ${ov} 个库区超库容；`:''}最满 ${pk.z.name} ${pct(pk.peak/pk.z.cap)}`}}
   if(id==='cost')return {n:0,t:`计划金额 ${resWan(R.money.total)} 万元`};
   if(id==='risk'){const k=R===AP.R?apsRiskNow():R.risk;return {n:k?k.risky.length:0,warn:k?k.risky.length:0,t:k?`稳健按期率 ${pct1(k.otd)}${k.risky.length?`，${k.risky.length} 笔合同按期概率偏低`:''}`:'—'}}
+  if(id==='kit'){const a=R.kits||[],lt=a.filter(g=>g.late).length,rx=Object.keys(R.kitDue||{}).length;return {n:a.length,t:a.length?`${a.length} 份齐套合同${lt?`，${lt} 份整单延期`:'，都能按期'}${rx?`；${rx} 个先完工的规格放后排`:''}`:'没有整单齐套的合同'}}
   if(id==='part'){const a=R.dm.filter(d=>d.part);return {n:a.length,t:a.length?`${a.length} 笔延期合同可先交 ${f0(a.reduce((s,d)=>s+d.part.q,0))} 吨`:'没有需要分批的合同'}}
   return {n:0,t:''}}
 /* 工艺卡上超出轧机能力的厚度：首选超出的只提示（没有别的可轧），可选超出的排程不用 */
@@ -6639,17 +6707,28 @@ risk(R,RU){const K=apsRiskNow(),REL=APS_REL0(),ds=R.dm.filter(d=>K.by[d.id]).sor
   resSec('设备可靠性','示例值；正式系统取设备管理系统的故障记录',lgTb(['机组',...LINES.map(l=>l.id)],[{c:['平均无故障（小时）',...LINES.map(l=>REL.mtbf[l.id])]},{c:['平均修复（小时）',...LINES.map(l=>REL.mttr[l.id])]},{c:['可用率',...LINES.map(l=>pct1(relAv(REL,l.id)))]}]))+
   resSec('在当前计划中的作用',`故障模拟 ${K.n} 次`,`<div class="cmp c4" style="margin-bottom:8px"><div class="kp"><span>计划按期率</span><b>${pct(R.kpi.otd)}</b><em>不考虑故障时</em></div><div class="kp ${K.otd>=R.kpi.otd-0.03?'good':''}"><span>稳健按期率</span><b>${pct1(K.otd)}</b><em>${K.n} 次模拟的平均</em></div><div class="kp"><span>较差情形</span><b>${pct1(K.otdLo)}</b><em>10 次里有 1 次会低于这个数</em></div><div class="kp ${K.risky.length?'warnk':''}"><span>按期概率偏低</span><b>${K.risky.length} 笔</b><em>计划上按期、但概率低于 ${pct(RU.risk.warn)}</em></div></div>`+
     lgTb(['合同 / 加工单','客户','交期','计划完成','按期概率','一半情形完成于','九成情形完成于',''],ds.map(d=>{const x=K.by[d.id];return {me:!d.late&&x.p<RU.risk.warn,c:[d.no,resDA(d),dtstr(d.due),dtstr(d.estAll)+(d.late?' <span class="chip bad">已延期</span>':''),`<span class="ldb"><u class="${x.p<RU.risk.warn?'f':x.p<.9?'h':''}" style="width:${x.p*100}%"></u></span> <b class="${x.p<RU.risk.warn?'badc':''}">${pct(x.p)}</b>`,dtstr(x.p50),dtstr(x.p90)+(x.p90>d.due?` <span class="muted">晚 ${lateTxt((x.p90-d.due)/H)}</span>`:''),d.chain.length?`<a class="lnk" data-act="apsFocusD" data-id="${d.id}">看甘特</a>`:'']}}))+`<div class="muted" style="margin-top:6px;font-size:12px">只列按期概率最低的 12 笔。</div>`)},
-part(R,RU){const a=R.dm.filter(d=>d.part),late=R.dm.filter(d=>d.late&&d.kind==='MTO');
+part(R,RU){const a=R.dm.filter(d=>d.part),late=kitOne(R.dm.filter(d=>d.late&&d.kind==='MTO'));
   return resHow(`对赶不上交期的合同，算出<b>到交期那天能先交多少</b>：已占用的现货 + 交期前已经下线的部分（生产到一半的按比例），再按整车吨位向下取整。剩下的按原排程完成后第二批发。点「拆成两批」会把这笔合同拆成两行交付计划（同一合同号），第一批按原交期、第二批按协商后的日期，重排并走变更闸口；是否接受分批需要业务员和客户确认。`)+
   resSec('参数','',`<div class="apsrow">整车吨位 ${resNum('part.truck',56,'吨（首批按整车向下取整，至少一车）')}</div>`)+
-  resSec('在当前计划中的作用','',a.length?lgTb(['合同','客户','品规','#合同量（吨）','交期','整单预计','到交期可先交','第二批','' ],a.map(d=>({c:[d.no,resDA(d),itShort(d.item),f0(d.qty),md(d.due),dtstr(d.estAll)+` <span class="chip bad">晚 ${lateTxt(d.lateH)}</span>`,`<b class="okc">${f0(d.part.q)} 吨</b> <span class="muted">（${Math.round(d.part.q/RU.part.truck)} 车，实际可交 ${f0(d.part.raw)} 吨）</span>`,`${f0(d.part.rest)} 吨 · ${dtstr(d.part.t2)}`,`<button class="btn sm pri" data-act="resPart" data-id="${d.id}">拆成两批</button>`]}))):resNone(late.length?`${late.length} 笔延期合同到交期时都凑不满一车（${RU.part.truck} 吨），或者已经是调剂 / 补产的合同，不建议分批。`:'当前没有延期的订货合同。'))}};
+  resSec('在当前计划中的作用','',a.length?lgTb(['合同','客户','品规','#合同量（吨）','交期','整单预计','到交期可先交','第二批','' ],a.map(d=>({c:[d.no,resDA(d),itShort(d.item),f0(d.qty),md(d.due),dtstr(d.estAll)+` <span class="chip bad">晚 ${lateTxt(d.lateH)}</span>`,`<b class="okc">${f0(d.part.q)} 吨</b> <span class="muted">（${Math.round(d.part.q/RU.part.truck)} 车，实际可交 ${f0(d.part.raw)} 吨）</span>`,`${f0(d.part.rest)} 吨 · ${dtstr(d.part.t2)}`,`<button class="btn sm pri" data-act="resPart" data-id="${d.id}">拆成两批</button>`]}))):resNone(late.length?`${late.length} 笔延期合同到交期时都凑不满一车（${RU.part.truck} 吨），或者已经是调剂 / 补产的合同、整单齐套发货的合同，不建议分批。`:'当前没有延期的订货合同。'))},
+kit(R,RU){const C=RU.kit,a=R.kits||[],log=R.kitLog||[],lt=a.filter(g=>g.late),S=apsS(),kd=R.kitDue||{},sp=d=>itShort(d.item),
+    ab=(x,y,f)=>x===y?f(x):`${f(x)} → <b class="${y<x?'okc':'badc'}">${f(y)}</b>`,BY=['延期合同更少','延期小时更少','备库延期更少','延期一样，计划金额省得够多'];
+  return resHow(`多规格的合同标了<b>整单齐套</b>的，各规格一起发货：整单的可交付时间 = 最晚完工的那个规格；延期、罚金、成品出库都按整单时间算，统计延期时一份合同只算一单。先完工的规格在成品库等齐，占库位和资金。新建合同有两个以上规格时默认整单齐套，也可以选「各规格可分开发货」；已有的多规格合同在合同详情里改。拆成两批交付的合同不算齐套。<br><b>放后</b>：整单已经赶不上交期时，先完工的规格再早做也发不了货。打开后把这些规格的排产交期放到「整单可交付时间 − 提前量」再排一版，让出的产能给别的合同。新排法延期合同更少、延期小时更少或备库延期更少（依次比），或者这三项都一样而计划金额省出门槛以上，并且这份齐套合同整单没有因此晚出 ${C.slip} 小时以上，才采用；采用后再看还有没有可放的，最多 ${C.max||3} 轮。决定整单时间的那个规格不放；能按期的齐套合同不动；合同交期不变。人工经验排程按接单先后排、不看交期，不做放后。`)+
+  resSec('参数','',`<div class="apsrow" style="gap:18px;flex-wrap:wrap">${resSw('kit.relax',C.relax,'整单赶不上交期时，先完工的规格放后排')}<span>提前量 ${resNum('kit.lead',56,'小时（放后的规格比整单可交付时间早这么多完工）')}</span><span>放后的合同整单最多再晚 ${resNum('kit.slip',48,'小时')}</span><span>金额门槛 ${resNum('kit.save',64,'元（延期一样时，计划金额至少省这么多才采用）')}</span></div>`)+
+  resSec('在当前计划中的作用',a.length?`${a.length} 份齐套合同，${lt.length?lt.length+' 份整单延期':'都能按期'}`:'',a.length?lgTb(['合同','客户','#合同量（吨）','交期','整单可交付','各规格完工'],a.map(g=>{const ds=g.ids.map(id=>R.byId[id]);return {me:g.late,c:[`<a class="lnk" data-act="apsConGo" data-id="${g.ids[0]}">${g.con}</a>`,g.cust,f0(g.qty),md(g.due),`${dtstr(g.est)} ${g.late?`<span class="chip bad">晚 ${lateTxt(g.lateH)}</span>`:`<span class="chip ok">早 ${lateTxt(g.lateH)}</span>`}`,
+      `<div style="white-space:normal">${ds.map(d=>`${sp(d)} <b>${d.chain.length||d.kids.length?dtstr(d.estOwn):'现货'}</b>${d.id===g.last?' <span class="chip warn">整单等它</span>':''}${d.kdue?` <span class="chip pri" title="排产交期放到 ${dtstr(d.kdue)}，合同交期不变">放后到 ${dtstr(d.kdue)}</span>`:''}`).join('；')}</div>`]}})):resNone('当前没有整单齐套的合同。新建订货合同有两个以上规格时，发货要求默认是整单齐套。'))+
+  (a.length?resSec('放后试算',log.length?`试了 ${log.length} 轮，采用 ${log.filter(l=>l.ok).length} 轮`:'',log.length?lgTb(['轮次','放后的规格','#延期合同（单）','#延期小时','#备库延期（笔）','#计划金额（万元）','放后的合同整单','结论'],log.map(l=>{const cs=[...new Set(l.ch.map(c=>c.con))];return {me:l.ok,c:[`第 ${l.it} 轮`,
+      `<div style="white-space:normal">${l.ch.map(c=>`${c.no} ${sp(R.byId[c.id])}：${dtstr(c.from)} → <b>${dtstr(c.to)}</b>`).join('；')}</div>`,ab(l.base[0],l.sc[0],String),ab(l.base[1],l.sc[1],String),ab(l.base[2],l.sc[2],String),ab(l.base[3],l.sc[3],resWan),
+      cs.map(c=>{const w=l.worse.find(x=>x.con===c),x=l.ch.find(y=>y.con===c);return w?`<b class="badc">晚 ${lateTxt(w.h)}</b>`:x.est2<x.est-H?`<b class="okc">早 ${lateTxt((x.est-x.est2)/H)}</b>`:x.est2>x.est+.5*H?`晚 ${lateTxt((x.est2-x.est)/H)}，在 ${C.slip} 小时以内`:'没有更晚'}).join('；'),
+      l.ok?`<b class="okc">采用</b>：${BY[l.by]}`:`<span class="muted">没采用：${l.worse.length?`放后的合同整单晚出 ${C.slip} 小时以上`:l.by<3?['延期合同','延期小时','备库延期'][l.by]+'反而更多':l.sc[3]>=l.base[3]?'延期一样，计划金额没有省':`延期一样，计划金额只省 ${f0(l.base[3]-l.sc[3])} 元，不到门槛 ${f0(C.save)} 元`}</span>`]}}))
+      :resNone(!C.relax?'放后没有打开。':S.fifo?'人工经验排程按接单先后排，不看交期，不做放后。':!lt.length?'齐套合同都能按期，不需要放后。':`没有可以放后的规格：延期的齐套合同里，其它规格的完工时间或交期离整单可交付时间已经不到 ${(+C.lead||0)+1} 小时。`)):'')}};
 function apsResHTML(){const R=AP.R,RU=resRU(),f=RES_F.find(x=>x.id===AP.res)||RES_F[0],dirty=resDirty(),grp=[...new Set(RES_F.map(x=>x.g))];
   const ch=dirty?resChanges():[];
   return `<div class="ap-main"><div class="ap-bar"><b>约束与资源</b><span class="muted" style="font-size:12px">排产时考虑的现场约束。每一项都能开关、能改参数；右侧是它在当前计划「${apsS().name}」里实际起的作用</span><span class="sp"></span>
       ${dirty?`<span class="chip warn">已改 ${ch.length} 项，未生效</span><button class="btn sm" data-act="resReset">撤销</button><button class="btn sm pri" data-act="resOk">试算影响并应用</button>`:`<span class="chip ok">已启用 ${RES_F.filter(x=>AP.rules[x.id].on).length} / ${RES_F.length} 项</span>`}</div>
     <div class="res"><div class="res-l">${grp.map(g=>`<em>${g}</em>${RES_F.filter(x=>x.g===g).map(x=>{const fx=resFx(x.id,R),on=RU[x.id].on;return `<div class="res-f ${x.id===f.id?'on':''} ${on?'':'off'}" data-act="resPick" data-id="${x.id}">${resSw(x.id+'.on',on)}<div><b>${x.n}${fx.warn?`<span class="chip warn">${fx.warn}</span>`:''}</b><span>${AP.rules[x.id].on?fx.t:'未启用'}</span></div></div>`}).join('')}`).join('')}</div>
       <div class="res-r" id="resDet"><div class="res-h"><h4>${f.n}</h4><span>${f.d}</span>${RU[f.id].on?'':'<span class="chip">未启用：下面的数字是关闭状态下的结果</span>'}</div>${RES_D[f.id](R,RU)}</div></div></div>`}
-function resChanges(){const a=AP.rules,b=AP.resEd,out=[],nv=v=>hrNil(v)?'不填':v,lab={on:'启用',alloc:'分料方式',base:'热轧卷基价（元 / 吨）',roll:'多压 1 个点的加工费（元 / 吨）',mg:'归并让价（元 / 吨）',prem:'缺口急采加价（元 / 吨）',rmin:'轧机能力 总压下率下限（%）',rmax:'轧机能力 总压下率上限（%）',min:'零头门槛（吨）',slow:'总压下率比首选每多 1 个点小时产量下降（%）',adj:'换来料厚度的规程调整（小时 / 次）',mix:'分料时把规程调整算进去',nobuy:'少混时不把现货、在途料换成采购',gapFirst:'自动择优时不为省钱选多采购的分法',gapLate:'缺口小的那份延期最多多出（小时）',tie:'打平门槛（元）',merge:'相近宽度并刀',squeeze:'收窄凑条',zn:'锌层以高代低',znMax:'锌层最多高出',n:'数量 / 次数',gain:'利用率门槛',lateK:'延期损失系数',derate:'按可用率折算',warn:'预警门槛',truck:'整车吨位'};
+function resChanges(){const a=AP.rules,b=AP.resEd,out=[],nv=v=>hrNil(v)?'不填':v,lab={on:'启用',alloc:'分料方式',base:'热轧卷基价（元 / 吨）',roll:'多压 1 个点的加工费（元 / 吨）',mg:'归并让价（元 / 吨）',prem:'缺口急采加价（元 / 吨）',rmin:'轧机能力 总压下率下限（%）',rmax:'轧机能力 总压下率上限（%）',min:'零头门槛（吨）',slow:'总压下率比首选每多 1 个点小时产量下降（%）',adj:'换来料厚度的规程调整（小时 / 次）',mix:'分料时把规程调整算进去',nobuy:'少混时不把现货、在途料换成采购',gapFirst:'自动择优时不为省钱选多采购的分法',gapLate:'缺口小的那份延期最多多出（小时）',tie:'打平门槛（元）',merge:'相近宽度并刀',squeeze:'收窄凑条',zn:'锌层以高代低',znMax:'锌层最多高出',n:'数量 / 次数',gain:'利用率门槛',lateK:'延期损失系数',derate:'按可用率折算',warn:'预警门槛',truck:'整车吨位',relax:'整单赶不上交期时先完工的规格放后排',lead:'放后的规格比整单可交付时间提前完工（小时）',save:'延期一样时计划金额至少省（元）',slip:'放后的合同整单最多再晚（小时）'};
   const cardTx=c=>`首选 ${t1(c.p)}，可选 ${c.a.map(t1).join(' / ')||'无'}`;
   const walk=(x,y,p,nm)=>{if(p[0]==='hrt'&&p[1]==='buy'&&p[2]==='rt'&&p.length===3){[...new Set([...Object.keys(x||{}),...Object.keys(y||{})])].forEach(t=>{const u=(x||{})[t],v=(y||{})[t];if(nv(u)!==nv(v))out.push(`${nm} 加工差 冷硬卷 ${t1(+t)} mm 的卡每点加工费（元）：${nv(u)} → ${nv(v)}`)})}
     else if(p[0]==='hrt'&&p[1]==='buy'&&p[2]==='fee'&&p.length===3){[...new Set([...Object.keys(x||{}),...Object.keys(y||{})])].forEach(t=>{const u=(x||{})[t]||{},v=(y||{})[t]||{};[...new Set([...Object.keys(u),...Object.keys(v)])].forEach(h=>{if(nv(u[h])!==nv(v[h]))out.push(`${nm} 吨加工费 ${t1(+h)} mm 轧 ${t1(+t)} mm（元 / 吨）：${nv(u[h])} → ${nv(v[h])}`)})})}
