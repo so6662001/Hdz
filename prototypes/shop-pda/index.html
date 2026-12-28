@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>车间作业 PDA · 高保真原型</title>
+<style>
+:root{--bg:#eef1f6;--card:#fff;--line:#e1e5ee;--line2:#eef1f6;--tx:#1a2233;--tx2:#566078;--tx3:#8d96a9;
+  --pri:#1a56cf;--pri-d:#1447b0;--pri2:#e8efff;--ok:#0a8a5f;--ok2:#e3f5ed;--warn:#bf6505;--warn2:#fff2dc;--bad:#d02b2b;--bad2:#fde8e8;--lock:#6a3bd2;--lock2:#efe9ff;--nav:#0e1930}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif;color:var(--tx);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.14em}
+.num{text-align:right;font-variant-numeric:tabular-nums}.muted{color:var(--tx3)}.sub{color:var(--tx2)}
+.okc{color:var(--ok)}.badc{color:var(--bad)}.warnc{color:var(--warn)}.pric{color:var(--pri)}
+a.lnk{color:var(--pri);cursor:pointer;text-decoration:none}a.lnk:hover{text-decoration:underline}
+.chip{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:10px;font-size:11.5px;white-space:nowrap;background:var(--line2);color:var(--tx2)}
+.chip.ok{background:var(--ok2);color:var(--ok)}.chip.warn{background:var(--warn2);color:var(--warn)}.chip.bad{background:var(--bad2);color:var(--bad)}.chip.pri{background:var(--pri2);color:var(--pri)}.chip.lock{background:var(--lock2);color:var(--lock)}
+.btn{height:30px;padding:0 12px;border:1px solid var(--line);background:#fff;border-radius:6px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:#b9c3d8}.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.sm{height:24px;padding:0 8px;font-size:12px}
+
+/* ---------- 顶栏 ---------- */
+.top{flex:none;height:48px;background:var(--nav);color:#fff;display:flex;align-items:center;gap:14px;padding:0 16px}
+.top .logo{width:28px;height:28px;border-radius:7px;background:var(--pri);display:grid;place-items:center;font-weight:700}
+.top h1{font-size:15px;margin:0;font-weight:600}.top h1 small{display:block;font-size:11px;font-weight:400;color:#9fb0d0;margin-top:-2px}
+.seg{display:inline-flex;background:rgba(255,255,255,.09);border-radius:7px;padding:3px}
+.seg button{height:26px;padding:0 14px;border:0;background:none;color:#c3cee6;border-radius:5px}.seg button.on{background:#fff;color:var(--nav);font-weight:600}
+.top .sp{flex:1}.top .clk{font-size:12px;color:#c3cee6;display:flex;align-items:center;gap:6px}.top .clk b{color:#fff;font-variant-numeric:tabular-nums}
+.top .tbtn{height:26px;padding:0 10px;border:1px solid rgba(255,255,255,.22);background:none;color:#dfe7f8;border-radius:5px;font-size:12px}.top .tbtn:hover{background:rgba(255,255,255,.1)}
+.main{flex:1;min-height:0;display:flex}
+
+/* ---------- PDA 设备 ---------- */
+.devcol{flex:none;width:432px;display:flex;flex-direction:column;align-items:center;padding:10px 0 8px;gap:6px;min-height:0}
+.devcol .hint{font-size:11.5px;color:var(--tx2);text-align:center;line-height:1.5;padding:0 12px}
+.dev{position:relative;flex:1;min-height:0;width:392px;max-height:850px;background:linear-gradient(160deg,#2b3140,#151922);border-radius:34px;padding:30px 14px 58px;box-shadow:0 14px 34px rgba(15,25,48,.32),inset 0 0 0 2px #3a4253;display:flex;flex-direction:column}
+.dev::before{content:'';position:absolute;top:11px;left:50%;width:84px;height:9px;margin-left:-42px;border-radius:5px;background:#0b0e14;box-shadow:inset 0 0 0 1px #2c3342}
+.dev .brand{position:absolute;top:8px;right:34px;font-size:9.5px;letter-spacing:1.5px;color:#6f7a90}
+.dev .skey{position:absolute;bottom:13px;left:50%;width:130px;height:32px;margin-left:-65px;border-radius:9px;border:0;background:linear-gradient(#ffc933,#f0a600);color:#3b2a00;font-weight:700;font-size:12px;letter-spacing:2px;box-shadow:0 2px 0 #a87400,inset 0 1px 0 rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;gap:6px}
+.dev .skey:active{transform:translateY(2px);box-shadow:none}
+.dev .side{position:absolute;top:190px;width:6px;height:62px;border-radius:3px;background:#f0a600}.dev .side.l{left:-3px}.dev .side.r{right:-3px}
+.scr{position:relative;flex:1;min-height:0;background:#f3f5f9;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;font-size:14px;line-height:1.45}
+.sb{flex:none;height:22px;background:#0f1b33;color:#dfe6f5;font-size:11px;display:flex;align-items:center;gap:8px;padding:0 10px}.sb .sp{flex:1}.sb i{font-style:normal;opacity:.85}
+.hd{flex:none;min-height:48px;background:var(--pri);color:#fff;display:flex;align-items:center;gap:8px;padding:6px 12px}
+.hd .bk{width:34px;height:34px;margin-left:-8px;border:0;background:none;color:#fff;font-size:22px;display:grid;place-items:center}
+.hd b{font-size:16px;font-weight:600}.hd small{display:block;font-size:11.5px;opacity:.85;font-weight:400}.hd .sp{flex:1}
+.hd .hbtn{height:28px;padding:0 10px;border:1px solid rgba(255,255,255,.5);border-radius:14px;background:none;color:#fff;font-size:12px}
+.bd{flex:1;min-height:0;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px}.bd>*{flex:none}
+.tabs{flex:none;height:54px;background:#fff;border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.tabs button{border:0;background:none;color:var(--tx3);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative}
+.tabs button svg{font-size:21px}.tabs button.on{color:var(--pri);font-weight:600}
+.tabs .dot,.tile .dot{position:absolute;top:5px;left:50%;margin-left:7px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bad);color:#fff;font-size:10.5px;line-height:16px;text-align:center;font-weight:600}
+.ft{flex:none;background:#fff;border-top:1px solid var(--line);padding:8px 10px;display:flex;gap:8px}
+.pb{flex:1;height:48px;border:0;border-radius:9px;background:var(--pri);color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.pb:active{filter:brightness(.92)}.pb.gh{background:#fff;border:1.5px solid var(--line);color:var(--tx)}.pb.ok{background:var(--ok)}.pb.bad{background:var(--bad)}.pb.warn{background:#e08a00}
+.pb[disabled]{background:#c9d0de;color:#fff}.pb.s{flex:none;padding:0 16px}.pb.h40{height:40px;font-size:14.5px}
+.cd{background:#fff;border-radius:10px;padding:11px 12px;box-shadow:0 1px 2px rgba(20,30,60,.06)}
+.cd h4{margin:0 0 6px;font-size:12.5px;color:var(--tx2);font-weight:600;display:flex;align-items:center;gap:6px}.cd h4 .sp{flex:1}
+.wo .r1{display:flex;align-items:center;gap:8px}.wo .r1 b{font-size:18px;letter-spacing:.3px}.wo .r1 .sp{flex:1}
+.wo .spec{font-size:15px;font-weight:600;margin-top:3px}.wo .meta{font-size:12.5px;color:var(--tx2);margin-top:1px}
+.st{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:600;background:var(--line2);color:var(--tx2)}
+.st.run{background:var(--ok2);color:var(--ok)}.st.hold{background:var(--bad);color:#fff}.st.su{background:var(--warn2);color:var(--warn)}.st.rel{background:var(--pri2);color:var(--pri)}.st.done{background:#e6e9f0;color:var(--tx2)}
+.bar{height:8px;border-radius:4px;background:var(--line2);overflow:hidden;margin:8px 0 3px}.bar i{display:block;height:100%;background:var(--ok);border-radius:4px}.bar.p i{background:var(--pri)}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;color:var(--tx2)}.kv b{color:var(--tx);font-variant-numeric:tabular-nums}
+.cond{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+.cond div{border-radius:7px;padding:5px 4px 4px;text-align:center;font-size:11px;line-height:1.3;background:var(--warn2);color:var(--warn)}
+.cond div b{display:block;font-size:13px}.cond div.ok{background:var(--ok2);color:var(--ok)}.cond div.no{background:var(--bad2);color:var(--bad)}
+.next{margin-top:10px}.next .pb{width:100%}.next small{display:block;font-size:11.5px;color:var(--tx2);margin-bottom:5px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px}
+.tile{position:relative;border:0;background:none;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--tx);border-radius:8px}
+.tile:active{background:var(--line2)}.tile span{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--pri2);color:var(--pri)}
+.tile.g span{background:var(--ok2);color:var(--ok)}.tile.r span{background:var(--bad2);color:var(--bad)}.tile.y span{background:var(--warn2);color:var(--warn)}.tile.v span{background:var(--lock2);color:var(--lock)}
+.tile.off{opacity:.45}.tile .dot{top:0;margin-left:12px}
+.li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line2)}.li:last-child{border-bottom:0}.li .g{flex:1;min-width:0}
+.li b{font-size:14px}.li .s{font-size:12px;color:var(--tx2);overflow:hidden;text-overflow:ellipsis}.li .rt{text-align:right;font-size:12px;color:var(--tx2);flex:none}
+.li .rt b{display:block;font-size:14px;color:var(--tx)}.li.tap:active{background:var(--line2)}
+.fld{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)}.fld:last-child{border-bottom:0}.fld>label{flex:none;width:64px;color:var(--tx2);font-size:13px}
+.fld .v{flex:1;display:flex;align-items:center;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.inp{height:42px;width:104px;border:1.5px solid var(--line);border-radius:8px;text-align:right;padding:0 10px;font-size:18px;font-weight:600;background:#fff;font-variant-numeric:tabular-nums}
+.inp:focus{outline:0;border-color:var(--pri)}.inp.t{width:100%;text-align:left;font-size:14px;font-weight:400}
+.stp{width:42px;height:42px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:22px;line-height:1}
+.mini{height:42px;padding:0 10px;border:1.5px solid var(--pri);border-radius:8px;background:var(--pri2);color:var(--pri);font-size:13px;font-weight:600}
+.opts{display:flex;gap:6px;flex-wrap:wrap}.opts.j{justify-content:flex-end}
+.opt{min-height:38px;padding:4px 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:13.5px}
+.opt.on{border-color:var(--pri);background:var(--pri2);color:var(--pri);font-weight:600}.opt.on.bad{border-color:var(--bad);background:var(--bad2);color:var(--bad)}.opt.on.warn{border-color:#e08a00;background:var(--warn2);color:var(--warn)}
+.og{display:grid;grid-template-columns:1fr 1fr;gap:8px}.og .opt{min-height:52px;text-align:left;line-height:1.3}.og .opt small{display:block;font-size:11.5px;color:var(--tx3);font-weight:400}
+.note{font-size:12px;color:var(--tx2);background:#eef3ff;border-radius:7px;padding:6px 9px;line-height:1.5}.note.w{background:var(--warn2);color:#7a4300}.note.b{background:var(--bad2);color:#8f1d1d}.note.g{background:var(--ok2);color:#0b5c41}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}.big small{font-size:13px;font-weight:400;color:var(--tx2);margin-left:4px}
+.steps{display:flex;margin:2px 0}.steps div{flex:1;text-align:center;font-size:11px;color:var(--tx3);position:relative;padding-top:20px}
+.steps div::before{content:'';position:absolute;top:4px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#cfd6e4;z-index:1}
+.steps div::after{content:'';position:absolute;top:9px;left:-50%;width:100%;height:2px;background:#cfd6e4}.steps div:first-child::after{display:none}
+.steps div.dn{color:var(--ok)}.steps div.dn::before,.steps div.dn::after{background:var(--ok)}.steps div.cur{color:var(--pri);font-weight:600}.steps div.cur::before{background:var(--pri);box-shadow:0 0 0 3px var(--pri2)}.steps div.cur::after{background:var(--ok)}
+.hold-b{background:var(--bad);color:#fff;border-radius:10px;padding:10px 12px}.hold-b b{font-size:22px;font-variant-numeric:tabular-nums}
+.sh{position:absolute;inset:0;background:rgba(10,16,30,.55);display:flex;flex-direction:column;justify-content:flex-end;z-index:5}
+.sh .pn{background:#fff;border-radius:14px 14px 0 0;padding:12px 12px 10px;max-height:92%;overflow:auto;display:flex;flex-direction:column;gap:9px}.sh .pn>*{flex:none}
+.sh h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}.sh h3 .sp{flex:1}.sh h3 button{border:0;background:none;font-size:22px;color:var(--tx3);line-height:1}
+.vf{height:108px;border-radius:10px;background:#10151f;position:relative;overflow:hidden;display:grid;place-items:center;color:#8fa0bf;font-size:12px}
+.vf::before{content:'';position:absolute;left:12%;right:12%;height:2px;background:#ff4d4d;box-shadow:0 0 8px #ff4d4d;animation:scan 1.6s ease-in-out infinite}
+@keyframes scan{0%,100%{top:22%}50%{top:78%}}
+.cand{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1.5px solid var(--line);border-radius:9px;background:#fff;text-align:left;width:100%}
+.cand:active{border-color:var(--pri);background:var(--pri2)}.cand .bc{flex:none;width:34px;height:30px;background:repeating-linear-gradient(90deg,#222 0 2px,#fff 2px 3px,#222 3px 4px,#fff 4px 7px,#222 7px 9px,#fff 9px 10px)}
+.cand b{font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace}.cand small{display:block;font-size:11.5px;color:var(--tx2)}.cand em{font-style:normal;font-size:11px;color:var(--tx3);margin-left:auto;flex:none}
+.res{border-radius:12px;padding:14px 12px;text-align:center;color:#fff}.res.ok{background:var(--ok)}.res.no{background:var(--bad)}.res.wn{background:#e08a00}
+.res .i{font-size:34px;line-height:1}.res b{display:block;font-size:18px;margin-top:2px}.res p{margin:4px 0 0;font-size:13px;opacity:.95}
+.lbl{border:1.5px solid #222;border-radius:4px;padding:8px 10px;background:#fff;font-size:12px;line-height:1.5;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.lbl b{font-size:15px}.lbl .qr{grid-row:1/4;grid-column:2;width:62px;height:62px;background:conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/10px 10px,#fff;border:4px solid #fff;outline:2px solid #111}
+.lbl .bcd{grid-column:1/-1;height:26px;margin-top:4px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 3px,#111 3px 6px,#fff 6px 8px,#111 8px 9px,#fff 9px 12px)}
+.toast{position:absolute;left:14px;right:14px;bottom:70px;background:rgba(20,28,46,.94);color:#fff;border-radius:9px;padding:9px 12px;font-size:13px;text-align:center;z-index:9;animation:tin .18s}
+.toast.ok{background:rgba(10,120,84,.96)}.toast.bad{background:rgba(200,40,40,.96)}@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.login{flex:1;display:flex;flex-direction:column;background:linear-gradient(170deg,#1a56cf,#0e2f7a);color:#fff;padding:26px 16px 14px;gap:12px;overflow:auto}
+.login h2{margin:0;font-size:22px}.login p{margin:0;opacity:.85;font-size:13px}
+.acct{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border:0;border-radius:10px;padding:9px 12px;color:#fff;text-align:left;width:100%}
+.acct:active{background:rgba(255,255,255,.22)}.acct .av{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--pri);display:grid;place-items:center;font-weight:700;flex:none}
+.acct b{font-size:14.5px}.acct small{display:block;font-size:12px;opacity:.8}.acct em{margin-left:auto;font-style:normal;font-size:11px;opacity:.75;text-align:right;flex:none}
+
+/* ---------- 后台 ---------- */
+.back{flex:1;min-width:0;display:flex;flex-direction:column;background:#fff;border-left:1px solid var(--line)}
+.bk-h{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px 0;flex-wrap:wrap}.bk-h b{font-size:15px}.bk-h .sp{flex:1}
+.bk-t{flex:none;display:flex;gap:2px;padding:6px 14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bk-t button{height:32px;padding:0 12px;border:0;background:none;color:var(--tx2);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.bk-t button small{color:var(--tx3);margin-left:4px;font-size:11px}.bk-t button.on{color:var(--pri);font-weight:600;border-bottom-color:var(--pri)}
+.bk-b{flex:1;min-height:0;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:12px;background:#f7f8fb}.bk-b>*{flex:none}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px}.kpi em{font-style:normal;font-size:12px;color:var(--tx2)}
+.kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.25}.kpi b small{font-size:12px;font-weight:400;color:var(--tx2);margin-left:3px}.kpi span{font-size:11.5px;color:var(--tx3)}
+.pnl{background:#fff;border:1px solid var(--line);border-radius:8px;min-width:0}
+.pnl>h5{margin:0;padding:8px 12px;font-size:13px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line2)}.pnl>h5 small{font-weight:400;color:var(--tx3)}.pnl>h5 .sp{flex:1}
+.pnl .pb2{padding:8px 12px}
+.lines{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px}
+.lc{border:1px solid var(--line);border-left:4px solid #c5ccda;border-radius:7px;padding:7px 9px;font-size:12px;cursor:pointer;min-width:0}
+.lc:hover{box-shadow:0 2px 8px rgba(20,30,60,.1)}.lc.run{border-left-color:var(--ok)}.lc.hold{border-left-color:var(--bad);background:#fff8f8}.lc.su{border-left-color:#e08a00}.lc.rdy{border-left-color:var(--pri)}
+.lc .t{display:flex;justify-content:space-between;align-items:center;gap:6px}.lc .t b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.lc .bar{margin:5px 0 2px;height:6px}.lc .f{display:flex;justify-content:space-between;color:var(--tx2);font-size:11.5px;gap:6px;white-space:nowrap}
+.tb{width:100%;border-collapse:collapse;font-size:12.5px}.tb th{position:sticky;top:0;background:#f4f6fa;text-align:left;font-weight:600;color:var(--tx2);padding:6px 10px;white-space:nowrap;border-bottom:1px solid var(--line);z-index:1}
+.tb td{padding:6px 10px;border-bottom:1px solid var(--line2);vertical-align:top}.tb td.n,.tb th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.tb td.nw{white-space:nowrap}
+.tb tr.tap{cursor:pointer}.tb tr.tap:hover td{background:#f1f6ff}.tb tr.new td{animation:flash 2.4s}.tb tr.on td{background:#eaf1ff}
+@keyframes flash{0%,40%{background:#fff3c4}100%{background:transparent}}
+.tw{max-height:100%;overflow:auto}
+.ty{display:inline-block;min-width:44px;text-align:center;padding:0 6px;border-radius:4px;font-size:11.5px;line-height:19px;background:var(--line2);color:var(--tx2)}
+.ty.g{background:var(--ok2);color:var(--ok)}.ty.b{background:var(--pri2);color:var(--pri)}.ty.r{background:var(--bad2);color:var(--bad)}.ty.y{background:var(--warn2);color:var(--warn)}.ty.v{background:var(--lock2);color:var(--lock)}
+.flt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.flt select,.flt input{height:28px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:#fff}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g3{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.hb{display:grid;grid-template-columns:110px 1fr 86px;gap:4px 8px;align-items:center;font-size:12px}.hb i{display:block;height:10px;border-radius:3px;background:var(--pri)}.hb i.r{background:var(--bad)}.hb i.y{background:#e08a00}
+.tl{position:relative;margin:0;padding:0 0 0 14px;list-style:none;font-size:12.5px}.tl::before{content:'';position:absolute;left:4px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl li{position:relative;padding:3px 0 5px}.tl li::before{content:'';position:absolute;left:-13.5px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--pri);box-shadow:0 0 0 2px #fff}
+.tl li.r::before{background:var(--bad)}.tl li.g::before{background:var(--ok)}.tl li.y::before{background:#e08a00}.tl time{color:var(--tx3);margin-right:6px;font-variant-numeric:tabular-nums}
+.dr{position:absolute;top:0;right:0;bottom:0;width:min(620px,96%);background:#fff;box-shadow:-10px 0 30px rgba(15,25,48,.18);display:flex;flex-direction:column;z-index:4}
+.dr .dh{flex:none;padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}.dr .dh b{font-size:15px}.dr .dh .sp{flex:1}
+.dr .db{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:12px}.dr .db>*{flex:none}
+.bal{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.bal div{background:#f4f6fa;border-radius:7px;padding:6px 10px}.bal em{font-style:normal;font-size:11.5px;color:var(--tx2)}.bal b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.tr{display:flex;align-items:stretch;gap:0;overflow:auto;padding:4px 0}.tr .col{flex:none;min-width:190px;max-width:240px;display:flex;flex-direction:column;gap:6px;padding:0 18px 0 0;position:relative}
+.tr .col h6{margin:0 0 2px;font-size:12px;color:var(--tx2)}.tr .nd{border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12px;background:#fff}.tr .nd b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.tr .nd.me{border-color:var(--pri);background:var(--pri2)}.tr .col:not(:last-child)::after{content:'›';position:absolute;right:5px;top:40%;color:var(--tx3);font-size:18px}
+
+/* ---------- 规划 ---------- */
+.plan{flex:1;overflow:auto;padding:16px 22px 30px;background:#f7f8fb}.plan .in{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.plan h2{margin:0;font-size:19px}.plan h3{margin:0 0 8px;font-size:14.5px}.plan p{margin:0 0 6px;color:var(--tx2);line-height:1.7}
+.plan .pnl{padding:12px 14px}.plan .tb td,.plan .tb th{padding:6px 9px}.plan .tb th{position:static}
+.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:8px 14px}
+.fs{position:relative;border:1px solid var(--line);border-top:3px solid var(--pri);border-radius:8px;padding:7px 9px;font-size:12px;line-height:1.5;background:#fff}
+.fs b{display:block;font-size:13px}.fs em{font-style:normal;color:var(--tx3);font-size:11px}.fs.w{border-top-color:#e08a00}.fs.g{border-top-color:var(--ok)}.fs.v{border-top-color:var(--lock)}.fs.r{border-top-color:var(--bad)}
+.fs:not(:nth-child(7n))::after{content:'';position:absolute;right:-11px;top:50%;width:6px;height:6px;border-top:2px solid #9aa6bd;border-right:2px solid #9aa6bd;transform:translateY(-50%) rotate(45deg)}
+.mx td.c{text-align:center;color:var(--pri);font-weight:700}.mx td.c.o{color:var(--tx3);font-weight:400}
+.pr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pr div{background:#f4f6fa;border-radius:8px;padding:9px 12px;font-size:12.5px;line-height:1.6}.pr b{display:block;font-size:13.5px;margin-bottom:2px}
+
+/* ---------- 视图切换与手机实机 ---------- */
+.top{white-space:nowrap}.top h1,.top .seg,.top .clk{flex:none}
+@media(max-width:1180px){.top h1 small,.top .clk>span{display:none}.top{gap:8px;padding:0 10px}.seg button{padding:0 9px}}
+@media(max-width:860px){.top h1{display:none}.top .tbtn[data-a=reset]{display:none}}
+body.v-back .devcol{display:none}body.v-pda .back{display:none}body.v-pda .devcol{width:100%}
+@media(max-width:720px){.top{display:none}.devcol{width:100%;padding:0}.devcol .hint{display:none}.back{display:none!important}
+  .dev{width:100%;max-height:none;border-radius:0;padding:0;box-shadow:none;background:none}.dev::before,.dev .brand,.dev .side{display:none}.dev .skey{position:static;margin:0;width:100%;border-radius:0;height:40px;order:2;box-shadow:none}.scr{border-radius:0}}
+@media(max-width:1500px){.kpis{grid-template-columns:repeat(3,1fr)}.lines{grid-template-columns:repeat(3,1fr)}.flow{grid-template-columns:repeat(4,1fr)}.fs:not(:nth-child(7n))::after{display:none}}
+@media(max-width:1240px){.devcol{width:404px}.g2,.g3{grid-template-columns:1fr}.lines{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<script>
+const WO_SEED=[
+["DX1201-01","GL1","镀锌卷 1.0×1250 Z120",300,-630,-630,27,"",0,1,287.5,"苏州科瑞","冷硬卷 1.0×1250",301.5,"冷硬卷库 302 吨",[],[]],
+["DX1201-03","GL1","镀锌卷 2.0×1250 Z80",120,27,135,398,"换锌层 + 规格跳档",1.8,0,0,"常熟龙腾","冷硬卷 2.0×1250",120.6,"冷硬卷库 121 吨",[],["FJ1201-07"]],
+["DX1201-06","GL1","镀锌卷 2.0×1250 Z275",360,398,458,1247,"换锌层",1,0,0,"南京重工","冷硬卷 2.0×1250",361.8,"冷硬卷库 139 吨 + 上道 SZ1201-01",["SZ1201-01"],[]],
+["DX1201-02","GL2","镀锌卷 3.0×1250 Z80",100,0,0,153,"",0,0,0,"山东鲁电","冷硬卷 3.0×1250",100.5,"冷硬卷库 101 吨",[],["FJ1201-11"]],
+["DX1201-04","GL2","镀锌卷 2.5×1250 Z80",60,153,171,263,"规格过渡",0.3,0,0,"扬州阳光","冷硬卷 2.5×1250",60.3,"冷硬卷库 60 吨",[],["FJ1201-06"]],
+["DX1201-05","GL2","镀锌卷 1.5×1250 Z80",340,346,394,915,"规格跳档",0.8,0,0,"杭州恒力 等 3 家","冷硬卷 1.5×1250",341.7,"冷硬卷库 200 吨 + 上道 SZ1201-02",["SZ1201-02"],["FJ1201-08","FJ1201-09"]],
+["DX1201-07","GL2","镀锌卷 3.0×1250 Z80",560,915,963,1823,"规格跳档",0.8,0,0,"南通四建、苏州锦程","冷硬卷 3.0×1250",562.8,"冷硬卷库 200 吨 + 上道 SZ1201-03",["SZ1201-03"],["FJ1201-20","FJ1201-12"]],
+["KP1201-01","KP1","1.5×1250×2500 · 3 卷",60.4,-150,-150,156,"",0,1,29.6,"昆山精工","来料卷 1.5×1250",60.4,"3 卷，已锁定在加工库",[],[]],
+["KP1201-04","KP1","4.0×1500×6000 · 2 卷",50.1,156,180,434,"调辊缝",0.4,0,0,"无锡鑫达","来料卷 4.0×1500",50.1,"2 卷，已锁定在加工库",[],[]],
+["KP1201-06","KP1","2.0×1250×3000 · 4 卷",88.5,434,458,1626,"调辊缝",0.4,0,0,"江苏华建","来料卷 2.0×1250",88.5,"4 卷，已锁定在加工库",[],[]],
+["KP1201-02","KP2","8.0×1800×8000 · 1 卷",28.3,-120,-120,-5,"",0,1,27.7,"南京重工","来料卷 8.0×1800",28.3,"1 卷，已锁定在加工库",[],[]],
+["KP1201-03","KP2","6.0×1500×6000 · 2 卷",52.6,0,24,237,"调辊缝",0.4,0,0,"上海宏钢","来料卷 6.0×1500",52.6,"2 卷，已锁定在加工库",[],[]],
+["KP1201-05","KP2","10×2000×9000 · 2 卷",60.8,237,261,508,"调辊缝",0.4,0,0,"杭州恒力","来料卷 10.0×2000",60.8,"2 卷，已锁定在加工库",[],[]],
+["SZ1201-01","PL1","冷硬卷 2.0×1250",222.4,-150,-150,21,"",0,1,195.1,"南京重工","热轧卷 4.0×1250 Q195",230.5,"原料库",[],["DX1201-06"]],
+["SZ1201-02","PL1","冷硬卷 1.5×1250",141.7,21,45,154,"换规格",0.4,0,0,"杭州恒力 等 3 家","热轧卷 3.5×1250 Q195",146.8,"原料库",[],["DX1201-05"]],
+["SZ1201-03","PL1","冷硬卷 3.0×1250",363.3,154,178,457,"换规格",0.4,0,0,"南通四建、苏州锦程","热轧卷 5.0×1250 Q195",376.5,"原料库",[],["DX1201-07"]],
+["SZ1201-04","PL1","冷硬卷 3.0×1250",562.8,457,457,890,"",0,0,0,"宁波甬固、现货备库","热轧卷 5.0×1250 Q195",583.2,"原料库",[],["DX1201-09"]],
+["SZ1201-05","PL1","冷硬卷 2.0×1250",482.4,890,914,1285,"换规格",0.4,0,0,"现货备库","热轧卷 4.0×1250 Q195",499.9,"原料库",[],["DX1201-08"]],
+["SZ1201-06","PL1","冷硬卷 1.2×1250",201,1285,1309,1463,"换规格",0.4,0,0,"现货备库","热轧卷 3.0×1250 Q195",208.3,"原料库",[],["DX1201-10"]],
+["FJ1201-02","SL1","2.0 分条 195×3+80×8",58.7,0,48,181,"换刀",0.8,0,0,"江苏华建、昆山精工","镀锌卷 2.0×1250 Z80",60,"3 卷 · 镀锌卷库 60 吨",[],["ZG1201-04","ZG1201-09"]],
+["FJ1201-04","SL1","2.0 分条 232×1+195×5",212,181,217,701,"换刀",0.6,0,0,"常熟龙腾、江苏华建","镀锌卷 2.0×1250 Z80",220,"11 卷 · 镀锌卷库 220 吨",[],["ZG1201-04"]],
+["FJ1201-07","SL1","2.0 分条 232×5",222.3,722,758,1359,"换刀",0.6,0,0,"常熟龙腾","镀锌卷 2.0×1250 Z80",240,"12 卷 · 镀锌卷库 120 吨 + 上道 DX1201-03",["DX1201-03"],[]],
+["FJ1201-01","SL2","3.0 分条 144×8",18.4,0,36,63,"换刀",0.6,0,0,"南京重工","镀锌卷 3.0×1250 Z80",20,"1 卷 · 镀锌卷库 20 吨",[],["ZG1201-01"]],
+["FJ1201-03","SL2","3.0 分条 182×6+144×1",276.3,63,99,601,"换刀",0.6,0,0,"宁波甬固、南京重工","镀锌卷 3.0×1250 Z80",280,"14 卷 · 镀锌卷库 280 吨",[],["ZG1201-14","ZG1201-01"]],
+["FJ1201-05","SL2","2.5 分条 313×3+100×2",18.2,601,649,675,"换刀",0.8,0,0,"扬州阳光、无锡鑫达","镀锌卷 2.5×1250 Z80",20,"1 卷 · 镀锌卷库 20 吨",[],["ZG1201-11","ZG1201-22"]],
+["FJ1201-06","SL2","2.5 分条 313×3",120,675,711,886,"换刀",0.6,0,0,"扬州阳光","镀锌卷 2.5×1250 Z80",160,"8 卷 · 镀锌卷库 100 吨 + 上道 DX1201-04",["DX1201-04"],["ZG1201-11"]],
+["FJ1201-08","SL2","1.5 分条 157×7+117×1",388.3,1227,1275,1839,"换刀",0.8,0,0,"杭州恒力 等 3 家","镀锌卷 1.5×1250 Z80",400,"20 卷 · 镀锌卷库 100 吨 + 上道 DX1201-05",["DX1201-05"],["ZG1201-08","ZG1201-10","ZG1201-18"]],
+["ZG1201-03","TM1","圆 Φ33.7×2.5",220,0,120,3538,"换辊",2,0,0,"无锡鑫达","镀锌带钢 2.5×100 Z80",223.4,"带钢库 223 吨",[],[]],
+["ZG1201-01","TM2","圆 Φ48.3×3.0",240,-870,-870,1616,"",0,1,76,"南京重工","镀锌带钢 3.0×144 Z80",243.7,"带钢库 199 吨 + 上道 FJ1201-03、FJ1201-01",["FJ1201-03","FJ1201-01"],[]],
+["ZG1201-04","TM3","方 50×50×2.0",240,641,821,2471,"换辊",3,0,0,"江苏华建","镀锌带钢 2.0×195 Z80",243.7,"带钢库 51 吨 + 上道 FJ1201-02、FJ1201-04",["FJ1201-02","FJ1201-04"],[]],
+["ZG1201-02","TM4","方 100×100×3.0",200,0,0,1028,"",0,0,0,"南通四建","镀锌带钢 3.0×392 Z80",203,"带钢库 203 吨",[],[]],
+["ZJ1201-01","ZJ1","1.2×1250 → 300×4 · 1 卷",24.8,0,30,138,"换刀",0.5,0,0,"苏州锦程","来料卷 1.2×1250",24.8,"1 卷，已锁定在加工库",[],[]],
+["ZJ1201-02","ZJ1","3.0×1250 → 400×3 · 2 卷",48.2,138,168,377,"换刀",0.5,0,0,"常州天成","来料卷 3.0×1250",48.2,"2 卷，已锁定在加工库",[],[]],
+["ZJ1201-03","ZJ1","2.0×1250 → 200×6 · 3 卷",66,377,407,1414,"换刀",0.5,0,0,"昆山精工","来料卷 2.0×1250",66,"3 卷，已锁定在加工库",[],[]]];
+
+/* =====================================================================
+   车间作业 PDA 原型 — 数据与规则
+   加工单取自生产排程原型 12-01 10:30 的计划（机组、规格、数量、计划时间、换型、用料），
+   PDA 上的每次操作写入明细表（投料 / 产出 / 停机 / 呼叫 / 检验 / 点检 / 物料移动）和操作流水，后台各部门读同一份数据。
+   ===================================================================== */
+const H=36e5,MIN=6e4,T0=+new Date('2026-12-01T10:30:00+08:00'),LOAD=Date.now();
+let CLK=0;const now=()=>T0+CLK+(Date.now()-LOAD);
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const p2=n=>String(n).padStart(2,'0'),p3=n=>String(n).padStart(3,'0');
+const dt=t=>{const d=new Date(t+8*H);return `${p2(d.getUTCMonth()+1)}-${p2(d.getUTCDate())} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`},hm=t=>dt(t).slice(6);
+const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100,f1=v=>(+v).toFixed(1),f2=v=>(+v).toFixed(2),f0=v=>Math.round(v).toLocaleString();
+const dur=ms=>{const m=Math.max(0,Math.round(ms/MIN));return m>=60?`${Math.floor(m/60)} 小时 ${m%60} 分`:`${m} 分钟`};
+const sum=(a,f)=>a.reduce((s,x)=>s+(f?f(x):x),0);
+const shiftOf=t=>{const d=new Date(t+8*H),h=d.getUTCHours(),day=h>=8&&h<20,b=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-8*H,s=day?b+8*H:h>=20?b+20*H:b-4*H;return {s,e:s+12*H,day,n:dt(s).slice(0,5)+(day?' 白班':' 夜班')}};
+let _sd=20261201;const rnd=()=>{_sd=(_sd*1664525+1013904223)>>>0;return _sd/4294967296};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const LINES=[['PL1','酸轧联合机组','酸轧','冷轧车间'],['GL1','1# 镀锌线','镀锌','冷轧车间'],['GL2','2# 镀锌线','镀锌','冷轧车间'],['SL1','1# 分剪线','分剪','分剪车间'],['SL2','2# 分剪线','分剪','分剪车间'],
+  ['TM1','Φ32 制管机组','制管','制管车间'],['TM2','Φ50 制管机组','制管','制管车间'],['TM3','Φ76 制管机组','制管','制管车间'],['TM4','Φ114 制管机组','制管','制管车间'],
+  ['KP1','1# 开平线','开平','加工中心'],['KP2','2# 开平线（中厚板）','开平','加工中心'],['ZJ1','纵剪线','纵剪','加工中心']].map(([id,name,proc,shop])=>({id,name,proc,shop}));
+const LN=Object.fromEntries(LINES.map(l=>[l.id,l]));
+/* 各工序的产出单位、去向仓库、首检项目（项目、单位、公差取法） */
+const PROC={
+  酸轧:{unit:'卷',uw:22,store:'冷硬卷库',su:['确认来料规格与轧制规程','更换 / 检查工作辊','设定辊缝与张力','试轧首卷头部并测厚']},
+  镀锌:{unit:'卷',uw:20,store:'镀锌卷库',su:['确认锌层目标与气刀参数','过渡卷上线','锌锅温度、成分确认','首卷锌层测量']},
+  分剪:{unit:'条',slit:1,store:'带钢库',su:['按配刀单领刀片与隔套','拆旧刀、装新刀（扫刀组码）','空车试运行','首卷条宽、毛刺确认']},
+  制管:{unit:'捆',cnt:'支',store:'成品管库',su:['拆下旧规格轧辊入库（扫辊号）','装上新规格轧辊（扫辊号）','调整成型、焊接、定径','试生产并送首检']},
+  开平:{unit:'包',cnt:'张',store:'加工成品库',su:['设定定尺长度','调整矫直辊缝','首张尺寸、对角线确认']},
+  纵剪:{unit:'条',slit:1,store:'加工成品库',su:['按配刀单装刀','空车试运行','首卷条宽、毛刺确认']}};
+const CHECK={def:['安全防护、急停按钮','润滑与液压油位','电气与仪表显示','传动、辊系无异响','现场 5S、通道畅通'],制管:['高频焊机冷却水','飞锯与定尺装置'],镀锌:['锌锅液位与温度','气刀间隙'],酸轧:['酸槽浓度与温度','乳化液浓度'],分剪:['刀轴与压板','收卷张力装置'],开平:['矫直机辊面','堆垛台'],纵剪:['刀轴与压板','收卷张力装置']};
+const DOWNS_WHY=[['待料','料没送到或不够','wh'],['设备故障','自动报修','mt'],['换型调试','超出标准换型时间',''],['质量问题','停机处理质量异常','qc'],['待行车','等吊运',''],['待人','缺员、顶岗',''],['计划停机','检修、限电、待计划',''],['其他','写明原因','']];
+const CALL_T=[['设备','设备维修','mt'],['质量','质检员','qc'],['物料','仓库配送','wh'],['工艺','工艺员',''],['安全','安全员','']];
+const BAD_WHY={制管:['焊缝毛刺','划伤','弯曲','尺寸超差','锌层脱落'],分剪:['毛刺','条宽超差','塔形','边浪'],纵剪:['毛刺','条宽超差','塔形'],开平:['板形不平','对角线超差','划伤','压痕'],酸轧:['厚度超差','板形','欠酸洗','边裂'],镀锌:['漏镀','锌层不均','锌花异常','划伤']};
+
+const ROLE={op:'机组班长',wh:'仓库配送员',qc:'质检员',mt:'设备维修'};
+const STAFF=[['U01','周永刚','op','PL1'],['U02','何志明','op','GL1'],['U03','冯涛','op','GL2'],['U04','陈伟','op','SL1'],['U05','杨军','op','SL2'],['U06','刘海','op','TM1'],['U07','马超','op','TM2'],['U08','黄勇','op','TM3'],['U09','孙建平','op','TM4'],['U10','朱峰','op','KP1'],['U11','徐亮','op','KP2'],['U12','高翔','op','ZJ1'],
+  ['U21','钱丽','wh',''],['U22','吴敏','qc',''],['U23','郑强','mt','']].map(([id,name,role,line],i)=>({id,name,role,line,dev:'PDA-'+p2(i+1)}));
+const LEAD=Object.fromEntries(STAFF.filter(s=>s.role==='op').map(s=>[s.line,s]));
+const NIGHT={PL1:'林国栋',GL1:'罗斌',GL2:'梁宏',SL1:'宋立新',SL2:'唐勇',TM1:'韩冰',TM2:'曹磊',TM3:'许波',TM4:'邓辉',KP1:'姚远',KP2:'蒋文',ZJ1:'沈飞'};
+const LOGIN=['U09','U06','U04','U03','U21','U22','U23'];
+
+/* ---------- 加工单 ---------- */
+const WOS=WO_SEED.map(([code,line,spec,qty,s0,s,e,suT,suH,run,done,cust,mat,need,src,pre,suc])=>({code,line,proc:LN[line].proc,spec,qty,ps0:T0+s0*MIN,ps:T0+s*MIN,pe:T0+e*MIN,suT,suH,cust,mat,need,src,pre,suc,
+  st:run?'run':s0<=720?'rel':'pre',su:0,seed:done,item:mat.replace(/ · 卷号.*$/,''),seq:0}));
+const WO=Object.fromEntries(WOS.map(w=>[w.code,w]));
+const UNITS={},FEEDS=[],OUTS=[],DOWNS=[],CALLS=[],QCS=[],CHECKS=[],HANDS=[],MOVES=[],EVENTS=[];
+let EID=0;
+const S={view:'both',user:null,line:null,nav:[],sheet:null,form:{},tab:'live',f:{line:'',type:'',q:''},sel:null,trace:'',newEv:0};
+
+/* 产出单位：制管按捆（支数 × 单支理论重），开平按包（张数 × 单张理论重），酸轧 / 镀锌按卷，分剪 / 纵剪按母卷下线后分条 */
+function unitDef(w){const P=PROC[w.proc],s=w.spec;
+  if(w.proc==='制管'){const a=s.match(/Φ([\d.]+)×([\d.]+)/),b=s.match(/(\d+)×(\d+)×([\d.]+)/),kgm=a?(a[1]-a[2])*a[2]*0.02466:(2*(+b[1]+ +b[2])/Math.PI-b[3])*b[3]*0.02466,pw=kgm*6/1000,n=Math.max(1,Math.round(2.6/pw));return {unit:'捆',cnt:'支',n,pw,wt:r2(n*pw),len:'6 米'}}
+  if(w.proc==='开平'){const m=s.match(/([\d.]+)×(\d+)×(\d+)/),pw=m?m[1]*m[2]*m[3]*7.85/1e9:0.03,n=Math.max(1,Math.round(3/pw));return {unit:'包',cnt:'张',n,pw,wt:r2(n*pw)}}
+  if(P.slit){const t=s.split(/分条|→/)[1]||s,parts=[...t.matchAll(/(\d+)×(\d+)/g)].map(m=>[+m[1],+m[2]]),m=w.item.match(/([\d.]+)×(\d+)(?: (Z\d+))?/);
+    return {unit:'条',slit:1,parts,thk:m[1],W:+m[2],item:wd=>w.proc==='分剪'?`镀锌带钢 ${m[1]}×${wd}${m[3]?' '+m[3]:''}`:`纵剪条 ${m[1]}×${wd}`}}
+  return {unit:'卷',wt:P.uw}}
+const ZONE={热轧卷:['H','原料库'],冷硬卷:['L','冷硬卷库'],镀锌卷:['G','镀锌卷库'],镀锌带钢:['S','带钢库'],来料卷:['J','加工库'],冷轧卷:['C','加工库']};
+const USEQ={};
+function mkUnit(item,wt,o={}){const [pre,zone]=ZONE[item.split(' ')[0]]||['X','半成品区'],k=pre;USEQ[k]=(USEQ[k]||0)+1;
+  const no=o.no||`${pre}2611${p2(18+USEQ[k]%11)}-${p3(USEQ[k])}`;return UNITS[no]={no,item,wt:r2(wt),loc:o.loc||`${zone} ${'ABCDEF'[USEQ[k]%6]}-${p2(1+USEQ[k]%24)}`,st:'在库',qc:'合格',wo:null,line:null,from:null,...o,no}}
+/* 每张加工单的库存用料生成到卷：来料加工按「n 卷」，其余按典型卷重；「上道 xx」供料的部分不预先生成，由上道报工产出 */
+WOS.forEach(w=>{const lvl=w.item.split(' ')[0],m=w.mat.match(/卷号 (\S+)/),up=/上道/.test(w.src),ms=w.src.match(/库 (\d+) 吨/),q=up?(ms?Math.min(w.need,+ms[1]):0):w.need,mc=w.src.match(/^(\d+) 卷/);
+  const uw=lvl==='镀锌带钢'?20*(+w.item.match(/×(\d+)/)[1])/1250:lvl==='热轧卷'?24:lvl==='冷硬卷'?22:20,n=m?1:mc&&!up?+mc[1]:Math.round(q/uw);w.units=[];if(q<=0||n<1)return;
+  const ws=Array.from({length:n},()=>0.96+rnd()*0.08),k=q/sum(ws);ws.forEach(x=>{const u=mkUnit(w.item,x*k,m?{no:m[1]}:{});u.wo=w.code;w.units.push(u.no)})});
+/* 演示防错用的三卷：同规格待检、宽度在公差内的替代料、别的规格 */
+function demoBad(w){if(w.bad)return w.bad;const t=w.item.match(/^(\S+) ([\d.]+)×(\d+)(.*)$/);if(!t)return w.bad=[];
+  const w0=UNITS[w.units[0]]?UNITS[w.units[0]].wt:20,a=mkUnit(w.item,w0,{qc:'待检'}),b=mkUnit(`${t[1]} ${t[2]}×${+t[3]+2}${t[4]}`,w0),c=mkUnit(`${t[1]} ${f1(+t[2]+0.5)}×${t[3]}${t[4]}`,w0);
+  return w.bad=[a.no,b.no,c.no]}
+
+/* ---------- 派生状态 ---------- */
+const fedOf=w=>FEEDS.filter(f=>f.wo===w.code),fedQ=w=>sum(fedOf(w),f=>f.wt-(f.ret||0));
+const outsOf=w=>OUTS.filter(o=>o.wo===w.code),goodQ=w=>sum(outsOf(w).filter(o=>o.grade==='合格'),o=>o.wt),badQ=w=>sum(outsOf(w).filter(o=>o.grade!=='合格'),o=>o.wt),outQ=w=>sum(outsOf(w),o=>o.wt);
+const lineWos=l=>WOS.filter(w=>w.line===l).sort((a,b)=>a.ps-b.ps);
+const curWo=l=>{const ws=lineWos(l);return ws.find(w=>w.st==='run'||w.st==='hold')||ws.find(w=>w.st==='ack')||ws.find(w=>w.st==='rel')||null};
+const busyWo=l=>lineWos(l).find(w=>w.st==='run'||w.st==='hold');
+const checked=l=>CHECKS.some(c=>c.line===l&&c.t>=shiftOf(now()).s);
+const atLine=w=>Object.values(UNITS).filter(u=>u.item===w.item&&u.st==='上料位'&&u.line===w.line);
+const inUse=w=>Object.values(UNITS).filter(u=>u.st==='在用'&&u.line===w.line&&fedOf(w).some(f=>f.no===u.no));
+const openDown=l=>DOWNS.find(d=>d.line===l&&!d.t1);
+const stTxt=w=>w.st==='pre'?'预排':w.st==='rel'?'待接收':w.st==='run'?'生产中':w.st==='hold'?'停机':w.st==='done'?'已完工':w.suH&&w.su===0?'待换型':w.su===1?'换型中':fedOf(w).length?'待开工':'待上料';
+const stCls=w=>w.st==='run'?'run':w.st==='hold'?'hold':w.st==='done'?'done':w.st==='ack'?(w.su===1||(w.suH&&!w.su)?'su':'rel'):w.st==='rel'?'rel':'';
+/* 开工的四个条件：点检、料、机组、换型 */
+function conds(w){const b=busyWo(w.line),fed=fedOf(w).length,at=atLine(w).length;
+  return [['点检',checked(w.line)?'ok':'no',checked(w.line)?'本班已点检':'本班未点检'],
+    ['料',fed?'ok':at?'wt':'no',fed?`已上料 ${fed} 卷`:at?`上料位 ${at} 卷`:'未送到'],
+    ['机组',!b||b===w?'ok':'wt',!b||b===w?'空闲':`${b.code} 在产`],
+    ['换型',!w.suH||w.su===2?'ok':w.su===1?'wt':'no',!w.suH?'不换型':w.su===2?'已完成':w.su===1?'进行中':`${w.suT} ${w.suH}h`]]}
+/* 引导：当前这张加工单下一步该做什么 */
+function nextStep(w){if(!w)return null;const c=conds(w);
+  if(w.st==='hold')return ['resume','恢复生产','ok','play'];
+  if(w.st==='run'){if(!w.fq)return ['fqc','做首检','warn','shield'];if(canFin(w))return ['finish','完工确认','ok','check'];if(PROC[w.proc].slit&&!inUse(w).length)return ['feed','扫码上料（下一卷母卷）','','scan'];if(!PROC[w.proc].slit&&fedQ(w)<Math.min(w.need,(outQ(w)+unitDef(w).wt*0.9)*w.need/w.qty)-0.05)return ['feed','扫码上料（机上的料快用完）','','scan'];return ['report','报工','','box']}
+  if(c[0][1]!=='ok')return ['check','班前点检','warn','clip'];
+  if(w.st==='rel')return ['ack','接收作业指令','','check'];
+  if(w.st==='ack'){if(w.suH&&w.su===0)return c[2][1]==='ok'?['suStart',`开始${w.suT}`,'warn','swap']:['wait',`等 ${busyWo(w.line).code} 做完`,'gh',''];
+    if(w.su===1)return ['setup',`${w.suT}进行中 · 去完成`,'warn','swap'];
+    if(!fedOf(w).length)return ['feed','扫码上料','','scan'];
+    if(c[2][1]!=='ok')return ['wait',`等 ${busyWo(w.line).code} 做完`,'gh',''];
+    return ['start','开工','ok','play']}
+  return null}
+const slitEnd=w=>!!PROC[w.proc].slit&&!inUse(w).length&&fedQ(w)>=w.need*0.98,canFin=w=>outQ(w)>=w.qty*0.985||slitEnd(w),isShort=w=>goodQ(w)<w.qty*0.97&&!slitEnd(w);
+const planQ=w=>w.qty*Math.max(0,Math.min(1,(now()-w.ps)/(w.pe-w.ps)));
+
+/* ---------- 写入 ---------- */
+function ev(type,line,wo,text,o={}){const u=o.by||S.user||{},e={id:++EID,t:o.t||now(),type,line:line||'',wo:wo||'',text,by:u.name||o.name||'',role:u.role?ROLE[u.role]:o.role||'',dev:u.dev||o.dev||''};EVENTS.push(e);if(!o.t)S.newEv=e.id;return e}
+const nextNo=w=>`${w.code}-${p3(++w.seq)}`;
+function mkOut(w,o){const x={no:nextNo(w),wo:w.code,line:w.line,item:w.spec,grade:'合格',why:'',dest:w.suc.length?'转序':'入库',loc:'',put:null,cnt:0,from:'',...o};x.t=x.t||now();OUTS.push(x);
+  /* 半成品登记成可上料的卷：下道工序扫这个标签上料，追溯由此串起来 */
+  if(x.grade==='合格'&&w.proc!=='制管'&&w.proc!=='开平')UNITS[x.no]={no:x.no,item:x.item,wt:x.wt,loc:`${LN[w.line].name} 下线区`,st:'在库',qc:'合格',wo:null,line:null,from:w.code,made:1};return x}
+
+/* ---------- 示例历史：在产加工单到 10:30 为止的投料、产出、检验、停机 ---------- */
+(function seed(){const sh=shiftOf(T0),who=(l,t)=>t>=sh.s?LEAD[l]:{name:NIGHT[l]||LEAD[l].name,role:'op',dev:LEAD[l].dev},qc=STAFF.find(s=>s.role==='qc'),wh=STAFF.find(s=>s.role==='wh'),mt=STAFF.find(s=>s.role==='mt');
+  LINES.forEach(l=>{if(NIGHT[l.id])HANDS.push({line:l.id,t:sh.s-6*MIN,by:NIGHT[l.id],to:LEAD[l.id].name,tAck:sh.s+2*MIN,shift:shiftOf(sh.s-H).n,note:'设备正常，无遗留问题',sum:null});
+    ev('接班',l.id,'',NIGHT[l.id]?`接 ${NIGHT[l.id]} 的班，确认在产进度、上料位余料和设备状态`:'白班上岗',{t:sh.s+2*MIN,by:LEAD[l.id]});
+    if(!['TM4','TM1','SL1'].includes(l.id)){const t=sh.s+(6+Math.round(rnd()*12))*MIN;CHECKS.push({line:l.id,t,by:LEAD[l.id].name,n:7,bad:0,items:[]});ev('点检',l.id,'','班前点检 7 项，全部正常',{t,by:LEAD[l.id]})}});
+  /* 一张昨天已完工的分剪单：它的 8 条带钢就是 Φ50 机组最先用的料，追溯可以从成品管一路查到镀锌母卷 */
+  (function(){const z=WO['ZG1201-01'],ns=z.units.slice(0,8),t0=T0-20.5*H,by=LEAD.SL2,code='FJ1130-06',q=sum(ns,n=>UNITS[n].wt);
+    const m=mkUnit('镀锌卷 3.0×1250 Z80',q/0.919,{sup:'CG261118-02 日照'});m.st='用完';m.line='SL2';m.loc=LN.SL2.name;m.wo=code;
+    const w={code,line:'SL2',proc:'分剪',spec:'3.0 分条 144×8',qty:r1(q),ps0:t0-0.6*H,ps:t0,pe:t0+1.2*H,suT:'换刀',suH:0.6,cust:z.cust,mat:m.item,need:m.wt,src:'库存',pre:[],suc:[z.code],st:'done',su:2,seed:0,item:m.item,seq:8,units:[m.no],tAck:t0-H,tSu0:t0-0.6*H,tSu1:t0-2*MIN,tStart:t0,tEnd:t0+1.15*H,fq:1};WOS.push(w);WO[code]=w;
+    FEEDS.push({wo:code,line:'SL2',no:m.no,item:m.item,wt:m.wt,t:t0-3*MIN,by:by.name});
+    z.units=z.units.map((n,i)=>{if(i>=8)return n;const u=UNITS[n],no=`${code}-${p3(i+1)}`;delete UNITS[n];u.no=no;u.made=1;u.from=code;UNITS[no]=u;
+      OUTS.push({no,wo:code,line:'SL2',item:u.item,wt:u.wt,cnt:1,grade:'合格',why:'',dest:'转序',loc:'',put:null,from:m.no,t:t0+1.1*H,by:by.name});return no});
+    [['接收',t0-H,`接收作业指令 ${w.spec} ${f1(w.qty)} 吨`],['上料',t0-3*MIN,`${m.no} ${m.item} ${f2(m.wt)} 吨`],['开工',t0,'开工'],['报工',t0+1.1*H,`母卷 ${m.no} 下线：144×8 共 8 条 ${f2(q)} 吨，边丝 ${f2(m.wt-q)} 吨`],['完工',t0+1.15*H,`完工：合格 ${f1(q)} 吨（计划 ${f1(w.qty)}），成材率 ${(q/m.wt*100).toFixed(1)}%`]].forEach(([ty,t,tx])=>ev(ty,'SL2',code,tx,{t,by}))})();
+  WOS.filter(w=>w.st==='run').forEach(w=>{const t0=w.ps,d=unitDef(w),us=w.units.map(n=>UNITS[n]),need=(w.seed+(w.code==='ZG1201-01'?2.6:0))*w.need/w.qty;w.tAck=t0-45*MIN;w.tStart=t0;w.su=2;w.fq=1;
+    ev('接收',w.line,w.code,`接收作业指令 ${w.spec} ${f1(w.qty)} 吨`,{t:w.tAck,by:who(w.line,w.tAck)});
+    let acc=0,i=0;while(i<us.length&&acc<need+0.01){const u=us[i],t=Math.min(T0-4*MIN,t0-6*MIN+(acc/Math.max(need,1))*(T0-t0));FEEDS.push({wo:w.code,line:w.line,no:u.no,item:u.item,wt:u.wt,t,by:who(w.line,t).name});const from=u.loc;u.st='用完';u.line=w.line;u.loc=LN[w.line].name;
+      MOVES.push({kind:'送料',no:u.no,item:u.item,wt:u.wt,from,to:`${LN[w.line].name} 上料位`,t:t-25*MIN,by:wh.name,wo:w.code});ev('上料',w.line,w.code,`${u.no} ${u.item} ${f2(u.wt)} 吨`,{t,by:who(w.line,t)});acc+=u.wt;i++}
+    if(i)us[i-1].st='在用';us.slice(i,i+2).forEach(u=>{u.st='上料位';u.line=w.line;u.loc=`${LN[w.line].name} 上料位`});
+    ev('开工',w.line,w.code,`开工，计划 ${hm(w.ps)}`,{t:t0,by:who(w.line,t0)});
+    QCS.push({kind:'首检',wo:w.code,line:w.line,no:'',res:'合格',t:t0+18*MIN,by:who(w.line,t0+18*MIN).name,items:fqItems(w).map(x=>[x[0],x[1],x[2],1]),note:''});ev('首检',w.line,w.code,'首检合格',{t:t0+18*MIN,by:who(w.line,t0+18*MIN)});
+    if(d.slit)return;const n=Math.max(1,Math.round(w.seed/d.wt)),ws=Array.from({length:n},()=>0.985+rnd()*0.03),k=d.pw?d.wt/1.0:w.seed/sum(ws);
+    ws.forEach((x,j)=>{const t=t0+(j+1)/(n+0.3)*(T0-t0),wt=r2(x*k),o=mkOut(w,{wt,cnt:d.cnt?d.n:1,t,by:who(w.line,t).name});
+      if(o.dest==='入库'&&t<T0-40*MIN){o.put=t+22*MIN;o.loc=`${PROC[w.proc].store} ${'ABCD'[j%4]}-${p2(1+j%18)}`;MOVES.push({kind:'入库',no:o.no,item:o.item,wt,from:`${LN[w.line].name} 下线区`,to:o.loc,t:o.put,by:wh.name,wo:w.code})}
+      ev('报工',w.line,w.code,`${o.no} ${d.cnt?d.n+' '+d.cnt+' ':''}${f2(wt)} 吨 合格`,{t,by:who(w.line,t)})})});
+  /* 几条有代表性的异常：一次设备故障停机（已修复）、一次待行车、一捆次品和一条处理中的质量呼叫、两次巡检 */
+  const g=WO['DX1201-01'],z=WO['ZG1201-01'],p=WO['SZ1201-01'],T=m=>sh.s+m*MIN;
+  DOWNS.push({id:1,line:'GL1',wo:g.code,t0:T(72),t1:T(91),why:'设备故障',note:'气刀堵塞',by:LEAD.GL1.name},{id:2,line:'PL1',wo:p.code,t0:T(40),t1:T(52),why:'待行车',note:'原料跨行车占用',by:LEAD.PL1.name});
+  ev('停机',g.line,g.code,'设备故障：气刀堵塞，已自动报修',{t:T(72),by:LEAD.GL1});CALLS.push({id:1,line:'GL1',wo:g.code,type:'设备',text:'气刀堵塞，锌层不均',t:T(72),by:LEAD.GL1.name,st:'已关闭',tR:T(75),byR:mt.name,tC:T(90),res:'清理气刀唇口，恢复正常'});
+  ev('响应',g.line,g.code,'设备呼叫已响应，3 分钟到场',{t:T(75),by:mt});ev('关闭',g.line,g.code,'清理气刀唇口，恢复正常',{t:T(90),by:mt});ev('恢复',g.line,g.code,'恢复生产，停机 19 分钟',{t:T(91),by:LEAD.GL1});
+  ev('停机',p.line,p.code,'待行车：原料跨行车占用',{t:T(40),by:LEAD.PL1});ev('恢复',p.line,p.code,'恢复生产，停机 12 分钟',{t:T(52),by:LEAD.PL1});
+  const bo=mkOut(z,{wt:2.48,cnt:unitDef(z).n-8,grade:'次品',why:'焊缝毛刺',t:T(132),by:LEAD.TM2.name,dest:'待处置'});ev('报工',z.line,z.code,`${bo.no} ${f2(bo.wt)} 吨 次品：焊缝毛刺`,{t:T(132),by:LEAD.TM2});
+  CALLS.push({id:2,line:'TM2',wo:z.code,type:'质量',text:'连续出现焊缝毛刺，请质检到场确认',t:T(141),by:LEAD.TM2.name,st:'处理中',tR:T(144),byR:qc.name});ev('呼叫',z.line,z.code,'质量：连续出现焊缝毛刺，请质检到场确认',{t:T(141),by:LEAD.TM2});ev('响应',z.line,z.code,'质量呼叫已响应',{t:T(144),by:qc});
+  [[z,T(95)],[g,T(110)]].forEach(([w,t])=>{QCS.push({kind:'巡检',wo:w.code,line:w.line,no:'',res:'合格',t,by:qc.name,items:fqItems(w).map(x=>[x[0],x[1],x[2],1]),note:''});ev('巡检',w.line,w.code,'巡检合格',{t,by:qc})});
+  /* 已下达、马上要开工的加工单：仓库已经送了一部分料到上料位 */
+  Object.entries({TM4:3,TM1:2,SL1:1,SL2:1,KP2:1,ZJ1:1}).forEach(([l,n])=>{const w=lineWos(l).find(x=>x.st==='rel');if(!w)return;w.units.slice(0,n).forEach((no,i)=>{const u=UNITS[no],t=T(118+i*4);u.st='上料位';u.line=l;const from=u.loc;u.loc=`${LN[l].name} 上料位`;
+    MOVES.push({kind:'送料',no,item:u.item,wt:u.wt,from,to:u.loc,t,by:wh.name,wo:w.code});ev('送料',l,w.code,`${no} ${u.item} ${f2(u.wt)} 吨 送到上料位`,{t,by:wh})})});
+  EVENTS.sort((a,b)=>a.t-b.t)})();
+/* 首检项目：按规格取标准值和公差，示例值落在公差内 */
+function fqItems(w){const s=w.spec,n=s.match(/[\d.]+/g)||[],j=v=>r2(v*(1+(rnd()-0.5)*0.004));
+  if(w.proc==='制管'){const rd=/Φ/.test(s),a=+n[0],t=+n[n.length-1];return [[rd?'外径':'边长','mm',j(a),a,rd?0.5:0.8],['壁厚','mm',j(t),t,r2(t*0.1)],['长度','mm',6000+Math.round(rnd()*8),6000,15],['焊缝与外观','',1]]}
+  if(w.proc==='开平'){const m=s.match(/([\d.]+)×(\d+)×(\d+)/);return m?[['长度','mm',+m[3]+Math.round(rnd()*2),+m[3],3],['对角线差','mm',r1(1+rnd()*1.5),0,4],['板面与平直度','',1]]:[['板面与平直度','',1]]}
+  if(PROC[w.proc].slit){const d=unitDef(w);return [...d.parts.map(p=>[`条宽 ${p[0]}`,'mm',r2(p[0]+(rnd()-0.5)*0.3),p[0],0.5]),['毛刺高度','mm',r2(0.02+rnd()*0.03),0,0.08],['卷形与表面','',1]]}
+  const t=+n[0];return [['厚度','mm',j(t),t,r2(t*0.05)],...(w.proc==='镀锌'?[['锌层','g/m²',+s.match(/Z(\d+)/)[1]+Math.round(rnd()*12),+s.match(/Z(\d+)/)[1],20]]:[]),['板形与表面','',1]]}
+
+/* 在途采购单（与排程「原料保障」一致）：到货后在 PDA 上逐卷收货、送检 */
+const POS=[['CG261130-03','唐山','镀锌带钢 3.0×182 Z80',150,5],['CG261125-04','沙钢','热轧卷 4.5×1250 Q195',300,2],['CG261129-07','日照','热轧卷 4.0×1000 Q195',84,3]].map(([no,sup,item,qty,d])=>({no,sup,item,qty,eta:T0-2.5*H+d*24*H,rcv:[],uw:/带钢/.test(item)?2.9:24}));
+
+/* =====================================================================
+   PDA 端：外壳、机组班长的作业流程（点检 → 接收 → 换型 → 上料 → 开工 → 首检 → 报工 → 停机 / 呼叫 → 完工 → 交接班）
+   ===================================================================== */
+const ICON={scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9v6M12 9v6M16 9v6"/>',box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',play:'<path d="M7 4l13 8-13 8z"/>',pause:'<path d="M8 4v16M16 4v16"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',wrench:'<path d="M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 1 2-5z"/>',check:'<path d="M4 12l5 5L20 6"/>',swap:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+  clip:'<path d="M8 4h8v3H8zM6 5H5v16h14V5h-1M8 12l2 2 4-4M8 17h8"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',search:'<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5"/>',user:'<path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0"/>',
+  msg:'<path d="M4 5h16v11H9l-5 4z"/>',truck:'<path d="M2 6h11v10H2zM13 10h5l3 3v3h-8zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>',inbox:'<path d="M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/>',
+  hand:'<path d="M4 8h11a4 4 0 0 1 0 8H9M7 5L4 8l3 3M17 19l3-3-3-3"/>',print:'<path d="M7 8V4h10v4M5 8h14v8h-2v4H7v-4H5zM9 15h6"/>',scale:'<path d="M4 20h16M6 20V9h12v11M9 9a3 3 0 0 1 6 0M12 6V4"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+  out:'<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>',back:'<path d="M15 5l-7 7 7 7"/>',undo:'<path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-3"/>',flag:'<path d="M5 21V4h12l-2 4 2 4H5"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24">${ICON[n]||''}</svg>`;
+function toast(t,c=''){S.toast={t,c};clearTimeout(toast.h);toast.h=setTimeout(()=>{S.toast=null;const e=$('.toast');e&&e.remove()},2800);}
+const cur=()=>S.nav[S.nav.length-1]||{s:S.root||'home'};
+const go=(s,p={})=>{S.nav.push({s,...p});S.sheet=null;S.form={};render()};
+const back=()=>{S.nav.pop();S.sheet=null;S.form={};render()};
+const myWo=()=>{const c=cur();return c.wo?WO[c.wo]:curWo(S.line)};
+const hd=(t,sub='',right='')=>`<div class="hd">${S.nav.length?`<button class="bk" data-a="back">${ic('back')}</button>`:''}<div><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div><span class="sp"></span>${right}</div>`;
+const bar=(v,q,c='')=>`<div class="bar ${c}"><i style="width:${Math.min(100,q?v/q*100:0)}%"></i></div>`;
+const stChip=w=>`<span class="st ${stCls(w)}">${stTxt(w)}</span>`;
+const doneQ=w=>outQ(w);
+
+function woCard(w,full){const c=conds(w),n=nextStep(w),d=openDown(w.line),done=doneQ(w);
+  return `<div class="cd wo"><div class="r1"><b>${w.code}</b><span class="sp"></span>${stChip(w)}</div><div class="spec">${w.spec}</div>
+    <div class="meta">${w.cust} · 计划 ${dt(w.ps).slice(6)}${dt(w.ps).slice(0,5)!==dt(now()).slice(0,5)?'（'+dt(w.ps).slice(0,5)+'）':''} 开工，${dt(w.pe)} 完</div>
+    ${bar(done,w.qty)}<div class="kv"><span>已报 <b>${f1(done)}</b> / ${f1(w.qty)} 吨</span><span>${w.st==='run'||w.st==='hold'?`应到 <b>${f1(planQ(w))}</b> 吨`:`用料 ${w.item}`}</span></div>
+    ${w.st==='hold'&&d?`<div class="hold-b" style="margin-top:9px"><div style="display:flex;justify-content:space-between;align-items:center"><span>停机中 · ${d.why}</span><b data-t0="${d.t0}">${dur(now()-d.t0)}</b></div></div>`:''}
+    ${['rel','ack'].includes(w.st)?`<div class="cond">${c.map(x=>`<div class="${x[1]==='wt'?'':x[1]}"><b>${x[0]}</b>${x[2]}</div>`).join('')}</div>`:''}
+    ${full&&n?`<div class="next"><small>下一步</small><button class="pb ${n[2]}" data-a="step" data-k="${n[0]}" data-wo="${w.code}" ${n[0]==='wait'?'disabled':''}>${n[3]?ic(n[3]):''}${n[1]}</button></div>`:''}</div>`}
+
+/* ---------- 登录 ---------- */
+function loginHTML(){return `<div class="login"><div style="font-size:12px;opacity:.8;letter-spacing:2px">车间作业终端</div><h2>扫工牌上岗</h2><p>按机身黄色扫描键，或点下面的工牌（演示）。上岗后只看到本岗位的任务。</p>
+  ${LOGIN.map(id=>{const u=STAFF.find(s=>s.id===id),l=LN[u.line];return `<button class="acct" data-a="login" data-id="${id}"><span class="av">${u.name[0]}</span><span><b>${u.name}</b><small>${ROLE[u.role]}${l?' · '+l.name:''}</small></span><em>${u.role==='op'?(curWo(u.line)?curWo(u.line).code+'<br>'+stTxt(curWo(u.line)):''):u.role==='wh'?'备料 · 收货 · 入库':u.role==='qc'?'检验 · 判定':'报修 · 点检'}</em></button>`}).join('')}
+  <p style="font-size:11.5px;margin-top:auto">班长可在上岗后切换到任意机组。全部为示例数据，刷新页面重置。</p></div>`}
+
+/* ---------- 班长：工作台 ---------- */
+const TILES=[['feed','上料','scan',''],['report','报工','box','g'],['down','停机','pause','r'],['call','呼叫','bell','y'],['setup','换型','swap','y'],['check','点检','clip',''],['fqc','首检 / 自检','shield','v'],['hand','交接班','hand',''],['ret','退料','undo',''],['trace','查询追溯','search',''],['x1','轧辊模具','wrench','off'],['x2','计件工资','flag','off']];
+function homeOp(){const l=LN[S.line],w=curWo(S.line),sh=shiftOf(now()),mine=OUTS.filter(o=>o.line===S.line&&o.t>=sh.s),dn=DOWNS.filter(d=>d.line===S.line&&(d.t1||now())>=sh.s),calls=CALLS.filter(c=>c.line===S.line&&c.st!=='已关闭').length;
+  const next=w&&lineWos(S.line).find(x=>x!==w&&['rel','ack','pre'].includes(x.st)&&x.ps>=w.ps);
+  return `${hd(l.name,`${S.user.name} · ${sh.n} · ${l.shop}`,`<button class="hbtn" data-a="pickLine">换机组</button>`)}<div class="bd">
+    ${w?woCard(w,1):`<div class="cd"><b>本机组没有已下达的作业</b><div class="sub" style="font-size:12.5px;margin-top:4px">计划员下达后会出现在这里，并推送提醒。</div></div>`}
+    <div class="cd"><div class="grid4">${TILES.map(t=>`<button class="tile ${t[3]}" data-a="tile" data-k="${t[0]}"><span>${ic(t[2])}</span>${t[0]==='down'&&w&&w.st==='hold'?'恢复生产':t[1]}${t[0]==='call'&&calls?`<i class="dot">${calls}</i>`:''}</button>`).join('')}</div></div>
+    <div class="cd"><h4>本班（${sh.n}）</h4><div style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center">
+      <div><div class="big">${f1(sum(mine.filter(o=>o.grade==='合格'),o=>o.wt))}<small>吨</small></div><div class="sub" style="font-size:12px">合格产量</div></div>
+      <div><div class="big">${mine.length}<small>${w?unitDef(w).unit:'件'}</small></div><div class="sub" style="font-size:12px">报工</div></div>
+      <div><div class="big ${dn.length?'badc':''}">${Math.round(sum(dn,d=>(d.t1||now())-Math.max(d.t0,sh.s))/MIN)}<small>分</small></div><div class="sub" style="font-size:12px">停机</div></div></div></div>
+    ${next?`<div class="cd"><h4>下一张<span class="sp"></span><a class="lnk" data-a="root" data-k="tasks">全部任务</a></h4><div class="li tap" data-a="wo" data-wo="${next.code}"><div class="g"><b>${next.code}</b> ${stChip(next)}<div class="s">${next.spec} · ${f1(next.qty)} 吨${next.suH?` · ${next.suT} ${next.suH}h`:''}</div></div><div class="rt"><b>${hm(next.ps)}</b>${dt(next.ps).slice(0,5)}</div></div></div>`:''}</div>`}
+function tasksOp(){const ws=lineWos(S.line),grp=[['在产',w=>w.st==='run'||w.st==='hold'],['已下达',w=>w.st==='rel'||w.st==='ack'],['预排（只用来准备，不执行）',w=>w.st==='pre'],['已完工',w=>w.st==='done']];
+  return `${hd('作业任务',LN[S.line].name)}<div class="bd">${grp.map(([t,f])=>{const a=ws.filter(f);return a.length?`<div class="cd"><h4>${t} ${a.length}</h4>${a.map(w=>`<div class="li tap" data-a="wo" data-wo="${w.code}" style="${w.st==='pre'?'opacity:.6':''}"><div class="g"><b>${w.code}</b> ${stChip(w)}<div class="s">${w.spec} · ${f1(w.qty)} 吨 · ${w.cust}</div><div class="s">${w.suH?`${w.suT} ${w.suH}h · `:''}用 ${w.item}</div></div><div class="rt"><b>${hm(w.ps)}</b>${dt(w.ps).slice(0,5)}</div></div>`).join('')}</div>`:''}).join('')}</div>`}
+function woScr(c){const w=WO[c.wo],fs=fedOf(w),os=outsOf(w),d=unitDef(w),n=nextStep(w),own=w.line===S.line&&S.user.role==='op';
+  const stp=[['接收',w.st!=='rel'&&w.st!=='pre'],...(w.suH?[['换型',w.su===2]]:[]),['上料',fs.length>0],['开工',!!w.tStart],['首检',!!w.fq],['报工',os.length>0],['完工',w.st==='done']],ci=stp.findIndex(s=>!s[1]);
+  const evs=EVENTS.filter(e=>e.wo===w.code).slice(-8).reverse();
+  return `${hd(w.code,LN[w.line].name)}<div class="bd">${woCard(w,0)}
+    <div class="cd"><div class="steps">${stp.map((s,i)=>`<div class="${s[1]?'dn':i===ci&&w.st!=='pre'?'cur':''}">${s[0]}</div>`).join('')}</div></div>
+    <div class="cd"><h4>用料<span class="sp"></span>${own&&w.st!=='pre'&&w.st!=='done'?`<a class="lnk" data-a="step" data-k="feed" data-wo="${w.code}">去上料</a>`:''}</h4>
+      <div class="kv"><span>${w.item}</span><b>计划 ${f1(w.need)} 吨</b></div><div class="kv"><span>已上料 ${fs.length} 卷</span><b>${f1(fedQ(w))} 吨</b></div><div class="kv"><span>上料位待用</span><b>${atLine(w).length} 卷 ${f1(sum(atLine(w),u=>u.wt))} 吨</b></div>
+      <div class="sub" style="font-size:12px;margin-top:3px">来源：${w.src}</div></div>
+    <div class="cd"><h4>产出<span class="sp"></span>${os.length?`<a class="lnk" data-a="go" data-s="outs" data-wo="${w.code}">明细 ${os.length} ${d.unit}</a>`:''}</h4>
+      <div class="kv"><span>合格</span><b>${f1(goodQ(w))} 吨</b></div><div class="kv"><span>次品 / 废品</span><b class="${badQ(w)?'badc':''}">${f2(badQ(w))} 吨</b></div>
+      <div class="kv"><span>成材率（合格 ÷ 已耗用料）</span><b>${fedQ(w)&&os.length?Math.min(100,goodQ(w)/Math.max(goodQ(w)+badQ(w),Math.min(fedQ(w),(outQ(w))*w.need/w.qty))*100).toFixed(1)+'%':'-'}</b></div>
+      <div class="sub" style="font-size:12px;margin-top:3px">完工后：${w.suc.length?`转下道 ${w.suc.join('、')}`:`入 ${PROC[w.proc].store}`}</div></div>
+    ${evs.length?`<div class="cd"><h4>操作记录</h4>${evs.map(e=>`<div class="li"><div class="g"><b style="font-size:13px">${e.type}</b> <span class="s" style="display:inline">${e.by}</span><div class="s" style="white-space:normal">${e.text}</div></div><div class="rt">${hm(e.t)}</div></div>`).join('')}</div>`:''}</div>
+    ${own&&n?`<div class="ft"><button class="pb ${n[2]}" data-a="step" data-k="${n[0]}" data-wo="${w.code}" ${n[0]==='wait'?'disabled':''}>${n[3]?ic(n[3]):''}${n[1]}</button></div>`:''}`}
+function outsScr(c){const w=WO[c.wo],d=unitDef(w);return `${hd('产出明细',w.code+' '+w.spec)}<div class="bd"><div class="cd">${outsOf(w).slice().reverse().map(o=>`<div class="li"><div class="g"><b style="font-family:ui-monospace,monospace;font-size:13px">${o.no}</b> <span class="chip ${o.grade==='合格'?'ok':'bad'}">${o.grade}${o.why?' · '+o.why:''}</span><div class="s">${hm(o.t)} ${o.by} · ${o.put?'已入 '+o.loc:o.dest==='入库'?'待入库':o.dest}</div></div><div class="rt"><b>${f2(o.wt)} 吨</b>${o.cnt>1||d.cnt?o.cnt+' '+(d.cnt||'条'):''}</div></div>`).join('')}</div></div>`}
+
+/* ---------- 点检 ---------- */
+function checkScr(){const l=LN[S.line],its=[...CHECK.def,...(CHECK[l.proc]||[])],v=S.form.ck=S.form.ck||{},done=checked(S.line),bad=its.filter((x,i)=>v[i]==='n').length,all=its.every((x,i)=>v[i]);
+  return `${hd('班前点检',l.name)}<div class="bd">${done?`<div class="note g">本班已点检。再次提交记为加检。</div>`:`<div class="note">开工前每班点检一次。逐项确认；有异常会自动报修，设备确认前不能开工。</div>`}
+    <div class="cd">${its.map((x,i)=>`<div class="fld"><div style="flex:1;font-size:14px">${i+1}. ${x}</div><div class="opts"><button class="opt ${v[i]==='y'?'on':''}" data-a="ck" data-i="${i}" data-v="y">正常</button><button class="opt ${v[i]==='n'?'on bad':''}" data-a="ck" data-i="${i}" data-v="n">异常</button></div></div>`).join('')}</div></div>
+    <div class="ft"><button class="pb gh s" data-a="ckAll">全部正常</button><button class="pb ${bad?'bad':''}" data-a="ckOk" ${all?'':'disabled'}>${bad?`提交（${bad} 项异常，报修）`:'提交点检'}</button></div>`}
+
+/* ---------- 换型 ---------- */
+function setupScr(c){const w=WO[c.wo]||myWo(),its=PROC[w.proc].su,v=w.suV=w.suV||{},all=its.every((x,i)=>v[i]),std=w.suH*H,used=w.tSu0?now()-w.tSu0:0;
+  return `${hd(w.suT||'换型',w.code+' · '+w.spec)}<div class="bd">
+    <div class="cd"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="sub" style="font-size:12px">已用时</div><div class="big ${used>std?'badc':''}" data-t0="${w.tSu0||''}">${w.su===2?dur(w.tSu1-w.tSu0):w.tSu0?dur(used):'未开始'}</div></div><div style="text-align:right"><div class="sub" style="font-size:12px">标准</div><div class="big">${dur(std)}</div></div></div>
+      ${w.su===1?bar(used,std,'p'):''}<div class="sub" style="font-size:12px;margin-top:4px">上一规格做完后开始；计划 ${dt(w.ps0)} 开始换型，${hm(w.ps)} 开工。</div></div>
+    <div class="cd"><h4>换型步骤</h4>${its.map((x,i)=>`<div class="li tap" data-a="suTick" data-i="${i}" data-wo="${w.code}"><div class="g" style="font-size:14px;${v[i]?'color:var(--tx3);text-decoration:line-through':''}">${i+1}. ${x}</div><span class="chip ${v[i]?'ok':''}">${v[i]?'完成 '+hm(v[i]):w.su===1?'点一下完成':'未开始'}</span></div>`).join('')}</div>
+    ${w.su===1&&used>std?`<div class="note w">已超过标准换型时间 ${dur(used-std)}。完成时会记录超时，后台按「换型调试」统计。</div>`:''}</div>
+    <div class="ft">${w.su===0?`<button class="pb warn" data-a="step" data-k="suStart" data-wo="${w.code}" ${busyWo(w.line)?'disabled':''}>${ic('swap')}开始${w.suT}</button>`:w.su===1?`<button class="pb ok" data-a="suDone" data-wo="${w.code}" ${all?'':'disabled'}>${ic('check')}${all?'换型完成':'还有 '+its.filter((x,i)=>!v[i]).length+' 步没做'}</button>`:`<button class="pb gh" data-a="back">已完成，返回</button>`}</div>`}
+
+/* ---------- 上料 ---------- */
+function feedCheck(w,u){
+  if(!u)return {lv:'no',t:'标签不认识',m:'系统里没有这个卷号'};
+  if(u.st==='用完'||u.st==='在用')return {lv:'no',t:'这卷已经上过料',m:`${u.no} 已在 ${u.loc} 上料`};
+  if(u.qc!=='合格')return {lv:'no',t:`质检状态「${u.qc}」，不能上料`,m:'检验放行后才能使用',call:'质量'};
+  if(PROC[w.proc].slit&&inUse(w).length)return {lv:'no',t:'上一卷还没报工下线',m:`${inUse(w)[0].no} 还在机上，先报工再上下一卷`};
+  if(u.item!==w.item){const re=/^(\S+) ([\d.]+)×(\d+)(.*)$/,a=u.item.match(re),b=w.item.match(re);
+    if(a&&b&&a[1]===b[1]&&a[2]===b[2]&&a[4]===b[4]&&Math.abs(a[3]-b[3])<=3)return {lv:'warn',t:'替代料，需班长确认',m:`本单要 ${w.item}<br>这卷是 ${u.item}<br>宽度差 ${a[3]-b[3]} mm，在公差内`,flag:'替代料'};
+    return {lv:'no',t:'规格不符，不能上料',m:`本单要 ${w.item}<br>这卷是 ${u.item}`}}
+  if(u.wo&&u.wo!==w.code)return {lv:'no',t:'这卷已锁给别的加工单',m:`${u.no} 锁定给 ${u.wo}`};
+  if(fedQ(w)>=w.need)return {lv:'warn',t:'计划用量已上够',m:`计划 ${f1(w.need)} 吨，已上 ${f1(fedQ(w))} 吨。继续上料记为超领`,flag:'超领'};
+  if(u.st==='在库'&&!u.made)return {lv:'warn',t:'这卷还在库里',m:`库位 ${u.loc}，没有走仓库配送。确认直接领用？`,flag:'直接领用'};
+  return {lv:'ok',t:'校验通过',m:u.made?`上道 ${u.from} 产出，直接转序`:'规格、质检状态、锁定关系都对'}}
+function doFeed(w,u,ck){if(!PROC[w.proc].slit)inUse(w).forEach(x=>x.st='用完');u.st='在用';u.line=w.line;u.loc=LN[w.line].name;
+  FEEDS.push({wo:w.code,line:w.line,no:u.no,item:u.item,wt:u.wt,t:now(),by:S.user.name,flag:ck.flag||''});ev('上料',w.line,w.code,`${u.no} ${u.item} ${f2(u.wt)} 吨${ck.flag?`（${ck.flag}，班长 ${S.user.name} 确认）`:''}`)}
+function feedCands(w){const at=atLine(w).slice(0,2),st=w.units.map(n=>UNITS[n]).find(u=>u.st==='在库'),up=Object.values(UNITS).filter(u=>u.made&&u.item===w.item&&u.st==='在库').slice(0,2),bad=demoBad(w).map(n=>UNITS[n]).filter(u=>u.st==='在库'),oth=WOS.find(x=>x!==w&&x.item===w.item&&x.units.some(n=>UNITS[n].st==='在库'));
+  return [...at.map(u=>[u,'上料位 · 本单的料']),...up.map(u=>[u,'上道产出 · 转序']),...(st?[[st,'本单的料 · 还在库里']]:[]),...(bad[0]?[[bad[0],'同规格 · 待检']]:[]),...(bad[1]?[[bad[1],'宽度多 2 mm']]:[]),...(bad[2]?[[bad[2],'别的规格']]:[]),...(oth?[[UNITS[oth.units.find(n=>UNITS[n].st==='在库')],'锁给 '+oth.code]]:[])]}
+function feedScr(c){const w=WO[c.wo]||myWo();if(!w)return `${hd('上料')}<div class="bd"><div class="note">本机组没有已下达的作业。</div></div>`;const at=atLine(w),fs=fedOf(w).slice().reverse(),iu=inUse(w);
+  return `${hd('上料',w.code+' · '+w.spec)}<div class="bd">
+    <div class="cd"><div class="kv"><span>本单用料</span><b>${w.item}</b></div>${bar(fedQ(w),w.need,'p')}<div class="kv"><span>已上 <b>${fs.length}</b> 卷 <b>${f1(fedQ(w))}</b> 吨</span><span>计划 ${f1(w.need)} 吨</span></div>
+      ${iu.length?`<div class="kv" style="margin-top:4px"><span>机上在用</span><b>${iu.map(u=>u.no+' '+f2(u.wt)+' 吨').join('、')}</b></div>`:''}</div>
+    <div class="cd"><h4>上料位待用 ${at.length} 卷<span class="sp"></span>${at.length<2?`<a class="lnk" data-a="quickCall" data-t="物料" data-x="${w.code} 上料位缺料，请送 ${w.item}">催仓库送料</a>`:''}</h4>
+      ${at.map(u=>`<div class="li"><div class="g"><b style="font-family:ui-monospace,monospace;font-size:13px">${u.no}</b><div class="s">${u.item}</div></div><div class="rt"><b>${f2(u.wt)} 吨</b>${u.qc}</div></div>`).join('')||`<div class="note w">料还没送到上料位。仓库按备料单在开工前 2 小时送达；可以点右上角催料。</div>`}</div>
+    ${fs.length?`<div class="cd"><h4>已上料</h4>${fs.slice(0,6).map(f=>`<div class="li"><div class="g"><b style="font-family:ui-monospace,monospace;font-size:13px">${f.no}</b>${f.flag?` <span class="chip warn">${f.flag}</span>`:''}${f.ret?` <span class="chip">退 ${f2(f.ret)} 吨</span>`:''}<div class="s">${hm(f.t)} ${f.by}</div></div><div class="rt"><b>${f2(f.wt)} 吨</b>${UNITS[f.no].st}</div></div>`).join('')}${fs.length>6?`<div class="sub" style="font-size:12px;padding-top:6px">更早的 ${fs.length-6} 卷见后台投料明细</div>`:''}</div>`:''}</div>
+    <div class="ft"><button class="pb" data-a="scanFeed" data-wo="${w.code}">${ic('scan')}扫卷号上料</button></div>`}
+
+/* ---------- 首检 ---------- */
+function fqcScr(c){const w=WO[c.wo]||myWo();if(!w)return `${hd('首检 / 自检')}<div class="bd"><div class="note">本机组没有在产作业。</div></div>`;const F=S.form.fq=S.form.fq||{its:fqItems(w),kind:w.fq?'自检':'首检'},ok=x=>x.length<4?x[2]===1:Math.abs(x[2]-x[3])<=x[4]+1e-9,bad=F.its.filter(x=>!ok(x)).length;
+  return `${hd(S.user.role==='qc'?'巡检':F.kind,w.code+' · '+w.spec)}<div class="bd">${w.fq?'':`<div class="note">开工后第一件必须首检，合格后才能报工。实测值可用数显量具蓝牙带入，这里手工录入。</div>`}
+    <div class="cd">${F.its.map((x,i)=>x.length<4?`<div class="fld"><label style="width:auto">${x[0]}</label><div class="v"><div class="opts"><button class="opt ${x[2]===1?'on':''}" data-a="fqV" data-i="${i}" data-v="1">合格</button><button class="opt ${x[2]===0?'on bad':''}" data-a="fqV" data-i="${i}" data-v="0">不合格</button></div></div></div>`
+      :`<div class="fld"><label style="width:auto">${x[0]}<div class="sub" style="font-size:11.5px">标准 ${x[3]} ± ${x[4]} ${x[1]}</div></label><div class="v"><input class="inp" inputmode="decimal" data-f="fq" data-i="${i}" value="${x[2]}" style="${ok(x)?'':'border-color:var(--bad);color:var(--bad)'}"><span class="chip ${ok(x)?'ok':'bad'}">${ok(x)?'合格':'超差'}</span></div></div>`).join('')}</div>
+    ${bad?`<div class="note b">${bad} 项不合格。${S.user.role==='qc'?'提交后记入检验记录，机组班长会收到通知。':w.fq?'提交后自动呼叫质检员。':'提交后不能报工，自动呼叫质检员；调整后重新首检。'}</div>`:''}</div>
+    <div class="ft"><button class="pb ${bad?'bad':'ok'}" data-a="fqOk" data-wo="${w.code}">${bad?'提交（不合格）':'提交，判定合格'}</button></div>`}
+
+/* ---------- 报工 ---------- */
+function repInit(w){const d=unitDef(w);if(d.slit){const m=inUse(w)[0];return {m:m?m.no:'',parts:m?d.parts.map(p=>r2(m.wt*p[0]*p[1]/d.W*0.997)):[],grade:'合格',why:''}}
+  return {cnt:d.n?Math.max(1,Math.min(d.n,Math.round((w.qty-outQ(w))/d.pw))):1,wt:'',grade:'合格',why:'',dest:w.suc.length?'转序':'入库'}}
+function reportScr(c){const w=WO[c.wo]||myWo();if(!w||!['run','hold'].includes(w.st))return `${hd('报工')}<div class="bd"><div class="note">开工后才能报工。${w?`当前 ${w.code}：${stTxt(w)}。`:''}</div></div>`;
+  const d=unitDef(w),F=S.form.rep=S.form.rep||repInit(w),done=doneQ(w),os=outsOf(w).slice(-3).reverse(),th=d.pw?r2(F.cnt*d.pw):d.wt,dev=F.wt&&th?Math.abs(F.wt-th)/th:0;
+  const gradeRow=`<div class="fld"><label>等级</label><div class="v"><div class="opts">${['合格','次品','废品'].map(g=>`<button class="opt ${F.grade===g?'on '+(g==='合格'?'':g==='次品'?'warn':'bad'):''}" data-a="repSet" data-k="grade" data-v="${g}">${g}</button>`).join('')}</div></div></div>
+    ${F.grade!=='合格'?`<div class="fld"><label>原因</label><div class="v"><div class="opts j">${BAD_WHY[w.proc].map(y=>`<button class="opt ${F.why===y?'on bad':''}" data-a="repSet" data-k="why" data-v="${y}">${y}</button>`).join('')}</div></div></div>`:''}`;
+  let form;
+  if(d.slit){const m=UNITS[F.m];form=m?`<div class="cd"><h4>母卷下线</h4><div class="kv"><span>机上母卷</span><b>${m.no}</b></div><div class="kv"><span>${m.item}</span><b>${f2(m.wt)} 吨</b></div></div>
+      <div class="cd"><h4>分条产出（按条宽折算，可改为称重值）</h4>${d.parts.map((p,i)=>`<div class="fld"><label style="width:auto">${p[0]} mm × ${p[1]} 条<div class="sub" style="font-size:11.5px">${d.item(p[0])}</div></label><div class="v"><input class="inp" inputmode="decimal" data-f="repP" data-i="${i}" value="${F.parts[i]}"><span class="sub">吨</span></div></div>`).join('')}
+        <div class="kv" style="margin-top:6px"><span>边丝 / 损耗（母卷 − 各条）</span><b>${f2(m.wt-sum(F.parts,x=>+x||0))} 吨 · ${((1-sum(F.parts,x=>+x||0)/m.wt)*100).toFixed(1)}%</b></div>${gradeRow}</div>`
+      :`<div class="note w">机上没有母卷。先扫码上料，再报工。</div>`}
+  else form=`<div class="cd"><h4>第 ${w.seq+1} ${d.unit}<span class="sp"></span><span class="sub" style="font-weight:400">标签 ${w.code}-${p3(w.seq+1)}</span></h4>
+      ${d.cnt?`<div class="fld"><label>${d.cnt}数</label><div class="v"><button class="stp" data-a="repCnt" data-d="-1">−</button><input class="inp" inputmode="numeric" data-f="rep" data-k="cnt" value="${F.cnt}" style="width:74px;text-align:center"><button class="stp" data-a="repCnt" data-d="1">+</button></div></div>
+      <div class="kv" style="padding:2px 0 6px"><span>理论重（${(d.pw*1000).toFixed(1)} kg/${d.cnt}${d.len?'，定尺 '+d.len:''}）</span><b>${f2(th)} 吨</b></div>`:''}
+      <div class="fld"><label>重量</label><div class="v"><input class="inp" inputmode="decimal" data-f="rep" data-k="wt" value="${F.wt}" placeholder="0.00"><span class="sub">吨</span><button class="mini" data-a="weigh">${ic('scale')} 读秤</button></div></div>
+      ${dev>0.03?`<div class="note w">称重与理论重相差 ${(dev*100).toFixed(1)}%，超过 3%。请核对${d.cnt||'卷'}数或重新称重；仍要提交会记为「重量偏差」。</div>`:''}${gradeRow}
+      <div class="fld"><label>去向</label><div class="v"><span style="font-size:13.5px">${F.grade!=='合格'?'次品区，等质检处置':F.dest==='转序'?`转下道 ${w.suc.join('、')}`:`入 ${PROC[w.proc].store}`}</span></div></div></div>`;
+  return `${hd('报工',w.code+' · '+w.spec)}<div class="bd"><div class="cd">${bar(done,w.qty)}<div class="kv"><span>已报 <b>${f1(done)}</b> / ${f1(w.qty)} 吨</span><span>${outsOf(w).length} ${d.unit} · 还差 <b>${f1(Math.max(0,w.qty-done))}</b> 吨</span></div></div>
+    ${!w.fq?`<div class="note w">还没做首检，不能报工。<a class="lnk" data-a="step" data-k="fqc" data-wo="${w.code}">去首检</a></div>`:''}${w.st==='hold'?`<div class="note b">机组停机中。停机前已下线的可以照常报工。</div>`:''}${form}
+    ${os.length?`<div class="cd"><h4>最近报工<span class="sp"></span><a class="lnk" data-a="go" data-s="outs" data-wo="${w.code}">全部</a></h4>${os.map(o=>`<div class="li"><div class="g"><b style="font-family:ui-monospace,monospace;font-size:13px">${o.no}</b> <span class="chip ${o.grade==='合格'?'ok':'bad'}">${o.grade}</span><div class="s">${hm(o.t)} ${o.by}</div></div><div class="rt"><b>${f2(o.wt)} 吨</b>${o.cnt>1?o.cnt+' '+(d.cnt||'条'):''}</div></div>`).join('')}</div>`:''}</div>
+    <div class="ft">${done>=w.qty*0.985?`<button class="pb gh s" data-a="step" data-k="finish" data-wo="${w.code}">完工</button>`:''}<button class="pb" data-a="repOk" data-wo="${w.code}" ${w.fq&&(!d.slit||F.m)?'':'disabled'}>${ic('print')}报工并打印标签</button></div>`}
+
+/* ---------- 停机 / 呼叫 ---------- */
+function downScr(){const w=busyWo(S.line),d=openDown(S.line),F=S.form.dn=S.form.dn||{why:'',note:''},hist=DOWNS.filter(x=>x.line===S.line).slice(-4).reverse();
+  if(!w)return `${hd('停机登记',LN[S.line].name)}<div class="bd"><div class="note">当前没有在产作业，不需要登记停机。开工以后的停顿才算停机。</div></div>`;
+  return `${hd(d?'停机中':'停机登记',w.code+' · '+LN[S.line].name)}<div class="bd">
+    ${d?`<div class="hold-b"><div>${d.why}${d.note?' · '+d.note:''}</div><b data-t0="${d.t0}">${dur(now()-d.t0)}</b><div style="font-size:12px;opacity:.9">${hm(d.t0)} 开始 · ${d.by} 登记${d.call?' · 已呼叫'+d.call:''}</div></div><div class="note">设备信号接入后，停机开始和结束时间由机组自动记录，PDA 只补原因。</div>`
+      :`<div class="note">停机超过 5 分钟要登记原因。选「待料」「设备故障」「质量问题」会同时呼叫对应岗位。</div><div class="cd"><h4>停机原因</h4><div class="og">${DOWNS_WHY.map(y=>`<button class="opt ${F.why===y[0]?'on bad':''}" data-a="dnSet" data-v="${y[0]}">${y[0]}<small>${y[1]}</small></button>`).join('')}</div>
+        <div style="margin-top:9px"><input class="inp t" data-f="dn" data-k="note" placeholder="补充说明（可不填）" value="${esc(F.note)}"></div></div>`}
+    ${hist.length?`<div class="cd"><h4>本机组最近停机</h4>${hist.map(x=>`<div class="li"><div class="g"><b style="font-size:13.5px">${x.why}</b><div class="s">${x.note||''} ${x.by}</div></div><div class="rt"><b>${x.t1?dur(x.t1-x.t0):'进行中'}</b>${hm(x.t0)}${x.t1?' – '+hm(x.t1):''}</div></div>`).join('')}</div>`:''}</div>
+    <div class="ft">${d?`<button class="pb ok" data-a="resume">${ic('play')}恢复生产</button>`:`<button class="pb bad" data-a="dnOk" ${F.why?'':'disabled'}>${ic('pause')}确认停机</button>`}</div>`}
+const CALL_Q={设备:['异响','漏油','电气故障','传动卡阻'],质量:['请到场确认','来料表面问题','尺寸不稳'],物料:['上料位缺料','料送错了','需要行车'],工艺:['参数需要调整','新规格首次生产'],安全:['防护缺失','地面油污']};
+function callScr(){const F=S.form.cl=S.form.cl||{type:'设备',text:''},ls=CALLS.filter(c=>c.line===S.line).slice().reverse();
+  return `${hd('异常呼叫',LN[S.line].name)}<div class="bd"><div class="cd"><h4>找谁</h4><div class="opts">${CALL_T.map(t=>`<button class="opt ${F.type===t[0]?'on warn':''}" data-a="clSet" data-v="${t[0]}">${t[0]}</button>`).join('')}</div>
+      <div class="opts" style="margin-top:9px">${CALL_Q[F.type].map(q=>`<button class="opt" style="min-height:32px;font-size:12.5px" data-a="clQ" data-v="${q}">${q}</button>`).join('')}</div>
+      <div style="margin-top:9px"><input class="inp t" data-f="cl" data-k="text" placeholder="说明情况" value="${esc(F.text)}"></div>
+      <div style="margin-top:9px;display:flex;gap:8px"><button class="opt" data-a="mock" data-m="已拍照（演示）">${ic('cam')} 拍照</button><button class="pb warn h40" data-a="clOk" ${F.text?'':'disabled'}>${ic('bell')}呼叫${CALL_T.find(t=>t[0]===F.type)[1]}</button></div></div>
+    ${ls.length?`<div class="cd"><h4>本机组的呼叫</h4>${ls.map(callLi).join('')}</div>`:''}</div>`}
+const callLi=c=>`<div class="li"><div class="g"><b style="font-size:13.5px">${c.type}</b> <span class="chip ${c.st==='已关闭'?'':c.st==='处理中'?'warn':'bad'}">${c.st}</span><div class="s" style="white-space:normal">${c.text}</div><div class="s" style="white-space:normal">${c.byR?`${c.byR} ${hm(c.tR)} 响应${c.tC?`，${hm(c.tC)} 关闭：${c.res}`:''}`:'等待响应'}</div></div><div class="rt">${hm(c.t)}<br>${c.by}</div></div>`;
+function mkCall(type,text,line,wo){const c={id:CALLS.length+1,line,wo:wo||'',type,text,t:now(),by:S.user.name,st:'待响应'};CALLS.push(c);ev('呼叫',line,wo,`${type}：${text}`);return c}
+
+/* ---------- 退料 / 完工 / 交接班 ---------- */
+const restOf=w=>PROC[w.proc].slit?r2(sum(inUse(w),u=>u.wt)):Math.max(0,r2(fedQ(w)-outQ(w)*w.need/w.qty));
+function retScr(){const w=curWo(S.line),iu=w?inUse(w):[],at=w?atLine(w):[];
+  return `${hd('退料',LN[S.line].name)}<div class="bd"><div class="note">没用完的料退回仓库：机上余卷重新称重、打新标签；上料位没拆的整卷直接退。仓库扫码收回后库存才加回去。</div>
+    <div class="cd"><h4>机上余卷</h4>${iu.map(u=>`<div class="li"><div class="g"><b style="font-family:ui-monospace,monospace;font-size:13px">${u.no}</b><div class="s">${u.item} · 上料 ${f2(u.wt)} 吨</div></div><button class="mini" data-a="retOne" data-no="${u.no}">称重退料</button></div>`).join('')||'<div class="sub" style="font-size:12.5px">没有</div>'}</div>
+    <div class="cd"><h4>上料位整卷</h4>${at.map(u=>`<div class="li"><div class="g"><b style="font-family:ui-monospace,monospace;font-size:13px">${u.no}</b><div class="s">${u.item} · ${f2(u.wt)} 吨</div></div><button class="mini" data-a="retWhole" data-no="${u.no}">整卷退回</button></div>`).join('')||'<div class="sub" style="font-size:12.5px">没有</div>'}</div></div>`}
+function finishScr(c){const w=WO[c.wo],F=S.form.fin=S.form.fin||{why:'',rest:'ret'},done=outQ(w),short=isShort(w),rest=restOf(w),at=atLine(w),nx=lineWos(w.line).find(x=>x!==w&&x.item===w.item&&['rel','ack','pre'].includes(x.st));
+  return `${hd('完工确认',w.code+' · '+w.spec)}<div class="bd"><div class="cd"><div class="kv"><span>计划</span><b>${f1(w.qty)} 吨</b></div><div class="kv"><span>合格产出</span><b>${f1(goodQ(w))} 吨（${(goodQ(w)/w.qty*100).toFixed(1)}%）</b></div><div class="kv"><span>次品 / 废品</span><b>${f2(badQ(w))} 吨</b></div>
+      <div class="kv"><span>投料</span><b>${f1(fedQ(w))} 吨 · ${fedOf(w).length} 卷</b></div><div class="kv"><span>成材率（合格 ÷ 耗用）</span><b>${(goodQ(w)/Math.max(0.01,fedQ(w)-rest)*100).toFixed(1)}%</b></div></div>
+    ${short?`<div class="cd"><h4>合格量不到计划的 97%，选欠产原因</h4><div class="opts">${['来料不足','质量损失','计划调整','设备原因'].map(y=>`<button class="opt ${F.why===y?'on warn':''}" data-a="finSet" data-k="why" data-v="${y}">${y}</button>`).join('')}</div></div>`:''}
+    ${rest>0.3||at.length?`<div class="cd"><h4>余料怎么处理</h4><div class="sub" style="font-size:12.5px;margin-bottom:6px">${rest>0.3?`机上余卷约 ${f2(rest)} 吨；`:''}${at.length?`上料位还有 ${at.length} 卷没用`:''}</div>
+      <div class="og"><button class="opt ${F.rest==='ret'?'on':''}" data-a="finSet" data-k="rest" data-v="ret">退回仓库<small>余卷称重、打新标签</small></button><button class="opt ${F.rest==='keep'?'on':''}" data-a="finSet" data-k="rest" data-v="keep" ${nx?'':'disabled style="opacity:.45"'}>留给下一张<small>${nx?nx.code+' 同规格':'下一张不是同规格'}</small></button></div></div>`:''}
+    <div class="note">完工后：${w.suc.length?`产出转下道 ${w.suc.join('、')}`:'产出等仓库扫码入库'}；计划员和下道机组收到通知；机组空出来，下一张可以开始换型。</div></div>
+    <div class="ft"><button class="pb ok" data-a="finOk" data-wo="${w.code}" ${short&&!F.why?'disabled':''}>${ic('check')}确认完工</button></div>`}
+function handSum(l){const sh=shiftOf(now()),w=curWo(l),os=OUTS.filter(o=>o.line===l&&o.t>=sh.s),dn=DOWNS.filter(d=>d.line===l&&(d.t1||now())>=sh.s);
+  return {shift:sh.n,good:r1(sum(os.filter(o=>o.grade==='合格'),o=>o.wt)),bad:r2(sum(os.filter(o=>o.grade!=='合格'),o=>o.wt)),n:os.length,wo:w?`${w.code} ${stTxt(w)}，已报 ${f1(outQ(w))} / ${f1(w.qty)} 吨`:'无在产',
+    at:w?`${atLine(w).length} 卷 ${f1(sum(atLine(w),u=>u.wt))} 吨`:'无',down:`${dn.length} 次 ${Math.round(sum(dn,d=>(d.t1||now())-Math.max(d.t0,sh.s))/MIN)} 分钟`,calls:CALLS.filter(c=>c.line===l&&c.st!=='已关闭').map(c=>c.type+'：'+c.text).join('；')||'无',chk:checked(l)?'已点检':'未点检'}}
+function handScr(){const s=handSum(S.line),F=S.form.hd=S.form.hd||{note:''},last=HANDS.filter(h=>h.line===S.line).slice(-1)[0],wait=last&&!last.tAck;
+  return `${hd('交接班',LN[S.line].name+' · '+s.shift)}<div class="bd"><div class="note">交班内容由本班操作记录自动汇总，班长只补充说明。接班人扫工牌确认后，交接才算完成。</div>
+    <div class="cd"><h4>本班小结（自动）</h4>${[['合格产量',`${f1(s.good)} 吨 · ${s.n} 次报工`],['次品 / 废品',f2(s.bad)+' 吨'],['在产作业',s.wo],['上料位余料',s.at],['停机',s.down],['未关闭呼叫',s.calls],['设备',s.chk]].map(r=>`<div class="kv" style="padding:3px 0;gap:10px"><span style="flex:none">${r[0]}</span><b style="text-align:right;font-weight:500">${r[1]}</b></div>`).join('')}</div>
+    ${wait?`<div class="note g">${last.by} 已于 ${hm(last.t)} 交班，等接班人确认。</div>`:`<div class="cd"><h4>交班说明</h4><input class="inp t" data-f="hd" data-k="note" placeholder="遗留问题、注意事项" value="${esc(F.note)}"></div>`}</div>
+    <div class="ft">${wait?`<button class="pb ok" data-a="handAck">${ic('scan')}接班人扫工牌确认</button>`:`<button class="pb" data-a="handOk">${ic('hand')}提交交班</button>`}</div>`}
+
+/* =====================================================================
+   PDA 端：查询追溯、消息、我的；仓库、质检、设备三个岗位；弹层；全部操作
+   ===================================================================== */
+/* 追溯：产出 → 所属加工单 → 当时机上的卷（分剪按母卷，其余按报工时间取最近两卷）；向下同理 */
+function traceOf(no){const info=n=>{const u=UNITS[n],o=OUTS.find(x=>x.no===n);return {no:n,item:(o||u||{}).item||'',wt:(o||u||{}).wt||0,wo:o?o.wo:'',from:u&&u.sup?u.sup:'',st:o?(o.grade!=='合格'?o.grade+'·'+o.dest:o.put?'已入库 '+o.loc:u?(u.made&&u.st==='在库'?'待转序':u.st):o.dest==='入库'?'待入库':o.dest):u?u.st:'',loc:u?u.loc:'',t:o?o.t:0}};
+  const up=[],down=[],seen=new Set([no]);let c=[no];
+  for(let i=0;i<4;i++){const nx=[];let wo='';c.forEach(n=>{const o=OUTS.find(x=>x.no===n);if(!o)return;wo=o.wo;(o.from?[o.from]:fedOf(WO[o.wo]).filter(f=>f.t<=o.t).slice(-2).map(f=>f.no)).forEach(m=>{if(!seen.has(m)){seen.add(m);nx.push(m)}})});if(!nx.length)break;up.push({wo,nos:nx});c=nx}
+  c=[no];for(let i=0;i<4;i++){const nx=[];let wo='';c.forEach(n=>FEEDS.filter(f=>f.no===n).forEach(f=>{wo=f.wo;const fs=fedOf(WO[f.wo]),k=fs.indexOf(f),t1=fs[k+2]?fs[k+2].t:Infinity;
+      OUTS.filter(o=>o.wo===f.wo&&(o.from?o.from===n:o.t>=f.t&&o.t<t1)).forEach(o=>{if(!seen.has(o.no)){seen.add(o.no);nx.push(o.no)}})}));if(!nx.length)break;down.push({wo,nos:nx});c=nx}
+  return {me:info(no),up,down,info}}
+function traceScr(c){if(!c.no)return `${hd('查询追溯')}<div class="bd"><div class="note">扫任意标签（原料卷、半成品卷、成品捆），看它是什么、在哪、从哪来、去了哪。</div></div><div class="ft"><button class="pb" data-a="scanTrace">${ic('scan')}扫标签</button></div>`;
+  const T=traceOf(c.no),m=T.me,row=n=>{const x=T.info(n);return `<div class="li tap" data-a="go" data-s="trace" data-no="${n}"><div class="g"><b style="font-family:ui-monospace,monospace;font-size:13px">${n}</b><div class="s">${x.item}${x.st?' · '+x.st:''}</div></div><div class="rt"><b>${f2(x.wt)} 吨</b></div></div>`};
+  return `${hd('查询追溯',c.no)}<div class="bd"><div class="cd"><div class="r1" style="display:flex;justify-content:space-between"><b style="font-family:ui-monospace,monospace;font-size:16px">${m.no}</b><span class="chip pri">${m.st||'-'}</span></div><div style="font-size:15px;font-weight:600;margin-top:2px">${m.item}</div>
+      <div class="kv" style="margin-top:6px"><span>重量</span><b>${f2(m.wt)} 吨</b></div>${m.loc?`<div class="kv"><span>位置</span><b>${m.loc}</b></div>`:''}${m.wo?`<div class="kv"><span>加工单</span><b><a class="lnk" data-a="wo" data-wo="${m.wo}">${m.wo}</a> · ${LN[WO[m.wo].line].name}</b></div><div class="kv"><span>报工</span><b>${dt(m.t)}</b></div>`:''}${m.from?`<div class="kv"><span>供应商</span><b>${m.from}</b></div>`:''}</div>
+    ${T.up.map((l,i)=>`<div class="cd"><h4>${i?'再往上':'用的料'} · ${l.wo} 投料</h4>${l.nos.map(row).join('')}</div>`).join('')||(m.wo?'':`<div class="note">这是原料卷，往上是供应商。</div>`)}
+    ${T.down.map((l,i)=>`<div class="cd"><h4>${i?'再往下':'做成了'} · ${l.wo} 产出 ${l.nos.length} 件</h4>${l.nos.slice(0,5).map(row).join('')}${l.nos.length>5?`<div class="sub" style="font-size:12px;padding-top:6px">还有 ${l.nos.length-5} 件，见后台追溯</div>`:''}</div>`).join('')}</div>
+    <div class="ft"><button class="pb gh" data-a="scanTrace">${ic('scan')}再扫一个</button></div>`}
+const whTasks=()=>WOS.filter(w=>['rel','ack','run','hold'].includes(w.st)&&w.ps0<now()+4*H&&atLine(w).length<2&&w.units.some(n=>UNITS[n].st==='在库')).sort((a,b)=>a.ps-b.ps);
+const putTasks=()=>OUTS.filter(o=>o.dest==='入库'&&!o.put&&o.grade==='合格');
+const retTasks=()=>Object.values(UNITS).filter(u=>u.st==='待退库');
+const iqcTasks=()=>Object.values(UNITS).filter(u=>u.qc==='待检'&&u.sup);
+const dispTasks=()=>OUTS.filter(o=>o.dest==='待处置');
+const openCalls=t=>CALLS.filter(c=>c.st!=='已关闭'&&(!t||c.type===t));
+const todoN=()=>!S.user?0:S.user.role==='op'?lineWos(S.line).filter(w=>w.st==='rel'&&w.ps0<now()+4*H).length+CALLS.filter(c=>c.line===S.line&&c.st==='处理中').length:S.user.role==='wh'?whTasks().filter(w=>w.ps0<now()+4*H).length+putTasks().length+retTasks().length:S.user.role==='qc'?iqcTasks().length+dispTasks().length+openCalls('质量').length:openCalls('设备').length;
+function msgsScr(){const r=S.user.role,es=EVENTS.filter(e=>r==='op'?e.line===S.line&&e.by!==S.user.name:r==='wh'?['呼叫','完工','报工','收货','检验'].includes(e.type)&&(e.type!=='呼叫'||/^物料/.test(e.text)):r==='qc'?['呼叫','首检','报工','收货'].includes(e.type)&&(e.type!=='呼叫'||/^质量/.test(e.text))&&(e.type!=='报工'||/次品|废品/.test(e.text)):['呼叫','停机','点检'].includes(e.type)&&(e.type!=='呼叫'||/^设备/.test(e.text))).slice(-14).reverse();
+  const rel=r==='op'?lineWos(S.line).filter(w=>w.st==='rel'):[];
+  return `${hd('消息',r==='op'?LN[S.line].name:ROLE[r])}<div class="bd">${rel.length?`<div class="cd"><h4>待接收的作业指令 ${rel.length}</h4>${rel.slice(0,4).map(w=>`<div class="li tap" data-a="wo" data-wo="${w.code}"><div class="g"><b>${w.code}</b> <span class="chip pri">计划员已下达</span><div class="s">${w.spec} · ${f1(w.qty)} 吨</div></div><div class="rt"><b>${hm(w.ps)}</b>${dt(w.ps).slice(0,5)}</div></div>`).join('')}</div>`:''}
+    <div class="cd"><h4>与我有关的动态</h4>${es.map(e=>`<div class="li"><div class="g"><b style="font-size:13.5px">${e.type}</b> <span class="s" style="display:inline">${e.line?LN[e.line].name:''} ${e.wo}</span><div class="s" style="white-space:normal">${e.text}</div></div><div class="rt">${hm(e.t)}<br>${e.by}</div></div>`).join('')||'<div class="sub">暂无</div>'}</div></div>`}
+function meScr(){const u=S.user,sh=shiftOf(now()),es=EVENTS.filter(e=>e.by===u.name&&e.t>=sh.s),os=OUTS.filter(o=>o.by===u.name&&o.t>=sh.s);
+  return `${hd('我的')}<div class="bd"><div class="cd" style="display:flex;gap:12px;align-items:center"><span style="width:46px;height:46px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:700">${u.name[0]}</span><div><b style="font-size:16px">${u.name}</b><div class="sub" style="font-size:12.5px">${ROLE[u.role]}${u.role==='op'?' · '+LN[S.line].name:''} · ${sh.n} · ${u.dev}</div></div></div>
+    <div class="cd"><h4>本班</h4><div class="kv"><span>操作次数</span><b>${es.length}</b></div>${u.role==='op'?`<div class="kv"><span>合格产量</span><b>${f1(sum(os.filter(o=>o.grade==='合格'),o=>o.wt))} 吨</b></div><div class="kv"><span>次品 / 废品</span><b>${f2(sum(os.filter(o=>o.grade!=='合格'),o=>o.wt))} 吨</b></div>`:''}</div>
+    <div class="cd"><h4>我的操作记录</h4>${es.slice(-10).reverse().map(e=>`<div class="li"><div class="g"><b style="font-size:13.5px">${e.type}</b> <span class="s" style="display:inline">${e.wo}</span><div class="s" style="white-space:normal">${e.text}</div></div><div class="rt">${hm(e.t)}</div></div>`).join('')||'<div class="sub">本班还没有操作</div>'}</div>
+    <div class="cd"><div class="li tap" data-a="mock" data-m="离线时操作先存在本机，联网后自动补传（原型未做）"><div class="g">离线缓存</div><span class="chip ok">已同步</span></div><div class="li tap" data-a="logout"><div class="g badc">${ic('out')} 下岗 / 退出</div></div></div></div>`}
+
+/* ---------- 仓库 ---------- */
+function homeWh(){const dl=whTasks(),pt=putTasks(),rt=retTasks(),sh=shiftOf(now()),mv=MOVES.filter(m=>m.by===S.user.name&&m.t>=sh.s);
+  return `${hd('仓库配送',`${S.user.name} · ${sh.n}`)}<div class="bd">
+    <div class="cd"><div class="grid4">${[['whSend','备料送线','truck','',dl.length],['whPut','产出入库','inbox','g',pt.length],['whRecv','到货收货','box','y',0],['whRet','退料回库','undo','',rt.length],['trace','查询追溯','search','',0],['x3','盘点','clip','off',0],['x4','移库','swap','off',0],['x5','发货装车','truck','off',0]].map(t=>`<button class="tile ${t[3]}" data-a="tile" data-k="${t[0]}"><span>${ic(t[2])}</span>${t[1]}${t[4]?`<i class="dot">${t[4]}</i>`:''}</button>`).join('')}</div></div>
+    <div class="cd"><h4>备料送线 ${dl.length}<span class="sp"></span><span class="sub" style="font-weight:400">4 小时内开工的，提前 2 小时送到</span></h4>${dl.slice(0,5).map(w=>{const t=w.ps0-2*H,late=t<now()&&!atLine(w).length&&w.st!=='run';return `<div class="li tap" data-a="go" data-s="whDeliver" data-wo="${w.code}"><div class="g"><b>${LN[w.line].name}</b> ${late?'<span class="chip bad">现在就送</span>':w.st==='run'?'<span class="chip warn">在产 · 补料</span>':''}<div class="s">${w.code} · ${w.item}</div><div class="s">上料位 ${atLine(w).length} 卷 · 库里 ${w.units.filter(n=>UNITS[n].st==='在库').length} 卷</div></div><div class="rt"><b>${hm(w.ps0)}</b>${w.suH?'换型':'开工'}</div></div>`}).join('')||'<div class="sub">没有要送的料</div>'}${dl.length>5?`<div class="sub" style="font-size:12px;padding-top:6px">还有 ${dl.length-5} 张，按开工时间排</div>`:''}</div>
+    <div class="cd"><h4>本班已完成</h4><div class="kv"><span>送料</span><b>${mv.filter(m=>m.kind==='送料').length} 卷 ${f1(sum(mv.filter(m=>m.kind==='送料'),m=>m.wt))} 吨</b></div><div class="kv"><span>入库</span><b>${mv.filter(m=>m.kind==='入库').length} 件 ${f1(sum(mv.filter(m=>m.kind==='入库'),m=>m.wt))} 吨</b></div><div class="kv"><span>收货</span><b>${mv.filter(m=>m.kind==='收货').length} 卷</b></div></div></div>`}
+function whDeliver(c){const w=WO[c.wo],st=w.units.map(n=>UNITS[n]).filter(u=>u.st==='在库');
+  return `${hd('备料送线',w.code+' · '+LN[w.line].name)}<div class="bd"><div class="cd"><div class="kv"><span>送到</span><b>${LN[w.line].name} 上料位</b></div><div class="kv"><span>料</span><b>${w.item}</b></div><div class="kv"><span>计划用量</span><b>${f1(w.need)} 吨</b></div><div class="kv"><span>${w.suH?'开始换型':'开工'}</span><b>${dt(w.ps0)}</b></div><div class="kv"><span>上料位现有</span><b>${atLine(w).length} 卷 ${f1(sum(atLine(w),u=>u.wt))} 吨</b></div></div>
+    <div class="cd"><h4>按先进先出，下面几卷先送</h4>${st.slice(0,5).map(u=>`<div class="li"><div class="g"><b style="font-family:ui-monospace,monospace;font-size:13px">${u.no}</b><div class="s">${u.loc}</div></div><div class="rt"><b>${f2(u.wt)} 吨</b></div></div>`).join('')||'<div class="sub">这张单的库存料已全部送完</div>'}${st.length>5?`<div class="sub" style="font-size:12px;padding-top:6px">库里还有 ${st.length-5} 卷</div>`:''}</div></div>
+    <div class="ft"><button class="pb" data-a="scanDeliver" data-wo="${w.code}" ${st.length?'':'disabled'}>${ic('scan')}扫卷号，送达上料位</button></div>`}
+function whPut(){const ps=putTasks();return `${hd('产出入库')}<div class="bd"><div class="note">机组报工打出的标签就是入库凭证：扫标签、扫库位，库存才算进来，销售才能看到可用量。</div>
+    <div class="cd"><h4>待入库 ${ps.length} 件 · ${f1(sum(ps,o=>o.wt))} 吨</h4>${ps.slice(0,8).map(o=>`<div class="li"><div class="g"><b style="font-family:ui-monospace,monospace;font-size:13px">${o.no}</b><div class="s">${o.item} · ${LN[o.line].name} 下线区 · ${hm(o.t)}</div></div><div class="rt"><b>${f2(o.wt)} 吨</b></div></div>`).join('')||'<div class="sub">都已入库</div>'}</div></div>
+    <div class="ft"><button class="pb" data-a="scanPut" ${ps.length?'':'disabled'}>${ic('scan')}扫标签入库</button></div>`}
+function whRecv(c){const po=POS.find(p=>p.no===c.po);if(!po)return `${hd('到货收货')}<div class="bd"><div class="note">选一张到货的采购单，逐卷扫供应商标签、过磅，收下后进待检区，质检放行才能用。</div><div class="cd">${POS.map(p=>`<div class="li tap" data-a="go" data-s="whRecv" data-po="${p.no}"><div class="g"><b>${p.no}</b> ${p.sup}<div class="s">${p.item} · ${p.qty} 吨</div><div class="s">已收 ${p.rcv.length} 卷 ${f1(sum(p.rcv,n=>UNITS[n].wt))} 吨</div></div><div class="rt"><b>${dt(p.eta).slice(0,5)}</b>预计到</div></div>`).join('')}</div></div>`;
+  const got=sum(po.rcv,n=>UNITS[n].wt);
+  return `${hd('到货收货',po.no+' '+po.sup)}<div class="bd"><div class="cd"><div class="kv"><span>${po.item}</span><b>${po.qty} 吨</b></div>${bar(got,po.qty,'p')}<div class="kv"><span>已收 <b>${po.rcv.length}</b> 卷 <b>${f1(got)}</b> 吨</span><span>预计 ${dt(po.eta)} 到${po.eta>now()+12*H?'（提前到货）':''}</span></div></div>
+    <div class="cd"><h4>已收</h4>${po.rcv.slice().reverse().slice(0,6).map(n=>{const u=UNITS[n];return `<div class="li"><div class="g"><b style="font-family:ui-monospace,monospace;font-size:13px">${n}</b><div class="s">标签 ${f2(u.lw)} 吨 · 过磅 ${f2(u.wt)} 吨 · ${u.loc}</div></div><span class="chip ${u.qc==='合格'?'ok':u.qc==='待检'?'warn':'bad'}">${u.qc}</span></div>`}).join('')||'<div class="sub">还没收</div>'}</div>
+    <div class="note">收货吨数实时回到排程的「到货登记」，计划员据此试算等料的工序能不能提前。</div></div>
+    <div class="ft"><button class="pb" data-a="recvOne" data-po="${po.no}" ${got<po.qty-1?'':'disabled'}>${ic('scan')}扫供应商标签并过磅</button></div>`}
+function whRet(){const rs=retTasks();return `${hd('退料回库')}<div class="bd"><div class="cd"><h4>待收回 ${rs.length} 卷</h4>${rs.map(u=>`<div class="li"><div class="g"><b style="font-family:ui-monospace,monospace;font-size:13px">${u.no}</b><div class="s">${u.item} · ${u.loc}</div></div><button class="mini" data-a="retIn" data-no="${u.no}">${f2(u.wt)} 吨 收回</button></div>`).join('')||'<div class="sub">没有待收回的退料</div>'}</div></div>`}
+
+/* ---------- 质检 ---------- */
+function homeQc(){const iq=iqcTasks(),dp=dispTasks(),cs=CALLS.filter(c=>c.type==='质量').slice().reverse(),run=WOS.filter(w=>w.st==='run'),sh=shiftOf(now());
+  return `${hd('质检',`${S.user.name} · ${sh.n}`)}<div class="bd">
+    ${cs.some(c=>c.st!=='已关闭')?`<div class="cd"><h4>质量呼叫</h4>${cs.filter(c=>c.st!=='已关闭').map(callTask).join('')}</div>`:''}
+    <div class="cd"><h4>次品待处置 ${dp.length}</h4>${dp.map(o=>`<div class="li"><div class="g"><b style="font-family:ui-monospace,monospace;font-size:13px">${o.no}</b> <span class="chip bad">${o.grade} · ${o.why}</span><div class="s">${o.item} · ${f2(o.wt)} 吨 · ${LN[o.line].name} ${hm(o.t)}</div></div><button class="mini" data-a="dispo" data-no="${o.no}">处置</button></div>`).join('')||'<div class="sub">没有</div>'}</div>
+    <div class="cd"><h4>来料待检 ${iq.length}</h4>${iq.slice(0,5).map(u=>`<div class="li"><div class="g"><b style="font-family:ui-monospace,monospace;font-size:13px">${u.no}</b><div class="s">${u.item} · ${f2(u.wt)} 吨 · ${u.sup}</div></div><div class="opts"><button class="mini" data-a="iqc" data-no="${u.no}" data-v="合格">放行</button><button class="opt" style="min-height:42px" data-a="iqc" data-no="${u.no}" data-v="不合格">拒收</button></div></div>`).join('')||'<div class="sub">没有。仓库收货后出现在这里</div>'}</div>
+    <div class="cd"><h4>巡检（在产 ${run.length} 台）</h4>${run.map(w=>{const l=QCS.filter(q=>q.wo===w.code).slice(-1)[0];return `<div class="li tap" data-a="go" data-s="fqc" data-wo="${w.code}"><div class="g"><b>${LN[w.line].name}</b><div class="s">${w.code} · ${w.spec}</div></div><div class="rt">${l?`上次 ${l.kind}<br>${hm(l.t)} ${l.res}`:'未检'}</div></div>`}).join('')}</div></div>`}
+const callTask=c=>`<div class="li"><div class="g"><b>${LN[c.line].name}</b> <span class="chip ${c.st==='处理中'?'warn':'bad'}">${c.st}</span><div class="s" style="white-space:normal">${c.text}</div><div class="s">${c.by} ${hm(c.t)} 呼叫 · 已等 ${dur(now()-c.t)}</div></div>${c.st==='待响应'?`<button class="mini" data-a="callResp" data-id="${c.id}">响应</button>`:`<button class="mini" data-a="callClose" data-id="${c.id}">处理完成</button>`}</div>`;
+function homeMt(){const cs=openCalls('设备'),hs=CALLS.filter(c=>c.type==='设备'&&c.st==='已关闭').slice(-4).reverse(),dn=DOWNS.filter(d=>!d.t1);
+  return `${hd('设备维修',`${S.user.name} · ${shiftOf(now()).n}`)}<div class="bd">${dn.length?`<div class="hold-b">${dn.map(d=>`<div style="display:flex;justify-content:space-between"><span>${LN[d.line].name} 停机 · ${d.why}</span><b style="font-size:15px" data-t0="${d.t0}">${dur(now()-d.t0)}</b></div>`).join('')}</div>`:''}
+    <div class="cd"><h4>报修 / 设备呼叫 ${cs.length}</h4>${cs.map(callTask).join('')||'<div class="sub">没有未处理的报修</div>'}</div>
+    <div class="cd"><div class="grid4">${[['trace','查询追溯','search',''],['x6','保养计划','clip','off'],['x7','备件领用','box','off'],['x8','轧辊台账','wrench','off']].map(t=>`<button class="tile ${t[3]}" data-a="tile" data-k="${t[0]}"><span>${ic(t[2])}</span>${t[1]}</button>`).join('')}</div></div>
+    ${hs.length?`<div class="cd"><h4>最近完成</h4>${hs.map(callLi).join('')}</div>`:''}</div>`}
+
+/* ---------- 弹层 ---------- */
+function sheetHTML(){const s=S.sheet,x=`<button data-a="shX">×</button>`;let h='';
+  if(s.k==='scan')h=`<h3>${s.title}<span class="sp"></span>${x}</h3><div class="vf">对准条码 / 二维码</div><div class="sub" style="font-size:12px">演示：点一个标签，当作扫到了它。右边是这个标签的情况。</div>${s.cands.map(c=>`<button class="cand" data-a="scanPick" data-no="${c[0]}"><span class="bc"></span><span><b>${c[0]}</b><small>${c[1]}</small></span><em>${c[2]}</em></button>`).join('')||'<div class="note w">附近没有可扫的标签</div>'}`;
+  else if(s.k==='res'){const u=UNITS[s.no];h=`<div class="res ${s.lv==='ok'?'ok':s.lv==='warn'?'wn':'no'}"><div class="i">${s.lv==='ok'?'✓':s.lv==='warn'?'!':'✕'}</div><b>${s.t}</b><p>${s.m}</p></div>
+      ${u?`<div class="cd" style="box-shadow:none;border:1px solid var(--line)"><div class="kv"><span>卷号</span><b>${u.no}</b></div><div class="kv"><span>规格</span><b>${u.item}</b></div><div class="kv"><span>重量</span><b>${f2(u.wt)} 吨</b></div><div class="kv"><span>位置 / 质检</span><b>${u.loc} · ${u.qc}</b></div></div>`:''}
+      <div style="display:flex;gap:8px">${s.lv==='no'?`<button class="pb gh" data-a="shX">知道了</button>${s.again?`<button class="pb" data-a="${s.again}" data-wo="${s.wo||''}">${ic('scan')}重新扫</button>`:''}`:`<button class="pb gh s" data-a="shX">取消</button><button class="pb ${s.lv==='warn'?'warn':'ok'}" data-a="${s.ok}">${s.lv==='warn'?'班长确认，继续':s.okT||'确认'}</button>`}</div>`}
+  else if(s.k==='label'){const o=OUTS.find(z=>z.no===s.nos[0]),w=WO[o.wo],d=unitDef(w),tot=sum(s.nos,n=>OUTS.find(z=>z.no===n).wt);h=`<h3>${ic('print')} 已报工，标签已打印${s.nos.length>1?` ${s.nos.length} 张`:''}<span class="sp"></span>${x}</h3>
+      <div class="lbl"><b>${o.item}</b><span class="qr"></span><span>${o.no}${s.nos.length>1?` 等 ${s.nos.length} 条`:''}</span><span>${f2(s.nos.length>1?tot:o.wt)} 吨${o.cnt>1?' · '+o.cnt+' '+d.cnt:''} · ${o.grade}</span><span>${w.code} · ${LN[w.line].name} · ${dt(o.t)} · ${o.by}</span><span class="bcd"></span></div>
+      <div class="note ${o.grade==='合格'?'g':'w'}">${o.grade!=='合格'?'已放次品区，质检员收到处置任务。':o.dest==='转序'?`贴标后转下道 ${w.suc.join('、')}；下道上料时扫这张标签。`:`贴标后放下线区，仓库扫码入 ${PROC[w.proc].store}。`}</div>
+      <div style="display:flex;gap:8px"><button class="pb gh s" data-a="labDone">完成</button><button class="pb" data-a="shX">${d.slit?'上下一卷母卷':'继续报下一'+d.unit}</button></div>`}
+  else if(s.k==='line')h=`<h3>切换机组<span class="sp"></span>${x}</h3>${LINES.map(l=>{const w=curWo(l.id);return `<button class="cand" data-a="setLine" data-id="${l.id}" style="${l.id===S.line?'border-color:var(--pri);background:var(--pri2)':''}"><span><b style="font-family:inherit">${l.name}</b><small>${w?w.code+' · '+w.spec:'没有已下达的作业'}</small></span><em>${w?stTxt(w):''}</em></button>`}).join('')}`;
+  else if(s.k==='close'){const c=CALLS.find(z=>z.id==s.id),qs=c.type==='设备'?['清理 / 紧固后恢复','更换备件','调整参数','需停机检修，已排计划']:c.type==='质量'?['调整后复检合格','隔离可疑品，逐捆复检','来料问题，通知采购']:['已送到','已安排'];h=`<h3>处理完成<span class="sp"></span>${x}</h3><div class="sub">${LN[c.line].name} · ${c.text}</div><div class="opts">${qs.map(q=>`<button class="opt ${s.res===q?'on':''}" data-a="shSet" data-k="res" data-v="${q}">${q}</button>`).join('')}</div><button class="pb ok" data-a="callCloseOk" ${s.res?'':'disabled'}>关闭呼叫</button>`}
+  else if(s.k==='put'){const o=OUTS.find(z=>z.no===s.no),st=PROC[WO[o.wo].proc].store,ls=[0,1,2].map(i=>`${st} ${'ABC'[i]}-${p2(3+(OUTS.indexOf(o)+i*5)%18)}`);h=`<h3>放到哪个库位<span class="sp"></span>${x}</h3><div class="sub">${o.no} · ${o.item} · ${f2(o.wt)} 吨</div><div class="sub" style="font-size:12px">系统按同规格就近推荐；实际操作是扫库位码。</div>${ls.map((l,i)=>`<button class="cand" data-a="putOk" data-loc="${l}"><span class="bc"></span><span><b>${l}</b><small>${i?'有空位':'同规格已有 '+(2+i)+' 件，推荐'}</small></span></button>`).join('')}`}
+  else if(s.k==='dispo'){const o=OUTS.find(z=>z.no===s.no);h=`<h3>次品处置<span class="sp"></span>${x}</h3><div class="sub">${o.no} · ${o.item} · ${f2(o.wt)} 吨 · ${o.why}</div><div class="og">${[['返修','回机组修磨 / 矫直后复检'],['降级','按次品价入库销售'],['报废','过磅后转废钢'],['让步接收','客户同意，按合格入库']].map(y=>`<button class="opt" data-a="dispoOk" data-v="${y[0]}">${y[0]}<small>${y[1]}</small></button>`).join('')}</div>`}
+  return `<div class="sh" data-a="shBg"><div class="pn">${h}</div></div>`}
+
+/* ---------- 操作 ---------- */
+const SCAN={
+  feed(no,s){const w=WO[s.wo],u=UNITS[no],ck=feedCheck(w,u);if(ck.lv==='no')ev('拦截',w.line,w.code,`上料防错：${no} ${ck.t}`);S.sheet={k:'res',no,wo:w.code,lv:ck.lv,t:ck.t,m:ck.m,ck,ok:'feedOk',okT:'确认上料',again:'scanFeed'}},
+  deliver(no,s){const w=WO[s.wo],u=UNITS[no];if(u.wo!==w.code){ev('拦截','',w.code,`备料防错：${no} 不是 ${w.code} 的料`);S.sheet={k:'res',no,wo:w.code,lv:'no',t:'不是这张备料单的料',m:`这卷锁给 ${u.wo||'别的单'}，送错会造成上料拦截`,again:'scanDeliver'};return}
+    const from=u.loc;u.st='上料位';u.line=w.line;u.loc=`${LN[w.line].name} 上料位`;MOVES.push({kind:'送料',no,item:u.item,wt:u.wt,from,to:u.loc,t:now(),by:S.user.name,wo:w.code});ev('送料',w.line,w.code,`${no} ${u.item} ${f2(u.wt)} 吨 送到上料位`);S.sheet=null;toast(`${no} 已送达 ${LN[w.line].name} 上料位`,'ok')},
+  put(no){S.sheet={k:'put',no}},
+  trace(no){S.sheet=null;if(cur().s==='trace')S.nav.pop();S.nav.push({s:'trace',no})}};
+const stepGo=(s,wo)=>{if(cur().s===s&&cur().wo===wo)return render();go(s,{wo})};
+const A={
+  login(e,d){S.user=STAFF.find(s=>s.id===d.id);S.line=S.user.line||null;S.nav=[];S.root='home';S.sheet=null;S.form={};ev('上岗',S.line,'',`${ROLE[S.user.role]}扫工牌上岗`)},
+  logout(){ev('下岗',S.line,'','退出登录');S.user=null;S.nav=[];S.sheet=null},
+  back,go:(e,d)=>go(d.s,{wo:d.wo,no:d.no,po:d.po}),wo:(e,d)=>go('wo',{wo:d.wo}),root(e,d){S.root=d.k;S.nav=[];S.form={}},
+  pickLine(){S.sheet={k:'line'}},setLine(e,d){S.line=d.id;S.sheet=null;S.nav=[];ev('上岗',S.line,'',`切换到 ${LN[d.id].name}`);toast('已切换到 '+LN[d.id].name)},
+  shX(){S.sheet=null},shBg(e){if(e.target.classList.contains('sh'))S.sheet=null},shSet(e,d){S.sheet[d.k]=d.v},mock(e,d){toast(d.m)},
+  tile(e,d){const k=d.k,w=curWo(S.line);if(/^x/.test(k))return toast('规划内功能，原型未做（见「总体规划」）');
+    if(k==='whSend'){const t=whTasks()[0];return t?go('whDeliver',{wo:t.code}):toast('没有要送的料')}if(k==='whPut'||k==='whRet'||k==='whRecv')return go(k,{});
+    if(k==='trace')return go('trace',{});if(['check','down','call','hand','ret'].includes(k))return go(k,{});
+    if(!w)return toast('本机组没有已下达的作业');if(k==='setup'&&!w.suH)return toast(`${w.code} 不需要换型`);if(k==='setup'&&w.st==='rel')return toast('先接收作业指令');go(k,{wo:w.code})},
+  step(e,d){const w=WO[d.wo],k=d.k;
+    if(k==='check')return go('check',{});if(k==='ack'){w.st='ack';w.tAck=now();ev('接收',w.line,w.code,`接收作业指令 ${w.spec} ${f1(w.qty)} 吨`);return toast('已接收，计划员已收到回执','ok')}
+    if(k==='suStart'){if(busyWo(w.line))return toast('上一张还没完工');w.su=1;w.tSu0=now();w.suV={};ev('换型',w.line,w.code,`开始${w.suT}，标准 ${dur(w.suH*H)}`);return stepGo('setup',w.code)}
+    if(k==='setup'||k==='feed'||k==='fqc'||k==='report'||k==='finish')return stepGo(k,w.code);
+    if(k==='start'){const c=conds(w).find(x=>x[1]!=='ok');if(c)return toast(`不能开工：${c[0]} ${c[2]}`,'bad');w.st='run';w.tStart=now();const late=now()-w.ps;ev('开工',w.line,w.code,`开工，计划 ${hm(w.ps)}${late>20*MIN?`，晚 ${dur(late)}`:''}`);toast('已开工。第一件下线后做首检','ok');return}
+    if(k==='resume')return A.resume()},
+  ck(e,d){S.form.ck[d.i]=d.v},ckAll(){const l=LN[S.line];[...CHECK.def,...(CHECK[l.proc]||[])].forEach((x,i)=>S.form.ck[i]=S.form.ck[i]||'y')},
+  ckOk(){const l=LN[S.line],its=[...CHECK.def,...(CHECK[l.proc]||[])],bad=its.filter((x,i)=>S.form.ck[i]==='n');CHECKS.push({line:S.line,t:now(),by:S.user.name,n:its.length,bad:bad.length,items:bad});
+    ev('点检',S.line,'',bad.length?`班前点检 ${its.length} 项，异常 ${bad.length} 项：${bad.join('、')}`:`班前点检 ${its.length} 项，全部正常`);if(bad.length)mkCall('设备','点检异常：'+bad.join('、'),S.line,'');S.nav.pop();S.form={};toast(bad.length?'已提交，已自动报修':'点检完成',bad.length?'bad':'ok')},
+  suTick(e,d){const w=WO[d.wo];if(w.su!==1)return toast(w.su===2?'换型已完成':'先点「开始'+w.suT+'」');w.suV[d.i]=w.suV[d.i]?0:now()},
+  suDone(e,d){const w=WO[d.wo],used=now()-w.tSu0,std=w.suH*H;w.su=2;w.tSu1=now();ev('换型',w.line,w.code,`${w.suT}完成，用时 ${dur(used)}（标准 ${dur(std)}${used>std?'，超 '+dur(used-std):''}）`);S.nav.pop();toast('换型完成','ok')},
+  scanFeed(e,d){const w=WO[d.wo]||myWo();S.sheet={k:'scan',title:'扫卷号上料',wo:w.code,cb:'feed',cands:feedCands(w).map(([u,h])=>[u.no,`${u.item} · ${f2(u.wt)} 吨`,h])}},
+  scanPick(e,d){const s=S.sheet;SCAN[s.cb](d.no,s)},
+  feedOk(){const s=S.sheet,w=WO[s.wo],u=UNITS[s.no];doFeed(w,u,s.ck);S.sheet=null;toast(`${u.no} 已上料`,'ok')},
+  quickCall(e,d){mkCall(d.t,d.x,S.line,(curWo(S.line)||{}).code);toast('已呼叫'+CALL_T.find(t=>t[0]===d.t)[1],'ok')},
+  fqV(e,d){S.form.fq.its[d.i][2]=+d.v},
+  fqOk(e,d){const w=WO[d.wo],F=S.form.fq,ok=x=>x.length<4?x[2]===1:Math.abs(x[2]-x[3])<=x[4]+1e-9,bad=F.its.filter(x=>!ok(x)),kind=S.user.role==='qc'?'巡检':F.kind,res=bad.length?'不合格':'合格';
+    QCS.push({kind,wo:w.code,line:w.line,no:'',res,t:now(),by:S.user.name,items:F.its.map(x=>[x[0],x[1],x[2],ok(x)?1:0,x[3],x[4]]),note:''});
+    ev(kind,w.line,w.code,bad.length?`${kind}不合格：${bad.map(x=>x.length<4?x[0]:`${x[0]} ${x[2]}（标准 ${x[3]}±${x[4]}）`).join('、')}`:`${kind}合格`);
+    if(!bad.length&&kind==='首检')w.fq=1;if(bad.length&&S.user.role==='op')mkCall('质量',`${kind}不合格：${bad.map(x=>x[0]).join('、')}`,w.line,w.code);S.nav.pop();S.form={};toast(bad.length?`${kind}不合格${S.user.role==='op'?'，已呼叫质检员':''}`:`${kind}合格${kind==='首检'?'，可以报工了':''}`,bad.length?'bad':'ok')},
+  repSet(e,d){S.form.rep[d.k]=d.v;if(d.k==='grade'&&d.v==='合格')S.form.rep.why=''},repCnt(e,d){S.form.rep.cnt=Math.max(1,(+S.form.rep.cnt||0)+ +d.d)},
+  weigh(){const w=myWo(),d=unitDef(w),F=S.form.rep;F.wt=f2(d.pw?F.cnt*d.pw*(0.992+rnd()*0.016):Math.min(d.wt*(0.94+rnd()*0.12),Math.max(0.5,(w.qty-outQ(w))*(0.99+rnd()*0.02))));toast('已读取电子秤 '+F.wt+' 吨')},
+  repOk(e,d){const w=WO[d.wo],u=unitDef(w),F=S.form.rep;if(F.grade!=='合格'&&!F.why)return toast('选一下次品 / 废品原因','bad');let nos=[];
+    if(u.slit){const m=UNITS[F.m],tot=sum(F.parts,x=>+x||0);if(tot>m.wt+0.01)return toast('各条合计超过母卷重量','bad');
+      u.parts.forEach((p,i)=>{for(let k=0;k<p[1];k++)nos.push(mkOut(w,{item:u.item(p[0]),wt:r2(F.parts[i]/p[1]),cnt:1,from:m.no,grade:F.grade,why:F.why,by:S.user.name,...(F.grade!=='合格'?{dest:'待处置'}:{})}).no)});
+      m.st='用完';ev('报工',w.line,w.code,`母卷 ${m.no} 下线：${u.parts.map(p=>p[0]+'×'+p[1]).join('、')} 共 ${nos.length} 条 ${f2(tot)} 吨，边丝 ${f2(m.wt-tot)} 吨${F.grade!=='合格'?'，'+F.grade+'：'+F.why:''}`)}
+    else{const wt=+F.wt;if(!(wt>0))return toast('先称重：点「读秤」或输入重量','bad');if(outQ(w)+wt>fedQ(w)+0.05)return toast('累计产出超过已上料重量：有卷没扫码上料，先补扫','bad');const th=u.pw?F.cnt*u.pw:0,dev=th?Math.abs(wt-th)/th:0,o=mkOut(w,{wt:r2(wt),cnt:u.cnt?+F.cnt:1,grade:F.grade,why:F.why,by:S.user.name,...(F.grade!=='合格'?{dest:'待处置'}:{})});nos=[o.no];
+      ev('报工',w.line,w.code,`${o.no} ${u.cnt?F.cnt+' '+u.cnt+' ':''}${f2(wt)} 吨 ${F.grade}${F.why?'：'+F.why:''}${dev>0.03?'（重量偏差 '+(dev*100).toFixed(1)+'%）':''}${outQ(w)>w.qty*1.03?'（超计划）':''}`)}
+    S.form.rep=null;S.toast=null;S.sheet={k:'label',nos}},
+  labDone(){S.sheet=null;S.nav.pop()},
+  dnSet(e,d){S.form.dn.why=d.v},
+  dnOk(){const w=busyWo(S.line),F=S.form.dn,y=DOWNS_WHY.find(x=>x[0]===F.why),ct={wh:'物料',mt:'设备',qc:'质量'}[y[2]],dn={id:DOWNS.length+1,line:S.line,wo:w.code,t0:now(),t1:null,why:F.why,note:F.note,by:S.user.name,call:ct?CALL_T.find(t=>t[0]===ct)[1]:''};
+    DOWNS.push(dn);w.st='hold';ev('停机',S.line,w.code,`${F.why}${F.note?'：'+F.note:''}${ct?'，已呼叫'+dn.call:''}`);if(ct)mkCall(ct,`停机 · ${F.why}${F.note?'：'+F.note:''}`,S.line,w.code);S.form={};toast('已登记停机'+(ct?'，已呼叫'+dn.call:''),'bad')},
+  resume(){const d=openDown(S.line),w=busyWo(S.line);if(!d)return;d.t1=now();w.st='run';ev('恢复',S.line,w.code,`恢复生产，停机 ${dur(d.t1-d.t0)}（${d.why}）`);if(cur().s==='down')S.nav.pop();toast('已恢复生产，停机 '+dur(d.t1-d.t0),'ok')},
+  clSet(e,d){S.form.cl.type=d.v},clQ(e,d){S.form.cl.text=d.v},
+  clOk(){const F=S.form.cl;mkCall(F.type,F.text,S.line,(curWo(S.line)||{}).code);S.form={};toast('已呼叫'+CALL_T.find(t=>t[0]===F.type)[1]+'，对方 PDA 会响铃','ok')},
+  callResp(e,d){const c=CALLS.find(x=>x.id==d.id);c.st='处理中';c.tR=now();c.byR=S.user.name;ev('响应',c.line,c.wo,`${c.type}呼叫已响应，等了 ${dur(c.tR-c.t)}`);toast('已响应，呼叫人会收到通知','ok')},
+  callClose(e,d){S.sheet={k:'close',id:d.id,res:''}},
+  callCloseOk(){const s=S.sheet,c=CALLS.find(x=>x.id==s.id);c.st='已关闭';c.tC=now();c.res=s.res;if(!c.byR){c.byR=S.user.name;c.tR=now()}ev('关闭',c.line,c.wo,`${c.type}呼叫关闭：${s.res}，共 ${dur(c.tC-c.t)}`);S.sheet=null;toast('已关闭','ok')},
+  retOne(e,d){const w=curWo(S.line),u=UNITS[d.no],f=fedOf(w).find(x=>x.no===u.no),q=Math.max(0.2,Math.min(r2(u.wt*0.9),restOf(w)||r2(u.wt*0.3)));f.ret=q;u.wt=q;u.st='待退库';u.loc=`${LN[S.line].name} 上料位（待退）`;ev('退料',S.line,w.code,`${u.no} 余卷称重 ${f2(q)} 吨，打新标签，等仓库收回`);toast(`已称重 ${f2(q)} 吨，等仓库收回`,'ok')},
+  retWhole(e,d){const w=curWo(S.line),u=UNITS[d.no];u.st='待退库';u.loc=`${LN[S.line].name} 上料位（待退）`;ev('退料',S.line,w?w.code:'',`${u.no} 整卷 ${f2(u.wt)} 吨未用，等仓库收回`);toast('已登记，等仓库收回','ok')},
+  retIn(e,d){const u=UNITS[d.no],from=u.loc,z=(ZONE[u.item.split(' ')[0]]||['','半成品区'])[1];u.st='在库';u.line=null;u.wo=null;u.loc=`${z} 余料区`;MOVES.push({kind:'退库',no:u.no,item:u.item,wt:u.wt,from,to:u.loc,t:now(),by:S.user.name,wo:''});ev('退库','', '',`${u.no} ${u.item} ${f2(u.wt)} 吨 收回 ${u.loc}，解除锁定`);toast('已收回，库存已加回','ok')},
+  finSet(e,d){S.form.fin[d.k]=d.v},
+  finOk(e,d){const w=WO[d.wo],F=S.form.fin;if(isShort(w)&&!F.why)return toast('选一下欠产原因','bad');const rest=restOf(w),nx=lineWos(w.line).find(x=>x!==w&&x.item===w.item&&['rel','ack','pre'].includes(x.st)),y=(goodQ(w)/Math.max(0.01,fedQ(w)-(rest>0.3?rest:0))*100).toFixed(1);
+    inUse(w).forEach(u=>{if(rest>0.3&&F.rest==='ret'){const f=fedOf(w).find(x=>x.no===u.no);f.ret=Math.min(rest,u.wt);u.wt=f.ret;u.st='待退库';u.loc=`${LN[w.line].name} 上料位（待退）`}else u.st='用完'});
+    atLine(w).forEach(u=>{if(F.rest==='keep'&&nx)u.wo=nx.code;else{u.st='待退库';u.loc=`${LN[w.line].name} 上料位（待退）`}});
+    if(openDown(w.line))openDown(w.line).t1=now();w.st='done';w.tEnd=now();ev('完工',w.line,w.code,`完工：合格 ${f1(goodQ(w))} 吨（计划 ${f1(w.qty)}），次品 ${f2(badQ(w))} 吨，成材率 ${y}%${F.why?'，欠产原因：'+F.why:''}${rest>0.3||atLine(w).length?'，余料'+(F.rest==='keep'&&nx?'留给 '+nx.code:'退回仓库'):''}`);
+    S.nav=[];S.form={};toast(`${w.code} 已完工`,'ok')},
+  handOk(){const s=handSum(S.line);HANDS.push({line:S.line,t:now(),by:S.user.name,to:'',tAck:null,shift:s.shift,note:S.form.hd.note,sum:s});ev('交班',S.line,'',`交班：合格 ${f1(s.good)} 吨，停机 ${s.down}，在产 ${s.wo}${S.form.hd.note?'；'+S.form.hd.note:''}`);toast('已提交，等接班人确认','ok')},
+  handAck(){const h=HANDS.filter(x=>x.line===S.line).slice(-1)[0],to=NIGHT[S.line]||'接班班长';h.tAck=now();h.to=to;ev('接班',S.line,'','扫工牌确认接班，已核对在产进度、余料和设备状态',{by:{name:to,role:'op',dev:S.user.dev}});S.nav.pop();toast(`${to} 已接班，交接完成`,'ok')},
+  scanTrace(){const w=S.line&&curWo(S.line),c=[];if(w){const o=outsOf(w).slice(-1)[0];if(o)c.push([o.no,o.item,'本机组刚报的']);inUse(w).concat(atLine(w)).slice(0,2).forEach(u=>c.push([u.no,u.item,u.st]))}
+    const z=outsOf(WO['ZG1201-01']).slice(-2)[0],g=outsOf(WO['SZ1201-01'])[2],k=outsOf(WO['KP1201-01'])[1];[[z,'成品管捆'],[g,'冷硬卷'],[k,'开平板包']].forEach(([o,h])=>o&&!c.some(x=>x[0]===o.no)&&c.push([o.no,o.item,h]));S.sheet={k:'scan',title:'扫标签查询',cb:'trace',cands:c}},
+  scanDeliver(e,d){const w=WO[d.wo],st=w.units.map(n=>UNITS[n]).filter(u=>u.st==='在库').slice(0,2),o=WOS.find(x=>x!==w&&x.units.some(n=>UNITS[n].st==='在库'));
+    S.sheet={k:'scan',title:'扫卷号送线',wo:w.code,cb:'deliver',cands:[...st.map(u=>[u.no,`${u.item} · ${f2(u.wt)} 吨 · ${u.loc}`,'备料单上的']),...(o?[[o.units.find(n=>UNITS[n].st==='在库'),UNITS[o.units.find(n=>UNITS[n].st==='在库')].item,'别的单的料']]:[])]}},
+  scanPut(){S.sheet={k:'scan',title:'扫标签入库',cb:'put',cands:putTasks().slice(0,4).map(o=>[o.no,`${o.item} · ${f2(o.wt)} 吨`,LN[o.line].name])}},
+  putOk(e,d){const o=OUTS.find(z=>z.no===S.sheet.no);o.put=now();o.loc=d.loc;if(UNITS[o.no])UNITS[o.no].loc=d.loc;MOVES.push({kind:'入库',no:o.no,item:o.item,wt:o.wt,from:`${LN[o.line].name} 下线区`,to:d.loc,t:now(),by:S.user.name,wo:o.wo});ev('入库',o.line,o.wo,`${o.no} ${o.item} ${f2(o.wt)} 吨 入 ${d.loc}`);S.sheet=null;toast(`已入库 ${d.loc}，可用库存已增加`,'ok')},
+  recvOne(e,d){const po=POS.find(p=>p.no===d.po),lw=r2(po.uw*(0.95+rnd()*0.1)),wt=r2(lw*(0.996+rnd()*0.006)),u=mkUnit(po.item,wt,{qc:'待检',loc:'来料待检区',sup:`${po.sup} ${po.no}`,lw});po.rcv.push(u.no);
+    MOVES.push({kind:'收货',no:u.no,item:u.item,wt,from:po.sup,to:u.loc,t:now(),by:S.user.name,wo:po.no});ev('收货','',po.no,`${u.no} ${po.item} 标签 ${f2(lw)} 吨，过磅 ${f2(wt)} 吨，进待检区`);toast(`已收 ${u.no}，过磅 ${f2(wt)} 吨，等质检`,'ok')},
+  iqc(e,d){const u=UNITS[d.no],z=(ZONE[u.item.split(' ')[0]]||['','库区'])[1];u.qc=d.v;if(d.v==='合格')u.loc=`${z} ${'ABC'[EID%3]}-${p2(2+EID%20)}`;else{u.st='拒收';u.loc='不合格品区'}
+    QCS.push({kind:'来料检',wo:'',line:'',no:u.no,res:d.v,t:now(),by:S.user.name,items:[['表面与尺寸','',d.v==='合格'?1:0,d.v==='合格'?1:0]],note:u.sup});ev('检验','',u.sup.split(' ').pop(),`来料检 ${u.no} ${u.item}：${d.v==='合格'?'合格放行，入 '+u.loc:'不合格，拒收'}`);toast(d.v==='合格'?'已放行，可以排产使用':'已拒收，通知采购',d.v==='合格'?'ok':'bad')},
+  dispo(e,d){S.sheet={k:'dispo',no:d.no}},
+  dispoOk(e,d){const o=OUTS.find(z=>z.no===S.sheet.no);o.dest=d.v==='让步接收'?'入库':d.v;if(d.v==='让步接收')o.grade='合格';QCS.push({kind:'处置',wo:o.wo,line:o.line,no:o.no,res:d.v,t:now(),by:S.user.name,items:[],note:o.why});ev('处置',o.line,o.wo,`${o.no} ${o.why} → ${d.v}`);S.sheet=null;toast('已处置：'+d.v,'ok')},
+  skey(){if(!S.user)return A.login(null,{id:LOGIN[0]});const s=cur().s,c=cur();if(S.sheet&&S.sheet.k==='scan'&&S.sheet.cands[0])return SCAN[S.sheet.cb](S.sheet.cands[0][0],S.sheet);
+    if(s==='feed')return A.scanFeed(null,{wo:c.wo});if(s==='whDeliver')return A.scanDeliver(null,{wo:c.wo});if(s==='whPut')return A.scanPut();if(s==='whRecv'&&c.po)return A.recvOne(null,{po:c.po});A.scanTrace()},
+};
+const SCR={home:()=>({op:homeOp,wh:homeWh,qc:homeQc,mt:homeMt})[S.user.role](),tasks:tasksOp,msgs:msgsScr,me:meScr,wo:woScr,outs:outsScr,check:checkScr,setup:setupScr,feed:feedScr,fqc:fqcScr,report:reportScr,down:downScr,call:callScr,ret:retScr,finish:finishScr,hand:handScr,trace:traceScr,whDeliver,whPut,whRecv,whRet};
+function pdaHTML(){const sb=`<div class="sb"><b data-r="clk">${hm(now())}</b><span>${S.user?S.user.dev:'未登录'}</span><span class="sp"></span><i>WiFi</i><i>扫描头就绪</i><i>82%</i></div>`;if(!S.user)return sb+loginHTML();
+  const c=cur(),n=todoN(),tabs=[['home','工作台','home'],...(S.user.role==='op'?[['tasks','任务','list']]:[]),['msgs','消息','msg'],['me','我的','user']];
+  return sb+SCR[c.s](c)+(S.nav.length?'':`<div class="tabs">${tabs.map(t=>`<button class="${(S.root||'home')===t[0]?'on':''}" data-a="root" data-k="${t[0]}">${ic(t[2])}${t[1]}${t[0]==='msgs'&&n?`<i class="dot">${n}</i>`:''}</button>`).join('')}</div>`)+(S.sheet?sheetHTML():'')+(S.toast?`<div class="toast ${S.toast.c}">${S.toast.t}</div>`:'')}
+
+/* =====================================================================
+   后台：车间数据中心。各部门读 PDA 写下的同一份数据，不再靠纸质报表和班后录入。
+   ===================================================================== */
+const BT=[['live','实时总览','生产管理'],['wo','加工单执行','计划'],['mat','投料与产出','仓储 · 成本'],['qc','质量','质量'],['eq','设备与停机','设备'],['team','班组与交接','车间 · 人事'],['log','操作流水','全部'],['trace','追溯','质量 · 售后']];
+const TYC={报工:'g',完工:'g',开工:'g',恢复:'g',上料:'b',送料:'b',入库:'b',收货:'b',接收:'b',退料:'b',退库:'b',停机:'r',拦截:'r',呼叫:'r',换型:'y',点检:'y',响应:'y',关闭:'y',首检:'v',巡检:'v',自检:'v',检验:'v',处置:'v'};
+const ty=t=>`<span class="ty ${TYC[t]||''}">${t}</span>`;
+const tt=t=>dt(t).slice(0,5)===dt(now()).slice(0,5)?hm(t):dt(t);
+const mono=s=>`<span style="font-family:ui-monospace,Menlo,Consolas,monospace">${s}</span>`;
+const woL=c=>c&&WO[c]?`<a class="lnk" data-a="bWo" data-wo="${c}">${c}</a>`:c||'';
+const lagOf=w=>w.st==='run'||w.st==='hold'?Math.max(0,planQ(w)-outQ(w)):0;
+const isLag=w=>{const d=unitDef(w);return lagOf(w)>Math.max((d.slit?22:d.wt)*1.3,w.qty*0.05)};
+const downMin=(l,sh)=>Math.round(sum(DOWNS.filter(d=>(!l||d.line===l)&&(d.t1||now())>=sh.s),d=>(d.t1||now())-Math.max(d.t0,sh.s))/MIN);
+const kpi=(t,v,u,x,c='')=>`<div class="kpi"><em>${t}</em><b class="${c}">${v}<small>${u}</small></b><span>${x}</span></div>`;
+const tbl=(hs,rows,empty='暂无记录')=>`<table class="tb"><thead><tr>${hs.map(h=>`<th class="${/^#/.test(h)?'n':''}">${h.replace(/^#/,'')}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${hs.length}" class="muted">${empty}</td></tr>`}</tbody></table>`;
+const pnl=(t,sub,body,x='')=>`<div class="pnl"><h5>${t}<small>${sub}</small><span class="sp"></span>${x}</h5>${body}</div>`;
+const bars=(rows,c='')=>{const m=Math.max(1,...rows.map(r=>r[1]));return `<div class="hb pb2">${rows.map(r=>`<span>${r[0]}</span><i class="${c}" style="width:${Math.max(2,r[1]/m*100)}%"></i><span class="num">${r[2]}</span>`).join('')||'<span class="muted">暂无</span>'}</div>`};
+
+function lineState(l){const w=curWo(l.id),d=openDown(l.id);if(!w)return ['','空闲',null];
+  return w.st==='hold'?['hold',`停机 · ${d?d.why:''}`,w]:w.st==='run'?['run','生产中',w]:w.su===1?['su','换型中',w]:['rdy',stTxt(w),w]}
+function bLive(sh){const os=OUTS.filter(o=>o.t>=sh.s),good=sum(os.filter(o=>o.grade==='合格'),o=>o.wt),bad=sum(os.filter(o=>o.grade!=='合格'),o=>o.wt),run=WOS.filter(w=>w.st==='run'||w.st==='hold'),pq=sum(run,planQ),aq=sum(run,outQ),hold=DOWNS.filter(d=>!d.t1),oc=openCalls(),lag=run.filter(isLag);
+  const todo=[...hold.map(d=>[`<b class="badc">${LN[d.line].name} 停机 ${dur(now()-d.t0)}</b>`,`${d.why}${d.note?'：'+d.note:''} · ${d.by} ${hm(d.t0)} 登记`,d.wo]),...oc.map(c=>[`${LN[c.line].name} ${c.type}呼叫 · ${c.st}`,`${c.text} · 已 ${dur(now()-c.t)}`,c.wo]),...lag.map(w=>[`${LN[w.line].name} 落后 ${f1(lagOf(w))} 吨`,`${w.code} 应到 ${f1(planQ(w))} 吨，已报 ${f1(outQ(w))} 吨`,w.code]),
+    ...(putTasks().length?[[`待入库 ${putTasks().length} 件 ${f1(sum(putTasks(),o=>o.wt))} 吨`,'已报工、还没扫码入库，销售看不到这部分库存','']]:[]),...(dispTasks().length?[[`次品待处置 ${dispTasks().length} 件`,dispTasks().map(o=>o.no+' '+o.why).join('；'),dispTasks()[0].wo]]:[]),
+    ...LINES.filter(l=>!checked(l.id)&&curWo(l.id)).map(l=>[`${l.name} 本班未点检`,'点检完成前不能开工',''])];
+  return `<div class="kpis">${kpi('本班合格产量',f1(good),'吨',`${os.length} 次报工 · ${sh.n}`)}${kpi('在产进度',pq?Math.round(aq/pq*100):100,'%',`应到 ${f1(pq)} 吨，已报 ${f1(aq)} 吨`,aq<pq*0.95?'warnc':'okc')}${kpi('在产机组',run.length,` / ${LINES.length}`,`停机 ${hold.length} · 换型 ${WOS.filter(w=>w.su===1).length}`)}
+      ${kpi('本班停机',downMin('',sh),'分钟',`${DOWNS.filter(d=>(d.t1||now())>=sh.s).length} 次 · 进行中 ${hold.length}`,hold.length?'badc':'')}${kpi('未关闭呼叫',oc.length,'条',oc.map(c=>c.type).join('、')||'无',oc.length?'warnc':'')}${kpi('次品率',good+bad?(bad/(good+bad)*100).toFixed(2):'0.00','%',`次品 / 废品 ${f2(bad)} 吨`,bad?'warnc':'')}</div>
+    ${pnl('机组实时状态','　数据来自各机组 PDA；点卡片看这张加工单的全部记录',`<div class="lines">${LINES.map(l=>{const [c,t,w]=lineState(l),e=EVENTS.filter(x=>x.line===l.id).slice(-1)[0];return `<div class="lc ${c}" data-a="bWo" data-wo="${w?w.code:''}"><div class="t"><b>${l.name}</b><span class="chip ${c==='hold'?'bad':c==='run'?'ok':c==='su'?'warn':c==='rdy'?'pri':''}">${t}</span></div>
+        <div class="w">${w?`${w.code} · ${w.spec}`:'<span class="muted">没有已下达的作业</span>'}</div>${w?bar(outQ(w),w.qty)+`<div class="f"><span>${f1(outQ(w))} / ${f1(w.qty)} 吨${isLag(w)?` <b class="warnc">落后 ${f1(lagOf(w))}</b>`:''}</span><span>${e?`${hm(e.t)} ${e.type}`:''}</span></div>`:`<div class="f" style="margin-top:6px"><span>${e?`${hm(e.t)} ${e.type}`:''}</span></div>`}</div>`}).join('')}</div>`)}
+    <div class="g3">${pnl('最新操作','　PDA 上每点一次确认，这里多一行',`<div class="tw" style="max-height:330px">${tbl(['时间','机组','操作','内容','操作人'],EVENTS.slice(-14).reverse().map(evRow5))}</div>`,`<a class="lnk" data-a="bTab" data-k="log">全部流水</a>`)}
+      ${pnl('需要关注','　停机、呼叫、落后、待入库、未点检',`<div class="pb2">${todo.map(x=>`<div class="li" style="padding:6px 0"><div class="g"><b style="font-size:13px">${x[0]}</b><div class="s" style="white-space:normal">${x[1]}</div></div>${x[2]?woL(x[2]):''}</div>`).join('')||'<span class="muted">当前没有需要处理的事项</span>'}</div>`)}</div>`}
+const evRow5=e=>`<tr class="${e.id===S.newEv?'new':''}"><td class="nw">${tt(e.t)}</td><td class="nw">${e.line?LN[e.line].name:'-'}</td><td class="nw">${ty(e.type)}</td><td>${e.wo&&WO[e.wo]?woL(e.wo)+' ':''}${e.text}</td><td class="nw">${e.by}</td></tr>`;
+
+function bLog(){const f=S.f,ts=[...new Set(EVENTS.map(e=>e.type))],q=f.q.trim(),es=EVENTS.filter(e=>(!f.line||e.line===f.line)&&(!f.type||e.type===f.type)&&(!q||(e.wo+e.text+e.by).includes(q))).slice(-300).reverse();
+  return `<div class="flt"><select data-bf="line"><option value="">全部机组</option>${LINES.map(l=>`<option value="${l.id}" ${f.line===l.id?'selected':''}>${l.name}</option>`).join('')}</select>
+      <select data-bf="type"><option value="">全部操作</option>${ts.map(t=>`<option ${f.type===t?'selected':''}>${t}</option>`).join('')}</select><input data-bf="q" placeholder="加工单 / 卷号 / 人员" value="${esc(f.q)}" style="width:200px">
+      <span class="sub">共 ${EVENTS.length} 条，显示 ${es.length} 条</span><span style="flex:1"></span><span class="sub">每条带操作人、岗位、终端号和时间，不能改、只能冲销</span></div>
+    <div class="pnl"><div class="tw">${tbl(['时间','机组','加工单','操作','内容','操作人','岗位','终端'],es.map(e=>`<tr class="${e.id===S.newEv?'new':''}"><td class="nw">${dt(e.t)}</td><td class="nw">${e.line?LN[e.line].name:'-'}</td><td class="nw">${woL(e.wo)}</td><td class="nw">${ty(e.type)}</td><td>${e.text}</td><td class="nw">${e.by}</td><td class="nw">${e.role}</td><td class="nw">${e.dev}</td></tr>`))}</div></div>`}
+
+/* 成材率 = 合格 ÷ 实际耗用。完工后按净投料算；分条按已下线的母卷算；连续工序在产时机上那一卷用了多少不知道，完工后才核算 */
+const yieldOf=w=>{const used=w.st==='done'?fedQ(w):PROC[w.proc].slit?fedQ(w)-sum(inUse(w),u=>u.wt):0;return used>0.01?goodQ(w)/used*100:0};
+function bWo(){const ws=WOS.filter(w=>w.st!=='pre').sort((a,b)=>({run:0,hold:0,ack:1,rel:2,done:3})[a.st]-({run:0,hold:0,ack:1,rel:2,done:3})[b.st]||a.ps-b.ps),pre=WOS.filter(w=>w.st==='pre').length;
+  return `<div class="flt"><span class="sub">已下达 ${ws.length} 张（另有预排 ${pre} 张未下达，车间看得到但不执行）。计划开工、数量来自生产排程；实际开工、投料、产出、停机来自 PDA。</span></div>
+    <div class="pnl"><div class="tw">${tbl(['加工单','机组','规格','状态','计划开工','实际开工','进度','#已报 / 计划(吨)','#投料(吨)','#次品(吨)','#成材率','#停机(分)','与计划比'],ws.map(w=>{const late=w.tStart?w.tStart-w.ps:w.st!=='done'&&now()>w.ps?now()-w.ps:0,dn=Math.round(sum(DOWNS.filter(d=>d.wo===w.code),d=>(d.t1||now())-d.t0)/MIN);
+      return `<tr class="tap ${S.sel===w.code?'on':''}" data-a="bWo" data-wo="${w.code}"><td class="nw"><b>${w.code}</b></td><td class="nw">${LN[w.line].name}</td><td>${w.spec}<div class="muted" style="font-size:11.5px">${w.cust}</div></td><td class="nw"><span class="chip ${w.st==='run'?'ok':w.st==='hold'?'bad':w.st==='done'?'':stCls(w)==='su'?'warn':'pri'}">${stTxt(w)}</span></td>
+        <td class="nw">${tt(w.ps)}</td><td class="nw">${w.tStart?tt(w.tStart)+(late>20*MIN?` <span class="warnc">晚 ${dur(late)}</span>`:''):late>20*MIN?`<span class="warnc">已晚 ${dur(late)}</span>`:'-'}</td><td style="min-width:90px">${bar(outQ(w),w.qty)}</td><td class="n">${f1(outQ(w))} / ${f1(w.qty)}</td><td class="n">${f1(fedQ(w))}</td><td class="n ${badQ(w)?'badc':''}">${f2(badQ(w))}</td><td class="n">${yieldOf(w)?yieldOf(w).toFixed(1)+'%':w.st==='run'||w.st==='hold'?'<span class="muted">完工后</span>':'-'}</td><td class="n ${dn?'badc':''}">${dn||'-'}</td>
+        <td class="nw">${w.st==='done'?`完工 ${tt(w.tEnd)}`:isLag(w)?`<b class="warnc">落后 ${f1(lagOf(w))} 吨</b>`:w.st==='run'?'<span class="okc">按计划</span>':'-'}</td></tr>`}))}</div></div>`}
+function bDrawer(){const w=WO[S.sel];if(!w)return '';const fs=fedOf(w),os=outsOf(w),es=EVENTS.filter(e=>e.wo===w.code),d=unitDef(w),wip=w.st==='done'?0:d.slit?sum(inUse(w),u=>u.wt):Math.max(0,fedQ(w)-outQ(w)*w.need/w.qty),dn=DOWNS.filter(x=>x.wo===w.code);
+  return `<div class="dr"><div class="dh"><b>${w.code}</b><span class="chip ${w.st==='run'?'ok':w.st==='hold'?'bad':'pri'}">${stTxt(w)}</span><span class="sub">${LN[w.line].name} · ${w.spec} · ${w.cust}</span><span class="sp"></span><button class="btn sm" data-a="bX">关闭</button></div><div class="db">
+    <div class="bal"><div><em>计划</em><b>${f1(w.qty)}</b></div><div><em>投料</em><b>${f1(fedQ(w))}</b></div><div><em>合格</em><b class="okc">${f1(goodQ(w))}</b></div><div><em>次品 / 废品</em><b class="${badQ(w)?'badc':''}">${f2(badQ(w))}</b></div><div><em>${w.st==='done'?'损耗':'机上在制（估）'}</em><b>${f1(w.st==='done'?Math.max(0,fedQ(w)-outQ(w)):wip)}</b></div></div>
+    <div class="sub">计划 ${dt(w.ps)} – ${dt(w.pe)}${w.tStart?`；实际 ${dt(w.tStart)} 开工${w.tEnd?'，'+dt(w.tEnd)+' 完工':''}`:''}${w.suH?`；${w.suT} 标准 ${dur(w.suH*H)}${w.tSu1?'，实际 '+dur(w.tSu1-w.tSu0):''}`:''}；成材率 ${yieldOf(w)?yieldOf(w).toFixed(1)+'%':'完工后核算'}（计划 ${(w.qty/w.need*100).toFixed(1)}%）；停机 ${dn.length} 次 ${Math.round(sum(dn,x=>(x.t1||now())-x.t0)/MIN)} 分钟。</div>
+    ${pnl('过程','　这张加工单在 PDA 上的全部操作',`<div class="pb2"><ul class="tl">${es.slice(-40).reverse().map(e=>`<li class="${TYC[e.type]||''}"><time>${tt(e.t)}</time>${ty(e.type)} ${e.text} <span class="muted">${e.by}</span></li>`).join('')||'<li class="muted">还没有操作</li>'}</ul>${es.length>40?`<div class="muted">更早的 ${es.length-40} 条见操作流水</div>`:''}</div>`)}
+    ${pnl(`投料 ${fs.length} 卷`,`　${w.item}`,`<div class="tw" style="max-height:220px">${tbl(['时间','卷号','#重量(吨)','标记','操作人'],fs.slice().reverse().map(f=>`<tr><td class="nw">${tt(f.t)}</td><td class="nw"><a class="lnk" data-a="bTrace" data-no="${f.no}">${mono(f.no)}</a></td><td class="n">${f2(f.wt)}${f.ret?` <span class="muted">退 ${f2(f.ret)}</span>`:''}</td><td>${f.flag?`<span class="chip warn">${f.flag}</span>`:''}</td><td class="nw">${f.by}</td></tr>`))}</div>`)}
+    ${pnl(`产出 ${os.length} ${d.unit}`,'',`<div class="tw" style="max-height:220px">${tbl(['时间','标签号','#重量(吨)','#件数','等级','去向','操作人'],os.slice().reverse().map(o=>`<tr><td class="nw">${tt(o.t)}</td><td class="nw"><a class="lnk" data-a="bTrace" data-no="${o.no}">${mono(o.no)}</a></td><td class="n">${f2(o.wt)}</td><td class="n">${o.cnt>1?o.cnt:''}</td><td class="nw">${o.grade==='合格'?'合格':`<span class="badc">${o.grade} · ${o.why}</span>`}</td><td class="nw">${o.put?o.loc:o.dest==='入库'?'<span class="warnc">待入库</span>':o.dest}</td><td class="nw">${o.by}</td></tr>`))}</div>`)}</div></div>`}
+
+function bMat(sh){const fs=FEEDS.filter(f=>f.t>=sh.s),os=OUTS.filter(o=>o.t>=sh.s),at=Object.values(UNITS).filter(u=>u.st==='上料位'||u.st==='待退库'),blk=EVENTS.filter(e=>e.type==='拦截'&&e.t>=sh.s),pt=putTasks();
+  return `<div class="kpis">${kpi('本班投料',f1(sum(fs,f=>f.wt)),'吨',`${fs.length} 卷`)}${kpi('本班产出',f1(sum(os,o=>o.wt)),'吨',`${os.length} 件，含次品 ${f2(sum(os.filter(o=>o.grade!=='合格'),o=>o.wt))} 吨`)}${kpi('待入库',pt.length,'件',`${f1(sum(pt,o=>o.wt))} 吨，入库后才计入可用库存`,pt.length?'warnc':'')}
+      ${kpi('线边库存',f1(sum(at,u=>u.wt)),'吨',`上料位 ${at.filter(u=>u.st==='上料位').length} 卷 · 待退 ${at.filter(u=>u.st==='待退库').length} 卷`)}${kpi('防错拦截',blk.length,'次',blk.length?blk.slice(-1)[0].text.slice(0,22):'扫错料、未放行、送错线',blk.length?'badc':'')}${kpi('特殊上料',fs.filter(f=>f.flag).length,'次','替代料 / 超领 / 直接领用，均有班长确认')}</div>
+    <div class="g2">${pnl('投料明细','　哪一卷、什么时候、上到哪张加工单（成本归集和追溯的依据）',`<div class="tw" style="max-height:300px">${tbl(['时间','机组','加工单','卷号','规格','#吨','标记','操作人'],FEEDS.slice(-60).reverse().map(f=>`<tr><td class="nw">${tt(f.t)}</td><td class="nw">${LN[f.line].name}</td><td class="nw">${woL(f.wo)}</td><td class="nw"><a class="lnk" data-a="bTrace" data-no="${f.no}">${mono(f.no)}</a></td><td class="nw">${f.item}</td><td class="n">${f2(f.wt)}</td><td>${f.flag?`<span class="chip warn">${f.flag}</span>`:''}${f.ret?`<span class="chip">退 ${f2(f.ret)}</span>`:''}</td><td class="nw">${f.by}</td></tr>`))}</div>`)}
+      ${pnl('产出明细','　每个标签一行；入库前不算可用库存',`<div class="tw" style="max-height:300px">${tbl(['时间','标签号','规格','#吨','等级','去向 / 库位','操作人'],OUTS.slice().sort((a,b)=>b.t-a.t).slice(0,60).map(o=>`<tr><td class="nw">${tt(o.t)}</td><td class="nw"><a class="lnk" data-a="bTrace" data-no="${o.no}">${mono(o.no)}</a></td><td class="nw">${o.item}</td><td class="n">${f2(o.wt)}</td><td class="nw">${o.grade==='合格'?'合格':`<span class="badc">${o.grade}</span>`}</td><td class="nw">${o.put?o.loc:o.dest==='入库'?'<span class="warnc">待入库</span>':o.dest}</td><td class="nw">${o.by}</td></tr>`))}</div>`)}</div>
+    <div class="g2">${pnl('物料移动','　送线、入库、收货、退库',`<div class="tw" style="max-height:260px">${tbl(['时间','类型','卷 / 标签','规格','#吨','从','到','操作人'],MOVES.slice().sort((a,b)=>b.t-a.t).slice(0,50).map(m=>`<tr><td class="nw">${tt(m.t)}</td><td class="nw">${ty(m.kind)}</td><td class="nw">${mono(m.no)}</td><td class="nw">${m.item}</td><td class="n">${f2(m.wt)}</td><td class="nw">${m.from}</td><td class="nw">${m.to}</td><td class="nw">${m.by}</td></tr>`))}</div>`)}
+      ${pnl('在途到货（PDA 收货）','　收货吨数同步到排程的「到货登记」',`<div class="tw">${tbl(['采购单','规格','#订货(吨)','#已收(吨)','#卷数','待检','预计到货'],POS.map(p=>`<tr><td class="nw">${p.no} ${p.sup}</td><td>${p.item}</td><td class="n">${p.qty}</td><td class="n">${f1(sum(p.rcv,n=>UNITS[n].wt))}</td><td class="n">${p.rcv.length}</td><td class="n">${p.rcv.filter(n=>UNITS[n].qc==='待检').length}</td><td class="nw">${dt(p.eta)}</td></tr>`))}</div>`)}</div>`}
+
+function bQc(sh){const qs=QCS.filter(q=>q.t>=sh.s),fq=qs.filter(q=>q.kind==='首检'),bad=OUTS.filter(o=>o.why),why={};bad.forEach(o=>why[o.why]=(why[o.why]||0)+o.wt);const os=OUTS.filter(o=>o.t>=sh.s),bq=sum(os.filter(o=>o.why),o=>o.wt);
+  return `<div class="kpis">${kpi('本班检验',qs.length,'次',`首检 ${fq.length} · 巡检 ${qs.filter(q=>q.kind==='巡检').length} · 来料 ${qs.filter(q=>q.kind==='来料检').length}`)}${kpi('首检一次合格',fq.length?Math.round(fq.filter(q=>q.res==='合格').length/fq.length*100):100,'%',`${fq.filter(q=>q.res!=='合格').length} 次不合格`)}${kpi('次品 / 废品',f2(bq),'吨',`占产出 ${sum(os,o=>o.wt)?(bq/sum(os,o=>o.wt)*100).toFixed(2):'0.00'}%`,bq?'warnc':'')}
+      ${kpi('待处置',dispTasks().length,'件','次品区等质检判定',dispTasks().length?'warnc':'')}${kpi('来料待检',iqcTasks().length,'卷','放行前不能上料')}${kpi('质量呼叫',openCalls('质量').length,'条未关闭','',openCalls('质量').length?'warnc':'')}</div>
+    <div class="g3">${pnl('检验记录','　首检、自检、巡检、来料检、处置',`<div class="tw" style="max-height:360px">${tbl(['时间','类型','机组','加工单 / 卷号','实测','结论','检验人'],QCS.slice().sort((a,b)=>b.t-a.t).slice(0,60).map(q=>`<tr><td class="nw">${tt(q.t)}</td><td class="nw">${ty(q.kind==='来料检'?'检验':q.kind)}</td><td class="nw">${q.line?LN[q.line].name:'-'}</td><td class="nw">${woL(q.wo)}${q.no?' '+mono(q.no):''}</td><td>${q.items.filter(x=>x[1]).map(x=>`${x[0]} <b class="${x[3]?'':'badc'}">${x[2]}</b>`).join('　')||q.note||''}</td><td class="nw">${q.res==='合格'?'<span class="okc">合格</span>':q.kind==='处置'?q.res:`<span class="badc">${q.res}</span>`}</td><td class="nw">${q.by}</td></tr>`))}</div>`)}
+      <div style="display:flex;flex-direction:column;gap:12px">${pnl('次品原因','　按吨',bars(Object.entries(why).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v,f2(v)+' 吨']),'r'))}
+      ${pnl('次品 / 废品明细','',`<div class="tw" style="max-height:220px">${tbl(['时间','标签号','机组','#吨','原因','处置'],bad.slice().reverse().map(o=>`<tr><td class="nw">${tt(o.t)}</td><td class="nw"><a class="lnk" data-a="bTrace" data-no="${o.no}">${mono(o.no)}</a></td><td class="nw">${LN[o.line].name}</td><td class="n">${f2(o.wt)}</td><td class="nw">${o.grade} · ${o.why}</td><td class="nw">${o.dest==='待处置'?'<span class="warnc">待处置</span>':o.dest}</td></tr>`))}</div>`)}</div></div>`}
+
+function bEq(sh){const ds=DOWNS.filter(d=>(d.t1||now())>=sh.s),why={};ds.forEach(d=>why[d.why]=(why[d.why]||0)+((d.t1||now())-Math.max(d.t0,sh.s))/MIN);const cs=CALLS.slice().reverse(),ck=LINES.filter(l=>checked(l.id)).length,rs=cs.filter(c=>c.tR),su=WOS.filter(w=>w.tSu1);
+  return `<div class="kpis">${kpi('本班停机',downMin('',sh),'分钟',`${ds.length} 次`,ds.some(d=>!d.t1)?'badc':'')}${kpi('停机中',ds.filter(d=>!d.t1).length,'台',ds.filter(d=>!d.t1).map(d=>LN[d.line].name).join('、')||'无',ds.some(d=>!d.t1)?'badc':'')}${kpi('班前点检',ck,` / ${LINES.length}`,LINES.filter(l=>!checked(l.id)).map(l=>l.id).join('、')?'未检：'+LINES.filter(l=>!checked(l.id)).map(l=>l.name).join('、'):'全部完成',ck<LINES.length?'warnc':'okc')}
+      ${kpi('报修未关闭',openCalls('设备').length,'条','',openCalls('设备').length?'warnc':'')}${kpi('平均响应',rs.length?Math.round(sum(rs,c=>c.tR-c.t)/rs.length/MIN):0,'分钟',`${rs.length} 次呼叫已响应`)}${kpi('换型',su.length,'次',su.length?`平均 ${Math.round(sum(su,w=>w.tSu1-w.tSu0)/su.length/MIN)} 分钟，超时 ${su.filter(w=>w.tSu1-w.tSu0>w.suH*H).length} 次`:'本班还没有换型记录')}</div>
+    <div class="g3">${pnl('停机记录','　原因由班长在 PDA 上选；设备信号接入后起止时间自动采集',`<div class="tw" style="max-height:260px">${tbl(['机组','加工单','原因','开始','结束','#时长','登记人'],DOWNS.slice().reverse().map(d=>`<tr><td class="nw">${LN[d.line].name}</td><td class="nw">${woL(d.wo)}</td><td>${d.why}${d.note?'：'+d.note:''}</td><td class="nw">${tt(d.t0)}</td><td class="nw">${d.t1?tt(d.t1):'<b class="badc">进行中</b>'}</td><td class="n">${dur((d.t1||now())-d.t0)}</td><td class="nw">${d.by}</td></tr>`))}</div>`)}
+      ${pnl('停机原因','　本班，按分钟',bars(Object.entries(why).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v,Math.round(v)+' 分']),'r'))}</div>
+    <div class="g3">${pnl('呼叫与报修','　从呼叫到响应、到关闭各用了多久',`<div class="tw" style="max-height:260px">${tbl(['时间','机组','类型','内容','状态','#响应','#关闭','处理人 / 结果'],cs.map(c=>`<tr><td class="nw">${tt(c.t)}</td><td class="nw">${LN[c.line].name}</td><td class="nw">${c.type}</td><td>${c.text}<div class="muted" style="font-size:11.5px">${c.by}</div></td><td class="nw"><span class="chip ${c.st==='已关闭'?'':c.st==='处理中'?'warn':'bad'}">${c.st}</span></td><td class="n">${c.tR?dur(c.tR-c.t):'-'}</td><td class="n">${c.tC?dur(c.tC-c.t):'-'}</td><td>${c.byR||''}${c.res?'：'+c.res:''}</td></tr>`))}</div>`)}
+      ${pnl('点检','　每班一次，未点检不能开工',`<div class="tw" style="max-height:260px">${tbl(['机组','本班','时间','点检人','异常'],LINES.map(l=>{const c=CHECKS.filter(x=>x.line===l.id&&x.t>=sh.s).slice(-1)[0];return `<tr><td class="nw">${l.name}</td><td>${c?'<span class="okc">已检</span>':'<b class="warnc">未检</b>'}</td><td class="nw">${c?hm(c.t):'-'}</td><td class="nw">${c?c.by:'-'}</td><td>${c&&c.bad?`<span class="badc">${c.items.join('、')}</span>`:c?'无':''}</td></tr>`}))}</div>`)}</div>`}
+
+function bTeam(sh){return `<div class="g3">${pnl('班组产量',`　${sh.n}，计件和绩效的依据`,`<div class="tw">${tbl(['机组','班长','#合格(吨)','#件数','#次品(吨)','#投料(吨)','#停机(分)','#操作次数','点检'],LINES.map(l=>{const os=OUTS.filter(o=>o.line===l.id&&o.t>=sh.s),g=sum(os.filter(o=>o.grade==='合格'),o=>o.wt),b=sum(os.filter(o=>o.grade!=='合格'),o=>o.wt);
+      return `<tr><td class="nw">${l.name}</td><td class="nw">${LEAD[l.id].name}</td><td class="n"><b>${f1(g)}</b></td><td class="n">${os.length}</td><td class="n ${b?'badc':''}">${f2(b)}</td><td class="n">${f1(sum(FEEDS.filter(f=>f.line===l.id&&f.t>=sh.s),f=>f.wt))}</td><td class="n">${downMin(l.id,sh)||'-'}</td><td class="n">${EVENTS.filter(e=>e.line===l.id&&e.t>=sh.s).length}</td><td>${checked(l.id)?'<span class="okc">已检</span>':'<span class="warnc">未检</span>'}</td></tr>`}))}</div>`)}
+    <div style="display:flex;flex-direction:column;gap:12px">${pnl('交接班记录','',`<div class="tw" style="max-height:240px">${tbl(['机组','交班','接班','内容'],HANDS.slice().reverse().map(h=>`<tr><td class="nw">${LN[h.line].name}</td><td class="nw">${h.by}<div class="muted" style="font-size:11.5px">${tt(h.t)}</div></td><td class="nw">${h.tAck?`${h.to}<div class="muted" style="font-size:11.5px">${tt(h.tAck)} 确认</div>`:'<b class="warnc">待确认</b>'}</td><td>${h.sum?`合格 ${f1(h.sum.good)} 吨；停机 ${h.sum.down}；在产 ${h.sum.wo}；余料 ${h.sum.at}${h.note?'；'+h.note:''}`:h.note}</td></tr>`))}</div>`)}
+      ${pnl('上岗记录','',`<div class="tw" style="max-height:200px">${tbl(['时间','人员','岗位','机组','终端','内容'],EVENTS.filter(e=>['上岗','下岗','接班'].includes(e.type)).slice(-30).reverse().map(e=>`<tr class="${e.id===S.newEv?'new':''}"><td class="nw">${tt(e.t)}</td><td class="nw">${e.by}</td><td class="nw">${e.role}</td><td class="nw">${e.line?LN[e.line].name:'-'}</td><td class="nw">${e.dev}</td><td>${e.text}</td></tr>`))}</div>`)}</div></div>`}
+
+function bTrace(){const no=S.trace,sug=[outsOf(WO['ZG1201-01'])[2],outsOf(WO['SZ1201-01'])[2],outsOf(WO['DX1201-01'])[5],OUTS.find(o=>o.from)].filter(Boolean).map(o=>o.no).concat(FEEDS.slice(-1).map(f=>f.no));
+  const ok=no&&(UNITS[no]||OUTS.find(o=>o.no===no)),T=ok?traceOf(no):null,nd=(n,me)=>{const x=T.info(n);return `<div class="nd ${me?'me':''}" data-a="bTrace" data-no="${n}" style="cursor:pointer"><b>${n}</b><div>${x.item} · ${f2(x.wt)} 吨</div><div class="muted">${x.st||''}${x.from?' · '+x.from:''}</div></div>`};
+  return `<div class="flt"><input data-bf="trace" placeholder="输入或扫描卷号 / 标签号" value="${esc(no)}" style="width:240px"><span class="sub">试试：</span>${[...new Set(sug)].map(n=>`<a class="lnk" data-a="bTrace" data-no="${n}">${mono(n)}</a>`).join('　')}</div>
+    ${T?pnl('来源与去向','　向左是用的料，向右是做成了什么；每一级由上料和报工两次扫码串起来',`<div class="pb2"><div class="tr">${T.up.slice().reverse().map(l=>`<div class="col"><h6>${l.wo} 投料（${LN[WO[l.wo].line].name}）</h6>${l.nos.map(n=>nd(n)).join('')}</div>`).join('')}<div class="col"><h6>${T.me.wo?`${T.me.wo} 产出`:'原料 / 半成品'}</h6>${nd(no,1)}</div>${T.down.map(l=>`<div class="col"><h6>${l.wo} 产出 ${l.nos.length} 件（${LN[WO[l.wo].line].name}）</h6>${l.nos.slice(0,8).map(n=>nd(n)).join('')}${l.nos.length>8?`<div class="muted">还有 ${l.nos.length-8} 件</div>`:''}</div>`).join('')}</div>
+      <div class="sub" style="margin-top:8px">分剪 / 纵剪按母卷精确对应；连续生产的工序（酸轧、镀锌、制管）按报工时刻机上的卷和前一卷对应。接头处的归属、炉批号需要到卷级工艺数据才能更细。</div></div>`):`<div class="pnl"><div class="pb2 muted">${no?'没有找到这个号':'输入一个卷号或标签号，或点上面的示例。客户投诉某一捆管时，从这里查到用的哪几卷带钢、哪一卷镀锌卷、哪一卷热轧原料，以及同一批还做了哪些捆。'}</div></div>`}`}
+
+function backHTML(){const sh=shiftOf(now()),e=EVENTS[EVENTS.length-1],b={live:bLive,log:bLog,wo:bWo,mat:bMat,qc:bQc,eq:bEq,team:bTeam,trace:bTrace}[S.tab](sh);
+  return `<div class="bk-h"><b>车间数据中心</b><span class="sub">后台 · 各部门看的是 PDA 写下的同一份数据</span><span class="sp"></span><span class="chip ok">实时</span><span class="sub">最近一次操作：${hm(e.t)} ${e.by} ${e.type}${e.line?' · '+LN[e.line].name:''}</span></div>
+    <div class="bk-t">${BT.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-a="bTab" data-k="${t[0]}">${t[1]}<small>${t[2]}</small></button>`).join('')}</div><div class="bk-b" data-tab="${S.tab}">${b}</div>${S.sel?bDrawer():''}`}
+const B={bTab(e,d){S.tab=d.k;S.sel=null},bWo(e,d){if(!d.wo)return;S.sel=d.wo;if(S.tab!=='wo'&&S.tab!=='live'&&S.tab!=='log')S.tab='wo'},bX(){S.sel=null},bTrace(e,d){S.trace=d.no;S.tab='trace';S.sel=null}};
+
+/* =====================================================================
+   总体规划页：PDA 在整条链上的位置、角色与操作、主流程、防错、数据去向、硬件与接口
+   ===================================================================== */
+const PL_FLOW=[['','指令下达','计划员','生产协同里齐套确认后下达，PDA 任务列表出现这张加工单'],['','扫工牌上岗','班长','确定人、机组、班次；之后每条记录都带这三样'],['w','班前点检','班长','逐项确认；未点检不能开工，异常直接报修'],['','接收指令','班长','确认看到规格、数量、计划时间；计划员看到「已接收」'],
+  ['','备料送线','仓库','按开工先后配送，扫卷号 + 扫上料位，送错线当场拦下'],['w','换型 / 换辊','班长','按清单逐步确认，记录实际用时，和标准对比'],['','扫码上料','班长','扫卷号核对规格、质检状态、是否本单的料；投料记到加工单'],
+  ['g','开工','班长','点检、料、机组、换型四个条件齐了才能点'],['v','首检','班长 / 质检','实测值超公差自动判不合格，首检不过不能报工'],['g','报工 · 贴标','班长','按捆 / 卷 / 包报数量和重量，打印标签；次品选原因'],
+  ['r','停机 · 呼叫','班长','停机选原因，设备故障自动报修；呼叫质检、仓库、工艺'],['','入库 / 转序','仓库','扫标签 + 扫库位入库；半成品标签给下道工序扫码上料'],['g','完工 · 退料','班长','核对投入产出，余料退库；下一张加工单自动顶上'],['','交接班','班长','系统汇总本班产量、停机、在产、余料，接班人扫工牌确认']];
+const PL_MX=[['上岗 / 交接班',1,1,1,1,0],['班前点检',1,0,0,2,0],['接收作业指令',1,0,0,0,2],['备料送线',2,1,0,0,0],['换型 / 换辊',1,0,0,2,0],['扫码上料',1,0,0,0,0],['开工 / 完工',1,0,0,0,2],['首检 / 自检',1,0,2,0,0],['巡检',0,0,1,0,0],['报工 · 打印标签',1,0,0,0,2],['停机登记 / 恢复',1,0,0,2,2],['异常呼叫',1,2,2,2,2],['呼叫响应 / 关闭',0,1,1,1,0],['退料',1,1,0,0,0],['产出入库 / 转序',0,1,0,0,0],['到货收货',0,1,2,0,0],['来料检验 / 放行',0,0,1,0,0],['不合格品处置',2,0,1,0,0],['查询追溯',1,1,1,1,2]];
+const PL_FN=[['作业执行','任务列表、接收指令、开工四条件、完工确认、下一张自动顶上',1],['物料','扫码上料与防错、线边余料、退料、替代料 / 超领的班长确认',1],['报工','按捆 / 卷 / 包报工、称重取数、分条按母卷报、次品原因、标签打印',1],['质量','首检（公差自动判定）、自检、巡检、来料检、不合格品处置',1],['设备','班前点检、停机原因、自动报修、维修响应与关闭、换型清单与用时',1],['仓储','备料送线、产出入库、到货收货、退料回库',1],['协同','呼叫（设备 / 质量 / 物料 / 工艺 / 安全）、消息、交接班',1],['追溯','任一标签查来源和去向（原料卷 → 半成品 → 成品捆）',1],
+  ['轧辊 / 刀具 / 模具','辊号扫码上下机、过钢量累计、修磨提醒（换型清单里已留扫辊号的步骤）',0],['计件工资','按报工合格量和工序单价算到人，班组内分配',0],['盘点','线边、半成品区循环盘点，和账面差异',0],['能耗 / 辅料','锌锭、酸、乳化液、打包带的领用与单耗',0],['离线作业','断网时本地缓存，恢复后按时间顺序补传并校验冲突',0],['设备信号','停机起止、产量计数由 PLC 自动采集，PDA 只补原因',0]];
+const PL_ERR=[['上料','标签不在系统里','拦截，提示找仓库核对'],['上料','这卷已经上过料','拦截，防止重复扣料'],['上料','质检状态不是合格（待检 / 拒收）','拦截，提示找质检放行'],['上料','规格和加工单要求不一致','拦截；宽度在 ±3 mm 公差内的可作替代料，需班长确认并留痕'],['上料','这卷已备给另一张加工单','拦截，提示占用的单号'],['上料','累计投料超过需用量','提示超领，班长确认后可上，记「超领」'],['上料','分剪 / 纵剪上一卷母卷还没报工','拦截，先把上一卷报完'],
+  ['开工','本班没点检、没上料、机组还在做上一单、换型没完成','开工按钮不可点，显示缺哪一条'],['报工','首检没做或不合格','拦截，不能报工'],['报工','重量和理论重偏差超过 3%，或累计超过计划量 3%','可以报，记录上标注偏差 / 超计划，后台可见'],['报工','次品、废品没选原因','不能提交'],['报工','累计产出超过已上料的重量','拦截：说明有卷没扫码就上了机，先补扫'],['报工','分条各条重量合计超过母卷重量','拦截'],['送料','扫的卷不是这张加工单备的料','拦截，提示这卷锁给了哪张单'],['入库','只有报过工、判定合格的标签进入库清单','次品先走质检处置，判定后才有去向'],['完工','合格量不到计划的 97%','必须选欠产原因'],['完工','机上或上料位还有余料','必须选退回仓库或留给下一张同规格加工单']];
+const PL_DEPT=[['生产管理 / 计划','实时总览、加工单执行','每台机组在做什么、做到多少、比计划快还是慢；哪张单晚开工、哪台在停机','落后和停机在发生时就看到，不用等班后报表；进度回到排程，下一轮排程按实际滚动'],['仓储','投料与产出','投了哪些卷、线边还有多少、哪些产出待入库、到货收了多少','库存按扫码实时增减；收货吨数同步到排程的到货登记'],['质量','质量、追溯','首检 / 巡检 / 来料检记录、次品原因分布、待处置、任一标签的来源和去向','客户投诉能查到用的哪一卷料、同批还有哪些'],['设备','设备与停机','停机次数、时长、原因、报修响应和修复用时、点检完成情况、换型实际用时','停机原因有分类，换型标准时间可以按实际校准'],['财务 / 成本','投料与产出、加工单执行','每张加工单的实际投料、合格产出、次品、成材率','成本按实际投料归集，不再按定额倒推'],['车间 / 人事','班组与交接','各班组产量、件数、次品、停机、操作次数、交接班记录','计件和绩效有依据；交接内容可追查'],['销售 / 客服','加工单执行（只读）','客户订单对应的加工单做到哪一步、已入库多少','不用打电话问车间']];
+const PL_IF=[['生产排程（APS）','下行：已下达的加工单、计划时间、换型、用料。上行：接收、开工、报工进度、完工、停机，用于滚动排程','本原型的加工单取自排程原型 12-01 10:30 的计划'],['ERP / 进销存','下行：物料主数据、库存卷号、采购到货单。上行：投料扣减、产出入库、退料、收货','卷号是两边的共同主键'],['质量','下行：检验标准（项目、公差）。上行：检验记录、不合格品处置','首检项目按规格自动带出'],['设备 / PLC','上行（设备到系统）：运行 / 停机信号、产量计数、称重、测厚','接入后停机起止自动采集，PDA 只补原因；报工重量直接取秤'],['标签打印','报工时打印产出标签（二维码：标签号、规格、重量、加工单、班组、时间）','蓝牙便携打印机或机组固定打印机'],['人事 / 薪资','上行：到人的合格产量、工时','计件规则在薪资侧维护']];
+function planHTML(){const c=v=>v===1?'<td class="c">做</td>':v===2?'<td class="c o">收到 / 查看</td>':'<td></td>';
+  return `<div class="plan"><div class="in">
+  <div><h2>车间 PDA 作业总体规划</h2><p style="margin-top:4px">排程解决「什么时候、在哪台机组、做什么」；PDA 解决「做的时候料对不对、做了多少、出了什么事」，并把这些事实在发生的当下交回给计划、仓储、质量、设备和财务。</p></div>
+  <div class="pnl"><h3>一、定位与四条原则</h3><div class="pr" style="grid-template-columns:repeat(4,1fr)">
+    <div><b>一切动作从扫码开始</b>扫工牌确定人，扫卷号确定料，扫标签确定产出，扫库位确定位置。车间里不靠记忆和手写。</div>
+    <div><b>错的当场拦下</b>规格不对、没放行、送错线、重复入库，在扫码那一刻就拦住，而不是月底对账才发现。</div>
+    <div><b>记一次，各部门共用</b>班长报一次工，计划看进度、仓库看待入库、质量看批次、财务看成本，都是这一条记录。</div>
+    <div><b>戴手套也能用</b>大按钮、少打字、能选不填、能扫不选；每张加工单只显示「下一步该做什么」。</div></div></div>
+  <div class="pnl"><h3>二、主流程：一张加工单在车间的一生</h3><div class="flow">${PL_FLOW.map((f,i)=>`<div class="fs ${f[0]}"><em>${i+1} · ${f[2]}</em><b>${f[1]}</b>${f[3]}</div>`).join('')}</div>
+    <p style="margin-top:10px">原料分批到、生产连续做的情况下，这条流程不等「全部料到齐」：排程里有料的部分先下达，到一批、送一批、上一批；PDA 上看到的是「这张单已上料多少、上料位还有几卷、还差多少」。</p></div>
+  <div class="g2" style="grid-template-columns:1.1fr 1fr"><div class="pnl"><h3>三、角色 × 操作</h3><table class="tb mx"><thead><tr><th>操作</th><th>机组班长</th><th>仓库配送员</th><th>质检员</th><th>设备维修</th><th>后台（计划等）</th></tr></thead><tbody>${PL_MX.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(c).join('')}</tr>`).join('')}</tbody></table>
+    <p style="margin-top:8px">原型里可以用四个岗位的工牌登录，各自只看到自己的任务。机组上的主操、辅助工共用班长的终端，报工时可选到人（规划）。</p></div>
+  <div class="pnl"><h3>四、功能清单</h3><table class="tb"><thead><tr><th>模块</th><th>内容</th><th>原型</th></tr></thead><tbody>${PL_FN.map(r=>`<tr><td class="nw"><b>${r[0]}</b></td><td>${r[1]}</td><td class="nw">${r[2]?'<span class="chip ok">已做，可操作</span>':'<span class="chip">仅规划</span>'}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="g2" style="grid-template-columns:1fr 1.1fr"><div class="pnl"><h3>五、防错规则</h3><table class="tb"><thead><tr><th>环节</th><th>情况</th><th>处理</th></tr></thead><tbody>${PL_ERR.map(r=>`<tr><td class="nw">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table><p style="margin-top:8px">每次拦截都记入操作流水（类型「拦截」），后台能看到拦下了多少次、哪类最多。</p></div>
+  <div class="pnl"><h3>六、数据去向：各部门看什么</h3><table class="tb"><thead><tr><th>部门</th><th>后台页面</th><th>看到什么</th><th>解决什么</th></tr></thead><tbody>${PL_DEPT.map(r=>`<tr><td class="nw"><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>
+    <p style="margin-top:8px">记录不能修改，只能冲销后重报；每条带操作人、岗位、终端号、时间。</p></div></div>
+  <div class="g2"><div class="pnl"><h3>七、硬件、标签、网络</h3><div class="pr" style="grid-template-columns:1fr 1fr">
+    <div><b>终端</b>工业级安卓 PDA：防摔、防尘防水、一维 / 二维扫描头、实体扫描键、可戴手套操作。每台机组一台，仓库、质检、维修各配。</div>
+    <div><b>标签</b>原料卷：入库时贴卷号码。产出：报工时打印（标签号、规格、重量、加工单、班组、时间）。库位、上料位、工牌、轧辊各有固定码。</div>
+    <div><b>称重</b>有秤的工位直接取秤的读数；没有的按支数 × 理论重，允许手改并留痕。</div>
+    <div><b>网络</b>车间无线覆盖到机组和库区；断网时本地缓存、恢复后补传（规划，原型未做）。</div></div></div>
+  <div class="pnl"><h3>八、与其他系统的接口</h3><table class="tb"><thead><tr><th>系统</th><th>交换内容</th><th>说明</th></tr></thead><tbody>${PL_IF.map(r=>`<tr><td class="nw"><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="pnl"><h3>九、上线顺序建议</h3><div class="pr" style="grid-template-columns:repeat(4,1fr)">
+    <div><b>第一步：料和数</b>扫码上料、报工贴标、产出入库。先让「投了什么、出了多少、在哪」准起来，这是其他一切的基础。</div>
+    <div><b>第二步：过程</b>接收指令、开工 / 完工、停机原因、呼叫、交接班。计划开始看到实时进度。</div>
+    <div><b>第三步：质量与设备</b>点检、首检、巡检、来料检、不合格品处置、换型用时、追溯。</div>
+    <div><b>第四步：自动采集</b>接 PLC、秤、测厚仪；轧辊寿命、计件工资、盘点、离线。</div></div>
+    <p style="margin-top:10px">这个原型的范围：第一到第三步全部可操作，数据为示例，存在浏览器内存里，刷新即重置；没有接真实的扫描头、打印机、秤和后端服务，「扫码」用点选候选标签代替。</p></div>
+  </div></div>`}
+
+/* =====================================================================
+   外壳：视图切换、演示时钟、渲染、事件
+   ===================================================================== */
+const VIEWS=[['plan','总体规划'],['both','PDA + 后台联动'],['pda','仅 PDA'],['back','仅后台']];
+/* 演示时钟拨快时，其余机组按计划自己往下做（点检、接收、换型、上料、开工、首检、报工、完工），仓库把下线超过半小时的产出入库。
+   登录班长自己的机组不代做，留给操作的人；停机中的机组不动，等人恢复。 */
+function pFeed(w,by,t){const u=w.units.map(x=>UNITS[x]).find(x=>x.st==='上料位'||x.st==='在库')||Object.values(UNITS).find(x=>x.made&&x.item===w.item&&x.st==='在库'&&(!x.wo||x.wo===w.code));if(!u)return false;
+  if(!PROC[w.proc].slit)inUse(w).forEach(x=>x.st='用完');if(u.st==='在库')MOVES.push({kind:'送料',no:u.no,item:u.item,wt:u.wt,from:u.loc,to:`${LN[w.line].name} 上料位`,t:t-20*MIN,by:STAFF.find(x=>x.role==='wh').name,wo:w.code});
+  FEEDS.push({wo:w.code,line:w.line,no:u.no,item:u.item,wt:u.wt,t,by:by.name});u.st='在用';u.line=w.line;u.loc=LN[w.line].name;u.wo=w.code;ev('上料',w.line,w.code,`${u.no} ${u.item} ${f2(u.wt)} 吨`,{t,by});return true}
+function pilot(l){const w=curWo(l.id),by=LEAD[l.id],t=now();if(!w||w.st==='hold')return 0;const d=unitDef(w),E=(ty,tx)=>{ev(ty,l.id,w.code,tx,{by,t});return 1};
+  if(w.st==='rel'){if(t<w.ps0-40*MIN)return 0;if(!checked(l.id)){CHECKS.push({line:l.id,t,by:by.name,n:7,bad:0,items:[]});ev('点检',l.id,'','班前点检 7 项，全部正常',{by,t})}w.st='ack';w.tAck=t;return E('接收',`接收作业指令 ${w.spec} ${f1(w.qty)} 吨`)}
+  if(w.st==='ack'){if(w.suH&&w.su===0){if(t<w.ps0)return 0;w.su=1;w.tSu0=t;w.suV={};return E('换型',`开始${w.suT}，标准 ${dur(w.suH*H)}`)}
+    if(w.su===1){const te=w.tSu0+w.suH*H*(w.suK=w.suK||0.86+rnd()*0.22);if(t<te)return 0;w.su=2;w.tSu1=te;ev('换型',l.id,w.code,`${w.suT}完成，用时 ${dur(te-w.tSu0)}（标准 ${dur(w.suH*H)}${te-w.tSu0>w.suH*H?'，超 '+dur(te-w.tSu0-w.suH*H):''}）`,{by,t:te});return 1}
+    if(t<w.ps||(!fedOf(w).length&&!pFeed(w,by,t)))return 0;w.st='run';w.tStart=t;return E('开工',`开工，计划 ${hm(w.ps)}`)}
+  if(!w.fq){if(t<w.tStart+10*MIN)return 0;QCS.push({kind:'首检',wo:w.code,line:w.line,no:'',res:'合格',t,by:by.name,items:fqItems(w).map(x=>[x[0],x[1],x[2],1,x[3],x[4]]),note:''});w.fq=1;return E('首检','首检合格')}
+  const tar=Math.min(w.qty,w.qty*(t-w.tStart)/(w.pe-w.ps));let n=0;
+  for(let g=0;g<60;g++){const left=w.qty-outQ(w),rem=tar-outQ(w);
+    if(d.slit){let m=inUse(w)[0];if(!m){if(left<0.5||!pFeed(w,by,t))break;m=inUse(w)[0]}if(rem<m.wt*0.6)break;const ps=d.parts.map(p=>r2(m.wt*p[0]*p[1]/d.W*0.997)),tot=sum(ps);let k=0;
+      d.parts.forEach((p,i)=>{for(let j=0;j<p[1];j++){mkOut(w,{item:d.item(p[0]),wt:r2(ps[i]/p[1]),cnt:1,from:m.no,t,by:by.name});k++}});m.st='用完';n+=E('报工',`母卷 ${m.no} 下线：${d.parts.map(p=>p[0]+'×'+p[1]).join('、')} 共 ${k} 条 ${f2(tot)} 吨，边丝 ${f2(m.wt-tot)} 吨`);continue}
+    let cnt=1,wt;if(d.pw){cnt=Math.min(d.n,Math.floor(left/d.pw+0.3));if(cnt<1||rem<cnt*d.pw*0.6)break;wt=r2(cnt*d.pw*(0.992+rnd()*0.016))}else{if(left<0.3||rem<Math.min(d.wt,left)*0.6)break;wt=r2(Math.min(d.wt*(0.985+rnd()*0.03),left))}
+    if(fedQ(w)<Math.min(w.need,(outQ(w)+wt)*w.need/w.qty)-0.05&&!pFeed(w,by,t))break;
+    const o=mkOut(w,{wt,cnt,t,by:by.name});n+=E('报工',`${o.no} ${d.cnt?cnt+' '+d.cnt+' ':''}${f2(wt)} 吨 合格`)}
+  if(canFin(w)&&!(d.slit&&inUse(w).length)){inUse(w).forEach(u=>u.st='用完');atLine(w).forEach(u=>{u.st='待退库';u.loc=`${l.name} 上料位（待退）`});w.st='done';w.tEnd=t;
+    n+=E('完工',`完工：合格 ${f1(goodQ(w))} 吨（计划 ${f1(w.qty)}），次品 ${f2(badQ(w))} 吨，成材率 ${(goodQ(w)/Math.max(0.01,fedQ(w))*100).toFixed(1)}%`)}
+  return n}
+function simulate(t0,t1){const mine=S.user&&S.user.role==='op'?S.line:null,wh=S.user&&S.user.role==='wh'?null:STAFF.find(x=>x.role==='wh'),off=T0+(Date.now()-LOAD);let n=0;
+  for(let t=t0+5*MIN;t<=t1+1;t+=5*MIN){CLK=Math.min(t,t1)-off;LINES.forEach(l=>{if(l.id!==mine)n+=pilot(l)});
+    if(wh)putTasks().filter(o=>o.t<now()-30*MIN).forEach((o,j)=>{o.put=now();o.loc=`${PROC[WO[o.wo].proc].store} ${'ABCD'[j%4]}-${p2(1+(OUTS.indexOf(o))%18)}`;if(UNITS[o.no])UNITS[o.no].loc=o.loc;MOVES.push({kind:'入库',no:o.no,item:o.item,wt:o.wt,from:`${LN[o.line].name} 下线区`,to:o.loc,t:now(),by:wh.name,wo:o.wo})})}
+  CLK=t1-off;S.newEv=0;EVENTS.sort((a,b)=>a.t-b.t);return n}
+const T={view(e,d){S.view=d.k;S.sel=null},
+  clk(e,d){const t0=now(),n=simulate(t0,t0+d.m*MIN);if(S.user)toast(`时钟拨快 ${d.m>=60?d.m/60+' 小时':d.m+' 分钟'}${n?`，其余机组做了 ${n} 步操作`:''}`)},
+  reset(){location.reload()}};
+function shell(){document.body.innerHTML=`<div class="top"><div class="logo">车</div><h1>车间作业 PDA<small>高保真原型 · 示例数据</small></h1><div class="seg" id="seg"></div><span class="sp"></span>
+    <div class="clk"><span>演示时钟</span><b id="clk"></b><button class="tbtn" data-a="clk" data-m="10" title="把时间拨快 10 分钟，看进度落后、停机计时的变化">+10 分钟</button><button class="tbtn" data-a="clk" data-m="60">+1 小时</button><button class="tbtn" data-a="reset" title="恢复到初始示例数据">重置</button></div></div>
+  <div class="main" id="main"><div class="devcol"><div class="dev"><span class="brand">HDZ · PDA</span><i class="side l"></i><i class="side r"></i><div class="scr" id="scr"></div><button class="skey" data-a="skey">扫描键</button></div>
+    <div class="hint">黄色键 = 机身扫描键。演示时「扫码」从候选标签里点选，含故意放进去的错料。</div></div><div class="back" id="back" style="position:relative"></div><div id="plan" style="display:contents"></div></div>`}
+const keep=(root,sels)=>sels.map(s=>{const e=$(s,root);return e?[s,e.scrollTop,e.dataset.tab||'']:null}).filter(Boolean);
+const restore=(root,ks)=>ks.forEach(([s,v,tab])=>{const e=$(s,root);if(e&&(e.dataset.tab||'')===tab)e.scrollTop=v});
+let lastScr='',planOn=false;
+function render(){document.body.className='v-'+S.view;$('#seg').innerHTML=VIEWS.map(v=>`<button class="${S.view===v[0]?'on':''}" data-a="view" data-k="${v[0]}">${v[1]}</button>`).join('');
+  $('#clk').textContent=dt(now());const plan=S.view==='plan',dc=$('.devcol'),bk=$('#back'),pl=$('#plan');
+  dc.style.display=plan||S.view==='back'?'none':'';bk.style.display=plan||S.view==='pda'?'none':'';
+  if(plan){if(!planOn){pl.innerHTML=planHTML();planOn=true}pl.style.display='contents';return}pl.style.display='none';
+  const ae=document.activeElement,fk=ae&&ae.dataset&&(ae.dataset.f||ae.dataset.bf)?[ae.dataset.f?`[data-f="${ae.dataset.f}"]${ae.dataset.k?`[data-k="${ae.dataset.k}"]`:''}${ae.dataset.i?`[data-i="${ae.dataset.i}"]`:''}`:`[data-bf="${ae.dataset.bf}"]`,ae.selectionStart]:null;
+  if(S.view!=='back'){const scr=$('#scr'),c=S.user?cur():{s:'login'},key=`${c.s}|${c.wo||''}|${c.no||''}|${c.po||''}|${S.user?S.user.id+S.line:''}`,ks=key===lastScr?keep(scr,['.bd','.sh .pn']):[];scr.innerHTML=pdaHTML();restore(scr,ks);lastScr=key}
+  if(S.view!=='pda'){const ks=keep(bk,['.bk-b','.dr .db']);bk.innerHTML=backHTML();restore(bk,ks)}
+  if(fk){const e=$(fk[0]);if(e){e.focus();try{e.setSelectionRange(fk[1],fk[1])}catch(_){}}}
+  if(S.newEv){clearTimeout(render.h);const id=S.newEv;render.h=setTimeout(()=>{if(S.newEv===id)S.newEv=0},2400)}}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const a=el.dataset.a,fn=T[a]||B[a]||A[a];if(!fn)return;if(el.tagName==='A')e.preventDefault();fn(e,el.dataset);render()});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset,v=t.value;
+  if(d.f){const F=S.form;if(d.f==='fq')F.fq.its[+d.i][2]=v===''||isNaN(+v)?'':+v;else if(d.f==='repP')F.rep.parts[+d.i]=v;else if(F[d.f])F[d.f][d.k]=v;return}
+  if(d.bf){if(d.bf==='trace')S.trace=v.trim();else S.f[d.bf]=v;render()}});
+document.addEventListener('change',e=>{if(e.target.dataset.f)render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.sheet||S.sel)){S.sheet=null;S.sel=null;render()}});
+let tickN=0;setInterval(()=>{const c=$('#clk');if(c)c.textContent=dt(now());$$('[data-r=clk]').forEach(x=>x.textContent=hm(now()));
+  const ae=document.activeElement;if(++tickN%20===0&&!S.sheet&&!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))render()},1000);
+shell();if(innerWidth<=720)S.view='pda';render();
+</script>
+</body>
+</html>
