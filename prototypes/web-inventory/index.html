@@ -1938,7 +1938,7 @@ function docShipHTML(d){
   if(a.tot>1&&a.n)return `<b>${a.kit?'整单齐套':'可分开发货'}</b><em>${a.n} / ${a.tot} 张加工单已在生产排程里，按${a.kit?'整单齐套':'可分开发货'}排${d.ship&&(d.ship==='kit')!==a.kit?`（订单上填的是${shipName(d.ship)}，和排程里现在的不一样）`:''}。要改到进度跟踪里改，走变更闸口。</em><a class="lnk" data-act="apsTrk" data-no="${o.no}">进度跟踪 ›</a>`;
   return `${shipSeg(d.ship,'docShip',`data-no="${d.no}"`)}<em class="${kw?'warnc':''}">${kw?`没填。备注里有「${kw}」，排产时会按整单齐套识别；请填上，免得识别错。`
     :!o?'下推销售订单时带到订单上。'
-    :a.tot>1?`${o===d?'这张订单':'订单 '+o.no}有 ${a.tot} 张开平 / 纵剪加工单，待排产；插单试算时默认按这里填的${d.ship?'':'（没填按可分开发货）'}。`
+    :a.tot>1?`${o===d?'这张订单':'订单 '+o.no+' '}有 ${a.tot} 张开平 / 纵剪加工单，待排产；插单试算时默认按这里填的${d.ship?'':'（没填按可分开发货）'}。`
     :'发货和仓库备货按这里填的；这张单没有两张以上的开平 / 纵剪加工单，不影响排产。'}</em>`;
 }
 function docViewHTML(d){
