@@ -65,20 +65,15 @@
     o.bar.forEach((v, i) => {
       const y = yb(v),
         h = Math.max(0, m.t + ih - y)
-      if (h > 0) bars += `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(4, bw / 2, h)}" class="c-bar"/>`
-      dots += `<circle cx="${x(i).toFixed(1)}" cy="${yl(o.line[i]).toFixed(1)}" r="3" class="c-dot"/>`
+      if (h > 0) bars += `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(3, bw / 2, h)}" class="c-bar"/>`
+      dots += `<circle cx="${x(i).toFixed(1)}" cy="${yl(o.line[i]).toFixed(1)}" r="2.6" class="c-dot"/>`
       if (i % every === 0) xl += `<text x="${x(i).toFixed(1)}" y="${H - 7}" text-anchor="middle" class="tk">${o.labels[i]}</text>`
     })
     const pts = o.line.map((v, i) => [x(i), yl(v)])
     const lp = mono(pts)
-    const area = n > 1 ? `<path d="${lp}L${pts[n - 1][0].toFixed(1)},${m.t + ih}L${pts[0][0].toFixed(1)},${m.t + ih}Z" class="c-area"/>` : ''
     el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-      <defs>
-        <linearGradient id="cg-bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B8CFF"/><stop offset="1" stop-color="#A9C3FF"/></linearGradient>
-        <linearGradient id="cg-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F59E0B" stop-opacity=".16"/><stop offset="1" stop-color="#F59E0B" stop-opacity="0"/></linearGradient>
-      </defs>
       ${g}<rect class="c-hl" x="0" y="${m.t}" width="${(iw / n).toFixed(1)}" height="${ih}" rx="6" style="display:none"/>
-      ${bars}${area}<path d="${lp}" class="c-ln"/>${dots}${xl}
+      ${bars}<path d="${lp}" class="c-ln"/>${dots}${xl}
     </svg><div class="ctip" hidden></div>`
     const tip = el.querySelector('.ctip'),
       hl = el.querySelector('.c-hl')
@@ -120,7 +115,7 @@
     return { show }
   }
 
-  function spark(vals, w = 68, h = 24, color = '#2B63F6') {
+  function spark(vals, w = 68, h = 24, color = '#2158E8') {
     const v = vals.filter((x) => x != null)
     if (v.length < 2) return ''
     const mn = Math.min(...v),

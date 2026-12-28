@@ -567,7 +567,7 @@
               .map(
                 (r) => `<div class="rel">
             <div class="rel-ic">${I('link', 15)}</div>
-            <div class="rel-c"><b>${esc(r.name)}</b><div>${tag(r.rel, 'vio')}${r.filed ? tag('已建档 · ' + r.owner, 'ok') : tag('未建档', 'mute')}</div><p class="m">${esc(r.note)}</p></div>
+            <div class="rel-c"><b>${esc(r.name)}</b><div>${tag(r.rel)}${r.filed ? tag('已建档 · ' + r.owner, 'ok') : tag('未建档', 'mute')}</div><p class="m">${esc(r.note)}</p></div>
             <button class="btn sm" data-act="relGo" data-filed="${r.filed ? 1 : ''}">${r.filed ? '查看' : '去建档'}</button>
           </div>`,
               )
@@ -588,7 +588,7 @@
       .map(
         (c) => `<div class="ct">
         <div class="ct-ava">${esc(c.name.slice(0, 1))}</div>
-        <div class="ct-c"><b>${esc(c.name)}${c.main ? tag('主联系人', 'brand') : ''}${c.wecom ? tag('已加企微', 'ok') : ''}</b><span class="m">${esc(c.role)} · <span class="num">${c.phone}</span></span></div>
+        <div class="ct-c"><b>${esc(c.name)}${c.main ? tag('主联系人', 'brand') : ''}${c.wecom ? tag('已加企微') : ''}</b><span class="m">${esc(c.role)} · <span class="num">${c.phone}</span></span></div>
         ${mode !== 'wecom' ? `<button class="rbtn" data-act="dial" data-n="${esc(c.name)}" aria-label="拨打电话">${I('phone', 17)}</button>` : ''}
         ${c.wecom && mode !== 'call' ? `<button class="rbtn wx" data-act="openWecom" data-n="${esc(c.name)}" aria-label="打开企微">${I('chat', 17)}</button>` : ''}
       </div>`,

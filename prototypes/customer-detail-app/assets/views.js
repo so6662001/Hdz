@@ -44,7 +44,7 @@
   function taskRow(t) {
     const st = taskState(t)
     return `<div class="task">
-      <div class="task-h">${tag(t.type, 'brand')}${tag(st.text, st.tone)}<span class="sp"></span><span class="m">${esc(t.src)}</span></div>
+      <div class="task-h">${tag(t.type)}${tag(st.text, st.tone)}<span class="sp"></span><span class="m">${esc(t.src)}</span></div>
       <p>${esc(t.text)}</p>
       <div class="task-f"><span class="m">派发 ${t.from.slice(5)} · 截止 ${t.due.slice(5)}</span>
         <button class="btn sm pri" data-act="follow" data-task="${t.id}">记录跟进</button></div>
@@ -104,38 +104,54 @@
     const b = DB.base()
     const c0 = DB.contacts[0]
     const pend = S.reviews.find((r) => r.kind === '标签复核' && r.status === '待审核')
+    // 下一步：先看跟进记录里约定的动作，没有再看派发的任务
+    const pl = plans()[0]
+    const tk = pendingTasks().sort((x, y) => day(x.due) - day(y.due))[0]
+    const next = pl
+      ? { when: fmt.rel(pl.day), text: pl.text, attr: `data-plan="${pl.from.id}"`, late: pl.day < TODAY }
+      : tk
+        ? { when: taskState(tk).text, text: tk.text, attr: `data-task="${tk.id}"`, late: day(tk.due) < TODAY }
+        : null
+    const off = C.bind.filter((x) => !x.on)
     return `<section class="hero">
-      <div class="hero-in">
-        <div class="hero-top">
-          <div class="ava">${C.avatar}</div>
-          <div class="hero-name"><h1>${C.name}</h1><p>${C.type} · ${C.district} · 归属 ${C.owner}</p></div>
-        </div>
-        <div class="hero-tags">
-          ${C.tags.map((t) => `<span class="htag ${t.tone}">${t.t}</span>`).join('')}
-          <button class="htag act" data-act="review">${I('shield', 12)}${pend ? '复核中' : '标签复核'}</button>
-        </div>
+      <div class="hero-id">
+        <div class="ava">${C.avatar}</div>
+        <div class="hero-name"><h1>${C.name}</h1><p>${C.type} · ${C.district} · 归属 ${C.owner}</p></div>
       </div>
-      <div class="hero-card">
-        <div class="hc-contact">
-          <div class="hc-ava">${I('user', 16)}</div>
-          <div class="hc-who"><b>${c0.name}</b><span>${c0.role}</span><em class="num">${c0.phone}</em></div>
-          <button class="lnk" data-act="contacts">共 ${DB.contacts.length} 位${I('right', 14)}</button>
-        </div>
-        <div class="hc-grid">
-          <div><span>最后交易</span><b class="num">${fmt.ymd(b.lastDay)}</b><em class="bad">${b.gap} 天前</em></div>
-          <div><span>AI 经营状态</span><b><i class="dot bad"></i>${C.state}</b><em>平时 ${b.cycle} 天一单</em></div>
-        </div>
-        <div class="hc-bind">
-          ${C.bind.map((x) => `<span class="bind ${x.on ? 'on' : ''}">${I(x.on ? 'check' : 'close', 11)}${x.name}${x.on ? '已绑定' : '未绑定'}</span>`).join('')}
-        </div>
-        ${pend ? `<button class="hc-rv" data-act="review">${I('shield', 13)}已申请标签复核：${esc(pend.title)} · 待审核${I('right', 13)}</button>` : ''}
+      <div class="hero-tags">
+        ${C.tags
+          .map((t) =>
+            // 正在申请复核的那个标签，直接在标签上标出来
+            pend && pend.title.includes('「' + t.t + '」申请')
+              ? `<button class="tag ${t.tone} rv-on" data-act="review">${t.t}<i>复核中</i></button>`
+              : `<span class="tag ${t.tone}">${t.t}</span>`,
+          )
+          .join('')}
       </div>
+      <div class="state risk">
+        <div class="state-h"><i class="dot"></i><b>${C.state}</b><span>AI 经营状态</span><em>最后交易 <b class="num">${fmt.md(b.lastDay)}</b></em></div>
+        <p class="state-t">已 <b class="num">${b.gap}</b> 天没下单，平时约 <b class="num">${b.cycle}</b> 天一单${b.overdueCnt ? `；欠款逾期 <b class="num">${b.overdueDays}</b> 天` : ''}</p>
+        ${
+          next
+            ? `<button class="state-n" data-act="follow" ${next.attr}><span>下一步</span><p><em class="${next.late ? 'bad' : ''}">${next.when}</em>${esc(next.text)}</p><i>去跟进${I('right', 12)}</i></button>`
+            : `<button class="state-n" data-act="follow"><span>下一步</span><p>还没有约定下一步</p><i>记跟进${I('right', 12)}</i></button>`
+        }
+      </div>
+      <button class="hero-ct" data-act="contacts">
+        <i class="ct-ava">${esc(c0.name.slice(0, 1))}</i>
+        <div><b>${c0.name}</b><span>${c0.role}</span><em class="num">${c0.phone}</em></div>
+        <span class="lnk">共 ${DB.contacts.length} 位${I('right', 14)}</span>
+      </button>
+      <div class="hero-bind"><span>已绑定</span>${C.bind
+        .filter((x) => x.on)
+        .map((x) => `<em>${I('check', 11)}${x.name}</em>`)
+        .join('')}${off.length ? `<span class="off">未绑定</span>${off.map((x) => `<em class="off">${x.name}</em>`).join('')}` : ''}</div>
     </section>`
   }
 
   /* ---------- 基本信息 ---------- */
   const kpi = (label, value, tone, sub, act) =>
-    `<button class="kpi ${tone}" data-act="${act || 'noop'}"><span class="kl">${label}</span><div class="kn num">${value}</div><p>${sub}</p></button>`
+    `<button class="kpi ${tone}" data-act="${act || 'noop'}"><span class="kl">${label}${I('right', 12)}</span><div class="kn num">${value}</div><p>${sub}</p></button>`
 
   function viewBase() {
     const b = DB.base()
@@ -146,12 +162,12 @@
     const pl = plans()
     const touch7 = DB.touches.filter((t) => day(t.day) > TODAY - 7 * DAY).length
     const ENT = [
-      { id: 'orders', icon: 'doc', tone: 'c-green', name: '销售订单', sub: '近 30 天 ' + recent.length + ' 笔' },
-      { id: 'ledger', icon: 'book', tone: 'c-orange', name: '客户往来账', sub: '近 30 天 ' + led30.length + ' 笔' },
-      { id: 'ar', icon: 'yen', tone: 'c-red', name: '应收款余额表', sub: b.overdueCnt ? b.overdueCnt + ' 笔逾期' : '无逾期', bad: b.overdueCnt > 0 },
-      { id: 'quotes', icon: 'quote', tone: 'c-blue', name: '询报价记录', sub: DB.inquiries.length + ' 条 · ' + DB.inquiries.filter((q) => q.status === '待报价').length + ' 待报价' },
-      { id: 'tlFollow', icon: 'pin', tone: 'c-violet', name: '跟进/拜访记录', sub: S.follows.length + ' 条' },
-      { id: 'license', icon: 'idcard', tone: 'c-cyan', name: '关联与营业执照', sub: DB.relations.length + ' 个关联方' },
+      { id: 'orders', icon: 'doc', name: '销售订单', sub: '近 30 天 ' + recent.length + ' 笔' },
+      { id: 'ledger', icon: 'book', name: '客户往来账', sub: '近 30 天 ' + led30.length + ' 笔' },
+      { id: 'ar', icon: 'yen', name: '应收款余额表', sub: b.overdueCnt ? b.overdueCnt + ' 笔逾期' : '无逾期', bad: b.overdueCnt > 0 },
+      { id: 'quotes', icon: 'quote', name: '询报价记录', sub: DB.inquiries.length + ' 条 · ' + DB.inquiries.filter((q) => q.status === '待报价').length + ' 待报价' },
+      { id: 'tlFollow', icon: 'pin', name: '跟进/拜访记录', sub: S.follows.length + ' 条' },
+      { id: 'license', icon: 'idcard', name: '关联与营业执照', sub: DB.relations.length + ' 个关联方' },
     ]
     const BT = [
       { id: 'todo', name: '客户待办', n: tasks.length + pl.length },
@@ -168,7 +184,7 @@
       tabBody = S.reviews
         .map(
           (r) => `<div class="rv">
-          <div class="rv-h">${tag(r.kind, r.kind === '标签复核' ? 'vio' : 'brand')}${tag(r.status, r.status === '待审核' ? 'warn' : 'ok')}<span class="sp"></span><span class="m">${r.day.slice(5)} ${r.time}</span></div>
+          <div class="rv-h">${tag(r.kind)}${tag(r.status, r.status === '待审核' ? 'warn' : 'ok')}<span class="sp"></span><span class="m">${r.day.slice(5)} ${r.time}</span></div>
           <b>${esc(r.title)}</b><p>${esc(r.text)}</p>
           <span class="m">${r.kind === '标签复核' ? '申请人 ' + esc(r.by) + ' · 审核人 ' + esc(r.auditor) : '复核人 ' + esc(r.auditor)}</span>
         </div>`,
@@ -176,7 +192,7 @@
         .join('')
     else
       tabBody =
-        `<div class="sub-h">近 7 天 ${touch7} 次互动，共 ${DB.touches.length} 条</div>` +
+        `<p class="hint">近 7 天 ${touch7} 次互动，共 ${DB.touches.length} 条</p>` +
         DB.touches
           .map(
             (t) => `<div class="tch">
@@ -189,12 +205,12 @@
         `<button class="btn block ghost" data-act="wecom">${I('chat', 15)}打开企微回复</button>`
 
     return `
-    <div class="grid2">
+    <section class="card kpis" id="sec-kpi">
       ${kpi('断单 / 周期', `${b.gap}<i>/</i>${b.cycle}<small>天</small>`, 'bad', `已断单 ${b.gap} 天，平时 ${b.cycle} 天一单`, 'goValue')}
       ${kpi('近12月量 / 毛利', `${fmt.tons(b.tons, 1)}<small>吨</small>`, '', `毛利 <b class="num">${fmt.wan(b.profit)}</b> · 单吨 ${fmt.ppt(b.profit / b.tons)} 元`, 'goValue')}
       ${kpi('逾期', b.overdueCnt ? `${b.overdueDays}<small>天</small>` : '无', b.overdueCnt ? 'bad' : 'ok', b.overdueCnt ? `${b.overdueCnt} 笔欠款已逾期 · <b class="num">${fmt.wan(b.overdueAmt)}</b>` : '没有到期未回的款', 'ar')}
       ${kpi('赊账比 / 账期', `${Math.round(b.creditShare * 100)}<small>%</small><i>/</i>${b.term}<small>天</small>`, '', '近 12 月欠款结算的金额占比', 'ar')}
-    </div>
+    </section>
 
     ${card({
       id: 'sec-fin',
@@ -221,7 +237,7 @@
 
     <section class="card ent" id="sec-ent">
       ${ENT.map(
-        (e) => `<button data-act="${e.id}"><i class="${e.tone}">${I(e.icon, 20)}</i><b>${e.name}</b><span class="${e.bad ? 'bad' : ''}">${e.sub}</span></button>`,
+        (e) => `<button data-act="${e.id}"><i>${I(e.icon, 20)}</i><b>${e.name}</b><span class="${e.bad ? 'bad' : ''}">${e.sub}</span></button>`,
       ).join('')}
     </section>
 
@@ -332,11 +348,11 @@
       : ''
 
     return `
-    <div class="rangebar" id="sec-range">
-      ${chips('range', DB.RANGES, S.range, 'fit')}
+    <section class="card rangebar" id="sec-range">
+      ${seg('range', DB.RANGES, S.range)}
       <button class="daterange" data-act="customRange">${I('cal', 14)}<b class="num">${rangeText}</b><span>共 ${span} 天</span>${I('down', 14)}</button>
       ${thinTip}
-    </div>
+    </section>
 
     <section class="card prof" id="sec-prof">
       <div><span>行业</span><b>${C.industry}</b></div>
@@ -551,7 +567,7 @@
     }
     if (e.type === 'touch') {
       const t = e.touch
-      return `<div class="tn"><div class="tn-h"><b>${esc(t.title)}</b>${tag(t.ch, t.ch === '企微' ? 'ok' : 'brand')}${t.state ? tag(t.state, 'bad') : ''}</div><p>${esc(t.text)}</p>${
+      return `<div class="tn"><div class="tn-h"><b>${esc(t.title)}</b>${tag(t.ch)}${t.state ? tag(t.state, 'bad') : ''}</div><p>${esc(t.text)}</p>${
         t.state ? `<div class="tn-f"><span class="m">客户在等回复</span><button class="btn sm pri" data-act="wecom">去回复</button></div>` : ''
       }</div>`
     }

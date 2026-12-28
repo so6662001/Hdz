@@ -43,11 +43,11 @@
     prevOwner: '王海涛',
     state: '断单预警',
     tags: [
-      { t: 'A级', tone: 'ok', dim: '价值等级' },
-      { t: '高走量流水型', tone: 'brand', dim: '经营类型' },
-      { t: '高频波动', tone: 'warn', dim: '采购节奏' },
+      { t: 'A级', tone: 'solid', dim: '价值等级' },
+      { t: '高走量流水型', tone: '', dim: '经营类型' },
+      { t: '高频波动', tone: '', dim: '采购节奏' },
       { t: '流失 高', tone: 'bad', dim: '流失风险' },
-      { t: '一级', tone: 'mute', dim: '客户层级' },
+      { t: '一级', tone: '', dim: '客户层级' },
     ],
     bind: [
       { name: '货袋子', on: true, note: '小程序已注册，2026-03-02 扫码绑定' },
