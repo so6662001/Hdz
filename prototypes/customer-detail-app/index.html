@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2457F0" />
+    <title>客户详情 · App 版高保真原型</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="assets/app.css" />
+  </head>
+  <body>
+    <div class="stage">
+      <aside class="side intro">
+        <span class="badge">AI 经营 · App</span>
+        <h1>客户详情<br />App 版高保真原型</h1>
+        <p>把 PC 版「客户详情」两个页签里的全部功能搬进手机，补上以时间轴为主的客户跟进记录，并重做了视觉。</p>
+        <ul>
+          <li><b>三个页签</b>基本信息、企业价值、跟进时间轴</li>
+          <li><b>六个子页面</b>销售订单、往来账、应收余额表、询报价、关联与营业执照、添加跟进 / 拜访记录</li>
+          <li><b>可以操作</b>筛选、下钻、记跟进、关任务、申请标签复核、生成 AI 诊断都能点通</li>
+        </ul>
+        <div class="tip">演示数据按「今天是 2026-12-28」生成，所有数字出自同一份成交明细，页面之间对得上。</div>
+        <div class="tip">用手机直接打开本页，就是全屏的真实效果。</div>
+      </aside>
+
+      <div class="phone" id="phone">
+        <div class="statusbar" aria-hidden="true">
+          <span class="time">9:41</span>
+          <span class="island"></span>
+          <span class="sig">
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx=".7" /><rect x="4.6" y="5" width="3" height="6" rx=".7" /><rect x="9.2" y="2.5" width="3" height="8.5" rx=".7" /><rect x="13.8" y="0" width="3" height="11" rx=".7" /></svg>
+            <b>5G</b>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45" /><rect x="2" y="2" width="15" height="8" rx="1.6" /><rect x="22.8" y="4" width="1.6" height="4" rx=".8" opacity=".5" /></svg>
+          </span>
+        </div>
+        <div class="app" id="app"></div>
+        <div class="homebar" aria-hidden="true"></div>
+      </div>
+
+      <aside class="side map" id="map"></aside>
+    </div>
+
+    <script src="assets/data.js"></script>
+    <script src="assets/ui.js"></script>
+    <script src="assets/charts.js"></script>
+    <script src="assets/views.js"></script>
+    <script src="assets/pages.js"></script>
+    <script src="assets/main.js"></script>
+  </body>
+</html>
