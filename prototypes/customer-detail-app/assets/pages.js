@@ -54,6 +54,19 @@
       A.renderTab()
     })
 
+  // 列表按月分组：小计按整月算，行只出已经展开的那部分
+  function byMonth(list, dayOf, shown) {
+    const key = (x) => DB.ymd(dayOf(x)).slice(0, 7)
+    const out = []
+    list.slice(0, shown).forEach((x) => {
+      const k = key(x)
+      let g = out[out.length - 1]
+      if (!g || g.k !== k) out.push((g = { k, name: `${k.slice(0, 4)} 年 ${+k.slice(5)} 月`, rows: [], all: list.filter((y) => key(y) === k) }))
+      g.rows.push(x)
+    })
+    return out
+  }
+
   /* ================= 销售订单 ================= */
   const ORD_RANGES = [
     { id: 'w', name: '本周' },
@@ -111,8 +124,17 @@
           <button class="btn sm ${n ? 'on' : ''}" data-act="ordFilter">${I('filter', 13)}筛选${n ? `<em>${n}</em>` : ''}</button></div>
         ${FL.length ? `<div class="fl-on">${FL.map((x) => `<button data-act="ordClear" data-k="${x[0]}">${esc(x[1])}${I('close', 11)}</button>`).join('')}<button class="rs" data-act="ordReset">重置</button></div>` : ''}
       </div>
-      <div class="sumline">当前客户，共 <b>${list.length}</b> 笔 · <b class="num">${fmt.tons(tons)}</b> 吨 · <b class="num">${fmt.wan(amt)}</b></div>
-      <div class="plist">${list.length ? list.slice(0, o.shown).map((x) => `<div class="card flat">${A.orderRow(x)}</div>`).join('') : `<div class="card">${empty('这个条件下没有订单，换个时间范围或重置筛选')}</div>`}</div>
+      <div class="sumline">共 <b class="num">${list.length}</b> 笔 · <b class="num">${fmt.tons(tons)}</b> 吨 · <b class="num">${fmt.wan(amt)}</b></div>
+      ${
+        list.length
+          ? byMonth(list, (x) => x.date, o.shown)
+              .map(
+                (g) => `<div class="grp-h"><b>${g.name}</b><span class="num">${g.all.length} 笔 · ${fmt.tons(g.all.reduce((s, x) => s + x.tons, 0))} 吨 · ${fmt.wan(g.all.reduce((s, x) => s + x.amount, 0))}</span></div>
+        <section class="card rows">${g.rows.map((x) => A.orderRow(x, true)).join('')}</section>`,
+              )
+              .join('')
+          : `<div class="card">${empty('这个条件下没有订单，换个时间范围或重置筛选')}</div>`
+      }
       ${list.length > o.shown ? `<button class="btn block ghost" data-act="ordMore">再显示 20 笔（还有 ${list.length - o.shown} 笔）</button>` : list.length > 5 ? `<p class="tl-end">已显示全部 ${list.length} 笔</p>` : ''}`
   }
   const ordRefresh = () => {
@@ -337,19 +359,25 @@
         <div class="led-end"><span>期末余额（应收总额）</span><b class="num">${fmt.yuan(close)}</b></div>
         <p class="m">${fmt.ymd(a)} ~ ${fmt.ymd(TODAY)} · 共 ${list.length} 笔。余额为正表示客户欠我方，为负表示有预收。</p>
       </section>
-      <section class="card led">
-        ${rows
-          .slice(0, S.led.shown)
+      ${
+        rows.length
+          ? byMonth(rows, (e) => e.day, S.led.shown)
+              .map((g) => {
+                const d = g.all.reduce((s, e) => s + e.debit, 0),
+                  c = g.all.reduce((s, e) => s + e.credit, 0)
+                return `<div class="grp-h"><b>${g.name}</b><span class="num">${d ? '应收 ' + fmt.wan(d) : ''}${d && c ? ' · ' : ''}${c ? '收款 ' + fmt.wan(c) : ''}</span></div>
+        <section class="card rows led">${g.rows
           .map(
             (e) => `<div class="led-i">
-          <div class="led-ic ${e.debit ? 'out' : 'in'}">${I(e.debit ? 'truck' : 'yen', 15)}</div>
-          <div class="led-c"><b>${e.kind}<span class="m num">${e.no}</span></b><p class="m">${fmt.ymd(e.day)} · ${esc(e.memo)}</p></div>
+          <div class="led-c"><b>${e.kind}<span class="m num">${e.no}</span></b><p class="m"><span class="num">${fmt.md(e.day)}</span> · ${esc(e.memo)}</p></div>
           <div class="led-v"><b class="num ${e.debit ? '' : 'ok'}">${e.debit ? '+' + fmt.yuan(e.debit) : '−' + fmt.yuan(e.credit)}</b><span class="m num">余额 ${fmt.yuan(e.balance)}</span></div>
         </div>`,
           )
-          .join('')}
-        ${rows.length ? '' : empty('这段时间没有往来记录')}
-      </section>
+          .join('')}</section>`
+              })
+              .join('')
+          : `<section class="card">${empty('这段时间没有往来记录')}</section>`
+      }
       ${rows.length > S.led.shown ? `<button class="btn block ghost" data-act="ledMore">再显示 30 笔（还有 ${rows.length - S.led.shown} 笔）</button>` : ''}
       <button class="btn block ghost" data-act="statement">${I('share', 15)}生成对账单发给客户财务</button>`
   }
@@ -449,16 +477,23 @@
       closed = done + cnt('未成交')
     return `<div class="stick">${chips('qFilter', F, S.q)}</div>
       <div class="sumline">近 60 天 ${DB.inquiries.length} 次询价，已有结果的 ${closed} 次里成交 <b>${done}</b> 次（${closed ? Math.round((done / closed) * 100) : 0}%）</div>
-      <div class="plist">${list
-        .map(
-          (q) => `<button class="card flat qt" data-act="quote" data-id="${q.id}">
-          <div class="qt-h">${tag(q.status, A.Q_TONE[q.status])}<b class="num">${q.id}</b><span class="sp"></span><span class="m">${q.day.slice(5)} ${q.time}</span></div>
-          <div class="qt-items">${q.items.map((i) => `<div><span>${esc(i.name)}<small>${i.mat}</small></span><b class="num">${fmt.tons(i.tons, i.tons % 1 ? 3 : 0)} 吨</b><em class="num">${i.price ? fmt.num(i.price, 0) + ' 元/吨' : '待报价'}</em></div>`).join('')}</div>
-          ${q.note ? `<p class="qt-n">${esc(q.note)}</p>` : ''}
-          <div class="qt-f"><span class="m">${esc(q.src)} · ${esc(q.who)} · 报价人 ${esc(q.by)}</span><span class="sp"></span>${q.amount ? `<b class="num">${fmt.wan(q.amount)}</b>` : ''}${I('right', 14, 'go')}</div>
-        </button>`,
-        )
-        .join('')}</div>`
+      <div class="plist">${list.map(quoteCard).join('')}</div>`
+  }
+  // 列表上每个货品直接带价差：成交了看成交价，没成交看报价，还没报看客户期望价
+  function quoteCard(q) {
+    const { dsub, dtone } = A
+    const n0 = (v) => fmt.num(v, 0)
+    const line = (i) => {
+      const [k, v, d] = i.deal ? ['成交', i.deal, i.dealDiff] : i.price ? ['报价', i.price, i.diff] : i.expect ? ['期望', i.expect, i.expect - i.list] : ['', 0, 0]
+      return `<li><div><b>${esc(i.name)}</b><span class="m">${i.mat} · <span class="num">${fmt.tons(i.tons, i.tons % 1 ? 3 : 0)}</span> 吨</span></div>
+        <div class="qt-p">${v ? `<b class="num"><small>${k}</small>${n0(v)}</b><em class="pd ${dtone(d)}">${dsub(d)}</em>` : `<b class="mute">待报价</b>`}</div></li>`
+    }
+    return `<button class="card qt" data-act="quote" data-id="${q.id}">
+      <div class="qt-h"><b class="num">${q.id}</b>${tag(q.status, A.Q_TONE[q.status])}<span class="sp"></span><span class="m num">${q.day.slice(5)} ${q.time}</span></div>
+      <ul class="qt-items">${q.items.map(line).join('')}</ul>
+      ${q.note ? `<p class="qt-n">${esc(q.note)}</p>` : ''}
+      <div class="qt-f"><span class="m">${esc(q.src)} · ${esc(q.who)} · 报价人 ${esc(q.by)}</span><span class="sp"></span>${q.amount ? `<b class="num">${fmt.wan(q.amount)}</b>` : ''}${I('right', 13, 'go')}</div>
+    </button>`
   }
   Object.assign(A.act, {
     quotes: () => A.page({ id: 'quotes', title: '询报价记录', sub: C.short, body: quotesBody() }),
@@ -566,7 +601,6 @@
             DB.relations
               .map(
                 (r) => `<div class="rel">
-            <div class="rel-ic">${I('link', 15)}</div>
             <div class="rel-c"><b>${esc(r.name)}</b><div>${tag(r.rel)}${r.filed ? tag('已建档 · ' + r.owner, 'ok') : tag('未建档', 'mute')}</div><p class="m">${esc(r.note)}</p></div>
             <button class="btn sm" data-act="relGo" data-filed="${r.filed ? 1 : ''}">${r.filed ? '查看' : '去建档'}</button>
           </div>`,
@@ -780,45 +814,54 @@
           ${d.photos.length < 4 ? `<button class="ph add" data-act="ffPhoto">${I('camera', 20)}<span>拍照</span></button>` : ''}</div></div>
       </section>
       <section class="card form">
-        <div class="fld"><span>客户反馈（可多选）</span>${multi('tags', FEEDBACK)}</div>
-        <div class="fld"><span>这次的结论</span>${single('result', RESULTS)}</div>
+        <div class="fld"><span>这次的结论 <small>单选，会显示在时间轴上</small></span>${single('result', RESULTS)}</div>
+        <div class="fld"><span>客户反馈 <small>可多选</small></span>${multi('tags', FEEDBACK)}</div>
         ${catOpts.length ? `<div class="fld"><span>谈到的品类 <small>已超采购周期的排在前面</small></span>${multi('cats', catOpts)}</div>` : ''}
       </section>
       ${
         tasks.length
-          ? `<section class="card form"><div class="fld"><span>这次跟进处理了哪些任务 <small>勾选后任务关闭</small></span>
-          ${tasks
+          ? `<section class="card form"><div class="fld"><span>顺手关闭任务 <small>勾上的任务保存后记为已完成</small></span>
+          <div class="cks">${tasks
             .map((t) => {
               const st = A.taskState(t)
               return `<button class="ck ${d.tasks.includes(t.id) ? 'on' : ''}" data-act="ffMulti" data-k="tasks" data-v="${t.id}"><i>${I('check', 12)}</i><div><b>${esc(t.type)}${tag(st.text, st.tone)}</b><span>${esc(t.text)}</span></div></button>`
             })
-            .join('')}</div></section>`
+            .join('')}</div></div></section>`
           : ''
       }
       <section class="card form">
-        <div class="fld"><span>下一步 <small>约定了就写上，到期会出现在待办里</small></span>
-          <div class="quick">${[
-            ['3 天后', 3],
-            ['7 天后', 7],
-            ['14 天后', 14],
-          ]
-            .map((q) => `<button data-act="ffNext" data-n="${q[1]}" class="${d.nextDay === fmt.ymd(TODAY + q[1] * DAY) ? 'on' : ''}">${q[0]}</button>`)
-            .join('')}</div>
-          <input type="date" id="ff-nd" value="${d.nextDay}" min="${fmt.ymd(TODAY)}">
+        <div class="fld"><span>下一步 <small>约好了就写上，到期会出现在待办里</small></span>
+          <div class="opts">${NEXT.map((q) => {
+            const v = fmt.ymd(TODAY + q[1] * DAY)
+            return `<button data-act="ffNext" data-n="${q[1]}" class="${d.nextDay === v ? 'on' : ''}">${q[0]}<small class="num">${v.slice(5)} ${fmt.week(TODAY + q[1] * DAY)}</small></button>`
+          }).join('')}
+            <label class="dp ${d.nextDay && !quickDay() ? 'on' : ''}">${d.nextDay && !quickDay() ? `${d.nextDay.slice(5)}<small>${fmt.week(DB.D(d.nextDay))}</small>` : `其他<small>选日期</small>`}
+              <input type="date" id="ff-nd" value="${d.nextDay}" min="${fmt.ymd(TODAY)}" aria-label="下一步日期"></label>
+          </div>
           <input id="ff-nt" placeholder="下次要做什么，例如：带镀锌方管报价上门" value="${esc(d.nextText)}"></div>
       </section>`
+    const NEXT = [
+      ['明天', 1],
+      ['3 天后', 3],
+      ['7 天后', 7],
+      ['14 天后', 14],
+    ]
+    const quickDay = () => NEXT.some((q) => fmt.ymd(TODAY + q[1] * DAY) === d.nextDay)
     const pg = A.page({
       id: 'follow',
       title: '添加跟进 / 拜访记录',
       sub: C.short,
       body: draw(),
-      foot: `<button class="btn lg" data-act="popPage">取消</button><button class="btn lg pri" data-act="ffSave">保存记录</button>`,
+      foot: `<button class="btn lg minor" data-act="popPage">取消</button><button class="btn lg pri" data-act="ffSave">保存记录</button>`,
     })
     const sync = () => {
       d.text = $('#ff-text', pg).value
       d.nextDay = $('#ff-nd', pg).value
       d.nextText = $('#ff-nt', pg).value
     }
+    pg.addEventListener('change', (e) => {
+      if (e.target.id === 'ff-nd') redraw()
+    })
     // keep=true：调用方已经改过 d 里的输入框字段，不能再被输入框里的旧值盖回去
     const redraw = (keep) => {
       if (!keep) sync()
@@ -859,7 +902,8 @@
       },
       ffNext(v) {
         sync()
-        d.nextDay = fmt.ymd(TODAY + +v.n * DAY)
+        const day = fmt.ymd(TODAY + +v.n * DAY)
+        d.nextDay = d.nextDay === day ? '' : day
         redraw(true)
       },
       ffSave() {

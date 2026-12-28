@@ -71,18 +71,19 @@
       o.overdue ? tag('欠款逾期 ' + o.overdue + ' 天', 'bad') : '',
       o.paid > 0 && o.rest > 0 ? tag('部分结算', 'warn') : '',
     ].join('')
+    // 两行一单：左边单号、状态和单据属性，右边金额和吨数；整件、数量进订单详情看
     return `<button class="ord" data-act="order" data-id="${o.id}">
-      <div class="ord-h">${tag(o.status, ORD_TONE[o.status])}<b class="num">${o.id}</b><span class="sp"></span><span class="m">${fmt.ymd(o.date).slice(compact ? 5 : 0)} ${fmt.week(o.date)}</span></div>
-      <div class="ord-b">
-        <div><span>重量</span><b class="num">${fmt.tons(o.tons)}<small>吨</small></b></div>
-        <div><span>整件 / 数量</span><b class="num">${o.pkgs}<i>/</i>${o.qty}</b></div>
-        <div><span>金额</span><b class="num">${fmt.wan(o.amount)}</b></div>
+      <div class="ord-c">
+        <div class="ord-h"><b class="num">${o.id}</b>${tag(o.status, ORD_TONE[o.status])}</div>
+        <p class="m"><span class="num">${fmt.ymd(o.date).slice(compact ? 5 : 2)}</span> ${fmt.week(o.date)} · ${o.type.replace('订单', '')} · ${o.settle} · ${o.audit} · ${o.stock}</p>
+        ${flags ? `<div class="ord-fl">${flags}</div>` : ''}
       </div>
-      <div class="ord-f"><span class="m">${o.type} · ${o.settle} · ${o.audit} · ${o.stock}</span>${flags ? `<span class="ord-fl">${flags}</span>` : ''}${I('right', 14, 'go')}</div>
+      <div class="ord-v"><b class="num">${fmt.wan(o.amount)}</b><span class="num">${fmt.tons(o.tons)} 吨</span></div>
+      ${I('right', 13, 'go')}
     </button>`
   }
   const WAY_ICON = { 电话: 'phone', 企微: 'chat', 上门拜访: 'pin', 客户来电: 'phone', 客户到访: 'home', 其他: 'edit' }
-  const RESULT_TONE = { 有意向: 'ok', 已成交: 'ok', 小单恢复: 'ok', 承诺回款: 'ok', 约定拜访: 'brand', 已报价: 'brand', 需求确认: 'brand', 对账完成: 'brand', 无明确结论: 'mute', 无需求: 'mute' }
+  const RESULT_TONE = { 有意向: 'ok', 已成交: 'ok', 小单恢复: 'ok', 承诺回款: 'ok', 约定拜访: '', 已报价: '', 需求确认: '', 对账完成: '', 无明确结论: 'mute', 无需求: 'mute' }
   const PHOTO_TONE = ['p1', 'p2', 'p3', 'p4']
   function followCard(f, full) {
     const photos = (f.photos || []).map((p, i) => `<div class="ph ${PHOTO_TONE[i % 4]}">${I(p === '聊天截图' ? 'chat' : 'image', 18)}<span>${esc(p)}</span></div>`).join('')
@@ -287,19 +288,49 @@
   function goodsRow(g, i) {
     const h = g.h
     return `<div class="gd">
-      <div class="gd-h"><i class="rk ${i < 3 ? 'top' : ''}">${i + 1}</i><b>${esc(g.name)}${g.sub ? `<small>${esc(g.sub)}</small>` : ''}</b><span class="sp"></span>${tag(h.cycle ? h.freq + ' · 约 ' + h.cycle + ' 天一回' : '仅一次', h.freq === '高频' ? 'brand' : 'mute')}</div>
+      <div class="gd-h"><i class="rk ${i < 3 ? 'top' : ''}">${i + 1}</i><b>${esc(g.name)}${g.sub ? `<small>${esc(g.sub)}</small>` : ''}</b><span class="sp"></span>${overTag(h)}</div>
       <div class="gd-w">
-        <div><span>销售额</span><b class="num">${fmt.wan(g.amount)}</b><div class="bar"><i style="width:${(g.wAmount * 100).toFixed(1)}%"></i></div><em>${fmt.pct(g.wAmount)}</em></div>
-        <div><span>销量</span><b class="num">${fmt.tons(g.tons)}吨</b><div class="bar lt"><i style="width:${(g.wTons * 100).toFixed(1)}%"></i></div><em>${fmt.pct(g.wTons)}</em></div>
+        <div><span>销售额 <em>${fmt.pct(g.wAmount)}</em></span><b class="num">${fmt.wan(g.amount)}</b><div class="bar"><i style="width:${(g.wAmount * 100).toFixed(1)}%"></i></div></div>
+        <div><span>销量 <em>${fmt.pct(g.wTons)}</em></span><b class="num">${fmt.tons(g.tons)}<small>吨</small></b><div class="bar lt"><i style="width:${(g.wTons * 100).toFixed(1)}%"></i></div></div>
+        <div><span>单吨净利</span><b class="num ${g.ppt < 0 ? 'bad' : ''}">${fmt.ppt(g.ppt)}<small>元</small></b></div>
       </div>
       <div class="gd-f">
-        <span>单吨净利 <b class="num ${g.ppt < 0 ? 'bad' : ''}">${fmt.ppt(g.ppt)}</b> 元</span><span>${g.cnt} 次</span><span>上次 ${fmt.md(h.last)}</span>${overTag(h)}
-      </div>
-      <div class="gd-a">
-        ${S.dim !== 'spec' ? `<button class="btn sm" data-act="drillSpec" data-k="${esc(g.key)}">规格</button>` : ''}
-        <button class="btn sm" data-act="drillDeal" data-k="${esc(g.key)}">明细</button>
+        <span>${h.cycle ? '约 ' + h.cycle + ' 天一回' : '只买过一次'} · ${g.cnt} 次 · 上次 ${fmt.md(h.last)}</span>
+        <span class="gd-a">${S.dim !== 'spec' ? `<button class="lnk" data-act="drillSpec" data-k="${esc(g.key)}">规格${I('right', 12)}</button>` : ''}<button class="lnk" data-act="drillDeal" data-k="${esc(g.key)}">明细${I('right', 12)}</button></span>
       </div>
     </div>`
+  }
+
+  const ANCHORS = [
+    ['sec-metric', '经营表现'],
+    ['sec-score', 'AI 评分'],
+    ['sec-trend', '采购趋势'],
+    ['sec-spec', '规格洞察'],
+    ['sec-last', '最近采购'],
+    ['sec-goods', '常买货品'],
+    ['sec-task', '跟进任务'],
+    ['sec-hist', '跟进历史'],
+    ['sec-ai', 'AI 诊断'],
+  ]
+  // 分区导航跟着滚动走：吸顶后多出一个「当前时间范围」，当前分区高亮
+  function spy() {
+    const nav = $('#anchors')
+    if (!nav) return
+    const body = $('#body')
+    const top = body.getBoundingClientRect().top
+    const tabsH = $('#tabs').offsetHeight
+    nav.classList.toggle('stuck', nav.getBoundingClientRect().top - top <= tabsH + 0.5)
+    const btns = $$('button:not(.rg)', nav)
+    let cur = btns[0]
+    btns.forEach((b) => {
+      const el = document.getElementById(b.dataset.v)
+      if (el && el.getBoundingClientRect().top - top <= tabsH + nav.offsetHeight + 24) cur = b
+    })
+    if (body.scrollTop + body.clientHeight >= body.scrollHeight - 2) cur = btns[btns.length - 1]
+    if (cur.classList.contains('on')) return
+    btns.forEach((b) => b.classList.toggle('on', b === cur))
+    const box = nav.firstElementChild
+    box.scrollLeft = cur.offsetLeft - (box.clientWidth - cur.offsetWidth) / 2
   }
 
   function viewValue() {
@@ -335,10 +366,36 @@
     const topA = rows[0]
     const late = rows.filter((g) => g.h.over > 0)
     const shown = S.dimAll ? rows : rows.slice(0, 5)
-    const cmpMax = Math.max(0.0001, ...rows.slice(0, 8).map((g) => Math.max(g.wAmount, g.wTons)))
 
     const pending = pendingTasks()
     const ppts = tr.map((k) => k.ppt)
+
+    // 经营表现的一句结论：量和利各自比上期变了 5% 以上才算变化
+    const dT = prev && prev.tons ? s.tons / prev.tons - 1 : null
+    const dP = prev && prev.profit > 0 ? s.profit / prev.profit - 1 : null
+    const verdict =
+      !s.lines || dT == null || dP == null
+        ? null
+        : dT <= -0.05 && dP <= -0.05
+          ? ['量利齐降', 'bad']
+          : dT >= 0.05 && dP >= 0.05
+            ? ['量利齐升', 'ok']
+            : dT >= 0.05 && dP <= -0.05
+              ? ['量增利减', 'warn']
+              : dT <= -0.05 && dP >= 0.05
+                ? ['量减利增', '']
+                : ['与上期持平', '']
+
+    // 采购趋势的一句结论：按周、按月时才有意义
+    const peak = tr.reduce((m, k) => (k.tons > m.tons ? k : m), tr[0])
+    const lastK = tr[tr.length - 1]
+    const unit = span <= 100 ? '当周' : ''
+    const trendLead =
+      span > 14 && tr.length >= 3 && peak !== lastK && peak.tons > 0
+        ? `<p class="lead">最高在 ${peak.label}${unit}，<b class="num">${fmt.tons(peak.tons, 1)}</b> 吨；${
+            lastK.tons > 0 ? `最近一期（${lastK.label}${unit}）<b class="num">${fmt.tons(lastK.tons, 1)}</b> 吨，是最高时的 <b class="num">${Math.round((lastK.tons / peak.tons) * 100)}%</b>` : `最近一期（${lastK.label}${unit}）没有采购`
+          }</p>`
+        : ''
 
     // 短范围里采购日太少时，权重和周期都没法看，给一个一键切到近6月的提示
     const m6 = S.range === 'm6' || S.range === 'y' ? null : DB.sum(DB.inRange(...DB.rangeOf('m6')))
@@ -352,21 +409,22 @@
       ${seg('range', DB.RANGES, S.range)}
       <button class="daterange" data-act="customRange">${I('cal', 14)}<b class="num">${rangeText}</b><span>共 ${span} 天</span>${I('down', 14)}</button>
       ${thinTip}
+      <div class="prof" id="sec-prof"><span>行业<b>${C.industry}</b></span><span>区域<b>${C.region}</b></span><span>归属销售<b>${C.owner}</b></span></div>
     </section>
 
-    <section class="card prof" id="sec-prof">
-      <div><span>行业</span><b>${C.industry}</b></div>
-      <div><span>区域</span><b>${C.region}</b></div>
-      <div><span>归属销售</span><b>${C.owner}</b></div>
-    </section>
+    <nav class="anchors" id="anchors"><div class="chips">
+      <button class="rg" data-act="anchor" data-v="sec-range">${I('cal', 13)}${rangeName}</button>
+      ${ANCHORS.map((x, i) => `<button data-act="anchor" data-v="${x[0]}" class="${i ? '' : 'on'}">${x[1]}</button>`).join('')}
+    </div></nav>
 
     ${card({
       id: 'sec-metric',
       title: '经营表现',
       sub: rangeName + ' · ' + rangeText,
+      right: verdict ? tag(verdict[0], verdict[1], 'lg') : '',
       body: s.lines
         ? `<div class="mt-top">
-        <div><span>采购量</span><b class="num">${fmt.tons(s.tons)}<small>吨</small></b>${delta(s.tons, prev && prev.tons)}</div>
+        <div><span>采购量</span><b class="num">${fmt.tons(s.tons, s.tons >= 100 ? 1 : 3)}<small>吨</small></b>${delta(s.tons, prev && prev.tons)}</div>
         <div><span>业务净利</span><b class="num ${s.profit < 0 ? 'bad' : ''}">${fmt.wan(s.profit)}</b>${delta(s.profit, prev && prev.profit)}</div>
       </div>
       <div class="mt-row">
@@ -394,7 +452,7 @@
       title: '采购趋势',
       sub: rangeName + ' · ' + (span <= 14 ? '按天' : span <= 100 ? '按周' : '按月'),
       right: `<div class="legend"><span><i class="sw s-bar"></i>采购吨</span><span><i class="sw s-ln"></i>采购额(万)</span></div>`,
-      body: s.lines ? `<div class="axis-u"><span>吨</span><span>万</span></div><div class="chart" id="ch-trend"></div>` : empty(rangeName + '没有采购记录', 'bars'),
+      body: s.lines ? `${trendLead}<div class="axis-u"><span>吨</span><span>万</span></div><div class="chart" id="ch-trend"></div>` : empty(rangeName + '没有采购记录', 'bars'),
     })}
 
     ${card({
@@ -442,7 +500,7 @@
     ${card({
       id: 'sec-goods',
       title: '常买货品 · 权重与采购周期',
-      sub: rows.length ? `${rangeName}共 ${rows.length} 个${dimName}，头号货品占销售额 ${fmt.pct(topA.wAmount)}；累计 ${fmt.tons(s.tons)} 吨 / ${fmt.wan(s.amount)} / ${s.orders} 单` : rangeName + '没有采购记录',
+      sub: rows.length ? `${rangeName} · ${rows.length} 个${dimName} · ${fmt.tons(s.tons, s.tons >= 100 ? 1 : 3)} 吨 · ${fmt.wan(s.amount)} · ${s.orders} 单` : rangeName + '没有采购记录',
       body: `${seg(
         'dim',
         Object.keys(DB.DIMS).map((k) => ({ id: k, name: DB.DIMS[k].name })),
@@ -450,31 +508,14 @@
       )}
       ${
         rows.length
-          ? `${
-              topW !== topA
-                ? note('warn', `重量最大的${dimName}是「${esc(topW.name)}」（占吨 ${fmt.pct(topW.wTons)}），但销售额第一的是「${esc(topA.name)}」（占额 ${fmt.pct(topA.wAmount)}）：走量与赚钱不是同一个货，报价与备货要分开对待。`)
-                : note('info', `「${esc(topA.name)}」既是走量第一也是销售额第一（占额 ${fmt.pct(topA.wAmount)}、占吨 ${fmt.pct(topA.wTons)}），是这个客户的基本盘。`)
-            }
-        ${
-          late.length
-            ? note(
-                'bad',
-                `已过一个采购周期还没来的${dimName}：${late.slice(0, 6).map((g) => esc(g.name)).join('、')}${late.length > 6 ? ` 等 ${late.length} 个` : ''} —— 客户还在买其他货，这几条线可能已经流到别家，建议优先带这些${dimName}报价。`,
-              )
-            : ''
-        }
-        <div class="cmp">
-          <div class="legend"><span><i class="sw a"></i>销售额权重</span><span><i class="sw b"></i>重量权重</span></div>
-          ${rows
-            .slice(0, 8)
-            .map(
-              (g) => `<div class="cmp-r"><span>${esc(g.name)}</span><div>
-              <div class="cb a"><i style="width:${((g.wAmount / cmpMax) * 100).toFixed(1)}%"></i><em>${fmt.pct(g.wAmount)}</em></div>
-              <div class="cb b"><i style="width:${((g.wTons / cmpMax) * 100).toFixed(1)}%"></i><em>${fmt.pct(g.wTons)}</em></div>
-            </div></div>`,
-            )
-            .join('')}
-        </div>
+          ? `<ul class="pts">
+          ${
+            topW !== topA
+              ? `<li class="p-warn">走量最大的是「${esc(topW.name)}」（占吨 ${fmt.pct(topW.wTons)}），销售额最高的是「${esc(topA.name)}」（占额 ${fmt.pct(topA.wAmount)}），报价和备货要分开看。</li>`
+              : `<li>「${esc(topA.name)}」走量和销售额都是第一（占额 ${fmt.pct(topA.wAmount)}、占吨 ${fmt.pct(topA.wTons)}），是这个客户的基本盘。</li>`
+          }
+          ${late.length ? `<li class="p-bad"><b>${late.length}</b> 个${dimName}已超过采购周期没来：${late.slice(0, 3).map((g) => esc(g.name)).join('、')}${late.length > 3 ? ' 等' : ''}。建议优先带这些货去报价。</li>` : ''}
+        </ul>
         <div class="gds">${shown.map(goodsRow).join('')}</div>
         ${rows.length > 5 ? `<button class="btn block ghost" data-act="dimAll">${S.dimAll ? '收起' : `展开全部 ${rows.length} 个${dimName}`}${I('down', 14, S.dimAll ? 'flip' : '')}</button>` : ''}
         <details class="rule"><summary>${I('info', 13)}权重和周期是怎么算的</summary><p>额权重 = 该${dimName}销售额 ÷ 客户总销售额；重量权重同理按吨数。采购周期 = 该${dimName}（末次 − 首次）÷（去重下单日数 − 1），同一天多单只算一次采购；只买过一次的不推算周期。周期按近 12 个月全部记录推算，不随时间范围变化。</p></details>`
@@ -535,43 +576,46 @@
     change: { name: '变更', icon: 'swap' },
   }
   const Q_TONE = { 待报价: 'warn', 已成交: 'ok', 未成交: 'mute' }
+  // 时间轴上只有跟进记录是卡片，其余事件都是平铺的一两行：标题、标签、时间在同一行
   function tlBody(e) {
     if (e.type === 'follow') return followCard(e.f)
+    const tm = `<time class="num">${e.time}</time>`
+    const go = I('right', 13, 'go')
     if (e.type === 'task') {
       const t = e.task
       const st = taskState(t)
       return e.phase === '派发'
-        ? `<div class="tn"><div class="tn-h"><b>任务派发 · ${esc(t.type)}</b>${tag(st.text, st.tone)}</div><p>${esc(t.text)}</p><div class="tn-f"><span class="m">${esc(t.src)} · 截止 ${t.due.slice(5)}</span>${
+        ? `<div class="tn"><div class="tn-h"><b>任务派发 · ${esc(t.type)}</b>${tag(st.text, st.tone)}${tm}</div><p>${esc(t.text)}</p><div class="tn-f"><span class="m">${esc(t.src)} · 截止 ${t.due.slice(5)}</span>${
             t.status !== '已完成' ? `<button class="btn sm pri" data-act="follow" data-task="${t.id}">记录跟进</button>` : ''
           }</div></div>`
-        : `<div class="tn"><div class="tn-h"><b>任务完成 · ${esc(t.type)}</b>${tag('已完成', 'ok')}</div><p class="m">已通过跟进记录关闭</p></div>`
+        : `<div class="tn"><div class="tn-h"><b>任务完成 · ${esc(t.type)}</b>${tag('已完成', 'ok')}${tm}</div><p class="m">已通过跟进记录关闭</p></div>`
     }
     if (e.type === 'trade') {
       if (e.order) {
         const o = e.order
-        return `<button class="tn tap" data-act="order" data-id="${o.id}"><div class="tn-h"><b>下单 · ${o.type}</b>${tag(o.status, ORD_TONE[o.status])}${o.lateDays ? tag('超预交期 ' + o.lateDays + ' 天', 'bad') : ''}${o.overdue ? tag('欠款逾期', 'bad') : ''}</div>
-          <p><span class="num">${o.id}</span> · ${fmt.tons(o.tons)} 吨 · ${fmt.wan(o.amount)} · ${o.settle}</p>${I('right', 14, 'go')}</button>`
+        return `<button class="tn tap" data-act="order" data-id="${o.id}"><div class="tn-h"><b>下单 · ${o.type}</b>${tag(o.status, ORD_TONE[o.status])}${o.lateDays ? tag('超预交期 ' + o.lateDays + ' 天', 'bad') : ''}${o.overdue ? tag('欠款逾期', 'bad') : ''}${tm}${go}</div>
+          <p><span class="num">${fmt.tons(o.tons)}</span> 吨 · <span class="num">${fmt.wan(o.amount)}</span> · ${o.settle}</p><p class="m num">${o.id}</p></button>`
       }
-      return `<button class="tn tap lite" data-act="weekOrders" data-w="${e.week}"><p><b>当周成交 ${e.orders.length} 单</b> · ${fmt.tons(e.tons, 1)} 吨 · ${fmt.wan(e.amount)}</p><span class="m">${fmt.md(e.week)} ~ ${fmt.md(e.week + 6 * DAY)}</span>${I('right', 14, 'go')}</button>`
+      return `<button class="tn tap roll" data-act="weekOrders" data-w="${e.week}"><div class="tn-h"><b>当周成交 ${e.orders.length} 单</b><span class="m num">${fmt.md(e.week)} ~ ${fmt.md(e.week + 6 * DAY)}</span>${go}</div><p><span class="num">${fmt.tons(e.tons, 1)}</span> 吨 · <span class="num">${fmt.wan(e.amount)}</span></p></button>`
     }
     if (e.type === 'pay') {
-      if (e.alert) return `<div class="tn warn"><div class="tn-h"><b>${esc(e.title)}</b>${tag('预警', 'bad')}</div><p>${esc(e.text)}</p><div class="tn-f"><span class="m">系统</span><button class="btn sm" data-act="ar">看应收</button></div></div>`
-      if (e.pay) return `<button class="tn tap" data-act="ledger"><div class="tn-h"><b>${e.pay.kind} <span class="num ok">${fmt.yuan(e.pay.credit)}</span></b></div><p class="m">${esc(e.pay.memo)}</p>${I('right', 14, 'go')}</button>`
-      return `<button class="tn tap lite" data-act="ledger"><p><b>当周回款 ${e.pays.length} 笔</b> · ${fmt.wan(e.amount)}</p><span class="m">${fmt.md(e.week)} ~ ${fmt.md(e.week + 6 * DAY)}</span>${I('right', 14, 'go')}</button>`
+      if (e.alert) return `<div class="tn warn"><div class="tn-h"><b>${esc(e.title)}</b>${tag('预警', 'bad')}${tm}</div><p>${esc(e.text)}</p><div class="tn-f"><span class="m">系统</span><button class="btn sm" data-act="ar">看应收</button></div></div>`
+      if (e.pay) return `<button class="tn tap" data-act="ledger"><div class="tn-h"><b>${e.pay.kind} <span class="num ok">${fmt.yuan(e.pay.credit)}</span></b>${tm}${go}</div><p class="m">${esc(e.pay.memo)}</p></button>`
+      return `<button class="tn tap roll" data-act="ledger"><div class="tn-h"><b>当周回款 ${e.pays.length} 笔</b><span class="m num">${fmt.md(e.week)} ~ ${fmt.md(e.week + 6 * DAY)}</span>${go}</div><p><span class="num ok">${fmt.wan(e.amount)}</span></p></button>`
     }
     if (e.type === 'quote') {
       const q = e.q
-      return `<button class="tn tap" data-act="quote" data-id="${q.id}"><div class="tn-h"><b>询价 · ${esc(q.src)}</b>${tag(q.status, Q_TONE[q.status])}</div>
+      return `<button class="tn tap" data-act="quote" data-id="${q.id}"><div class="tn-h"><b>询价 · ${esc(q.src)}</b>${tag(q.status, Q_TONE[q.status])}${tm}${go}</div>
         <p>${q.items.map((i) => esc(i.name) + ' ' + fmt.tons(i.tons, i.tons % 1 ? 3 : 0) + ' 吨').join('；')}${q.items[0].price && q.items.length === 1 ? ' · 报 ' + fmt.num(q.items[0].price, 0) + ' 元/吨（' + dsub(q.items[0].diff) + '）' : ''}</p>
-        ${q.note ? `<p class="m">${esc(q.note)}</p>` : ''}${I('right', 14, 'go')}</button>`
+        ${q.note ? `<p class="m">${esc(q.note)}</p>` : ''}</button>`
     }
     if (e.type === 'touch') {
       const t = e.touch
-      return `<div class="tn"><div class="tn-h"><b>${esc(t.title)}</b>${tag(t.ch)}${t.state ? tag(t.state, 'bad') : ''}</div><p>${esc(t.text)}</p>${
+      return `<div class="tn"><div class="tn-h"><b>${esc(t.title)}</b>${tag(t.ch)}${t.state ? tag(t.state, 'bad') : ''}${tm}</div><p>${esc(t.text)}</p>${
         t.state ? `<div class="tn-f"><span class="m">客户在等回复</span><button class="btn sm pri" data-act="wecom">去回复</button></div>` : ''
       }</div>`
     }
-    return `<div class="tn"><div class="tn-h"><b>${esc(e.title)}</b></div><p>${esc(e.text)}</p><span class="m">${esc(e.by)}</span></div>`
+    return `<div class="tn"><div class="tn-h"><b>${esc(e.title)}</b>${tm}</div><p>${esc(e.text)}</p><p class="m">${esc(e.by)}</p></div>`
   }
 
   function viewTimeline() {
@@ -620,7 +664,7 @@
             return `<li class="tl-i t-${e.type}${e.alert ? ' alert' : ''}${e.f && e.f.kind === '拜访' ? ' visit' : ''}">
             <div class="tl-d">${first ? `<b class="num">${fmt.md(e.day).slice(3)}</b><span>${fmt.week(e.day)}</span>` : ''}</div>
             <div class="tl-x"><i>${I(e.f ? WAY_ICON[e.f.way] || 'chat' : TL[e.type].icon, 12)}</i></div>
-            <div class="tl-c"><div class="tl-t"><span>${e.time}</span><em>${TL[e.type].name}</em></div>${tlBody(e)}</div>
+            <div class="tl-c">${tlBody(e)}</div>
           </li>`
           })
           .join('')}</ul></div>`
@@ -690,6 +734,7 @@
         const on = body.scrollTop > 56
         $('#nav-title').textContent = on ? C.short : '客户详情'
         $('#main').classList.toggle('scrolled', body.scrollTop > 4)
+        spy()
       },
       { passive: true },
     )
@@ -702,6 +747,7 @@
     renderTabs()
     $('#tabc').innerHTML = S.tab === 'base' ? viewBase() : S.tab === 'value' ? viewValue() : viewTimeline()
     if (S.tab === 'value') mountValue()
+    spy()
   }
   function render() {
     $('#hero').innerHTML = hero()
@@ -719,7 +765,10 @@
     const body = $('#body')
     // 目标可能是吸顶元素（时间轴筛选条），先回到顶部再量，量到的才是它在文档里的原位
     body.scrollTop = 0
-    body.scrollTop = el.getBoundingClientRect().top - body.getBoundingClientRect().top - $('#tabs').offsetHeight - 8
+    // 分区导航吸顶后会盖住一截，排在它后面的分区要多让出它的高度
+    const nav = $('#anchors')
+    const gap = nav && nav.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING ? nav.offsetHeight : 8
+    body.scrollTop = el.getBoundingClientRect().top - body.getBoundingClientRect().top - $('#tabs').offsetHeight - gap
   }
   function setTab(t, secId) {
     S.tab = t
@@ -733,6 +782,7 @@
     back: () => A.toast('返回客户列表（原型只做了客户详情这一页）'),
     tab: (d) => setTab(d.v),
     goValue: () => setTab('value'),
+    anchor: (d) => scrollToSec(d.v),
     baseTab(d) {
       S.baseTab = d.v
       renderTab()
