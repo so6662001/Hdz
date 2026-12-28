@@ -771,7 +771,7 @@ kbd{font-family:inherit;font-size:10.5px;border:1px solid var(--line);border-bot
 .c2-doc{border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:12.5px}.c2-doc.on{border-color:var(--pri);background:#f8fbff}
 .c2-dh{display:flex;align-items:center;gap:7px;cursor:pointer;flex-wrap:wrap}.c2-dh i{font-style:normal;color:var(--tx3);margin-left:auto;font-size:12px}
 .kw-row{display:flex;gap:10px;align-items:flex-start;margin:7px 0}.kw-n{flex:0 0 52px;font-size:12px;color:var(--tx2);line-height:26px;font-weight:600}.kw-ws{display:flex;flex-wrap:wrap;gap:2px 0;align-items:center;flex:1;min-width:0;font-size:12px}
-.kw-ws .chip.hc{margin:2px 6px 2px 0}.kw-ws .chip.hc .hc-b{font-size:13px;line-height:1}.kw-in{width:132px;height:24px;font-size:12px;margin-right:6px}.kw-try{width:300px;height:26px;font-size:12px;margin-right:10px}.kw-q{color:var(--tx2)}
+.kw-ws .chip.hc{margin:2px 6px 2px 0}.kw-ws .chip.hc .hc-b{font-size:13px;line-height:1}.kw-in{width:132px;height:24px;font-size:12px;margin-right:6px}.kw-try{width:300px;height:26px;font-size:12px;margin-right:10px}.kw-q{color:var(--tx2)}.kw-gap{margin-left:14px;color:var(--tx2);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.kw-n[title]{cursor:help;border-bottom:1px dotted var(--bd);align-self:flex-start;flex-basis:auto;width:52px}
 mark.kwk{background:#ffe9a8;color:inherit;border-radius:2px;padding:0 1px}mark.kwn{background:var(--bad2);color:var(--bad);border-radius:2px;padding:0 1px}mark.kwx{background:var(--line2);color:var(--tx3);text-decoration:line-through;border-radius:2px;padding:0 1px}
 .c2-note{font-size:12px;color:var(--tx2);margin:2px 0 2px 22px}
 .c2-ship{display:flex;align-items:center;gap:8px;margin:3px 0 4px 22px;font-size:12px;color:var(--tx2);flex-wrap:wrap}.c2-ship em{font-style:normal;color:var(--tx3)}.c2-ship em.warnc{color:var(--warn,#b45309)}.c2-ship b{color:var(--tx)}
@@ -2554,7 +2554,7 @@ function renderNotes(){
     <li><b>从单据选择</b>：列出待排产的合同 / 销售订单 / 加工订货，以及已排产的合同、备库计划、加工单。销售开单保存的销售订单里还没下推的开平 / 纵剪加工单也在待排产里，一张加工单一行（卷已经锁好，按指定卷加工，不拼卷）；接进来以后加工单沿用自己的单号，订单里有两张以上的记在订单号下。示例 XSDD20261130-005（苏州锦程，开平 + 纵剪两张加工单，开单时填了整单齐套）启动时就在待排产里。勾单据头 = 整张单所有规格，也可只勾其中几行；可搜索单号、客户、规格。已排产的单据勾选后按所选优先级提级，并可统一提前交期。</li>
     <li><b>批量录入 / 粘贴</b>：没有单据时逐行录入，或从 Excel / 微信粘贴多行「规格 数量 [交期]」自动识别，识别不了的行留在文本框里提示。</li>
     <li><b>结果</b>：所选优先级和「紧急」各算一遍；给出全部规格可交的时间、每个规格的可承诺交期、货源与拼料路径（成品现货、带钢现货、与谁同批配刀、是否需要上游镀锌 / 酸轧、加工件与谁拼卷或搭单），以及被影响的现有合同。提交时整单走一次变更闸口。</li>
-    <li><b>发货要求</b>：每张待排产的多规格合同 / 销售订单 / 加工订货各有各的「可分开发货」或「整单齐套」，在单据卡片上选。默认值：单据上填了的按单据；没填的看备注里有没有齐套词（默认是「一次送货、一次到货、整单到场、整单到货、整单发货、整单送、一起发、一车送、齐套」），有就按整单齐套并标「按备注识别，请确认」；同一句里齐套词前面有否定词（「不要求」「不用」「无需」这类）的不算，按可分开发货并标「备注里…前面有…，请确认」；都没有按可分开发货。词表在「约束与资源 → 合同齐套 → 备注识别」里增删（第 23 节）。卡片上写着是哪一种来历，改了以后写「试算时改的」。单据已有规格在计划里的不能选，跟合同走。批量录入的在左下选，默认可分开发货。选齐套时每张单据按一份齐套合同算（第 23 节）：交期统一，各规格不一样的按最早的一个；可承诺交期给的是整单时间，每行注明本规格几点完工、整单等的是哪个规格；赶不上交期按整单算一单，并写明有几个规格自己能按期、可分开发货时可以先交。接单后合同上就是齐套；加工订货接进来各规格记在同一个单号下，发货要求在进度跟踪单里看和改。批量录入里管材和加工件混着录的，订货合同和加工订货各成一套。</li>
+    <li><b>发货要求</b>：每张待排产的多规格合同 / 销售订单 / 加工订货各有各的「可分开发货」或「整单齐套」，在单据卡片上选。默认值：单据上填了的按单据；没填的看备注里有没有齐套说法（「整单到场」「一次性全部送到」「不分批」这类），有就按整单齐套并标「按备注识别，请确认」；同一句里齐套说法前面有否定词（「不要求」「不用」「无需」这类）的不算，按可分开发货并标「备注里…前面有…，请确认」；都没有按可分开发货。词表在「约束与资源 → 合同齐套 → 备注识别」里增删（第 23 节）。卡片上写着是哪一种来历，改了以后写「试算时改的」。单据已有规格在计划里的不能选，跟合同走。批量录入的在左下选，默认可分开发货。选齐套时每张单据按一份齐套合同算（第 23 节）：交期统一，各规格不一样的按最早的一个；可承诺交期给的是整单时间，每行注明本规格几点完工、整单等的是哪个规格；赶不上交期按整单算一单，并写明有几个规格自己能按期、可分开发货时可以先交。接单后合同上就是齐套；加工订货接进来各规格记在同一个单号下，发货要求在进度跟踪单里看和改。批量录入里管材和加工件混着录的，订货合同和加工订货各成一套。</li>
     <li><b>并排对照</b>：新接的单据里有两个以上规格的，两种发货要求都会试算，结果区最上面并排列出：每张单据什么时候能发、本次延期罚金、全计划延期、对现有合同的影响、计划金额，再用一句话点出齐套时有几个规格（多少吨）本来能按期、要等到整单时间才发。勾了几张多规格单据时两列是「全部可分开」「全部齐套」，各单据选的不一样时多一列「按各单据的要求」；默认显示各单据现在选的那一种。点表头的「改看这种」，对照里的单据都改成那一种，明细跟着换，不重新试算；在卡片上单改一张的，换到对应的一列，没有的只补算这一种。提交按钮上写着按哪一种接单；变更说明里写明发货要求的来历，单据要求齐套而改成可分开接的也写一句。系统不替人选，按备注识别出来的在结果里再提醒确认。单规格单据、已排的合同和加工订货、单据已有规格在计划里的、规则没启用时没有对照。</li>
     <li>一张单据分几次接的，第一次接时定发货要求，后面接进来的规格跟合同当时的发货要求走；已排的齐套合同只勾一个规格提级 / 提前交期，整份合同一起提（齐套的加工订货一样）。各规格的单号按签订时的行号编，不随接的先后变。</li>
     <li>示例（综合均衡，待排产合同 HT261201-03 江苏华建 5 个规格 230 吨，按「高」插入）：可分开发货时 46 单里延期 2 单、34 小时，圆 Φ60.3×3.0 晚 12 小时，其余 4 个规格按期；整单齐套时 42 单里延期 2 单、32 小时，交期统一为 12-06，整单 12-07 02:57、晚 9 小时，等的是圆 Φ60.3×3.0。本次延期罚金 270 元（60 吨晚 1 天）对 1,035 元（230 吨晚 1 天）；计划金额 91.58 对 90.51 万元；两种都推后 7 单现有合同、没有新增延期。</li></ul>
@@ -2645,9 +2645,9 @@ function renderNotes(){
     <li>简化：放后是先排一版再试着放的外层比较，每试一轮多排一遍整份计划；只把先完工的规格往后放，不把最晚的规格往前提；能按期的齐套合同不压缩先完工规格的等待时间；齐套只有一个交期，各规格交期不同的设齐套时统一成最早的一个；订货合同和加工订货各按自己的单号成套，同一客户既订管又订加工件的不能跨单据齐套。</li>
     <li><b>加工订货的齐套</b>：多规格的加工订货（开平板加纵剪条、一次送货）在插单试算接单时选「整单齐套」，接进来以后在进度跟踪单的「发货要求」里改，走变更闸口。整单时间、延期、延期罚金（按加工费口径）、延期合同数和准交率都按整单算，一张算一单；需求池里单号后有「齐套」标记，「约束与资源 → 合同齐套」的清单里带「加工」标记。和订货合同不同的两点：加工件不进成品库位和库存资金的计算，先完工的规格等整单的时间不算库位和资金占用；交期统一以后拼卷对象可能跟着变（拼卷看交期相差 72 小时以内）。放后同样会试，但加工线上一个规格只占一两个小时：随机 200 组共 580 张齐套加工订货，整单延期 284 张，试放后 31 次，27 次结果完全一样、4 次只省 2～256 元，一次也没采用。</li>
     <li>加工订货示例（综合均衡，按「高」插入 JG261201-031 苏州科瑞 3 个规格 19.5 吨）：按单据上的交期，可分开发货 12-02 13:57～18:02 各发各的、都按期，整单齐套交期统一为 12-04、整单 12-02 18:02、富余 48 小时，等的是纵剪条；要求交期整单统一为 12-02 时，可分开发货只有纵剪条晚 1 小时（罚金 2 元），整单齐套整单晚 1 小时（19.5 吨都算延期，罚金 7 元）。两种发货要求计划金额都是 81.15 万元，现有合同不受影响。</li>
-    <li><b>备注识别的词表</b>：在「约束与资源 → 合同齐套 → 备注识别」里。两组词都可以增删：<b>齐套词</b>（备注里有就按整单齐套）和<b>否定词</b>（和齐套词在同一句里、出现在它前面，这个齐套词就不算；「同一句」指中间没有标点、顿号、斜杠、括号、空格，也没有「但」）。一句备注里只要还有一处没被否定的齐套词，仍按整单齐套。「1次」「1车」当成「一次」「一车」；齐套词前面紧挨着「第」「每」的不算（第一次送货）。「试一句」可以输入一句备注看会识别成什么；下面的表列出现有待排产单据各自识别成什么、是哪个词起的作用。词至少两个字，不能带标点，同一个词不能两组都放。改了马上生效，不用试算：它只决定还没接进计划的单据的默认值，已排进计划的单据不动，计划不重排；改动以后哪些待排产单据的默认值跟着变了会当场提示，并在变更台账里记一笔「词表维护」（只留痕，不计入变更统计；放弃草稿不会把词表改回去）。示例：HT261201-03 的备注是「工地赶工，客户要求整单到场」，默认按整单齐套；把齐套词「整单到场」去掉，它的默认值就变成可分开发货。</li>
-    <li><b>默认词表和样本校验</b>：默认 99 个齐套词、22 个否定词，是用自己拟的句子校出来的，不是真实单据的备注。样本 170 句放在「备注识别」最下面：165 句有答案，现在认对 149 句、认错 16 句（原来 9 个齐套词的词表认对 76 句）；另 5 句要人定（「尽量一次送货」这种商量口气的、部分规格齐套的）。可以展开看认错的、要人定的或全部。增删一个词以后，提示里写样本认对的句数从几变到几；「该齐套却认成可分开、卡片上又没有提醒」的句数变了也会写出来，这一种最要紧。取舍是齐套词宁多勿少：认成齐套只是多一个「请确认」，认成可分开而没提醒才会出事。会和付款、单证撞上的词没有收（「一次性」单用会中「一次性付清」）。</li>
-    <li>局限：备注识别只认词，不理解意思：否定词写在齐套词后面的（「一次送货不强求」）、双重否定（「不是不要求一次送货」）、否定的是别的事（「不用开票一次送货」）、说的是单证或付款的（「质保书随货一起发」）都会认错，换一种词表里没有的说法就认不出来（校词表时另写的 38 句，补进词表之前只认对 18 句），所以按备注识别的不管认成哪一种，卡片上都标「请确认」；词表没有权限控制，也没有按客户分；写法不在词表里的按可分开发货处理；销售开单、加工订货页面填的发货要求能带到销售订单的待排产单据上；订货合同（管材）和不指定卷的加工订货在原型里没有录入页，待排产里 HT、JG、XS2612 这几张的值仍是示例数据里带的；销售订单里只有开平 / 纵剪加工单进排程，同一张订单里的现货、非现货明细不参加整单时间的计算；几张单据一起时只比全部可分开、全部齐套和当前选的这一种。</li>
+    <li><b>备注识别的词表</b>：在「约束与资源 → 合同齐套 → 备注识别」里。备注里有一处「齐套说法」就按整单齐套，齐套说法有两种认法：① 原样出现某个<b>齐套词</b>（齐套、货齐、不分批……，默认 36 个）；② <b>方式词</b>（一次、一车、一起、整单……，默认 22 个）后面两个字以内、同一句里跟着<b>动作词</b>（送、发、到、拉……，默认 18 个），比如「一次性全部送到」是 一次性 + 送。第 ② 种里，从方式词到动作词这一段碰到<b>例外词</b>（发票、提供、付清、发不了……，默认 44 个）的不算，所以「一次开发票」「请一次提供全部资料」不算。同一句里齐套说法前面出现<b>否定词</b>（默认 23 个）的，这一处不算；「同一句」指中间没有标点、顿号、斜杠、括号、空格，也没有「但」。一句备注里只要还有一处没被否定的，仍按整单齐套。「1次」「1车」当成「一次」「一车」；前面紧挨着「第」「每」的不算（第一次送货）。五组词都可以增删，中间最多夹几个字可以在 0～4 里选（默认 2）。「试一句」可以输入一句备注看会识别成什么、是哪两个词配上的；下面的表列出现有待排产单据各自识别成什么。词至少两个字（动作词可以一个字），不能带标点；齐套词、方式词不能同时是否定词。改了马上生效，不用试算：它只决定还没接进计划的单据的默认值，已排进计划的单据不动，计划不重排；改动以后哪些待排产单据的默认值跟着变了会当场提示，并在变更台账里记一笔「词表维护」（只留痕，不计入变更统计；放弃草稿不会把词表改回去）。示例：HT261201-03 的备注是「工地赶工，客户要求整单到场」，默认按整单齐套；把方式词「整单」去掉，它的默认值就变成可分开发货。</li>
+    <li><b>默认词表和样本校验</b>：词表是用自己拟的句子校出来的，不是真实单据的备注。样本 210 句放在「备注识别」最下面：204 句有答案，现在认对 189 句、认错 15 句；另 6 句要人定（「尽量一次送货」这种商量口气的、部分规格齐套的）。可以展开看认错的、要人定的或全部。同样这 204 句，最早 9 个齐套词的固定词表认对 94 句，校到 99 个齐套词的固定词表认对 167 句。其中最后写的 39 句是写完才跑的，三种做法都没见过：两份固定词表都只认对 18 句，「方式词 + 动作词」认对 27 句（补进词表以后 35 句）。增删一个词、改中间夹的字数以后，提示里写样本认对的句数从几变到几；「该齐套却认成可分开、卡片上又没有提醒」的句数变了也会写出来，这一种最要紧。取舍是宁可多认：认成齐套只是多一个「请确认」，认成可分开而没提醒才会出事。</li>
+    <li>局限：备注识别只认词，不理解意思：否定词写在后面的（「一次送货不强求」）、双重否定（「不是不要求一次送货」）、否定的是别的事（「不用开票一次送货」）、说的是单证或付款的（「质保书随货一起发」）都会认错；没有方式词的说法（「货到齐了再通知发」「缺一个规格都不要发」）认不出来，而且没有提醒；样本是自己拟的，真实单据上认对的比例会比页面上显示的低，所以按备注识别的不管认成哪一种，卡片上都标「请确认」；词表没有权限控制，也没有按客户分；写法不在词表里的按可分开发货处理；销售开单、加工订货页面填的发货要求能带到销售订单的待排产单据上；订货合同（管材）和不指定卷的加工订货在原型里没有录入页，待排产里 HT、JG、XS2612 这几张的值仍是示例数据里带的；销售订单里只有开平 / 纵剪加工单进排程，同一张订单里的现货、非现货明细不参加整单时间的计算；几张单据一起时只比全部可分开、全部齐套和当前选的这一种。</li>
   </ul>
   <p class="muted" style="margin-top:8px">全部为示例数据，刷新页面重置。</p>`;
 }
@@ -5971,15 +5971,22 @@ const c2Lines=()=>{const c=AP.ctp;return c.tab==='man'?c2ManLines():c2Docs().fla
 /* 新接单据的合同号：批量录入的还没有单号，试算时先用占位 */
 const c2Key=l=>l.man?(l.jg?'（试算加工）':'（试算）'):l.p.no,c2Nm=k=>k==='（试算）'?'本次录入的合同':k==='（试算加工）'?'本次录入的加工订货':k,c2IsK=d=>d.kind==='MTO'||d.kind==='JG';
 /* 待排产单据的发货要求从哪来：单据上填了的按单据；没填的看备注里有没有「一次送货」这类词；都没有按可分开发货。试算时每张单据可以各自改。
-   备注识别词表（AP.kw）：kit 齐套词，neg 否定词。同一句里（中间没有断句的标点、空格和「但」）齐套词前面出现否定词的，这个齐套词不算。
+   备注识别词表（AP.kw）。一处「齐套说法」有两种来历：
+     kit 齐套词：整个词原样出现（齐套、货齐、不分批……）
+     way 方式词 + act 动作词：方式词（一次、一车、一起、整单……）后面 gap 个字以内、同一句里出现动作词（送、发、到、拉……），算一处；
+       这一段（方式词开头到动作词结尾）碰到 exc 例外词（发票、提供、付清……）的不算
+   neg 否定词：同一句里（中间没有断句的标点、空格和「但」）齐套说法前面出现否定词的，这一处不算。
    词表在「约束与资源 › 合同齐套」里增删；它只决定还没接进计划的单据的默认值，不是排产规则，不进计划快照。
    默认词表用下面 C2_KW_SAMP 的样本句子校过：齐套词宁多勿少（认成齐套只是多等一下，卡片上有「请确认」），否定词从严（把要齐套的认成可分开更糟）；
    会和付款、单证撞上的词不收（「一次性」单用会中「一次性付清」，「齐后发」会中「款齐后发货」） */
-const C2_KW0=()=>({kit:['一次送货','一次送','一次到货','一次到位','一次发货','一次发完','一次发齐','一次发运','一次交货','一次交付','一次提货','一次提完','一次提走','一次拉','单次送','一回送','一次性送','一次性发货','一次性发完','一次性发齐','一次性发运','一次性到货','一次性到位','一次性交货','一次性交付','一次性提货','一次性提完','一次性提走','一次性配送','一趟送','一趟拉','送一趟','一车送','一车发','一车拉','一车走','拼一车','装一车','凑一车','同一车','同车发','同车送','整单到场','整单到货','整单发货','整单送','整单交付','整单交货','整批发货','整批送','一批交货','一起发','一起送','一起到','一起拉','一起走','一起提货','一齐发','一齐送','一块发','一块送','一并发','一并送','一同发','一同送','合并发货','统一发货','统一送','集中发货','同时发货','同时到场','同时到货','齐套','配套发','成套发','货齐','齐货','做齐','凑齐','等齐','配齐','做完再发','做好再发','不分批','不要分批','不能分批','不得分批','不可分批','不用分批','勿分批','不接受分批','不分开','不要分开','不能分开','不分车','不要分车','不拆单','不可拆单','不拆分'],
-  neg:['不要求','未要求','没要求','没有要求','不用','不需','无需','无须','不须','不必','不强求','不强制','不一定','不是必须','不是一定','非必须','没必要','用不着','可以不','可不','不要','不能']});
+const C2_KW0=()=>({kit:['齐套','配套发','成套发','货齐','齐货','做齐','凑齐','等齐','配齐','做完再发','做好再发','一批交货','拼一车','装一车','凑一车','送一趟','一趟车','不分批','不要分批','不能分批','不得分批','不可分批','不用分批','勿分批','不接受分批','不许分批','不准分批','禁止分批','不分开','不要分开','不能分开','不分车','不要分车','不拆单','不可拆单','不拆分'],
+  way:['一次性','一次','单次','一回','一趟','一车','同一车','同车','同一天','一道','一辆车','一起','一齐','一块','一并','一同','整单','整批','同时','统一','集中','合并'],
+  act:['送货','送','发货','发','到货','到场','到','拉','提货','提','交货','交付','交','走','运','出货','出库','进场'],
+  exc:['发票','发函','发邮','发微信','发传真','发图','发现','发我','提供','提前','提醒','提示','提交','提出','到账','到款','到付','到期','交清','交款','交钱','交定金','送检','送样','送审','走账','走流程','运费','送不完','送不了','发不完','发不了','发一份','拉不完','到不了','付清','付款','结清','结算','开票','打款','汇款','回款','对账'],
+  neg:['不要求','未要求','没要求','没有要求','不用','不需','无需','无须','不须','不必','不强求','不强制','不一定','不是必须','不是一定','非必须','没必要','用不着','没说','可以不','可不','不要','不能'],gap:2});
 /* 断句：标点、顿号、斜杠、竖线、加号、冒号、括号、空格和「但」。录单时常用空格、顿号隔开几件事，不断开的话前一件事里的「不用」会否定到后一件事上 */
 const C2_SEP='，,。；;！!？?、\\/|+：:（）()',C2_CUT=new RegExp('['+C2_SEP+'\\s]|但','g'),C2_BADW=new RegExp('['+C2_SEP+'\\s]|但');
-const apsKw=()=>AP.kw||(AP.kw=C2_KW0());
+const apsKw=()=>{const K=AP.kw||(AP.kw=C2_KW0());['kit','way','act','exc','neg'].forEach(g=>{if(!K[g])K[g]=[]});if(!(K.gap>=0))K.gap=2;return K};
 /* 样本句子：[备注, 应该是（K 整单齐套 / S 可分开发货 / ? 要人定）, 类别]。按常见说法拟的，不是真实单据；词表改动以后拿它看认对多少 */
 const C2_KW_SAMP=[
 ['工地赶工，客户要求整单到场','K','齐套说法'],['板材 + 纵剪小卷，一次送货','K','齐套说法'],['全部规格一次性送货','K','齐套说法'],['一次性发货，不要分批','K','齐套说法'],
@@ -6055,14 +6062,62 @@ const C2_KW_SAMP=[
 ['整车发','?','要人定'],
 ['货款一次到位','S','容易认错'],
 ['请一次提供全部资料','S','无关备注'],
-['发票一次开完','S','无关备注']];
-/* 扫一句备注：hits 每处齐套词（i 位置，by 否定它的词，bi 否定词位置）；w 第一处没被否定的齐套词；都被否定了给 neg */
-function apsShipScan(n){n=(n||'').replace(/(^|[^\d.])1(?=[次车趟])/g,'$1一');const K=apsKw(),hits=[];   /* 1次 / 1车 / 1趟 当成「一」，字数不变，位置对得上原文 */
-  K.kit.forEach(w=>{for(let i=n.indexOf(w);i>=0;i=n.indexOf(w,i+1)){if(i&&'第每'.includes(n[i-1]))continue;   /* 第一次送货、每一车送：说的是第几次、每一次，不是一次送完 */
-    const pre=n.slice(0,i),cut=Math.max(0,...[...pre.matchAll(C2_CUT)].map(m=>m.index+m[0].length)),cl=pre.slice(cut),
-    by=K.neg.map(x=>({x,j:cl.lastIndexOf(x)})).filter(y=>y.j>=0).sort((a,b)=>b.j-a.j||b.x.length-a.x.length)[0];hits.push({w,i,by:by?by.x:'',bi:by?cut+by.j:-1})}});
+['发票一次开完','S','无关备注'],
+['所有规格一车拉完','K','齐套说法'],
+['货全部做好后一次性运到工地','K','齐套说法'],
+['三种规格要同一天到','K','齐套说法'],
+['板和条子一道发','K','齐套说法'],
+['整单一起出库','K','齐套说法'],
+['客户只派一趟车','K','齐套说法'],
+['派一辆车来拉，要全部装走','K','齐套说法'],
+['统一安排一次配送','K','齐套说法'],
+['全部完工后再发','K','齐套说法'],
+['不许分批交货','K','齐套说法'],
+['缺一个规格都不要发','K','齐套说法'],
+['一次进场，工地不接受多次卸货','K','齐套说法'],
+['所有货同车到','K','齐套说法'],
+['合并一车发运','K','齐套说法'],
+['一起给我送过来','K','齐套说法'],
+['打包一次发走','K','齐套说法'],
+['到货必须成套','K','齐套说法'],
+['各规格数量配齐了再送','K','齐套说法'],
+['一次性全部到货','K','齐套说法'],
+['等钢管到了和带钢一起安排发','K','齐套说法'],
+['货款一次性付清后发货','S','无关备注'],
+['发票一次性开具','S','无关备注'],
+['合同和质保书一起发邮箱','S','无关备注'],
+['第二批和第三批可以一起发','?','要人定'],
+['运费一次结清','S','无关备注'],
+['一起对账','S','无关备注'],
+['先到先发','S','可分批说法'],
+['每次送货不超过30吨','S','可分批说法'],
+['分三车送','S','可分批说法'],
+['做完一个规格发一个规格','S','可分批说法'],
+['不要求同车到','S','否定说法'],
+['没说要一起到货','S','否定说法'],
+['一次送不完就分两次','S','可分批说法'],
+['客户一次提供全部图纸','S','无关备注'],
+['一车装不下可以分两车','S','可分批说法'],
+['单证和货不用一起到','S','否定说法'],
+['到货后一次性付款','S','无关备注'],
+['统一开票','S','无关备注'],
+['同时发一份电子版质保书','S','无关备注'],
+['一起走物流还是自提再定','S','容易认错']];
+/* 扫一句备注：hits 每处齐套说法（i 位置，w 原文里的这一段，cb 组合的 [方式词, 动作词]，by 否定它的词，bi 否定词位置）；w 第一处没被否定的；都被否定了给 neg */
+function apsShipScan(n){n=(n||'').replace(/(^|[^\d.])1(?=[次车趟])/g,'$1一');   /* 1次 / 1车 / 1趟 当成「一」，字数不变，位置对得上原文 */
+  const K=apsKw(),hits=[],
+    occ=ws=>{const o=[];ws.forEach(w=>{for(let i=n.indexOf(w);i>=0;i=n.indexOf(w,i+1))o.push({w,i,e:i+w.length})});return o.sort((a,b)=>a.i-b.i||b.e-a.e)},
+    ord=i=>i&&'第每'.includes(n[i-1]),   /* 第一次送货、每一车送：说的是第几次、每一次，不是一次送完 */
+    neg=(j,h)=>{const pre=n.slice(0,j),cut=Math.max(0,...[...pre.matchAll(C2_CUT)].map(m=>m.index+m[0].length)),cl=pre.slice(cut),
+      by=K.neg.map(x=>({x,j:cl.lastIndexOf(x)})).filter(y=>y.j>=0).sort((a,b)=>b.j-a.j||b.x.length-a.x.length)[0];h.by=by?by.x:'';h.bi=by?cut+by.j:-1;return h};
+  occ(K.kit).forEach(({w,i})=>{if(!ord(i))hits.push(neg(i,{w,i}))});
+  /* 组合：每个方式词往后找 gap 个字以内、同一句里的第一个动作词（同一位置取长的）；否定词看到动作词前面为止 */
+  const acts=occ(K.act),excs=occ(K.exc);let end=0;
+  occ(K.way).forEach(({w,i,e})=>{if(i<end)return;end=e;if(ord(i)||hits.some(h=>!h.cb&&i>=h.i&&i<h.i+h.w.length))return;
+    const br=n.slice(e).search(C2_BADW),ce=br<0?n.length:e+br,a=acts.find(a=>a.i>=e&&a.i<=e+K.gap&&a.e<=ce&&!excs.some(x=>x.i<a.e&&x.e>i));
+    if(a)hits.push(neg(a.i,{w:n.slice(i,a.e),i,cb:[w,a.w]}))});
   hits.sort((a,b)=>a.i-b.i||b.w.length-a.w.length);const ok=hits.find(h=>!h.by);
-  return ok?{w:ok.w,hits}:hits.length?{w:'',neg:hits[0],hits}:{w:'',hits}}
+  return ok?{w:ok.w,cb:ok.cb,hits}:hits.length?{w:'',neg:hits[0],hits}:{w:'',hits}}
 const apsShipKw=n=>apsShipScan(n).w;
 const c2Ship=p=>{if(p.ship)return {v:p.ship==='kit'?'1':'',src:'doc'};const s=apsShipScan(p.note);return s.w?{v:'1',src:'note',w:s.w}:s.neg?{v:'',src:'neg',w:s.neg.w,by:s.neg.by}:{v:'',src:''}};
 /* 一张新接单据现在选的发货要求：批量录入的看左下的选择，待排产单据看单据上选的（没动过就是单据带来的） */
@@ -7005,23 +7060,27 @@ kit(R,RU){const C=RU.kit,a=R.kits||[],log=R.kitLog||[],lt=a.filter(g=>g.late),S=
       cs.map(c=>{const w=l.worse.find(x=>x.con===c),x=l.ch.find(y=>y.con===c);return w?`<b class="badc">晚 ${lateTxt(w.h)}</b>`:x.est2<x.est-H?`<b class="okc">早 ${lateTxt((x.est-x.est2)/H)}</b>`:x.est2>x.est+.5*H?`晚 ${lateTxt((x.est2-x.est)/H)}，在 ${C.slip} 小时以内`:'没有更晚'}).join('；'),
       l.ok?`<b class="okc">采用</b>：${BY[l.by]}`:`<span class="muted">没采用：${l.worse.length?`放后的合同整单晚出 ${C.slip} 小时以上`:l.by<3?['延期合同','延期小时','备库延期'][l.by]+'反而更多':l.sc[3]>=l.base[3]?'延期一样，计划金额没有省':`延期一样，计划金额只省 ${f0(l.base[3]-l.sc[3])} 元，不到门槛 ${f0(C.save)} 元`}</span>`]}}))
       :resNone(!C.relax?'放后没有打开。':S.fifo?'人工经验排程按接单先后排，不看交期，不做放后。':!lt.length?'齐套合同都能按期，不需要放后。':`没有可以放后的规格：延期的齐套合同里，其它规格的完工时间或交期离整单可交付时间已经不到 ${(+C.lead||0)+1} 小时。`)):'')}};
-/* 备注识别词表：齐套词 / 否定词的增删、试一句、现有待排产单据的识别结果 */
-const KWN={kit:'齐套词',neg:'否定词'},kwT=v=>v?'整单齐套':'可分开发货';
+/* 备注识别词表：五组词的增删、组合中间夹几个字、试一句、现有待排产单据的识别结果、样本校验 */
+const KWN={kit:'齐套词',way:'方式词',act:'动作词',exc:'例外词',neg:'否定词'},KWG=['kit','way','act','exc','neg'],kwT=v=>v?'整单齐套':'可分开发货',
+  kwWhy=s=>`有「${esc(s.w)}」${s.cb?`：方式词「${esc(s.cb[0])}」+ 动作词「${esc(s.cb[1])}」`:''}`;
 /* 备注原文里标出识别到的词：kwk 算数的齐套词，kwx 被否定的齐套词，kwn 否定它的词 */
 function kwMark(n){n=n||'';const sp=[];apsShipScan(n).hits.forEach(h=>{sp.push([h.i,h.i+h.w.length,h.by?'kwx':'kwk']);if(h.by)sp.push([h.bi,h.bi+h.by.length,'kwn'])});
   sp.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);let o='',p=0;sp.forEach(([a,b,c])=>{if(a<p)return;o+=esc(n.slice(p,a))+`<mark class="${c}">${esc(n.slice(a,b))}</mark>`;p=b});return o+esc(n.slice(p))}
-const kwTryH=t=>{const s=apsShipScan(t);return `<span class="kw-q">${kwMark(t)}</span> → ${s.w?`<b>整单齐套</b><span class="muted">（有「${esc(s.w)}」）</span>`:s.neg?`<b>可分开发货</b><span class="muted">（「${esc(s.neg.w)}」前面有「${esc(s.neg.by)}」，不算）</span>`:'<b>可分开发货</b><span class="muted">（没有齐套词）</span>'}`};
+const kwTryH=t=>{const s=apsShipScan(t);return `<span class="kw-q">${kwMark(t)}</span> → ${s.w?`<b>整单齐套</b><span class="muted">（${kwWhy(s)}）</span>`:s.neg?`<b>可分开发货</b><span class="muted">（「${esc(s.neg.w)}」前面有「${esc(s.neg.by)}」，不算）</span>`:'<b>可分开发货</b><span class="muted">（没有齐套说法）</span>'}`};
 function kwPendH(){const ps=apsPend().filter(p=>(p.tot||p.lines.length)>1);if(!ps.length)return resNone('现在没有多规格的待排产单据。');
   return lgTb(['待排产单据','客户','单据上填的','备注','插单试算时的默认值'],ps.map(p=>{const d=c2Ship(p),ex=[...AP.demands,...AP.jg].filter(x=>c2IsK(x)&&(x.con||x.no)===p.no);
     return {me:!ex.length&&(d.src==='note'||d.src==='neg'),c:[p.no,p.cust,p.ship?kwT(p.ship==='kit'):'<span class="muted">未填</span>',p.note?`<div style="white-space:normal">${p.ship||ex.length?esc(p.note):kwMark(p.note)}</div>`:'<span class="muted">-</span>',
       ex.length?`${kwT(ex.some(x=>x.kit))} <span class="muted">已有 ${ex.length} 个规格在计划里，跟它们一样</span>`:d.src==='doc'?`${kwT(d.v)} <span class="muted">单据上填的，不看备注</span>`
-      :d.src==='note'?`<b>整单齐套</b> <span class="chip warn">按备注「${esc(d.w)}」，要确认</span>`:d.src==='neg'?`<b>可分开发货</b> <span class="chip warn">「${esc(d.w)}」前面有「${esc(d.by)}」，要确认</span>`:'可分开发货 <span class="muted">没填，备注里也没有齐套词</span>']}}))}
-function kwEditH(){const K=apsKw(),D=C2_KW0(),chg=JSON.stringify(K)!==JSON.stringify(D),t=AP.kwTry||'',
-  row=g=>`<div class="kw-row"><span class="kw-n">${KWN[g]}</span><div class="kw-ws">${K[g].map(w=>`<span class="chip hc ${D[g].includes(w)?'':'pri'}"${D[g].includes(w)?'':' title="后来加的词"'}>${esc(w)}<a class="hc-b" data-act="kwDel" data-g="${g}" data-w="${esc(w)}" title="去掉这个词">×</a></span>`).join('')||`<span class="warnc" style="font-size:12px">${g==='kit'?'一个词都没有：备注不再识别，没填发货要求的单据都按可分开发货':'一个词都没有：备注里有齐套词就算，前面写了「不要求」也算'}</span>`}
-      <input class="in kw-in" data-aps="kw" data-g="${g}" maxlength="12" placeholder="${g==='kit'?'加一个词，如 同批发':'加一个词，如 不硬性'}"><button class="btn sm" data-act="kwAdd" data-g="${g}">添加</button></div></div>`;
-  return `<div class="muted" style="font-size:12px;margin-bottom:6px;line-height:1.7">备注里有<b>齐套词</b>的按整单齐套。同一句里（中间没有标点、顿号、斜杠、括号、空格，也没有「但」）齐套词前面出现<b>否定词</b>的，这个齐套词不算；一句备注里只要还有一处没被否定的齐套词，仍按整单齐套。「1次」「1车」当成「一次」「一车」；前面紧挨着「第」「每」的不算（第一次送货）。识别出来的只是默认值，单据卡片上都写着「请确认」，计划员可以改；单据上填了发货要求的不看备注。</div>
-    ${row('kit')}${row('neg')}
-    <div class="kw-row"><span class="kw-n">试一句</span><div class="kw-ws"><input class="in kw-try" data-aps="kwTry" placeholder="输入一句备注，看会识别成什么" value="${esc(t)}"><span id="kwTryOut">${t.trim()?kwTryH(t):''}</span><span style="flex:1"></span>${chg?`<button class="btn sm" data-act="kwReset" title="回到原型自带的 ${D.kit.length} 个齐套词、${D.neg.length} 个否定词">恢复默认词表</button>`:'<span class="muted" style="font-size:12px">现在是默认词表</span>'}</div></div>
+      :d.src==='note'?`<b>整单齐套</b> <span class="chip warn">按备注「${esc(d.w)}」，要确认</span>`:d.src==='neg'?`<b>可分开发货</b> <span class="chip warn">「${esc(d.w)}」前面有「${esc(d.by)}」，要确认</span>`:'可分开发货 <span class="muted">没填，备注里也没有齐套说法</span>']}}))}
+function kwEditH(){const K=apsKw(),D=C2_KW0(),chg=JSON.stringify(K)!==JSON.stringify(D),t=AP.kwTry||'',combo=K.way.length&&K.act.length,
+  none={kit:combo?'一个词都没有：只靠「方式词 + 动作词」识别':'一个词都没有：备注不再识别，没填发货要求的单据都按可分开发货',way:'一个词都没有：「方式词 + 动作词」这种认法不起作用，只认齐套词',act:'一个词都没有：「方式词 + 动作词」这种认法不起作用，只认齐套词',
+    exc:'一个词都没有：「一次开发票」「一次提供资料」这类也会算成齐套说法',neg:'一个词都没有：备注里有齐套说法就算，前面写了「不要求」也算'},
+  ph={kit:'如 同批发',way:'如 一趟',act:'如 配送',exc:'如 发样品',neg:'如 不硬性'},tip={kit:'备注里原样出现就算一处齐套说法',way:'怎么送：一次、一车、一起、整单……后面要跟着动作词才算',act:'送、发、到、拉、提……跟在方式词后面才算',exc:'从方式词到动作词这一段碰到这些词的不算',neg:'同一句里出现在齐套说法前面，这一处不算'},
+  row=g=>`<div class="kw-row"><span class="kw-n" title="${tip[g]}">${KWN[g]}</span><div class="kw-ws">${K[g].map(w=>`<span class="chip hc ${D[g].includes(w)?'':'pri'}"${D[g].includes(w)?'':' title="后来加的词"'}>${esc(w)}<a class="hc-b" data-act="kwDel" data-g="${g}" data-w="${esc(w)}" title="去掉这个词">×</a></span>`).join('')||`<span class="warnc" style="font-size:12px;margin-right:8px">${none[g]}</span>`}
+      <input class="in kw-in" data-aps="kw" data-g="${g}" maxlength="12" placeholder="加一个词，${ph[g]}"><button class="btn sm" data-act="kwAdd" data-g="${g}">添加</button>${g==='act'?`<span class="kw-gap">和方式词中间最多夹 <span class="seg2 sm">${[0,1,2,3,4].map(v=>`<button class="${K.gap===v?'on':''}" data-act="kwGap" data-v="${v}">${v}</button>`).join('')}</span> 个字</span>`:''}</div></div>`;
+  return `<div class="muted" style="font-size:12px;margin-bottom:6px;line-height:1.7">备注里有一处<b>齐套说法</b>就按整单齐套。齐套说法有两种认法：① 原样出现某个<b>齐套词</b>；② <b>方式词</b>后面 ${K.gap} 个字以内、同一句里跟着<b>动作词</b>，比如「一次性全部送到」是 一次性 + 送。第 ② 种里，从方式词到动作词这一段碰到<b>例外词</b>的不算（「一次开发票」「一次提供资料」）。同一句里（中间没有标点、顿号、斜杠、括号、空格，也没有「但」）齐套说法前面出现<b>否定词</b>的，这一处不算；一句备注里只要还有一处没被否定的，仍按整单齐套。「1次」「1车」当成「一次」「一车」；前面紧挨着「第」「每」的不算（第一次送货）。识别出来的只是默认值，单据卡片上都写着「请确认」，计划员可以改；单据上填了发货要求的不看备注。</div>
+    ${KWG.map(row).join('')}
+    <div class="kw-row"><span class="kw-n">试一句</span><div class="kw-ws"><input class="in kw-try" data-aps="kwTry" placeholder="输入一句备注，看会识别成什么" value="${esc(t)}"><span id="kwTryOut">${t.trim()?kwTryH(t):''}</span><span style="flex:1"></span>${chg?`<button class="btn sm" data-act="kwReset" title="回到原型自带的词表：${KWG.map(g=>`${KWN[g]} ${D[g].length} 个`).join('、')}，中间最多夹 ${D.gap} 个字">恢复默认词表</button>`:'<span class="muted" style="font-size:12px">现在是默认词表</span>'}</div></div>
     <div class="sub" style="margin:10px 0 3px">现有待排产单据按这份词表的识别结果</div>${kwPendH()}${kwSampH()}`}
 /* 样本句子校验：词表现在把每句认成什么，和应该是什么比 */
 function kwSampStat(){const a=C2_KW_SAMP.map(([n,want,g])=>{const s=apsShipScan(n),got=s.w?'K':'S';return {n,want,g,got,s,ok:want==='?'?null:got===want}}),c=a.filter(x=>x.ok!==null),bad=c.filter(x=>!x.ok),k2s=bad.filter(x=>x.want==='K');
@@ -7029,7 +7088,7 @@ function kwSampStat(){const a=C2_KW_SAMP.map(([n,want,g])=>{const s=apsShipScan(
 function kwSampH(){const st=kwSampStat(),f=AP.kwSampF||'',rows=f==='bad'?st.bad:f==='ask'?st.ask:f==='all'?st.a:[];
   return `<div class="apsrow" style="margin:12px 0 4px;gap:10px;flex-wrap:wrap"><span class="sub">用样本句子校验这份词表</span><span style="font-size:12px;white-space:normal">${st.n} 句里认对 <b class="okc">${st.ok}</b> 句，认错 <b class="${st.bad.length?'badc':''}">${st.bad.length}</b> 句${st.bad.length?`（该齐套的认成可分开 ${st.k2s} 句${st.silent?`，其中 ${st.silent} 句卡片上没有任何提醒`:''}；不该齐套的认成齐套 ${st.s2k} 句）`:''}；另有 ${st.ask.length} 句要人定</span><span style="flex:1"></span>
       <span class="seg2 sm">${[['','收起'],['bad',`认错的 ${st.bad.length}`],['ask',`要人定 ${st.ask.length}`],['all',`全部 ${st.a.length}`]].map(([k,t])=>`<button class="${f===k?'on':''}" data-act="kwSamp" data-f="${k}">${t}</button>`).join('')}</span></div>
-    ${f?(rows.length?lgTb(['类别','样本句子','应该是','认成','原因'],rows.map(x=>({me:x.ok===false,c:[x.g,`<div style="white-space:normal">${kwMark(x.n)}</div>`,x.want==='?'?'<span class="muted">要人定</span>':kwT(x.want==='K'),kwT(x.got==='K')+(x.ok===false?' <span class="chip bad">认错</span>':''),x.s.w?`有「${esc(x.s.w)}」`:x.s.neg?`「${esc(x.s.neg.w)}」前面有「${esc(x.s.neg.by)}」`:'<span class="muted">没有齐套词，卡片上没有提醒</span>']}))):resNone('没有认错的样本句子。')):''}
+    ${f?(rows.length?lgTb(['类别','样本句子','应该是','认成','原因'],rows.map(x=>({me:x.ok===false,c:[x.g,`<div style="white-space:normal">${kwMark(x.n)}</div>`,x.want==='?'?'<span class="muted">要人定</span>':kwT(x.want==='K'),kwT(x.got==='K')+(x.ok===false?' <span class="chip bad">认错</span>':''),x.s.w?kwWhy(x.s):x.s.neg?`「${esc(x.s.neg.w)}」前面有「${esc(x.s.neg.by)}」`:'<span class="muted">没有齐套说法，卡片上没有提醒</span>']}))):resNone('没有认错的样本句子。')):''}
     <div class="muted" style="font-size:12px;margin-top:4px">样本是按常见说法拟的 ${st.a.length} 句，不是真实单据的备注。正式系统应换成历史单据的备注和当时实际的发货方式。</div>`}
 function kwInput(t,e){if(t.dataset.aps!=='kwTry')return;AP.kwTry=t.value;const o=$('#kwTryOut');if(o)o.innerHTML=t.value.trim()?kwTryH(t.value):''}
 /* 词表改动：马上生效；记一笔台账（类型「词表维护」只留痕、不计入变更统计；记在已发布的版本上，不算本版草稿的计划变更），并报出哪些待排产单据的默认值跟着变了 */
@@ -7073,13 +7132,14 @@ Object.assign(A,{
     if(op==='add'&&i<0&&h!==cd.p)cd.a.push(h);else if(op==='del'&&i>=0)cd.a.splice(i,1);else if(op==='up'&&i>0)cd.a.splice(i-1,2,h,cd.a[i-1]);else if(op==='pref'&&i>=0){cd.a.splice(i,1);cd.a.unshift(cd.p);cd.p=h}
     const d=$('#resDet'),y=d?d.scrollTop:0;renderAps();if($('#resDet'))$('#resDet').scrollTop=y},
   resReset:()=>{AP.resEd=null;renderAps()},
-  kwAdd:el=>{const g=el.dataset.g,i=el.tagName==='INPUT'?el:el.parentNode.querySelector('.kw-in'),w=(i.value||'').trim(),K=apsKw(),o=g==='kit'?'neg':'kit';
+  kwAdd:el=>{const g=el.dataset.g,i=el.tagName==='INPUT'?el:el.parentNode.querySelector('.kw-in'),w=(i.value||'').trim(),K=apsKw(),o=(g==='neg'?['kit','way']:g==='kit'||g==='way'?['neg']:[]).find(x=>K[x].includes(w));
     if(!w)return toast('先输入要加的词','warn');
-    if(w.length<2)return toast('至少两个字：一个字的词太容易误中','warn');
+    if(w.length<2&&g!=='act')return toast('至少两个字：一个字的词太容易误中','warn');
     if(C2_BADW.test(w))return toast('词里不能有标点、空格和「但」：识别时按这些断句','warn');
     if(K[g].includes(w))return toast(`「${w}」已经在${KWN[g]}里`,'warn');
-    if(K[o].includes(w))return toast(`「${w}」已经是${KWN[o]}，不能两边都放`,'warn');
+    if(o)return toast(`「${w}」已经是${KWN[o]}，不能两边都放`,'warn');
     kwApply(`${KWN[g]}加「${w}」`,()=>K[g].push(w))},
+  kwGap:el=>{const K=apsKw(),v=+el.dataset.v;if(v===K.gap)return;kwApply(`方式词和动作词中间最多夹的字数 ${K.gap} → ${v}`,()=>{K.gap=v})},
   kwDel:el=>{const g=el.dataset.g,w=el.dataset.w,K=apsKw();if(!K[g].includes(w))return;kwApply(`${KWN[g]}去掉「${w}」`,()=>{K[g]=K[g].filter(x=>x!==w)})},
   kwReset:()=>kwApply('备注识别词表恢复默认',()=>{AP.kw=C2_KW0()}),
   kwSamp:el=>{AP.kwSampF=el.dataset.f;const d=$('#resDet'),y=d?d.scrollTop:0;renderAps();if($('#resDet'))$('#resDet').scrollTop=y},
