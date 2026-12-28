@@ -771,7 +771,7 @@ kbd{font-family:inherit;font-size:10.5px;border:1px solid var(--line);border-bot
 .c2-doc{border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:12.5px}.c2-doc.on{border-color:var(--pri);background:#f8fbff}
 .c2-dh{display:flex;align-items:center;gap:7px;cursor:pointer;flex-wrap:wrap}.c2-dh i{font-style:normal;color:var(--tx3);margin-left:auto;font-size:12px}
 .kw-row{display:flex;gap:10px;align-items:flex-start;margin:7px 0}.kw-n{flex:0 0 52px;font-size:12px;color:var(--tx2);line-height:26px;font-weight:600}.kw-ws{display:flex;flex-wrap:wrap;gap:2px 0;align-items:center;flex:1;min-width:0;font-size:12px}
-.kw-ws .chip.hc{margin:2px 6px 2px 0}.kw-ws .chip.hc .hc-b{font-size:13px;line-height:1}.kw-in{width:132px;height:24px;font-size:12px;margin-right:6px}.kw-try{width:300px;height:26px;font-size:12px;margin-right:10px}.kw-q{color:var(--tx2)}.kw-gap{margin-left:14px;color:var(--tx2);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.kw-n[title]{cursor:help;border-bottom:1px dotted var(--bd);align-self:flex-start;flex-basis:auto;width:52px}
+.kw-ws .chip.hc{margin:2px 6px 2px 0}.kw-ws .chip.hc .hc-b{font-size:13px;line-height:1}.kw-in{width:132px;height:24px;font-size:12px;margin-right:6px}.kw-try{width:300px;height:26px;font-size:12px;margin-right:10px}.kw-q{color:var(--tx2)}.kw-bt{display:flex;gap:8px;align-items:flex-start}.kw-paste{flex:1;min-width:0;height:104px;font-size:12px;line-height:1.6;resize:vertical;padding:6px 8px;font-family:inherit;white-space:pre;overflow:auto}.kw-btb{display:flex;flex-direction:column;gap:6px}.kw-btb .btn{white-space:nowrap}.kw-gap{margin-left:14px;color:var(--tx2);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.kw-n[title]{cursor:help;border-bottom:1px dotted var(--bd);align-self:flex-start;flex-basis:auto;width:52px}
 mark.kwk{background:#ffe9a8;color:inherit;border-radius:2px;padding:0 1px}mark.kwn{background:var(--bad2);color:var(--bad);border-radius:2px;padding:0 1px}mark.kwx{background:var(--line2);color:var(--tx3);text-decoration:line-through;border-radius:2px;padding:0 1px}
 .c2-note{font-size:12px;color:var(--tx2);margin:2px 0 2px 22px}
 .c2-ship{display:flex;align-items:center;gap:8px;margin:3px 0 4px 22px;font-size:12px;color:var(--tx2);flex-wrap:wrap}.c2-ship em{font-style:normal;color:var(--tx3)}.c2-ship em.warnc{color:var(--warn,#b45309)}.c2-ship b{color:var(--tx)}
@@ -2647,6 +2647,7 @@ function renderNotes(){
     <li>加工订货示例（综合均衡，按「高」插入 JG261201-031 苏州科瑞 3 个规格 19.5 吨）：按单据上的交期，可分开发货 12-02 13:57～18:02 各发各的、都按期，整单齐套交期统一为 12-04、整单 12-02 18:02、富余 48 小时，等的是纵剪条；要求交期整单统一为 12-02 时，可分开发货只有纵剪条晚 1 小时（罚金 2 元），整单齐套整单晚 1 小时（19.5 吨都算延期，罚金 7 元）。两种发货要求计划金额都是 81.15 万元，现有合同不受影响。</li>
     <li><b>备注识别的词表</b>：在「约束与资源 → 合同齐套 → 备注识别」里。备注里有一处「齐套说法」就按整单齐套，齐套说法有两种认法：① 原样出现某个<b>齐套词</b>（齐套、货齐、不分批……，默认 36 个）；② <b>方式词</b>（一次、一车、一起、整单……，默认 22 个）后面两个字以内、同一句里跟着<b>动作词</b>（送、发、到、拉……，默认 18 个），比如「一次性全部送到」是 一次性 + 送。第 ② 种里，从方式词到动作词这一段碰到<b>例外词</b>（发票、提供、付清、发不了……，默认 44 个）的不算，所以「一次开发票」「请一次提供全部资料」不算。同一句里齐套说法前面出现<b>否定词</b>（默认 23 个）的，这一处不算；「同一句」指中间没有标点、顿号、斜杠、括号、空格，也没有「但」。一句备注里只要还有一处没被否定的，仍按整单齐套。「1次」「1车」当成「一次」「一车」；前面紧挨着「第」「每」的不算（第一次送货）。五组词都可以增删，中间最多夹几个字可以在 0～4 里选（默认 2）。「试一句」可以输入一句备注看会识别成什么、是哪两个词配上的；下面的表列出现有待排产单据各自识别成什么。词至少两个字（动作词可以一个字），不能带标点；齐套词、方式词不能同时是否定词。改了马上生效，不用试算：它只决定还没接进计划的单据的默认值，已排进计划的单据不动，计划不重排；改动以后哪些待排产单据的默认值跟着变了会当场提示，并在变更台账里记一笔「词表维护」（只留痕，不计入变更统计；放弃草稿不会把词表改回去）。示例：HT261201-03 的备注是「工地赶工，客户要求整单到场」，默认按整单齐套；把方式词「整单」去掉，它的默认值就变成可分开发货。</li>
     <li><b>默认词表和样本校验</b>：词表是用自己拟的句子校出来的，不是真实单据的备注。样本 210 句放在「备注识别」最下面：204 句有答案，现在认对 189 句、认错 15 句；另 6 句要人定（「尽量一次送货」这种商量口气的、部分规格齐套的）。可以展开看认错的、要人定的或全部。同样这 204 句，最早 9 个齐套词的固定词表认对 94 句，校到 99 个齐套词的固定词表认对 167 句。其中最后写的 39 句是写完才跑的，三种做法都没见过：两份固定词表都只认对 18 句，「方式词 + 动作词」认对 27 句（补进词表以后 35 句）。增删一个词、改中间夹的字数以后，提示里写样本认对的句数从几变到几；「该齐套却认成可分开、卡片上又没有提醒」的句数变了也会写出来，这一种最要紧。取舍是宁可多认：认成齐套只是多一个「请确认」，认成可分开而没提醒才会出事。</li>
+    <li><b>批量检查备注</b>：在「备注识别」里、样本校验上面。把历史单据的备注贴进来，一行一句（从 Excel 复制一列即可），点「检查」，看这份词表各认成什么。结果分四类：认成整单齐套；有齐套说法但前面有否定词；<b>差一点</b>（有方式词，但后面没配上动作词，或者碰到例外词，每句写明差在哪，值得先看）；没有相关的词。用 Tab 分成几列的，最后一列正好是「齐套」「分开」「要人定」的当成答案带进来；也可以在表里逐句点「实际应该是」。标了答案的当场算认对几句、认错几句。「把标了答案的 N 句收进样本」以后，增删词时提示里的样本句数就把它们算进去。可以点「填入示例」试：「货到工地后一次性全部卸完」归在「差一点」，收进样本后给动作词加一个「卸」，它就认对了。只在浏览器里算，不上传；原型不保存，刷新页面就没有了，样本表下面的「把贴进来的放回输入框」可以把它们连同答案复制出去保存。</li>
     <li>局限：备注识别只认词，不理解意思：否定词写在后面的（「一次送货不强求」）、双重否定（「不是不要求一次送货」）、否定的是别的事（「不用开票一次送货」）、说的是单证或付款的（「质保书随货一起发」）都会认错；没有方式词的说法（「货到齐了再通知发」「缺一个规格都不要发」）认不出来，而且没有提醒；样本是自己拟的，真实单据上认对的比例会比页面上显示的低，所以按备注识别的不管认成哪一种，卡片上都标「请确认」；词表没有权限控制，也没有按客户分；写法不在词表里的按可分开发货处理；销售开单、加工订货页面填的发货要求能带到销售订单的待排产单据上；订货合同（管材）和不指定卷的加工订货在原型里没有录入页，待排产里 HT、JG、XS2612 这几张的值仍是示例数据里带的；销售订单里只有开平 / 纵剪加工单进排程，同一张订单里的现货、非现货明细不参加整单时间的计算；几张单据一起时只比全部可分开、全部齐套和当前选的这一种。</li>
   </ul>
   <p class="muted" style="margin-top:8px">全部为示例数据，刷新页面重置。</p>`;
@@ -6112,12 +6113,14 @@ function apsShipScan(n){n=(n||'').replace(/(^|[^\d.])1(?=[次车趟])/g,'$1一')
       by=K.neg.map(x=>({x,j:cl.lastIndexOf(x)})).filter(y=>y.j>=0).sort((a,b)=>b.j-a.j||b.x.length-a.x.length)[0];h.by=by?by.x:'';h.bi=by?cut+by.j:-1;return h};
   occ(K.kit).forEach(({w,i})=>{if(!ord(i))hits.push(neg(i,{w,i}))});
   /* 组合：每个方式词往后找 gap 个字以内、同一句里的第一个动作词（同一位置取长的）；否定词看到动作词前面为止 */
-  const acts=occ(K.act),excs=occ(K.exc);let end=0;
+  /* near：有方式词但没配成的（exc 碰到例外词 / far 动作词隔得太远 / noact 这一句后面没有动作词），只用来解释「差一点」 */
+  const acts=occ(K.act),excs=occ(K.exc),near=[];let end=0;
   occ(K.way).forEach(({w,i,e})=>{if(i<end)return;end=e;if(ord(i)||hits.some(h=>!h.cb&&i>=h.i&&i<h.i+h.w.length))return;
-    const br=n.slice(e).search(C2_BADW),ce=br<0?n.length:e+br,a=acts.find(a=>a.i>=e&&a.i<=e+K.gap&&a.e<=ce&&!excs.some(x=>x.i<a.e&&x.e>i));
-    if(a)hits.push(neg(a.i,{w:n.slice(i,a.e),i,cb:[w,a.w]}))});
+    const br=n.slice(e).search(C2_BADW),ce=br<0?n.length:e+br,inCl=acts.filter(a=>a.i>=e&&a.e<=ce),hitX=a=>excs.find(x=>x.i<a.e&&x.e>i),a=inCl.find(a=>a.i<=e+K.gap&&!hitX(a));
+    if(a)return hits.push(neg(a.i,{w:n.slice(i,a.e),i,cb:[w,a.w]}));
+    const b=inCl.find(a=>a.i<=e+K.gap),c=inCl[0];near.push(b?{w,i,why:'exc',seg:n.slice(i,b.e),x:hitX(b).w}:c?{w,i,why:'far',act:c.w,d:c.i-e}:{w,i,why:'noact'})});
   hits.sort((a,b)=>a.i-b.i||b.w.length-a.w.length);const ok=hits.find(h=>!h.by);
-  return ok?{w:ok.w,cb:ok.cb,hits}:hits.length?{w:'',neg:hits[0],hits}:{w:'',hits}}
+  return ok?{w:ok.w,cb:ok.cb,hits,near}:hits.length?{w:'',neg:hits[0],hits,near}:{w:'',hits,near}}
 const apsShipKw=n=>apsShipScan(n).w;
 const c2Ship=p=>{if(p.ship)return {v:p.ship==='kit'?'1':'',src:'doc'};const s=apsShipScan(p.note);return s.w?{v:'1',src:'note',w:s.w}:s.neg?{v:'',src:'neg',w:s.neg.w,by:s.neg.by}:{v:'',src:''}};
 /* 一张新接单据现在选的发货要求：批量录入的看左下的选择，待排产单据看单据上选的（没动过就是单据带来的） */
@@ -6341,7 +6344,7 @@ apsInput=function(t,e,skip){const k=t.dataset.aps;
   if(k==='ct2r'){const r=AP.ctp.rows[+t.dataset.i];r[t.dataset.k]=t.value;if(AP.ctp.res&&e.type==='change'){AP.ctp.res=null;apsCtpRender()}return}
   if(k==='lg')return lgInput(t,e);
   if(k==='res')return resInput(t,e);
-  if(k==='kw'||k==='kwTry')return kwInput(t,e);
+  if(k==='kw'||k==='kwTry'||k==='kwPaste')return kwInput(t,e);
   if(k==='down'){AP.down[t.dataset.k]=t.value;if(e.type==='change')resDownRender();return}
   return apsInput0(t,e,skip)};
 
@@ -7062,11 +7065,13 @@ kit(R,RU){const C=RU.kit,a=R.kits||[],log=R.kitLog||[],lt=a.filter(g=>g.late),S=
       :resNone(!C.relax?'放后没有打开。':S.fifo?'人工经验排程按接单先后排，不看交期，不做放后。':!lt.length?'齐套合同都能按期，不需要放后。':`没有可以放后的规格：延期的齐套合同里，其它规格的完工时间或交期离整单可交付时间已经不到 ${(+C.lead||0)+1} 小时。`)):'')}};
 /* 备注识别词表：五组词的增删、组合中间夹几个字、试一句、现有待排产单据的识别结果、样本校验 */
 const KWN={kit:'齐套词',way:'方式词',act:'动作词',exc:'例外词',neg:'否定词'},KWG=['kit','way','act','exc','neg'],kwT=v=>v?'整单齐套':'可分开发货',
-  kwWhy=s=>`有「${esc(s.w)}」${s.cb?`：方式词「${esc(s.cb[0])}」+ 动作词「${esc(s.cb[1])}」`:''}`;
+  kwWhy=s=>`有「${esc(s.w)}」${s.cb?`：方式词「${esc(s.cb[0])}」+ 动作词「${esc(s.cb[1])}」`:''}`,
+  kwNearT=s=>{const x=s.near&&s.near[0];return !x?'':x.why==='exc'?`「${esc(x.seg)}」碰到例外词「${esc(x.x)}」，不算`:x.why==='far'?`方式词「${esc(x.w)}」后面${apsKw().gap?` ${apsKw().gap} 个字以内没有`:'没有紧跟着'}动作词，「${esc(x.act)}」隔了 ${x.d} 个字`:`有方式词「${esc(x.w)}」，这一句后面没有动作词`},
+  kwNone=s=>{const t=kwNearT(s);return `没有齐套说法${t?'：'+t:''}`},kwCat=s=>s.w?'k':s.neg?'neg':s.near.length?'near':'none';
 /* 备注原文里标出识别到的词：kwk 算数的齐套词，kwx 被否定的齐套词，kwn 否定它的词 */
 function kwMark(n){n=n||'';const sp=[];apsShipScan(n).hits.forEach(h=>{sp.push([h.i,h.i+h.w.length,h.by?'kwx':'kwk']);if(h.by)sp.push([h.bi,h.bi+h.by.length,'kwn'])});
   sp.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);let o='',p=0;sp.forEach(([a,b,c])=>{if(a<p)return;o+=esc(n.slice(p,a))+`<mark class="${c}">${esc(n.slice(a,b))}</mark>`;p=b});return o+esc(n.slice(p))}
-const kwTryH=t=>{const s=apsShipScan(t);return `<span class="kw-q">${kwMark(t)}</span> → ${s.w?`<b>整单齐套</b><span class="muted">（${kwWhy(s)}）</span>`:s.neg?`<b>可分开发货</b><span class="muted">（「${esc(s.neg.w)}」前面有「${esc(s.neg.by)}」，不算）</span>`:'<b>可分开发货</b><span class="muted">（没有齐套说法）</span>'}`};
+const kwTryH=t=>{const s=apsShipScan(t);return `<span class="kw-q">${kwMark(t)}</span> → ${s.w?`<b>整单齐套</b><span class="muted">（${kwWhy(s)}）</span>`:s.neg?`<b>可分开发货</b><span class="muted">（「${esc(s.neg.w)}」前面有「${esc(s.neg.by)}」，不算）</span>`:`<b>可分开发货</b><span class="muted">（${kwNone(s)}）</span>`}`};
 function kwPendH(){const ps=apsPend().filter(p=>(p.tot||p.lines.length)>1);if(!ps.length)return resNone('现在没有多规格的待排产单据。');
   return lgTb(['待排产单据','客户','单据上填的','备注','插单试算时的默认值'],ps.map(p=>{const d=c2Ship(p),ex=[...AP.demands,...AP.jg].filter(x=>c2IsK(x)&&(x.con||x.no)===p.no);
     return {me:!ex.length&&(d.src==='note'||d.src==='neg'),c:[p.no,p.cust,p.ship?kwT(p.ship==='kit'):'<span class="muted">未填</span>',p.note?`<div style="white-space:normal">${p.ship||ex.length?esc(p.note):kwMark(p.note)}</div>`:'<span class="muted">-</span>',
@@ -7081,16 +7086,46 @@ function kwEditH(){const K=apsKw(),D=C2_KW0(),chg=JSON.stringify(K)!==JSON.strin
   return `<div class="muted" style="font-size:12px;margin-bottom:6px;line-height:1.7">备注里有一处<b>齐套说法</b>就按整单齐套。齐套说法有两种认法：① 原样出现某个<b>齐套词</b>；② <b>方式词</b>后面 ${K.gap} 个字以内、同一句里跟着<b>动作词</b>，比如「一次性全部送到」是 一次性 + 送。第 ② 种里，从方式词到动作词这一段碰到<b>例外词</b>的不算（「一次开发票」「一次提供资料」）。同一句里（中间没有标点、顿号、斜杠、括号、空格，也没有「但」）齐套说法前面出现<b>否定词</b>的，这一处不算；一句备注里只要还有一处没被否定的，仍按整单齐套。「1次」「1车」当成「一次」「一车」；前面紧挨着「第」「每」的不算（第一次送货）。识别出来的只是默认值，单据卡片上都写着「请确认」，计划员可以改；单据上填了发货要求的不看备注。</div>
     ${KWG.map(row).join('')}
     <div class="kw-row"><span class="kw-n">试一句</span><div class="kw-ws"><input class="in kw-try" data-aps="kwTry" placeholder="输入一句备注，看会识别成什么" value="${esc(t)}"><span id="kwTryOut">${t.trim()?kwTryH(t):''}</span><span style="flex:1"></span>${chg?`<button class="btn sm" data-act="kwReset" title="回到原型自带的词表：${KWG.map(g=>`${KWN[g]} ${D[g].length} 个`).join('、')}，中间最多夹 ${D.gap} 个字">恢复默认词表</button>`:'<span class="muted" style="font-size:12px">现在是默认词表</span>'}</div></div>
-    <div class="sub" style="margin:10px 0 3px">现有待排产单据按这份词表的识别结果</div>${kwPendH()}${kwSampH()}`}
+    <div class="sub" style="margin:10px 0 3px">现有待排产单据按这份词表的识别结果</div>${kwPendH()}${kwBatchH()}${kwSampH()}`}
 /* 样本句子校验：词表现在把每句认成什么，和应该是什么比 */
-function kwSampStat(){const a=C2_KW_SAMP.map(([n,want,g])=>{const s=apsShipScan(n),got=s.w?'K':'S';return {n,want,g,got,s,ok:want==='?'?null:got===want}}),c=a.filter(x=>x.ok!==null),bad=c.filter(x=>!x.ok),k2s=bad.filter(x=>x.want==='K');
+function kwSampStat(){const a=[...C2_KW_SAMP,...(AP.kwSampX||[])].map(([n,want,g])=>{const s=apsShipScan(n),got=s.w?'K':'S';return {n,want,g,got,s,ok:want==='?'?null:got===want}}),c=a.filter(x=>x.ok!==null),bad=c.filter(x=>!x.ok),k2s=bad.filter(x=>x.want==='K');
   return {a,n:c.length,ok:c.length-bad.length,bad,ask:a.filter(x=>x.ok===null),k2s:k2s.length,silent:k2s.filter(x=>!x.s.neg).length,s2k:bad.length-k2s.length}}
-function kwSampH(){const st=kwSampStat(),f=AP.kwSampF||'',rows=f==='bad'?st.bad:f==='ask'?st.ask:f==='all'?st.a:[];
+function kwSampH(){const st=kwSampStat(),nx=(AP.kwSampX||[]).length,f=AP.kwSampF||'',rows=f==='bad'?st.bad:f==='ask'?st.ask:f==='all'?st.a:[];
   return `<div class="apsrow" style="margin:12px 0 4px;gap:10px;flex-wrap:wrap"><span class="sub">用样本句子校验这份词表</span><span style="font-size:12px;white-space:normal">${st.n} 句里认对 <b class="okc">${st.ok}</b> 句，认错 <b class="${st.bad.length?'badc':''}">${st.bad.length}</b> 句${st.bad.length?`（该齐套的认成可分开 ${st.k2s} 句${st.silent?`，其中 ${st.silent} 句卡片上没有任何提醒`:''}；不该齐套的认成齐套 ${st.s2k} 句）`:''}；另有 ${st.ask.length} 句要人定</span><span style="flex:1"></span>
       <span class="seg2 sm">${[['','收起'],['bad',`认错的 ${st.bad.length}`],['ask',`要人定 ${st.ask.length}`],['all',`全部 ${st.a.length}`]].map(([k,t])=>`<button class="${f===k?'on':''}" data-act="kwSamp" data-f="${k}">${t}</button>`).join('')}</span></div>
-    ${f?(rows.length?lgTb(['类别','样本句子','应该是','认成','原因'],rows.map(x=>({me:x.ok===false,c:[x.g,`<div style="white-space:normal">${kwMark(x.n)}</div>`,x.want==='?'?'<span class="muted">要人定</span>':kwT(x.want==='K'),kwT(x.got==='K')+(x.ok===false?' <span class="chip bad">认错</span>':''),x.s.w?kwWhy(x.s):x.s.neg?`「${esc(x.s.neg.w)}」前面有「${esc(x.s.neg.by)}」`:'<span class="muted">没有齐套说法，卡片上没有提醒</span>']}))):resNone('没有认错的样本句子。')):''}
-    <div class="muted" style="font-size:12px;margin-top:4px">样本是按常见说法拟的 ${st.a.length} 句，不是真实单据的备注。正式系统应换成历史单据的备注和当时实际的发货方式。</div>`}
-function kwInput(t,e){if(t.dataset.aps!=='kwTry')return;AP.kwTry=t.value;const o=$('#kwTryOut');if(o)o.innerHTML=t.value.trim()?kwTryH(t.value):''}
+    ${f?(rows.length?lgTb(['类别','样本句子','应该是','认成','原因'],rows.map(x=>({me:x.ok===false,c:[x.g===KW_XG?`${x.g} <a class="lnk" data-act="kwSampDel" data-n="${esc(x.n)}" title="从样本里去掉这一句">×</a>`:x.g,`<div style="white-space:normal">${kwMark(x.n)}</div>`,x.want==='?'?'<span class="muted">要人定</span>':kwT(x.want==='K'),kwT(x.got==='K')+(x.ok===false?' <span class="chip bad">认错</span>':''),x.s.w?kwWhy(x.s):x.s.neg?`「${esc(x.s.neg.w)}」前面有「${esc(x.s.neg.by)}」`:`<span class="muted">${kwNone(x.s)}${x.want==='K'?'；卡片上没有提醒':''}</span>`]}))):resNone(f==='bad'?'没有认错的样本句子。':'没有这一类样本句子。')):''}
+    <div class="muted" style="font-size:12px;margin-top:4px">${nx?`样本 ${st.a.length} 句：${st.a.length-nx} 句是按常见说法拟的，<b>${nx} 句是贴进来的</b>。 <a class="lnk" data-act="kwSampExp">把贴进来的放回输入框（可以复制保存）</a> · <a class="lnk" data-act="kwSampClr">去掉贴进来的</a>`:`样本是按常见说法拟的 ${st.a.length} 句，不是真实单据的备注。用上面的「批量检查备注」把历史单据的备注和当时实际的发货方式贴进来，可以收进样本。`}</div>`}
+/* 批量检查备注：贴一批备注（一行一句，可带第二列答案），看各认成什么；标了答案的可以收进样本（AP.kwSampX，类别 KW_XG） */
+function kwBatchParse(txt){const m=new Map(),LAB=[[/^(整单齐套|齐套|K|是)$/i,'K'],[/^(可分开发货|可分开|分开|S|否)$/i,'S'],[/^(要人定|不确定|\?|？)$/,'?']];   /* 答案只认这几个写法：「一次送货」「分批」这种本身可能就是一句备注 */let tot=0;
+  (txt||'').split(/\r?\n/).forEach(l=>{let c=l.split('\t').map(x=>x.trim()).filter(Boolean),want='';if(!c.length)return;tot++;
+    if(c.length>1){const L=LAB.find(([r])=>r.test(c[c.length-1]));if(L){want=L[1];c=c.slice(0,-1)}}
+    const n=c.join(' ').slice(0,200),r=m.get(n);if(r){r.cnt++;if(want&&!r.want)r.want=want}else if(m.size<KW_BMAX)m.set(n,{n,cnt:1,want})});
+  return {rows:[...m.values()],tot}}
+function kwBatchStat(){const B=AP.kwBatch,have=new Map([...C2_KW_SAMP,...(AP.kwSampX||[])].map(x=>[x[0],x[1]])),
+    a=B.rows.map((r,i)=>{const s=apsShipScan(r.n),got=s.w?'K':'S';return {...r,i,s,got,cat:kwCat(s),in:have.get(r.n)||'',ok:r.want&&r.want!=='?'?got===r.want:null}}),lab=a.filter(x=>x.want),c=a.filter(x=>x.ok!==null),bad=c.filter(x=>!x.ok),k2s=bad.filter(x=>x.want==='K');
+  return {a,lab,n:c.length,bad,k2s:k2s.length,silent:k2s.filter(x=>!x.s.neg).length,s2k:bad.length-k2s.length,cnt:g=>a.filter(x=>x.cat===g).length}}
+function kwBatchH(){const B=AP.kwBatch,t=AP.kwBatchTxt||'';
+  const head=`<div class="sub" style="margin:14px 0 3px">批量检查备注</div>
+    <div class="muted" style="font-size:12px;margin-bottom:5px;line-height:1.7">把历史单据的备注贴进来，一行一句（从 Excel 复制一列即可），看这份词表各认成什么、哪些没认出来。最后一列如果正好是「齐套」「分开」或「要人定」（当时实际的发货方式），会当成答案带进来；前面几列合成一句备注。只在这台电脑的浏览器里算，不上传；原型不保存，刷新页面就没有了。</div>
+    <div class="kw-bt"><textarea class="in kw-paste" data-aps="kwPaste" placeholder="一行一句备注。例如&#10;货到工地后一次性全部卸完&#10;先发镀锌板，带钢月底前到就行&#10;也可以带第二列答案（用 Tab 隔开，Excel 复制两列就是这样）：&#10;三个规格凑齐了一趟拉走	齐套">${esc(t)}</textarea>
+      <div class="kw-btb"><button class="btn sm pri" data-act="kwBatchRun">检查</button><button class="btn sm" data-act="kwBatchDemo" title="填入 12 行示例备注">填入示例</button>${B||t?'<button class="btn sm" data-act="kwBatchClr">清空</button>':''}</div></div>`;
+  if(!B)return head;
+  const st=kwBatchStat(),f=B.f,F=[['all','全部',st.a.length],['k','认成整单齐套',st.cnt('k')],['neg','被否定',st.cnt('neg')],['near','差一点',st.cnt('near')],['none','没有相关的词',st.cnt('none')]].concat(st.n?[['bad','认错',st.bad.length]]:[]),
+    rows=f==='all'?st.a:f==='bad'?st.bad:st.a.filter(x=>x.cat===f),show=rows.slice(0,KW_BSHOW),want=(x,v,t)=>`<button class="${x.want===v?'on':''}" data-act="kwBatchWant" data-i="${x.i}" data-v="${v}">${t}</button>`;
+  return head+`<div style="font-size:12px;margin:8px 0 4px;line-height:1.8">${st.a.length} 句${B.tot>st.a.length?`（贴进来 ${B.tot} 行，重复的合并了${B.tot>=KW_BMAX&&st.a.length>=KW_BMAX?`，只取前 ${KW_BMAX} 句`:''}）`:''}：认成整单齐套 <b>${st.cnt('k')}</b> 句；有齐套说法、前面有否定词 <b>${st.cnt('neg')}</b> 句；<b class="${st.cnt('near')?'warnc':''}">差一点 ${st.cnt('near')}</b> 句（有方式词，但后面没配上动作词，或者碰到例外词，值得先看）；没有相关的词 ${st.cnt('none')} 句。认成可分开的后三类里，只有「被否定」的卡片上有提醒。
+      ${st.n?`<br>标了答案的 ${st.n} 句里认对 <b class="okc">${st.n-st.bad.length}</b> 句，认错 <b class="${st.bad.length?'badc':''}">${st.bad.length}</b> 句${st.bad.length?`（该齐套的认成可分开 ${st.k2s} 句${st.silent?`，其中 ${st.silent} 句卡片上没有任何提醒`:''}；不该齐套的认成齐套 ${st.s2k} 句）`:''}。`:'<br><span class="muted">还没有标答案。在「实际应该是」里点一下，就知道认对了多少，也可以收进样本。</span>'}</div>
+    <div class="apsrow" style="margin:4px 0;gap:10px;flex-wrap:wrap"><span class="seg2 sm">${F.map(([k,t,c])=>`<button class="${f===k?'on':''}" data-act="kwBatchF" data-f="${k}">${t} ${c}</button>`).join('')}</span><span style="flex:1"></span>
+      <button class="btn sm ${st.lab.length?'pri':''}" data-act="kwBatchSave" ${st.lab.length?'':'disabled'} title="收进下面的样本句子里；以后改词表，提示里的样本句数就把它们算进去">把标了答案的 ${st.lab.length} 句收进样本</button></div>
+    ${rows.length?lgTb(['备注','认成','原因','实际应该是'],show.map(x=>({me:x.ok===false,c:[`<div style="white-space:normal">${kwMark(x.n)}${x.cnt>1?` <span class="muted">× ${x.cnt}</span>`:''}</div>`,kwT(x.got==='K')+(x.ok===false?' <span class="chip bad">认错</span>':x.ok?' <span class="chip ok">认对</span>':''),
+        `<div style="white-space:normal">${x.s.w?kwWhy(x.s):x.s.neg?`「${esc(x.s.neg.w)}」前面有「${esc(x.s.neg.by)}」`:`<span class="muted">${kwNone(x.s)}</span>`}</div>`,
+        `<span class="seg2 sm">${want(x,'K','整单齐套')}${want(x,'S','可分开')}${want(x,'?','要人定')}</span>${x.in?` <span class="muted" title="样本里这一句的答案是：${x.in==='K'?'整单齐套':x.in==='S'?'可分开发货':'要人定'}">已在样本里</span>`:''}`]})))+(rows.length>show.length?`<div class="muted" style="font-size:12px;margin-top:3px">这一类共 ${rows.length} 句，只显示前 ${show.length} 句。</div>`:''):resNone('这一类没有。')}`}
+const KW_XG='贴进来的',KW_BMAX=2000,KW_BSHOW=200,KW_DEMO=['货到工地后一次性全部卸完\t齐套','三个规格凑齐了一趟拉走\t齐套','先发镀锌板，带钢月底前到就行\t分开','一次性付清，发票随货\t分开','货齐后电话通知，客户自己来车一并提走','周六日不收货，送货前联系王工','开平板和纵剪条不要分两趟','尾款结清后安排整车发运','一次性付清，发票随货','做好多少发多少，工地等料','全部规格同一天进场，缺一样都不卸\t齐套','质保书原件随车'].join('\n');
+const kwKeep=fn=>{const d=$('#resDet'),y=d?d.scrollTop:0;fn();renderAps();if($('#resDet'))$('#resDet').scrollTop=y};
+/* 样本增减：不是词表改动，但以后提示里的样本句数跟着变，所以也留痕 */
+function kwSampLog(txt,fn){const s0=kwSampStat();fn();const s1=kwSampStat(),d=s1.bad.length-s0.bad.length,sm=`样本由 ${s0.a.length} 句变成 ${s1.a.length} 句，有答案的里认对 ${s0.ok} / ${s0.n} → ${s1.ok} / ${s1.n} 句${d>0?`，认错的多了 ${d} 句`:''}`;
+  apsLog({type:'词表维护',obj:'备注识别样本',text:`${txt}；${sm}。词表没有变，待排产单据的默认值没有变`,zone:2,reason:'基础数据维护',imp:{late:0,fixed:0,chgH:0,ops:0,frz:0},lv:0,ver:AP.ver});
+  kwKeep(()=>{});toast(`${txt}；${sm}。已记入变更台账`,s1.bad.length>s0.bad.length?'warn':'ok',5200)}
+function kwInput(t,e){if(t.dataset.aps==='kwPaste'){AP.kwBatchTxt=t.value;return}if(t.dataset.aps!=='kwTry')return;AP.kwTry=t.value;const o=$('#kwTryOut');if(o)o.innerHTML=t.value.trim()?kwTryH(t.value):''}
 /* 词表改动：马上生效；记一笔台账（类型「词表维护」只留痕、不计入变更统计；记在已发布的版本上，不算本版草稿的计划变更），并报出哪些待排产单据的默认值跟着变了 */
 function kwApply(txt,fn){const snap=()=>Object.fromEntries(apsPend().filter(p=>(p.tot||p.lines.length)>1).map(p=>[p.no,c2Ship(p).v])),b=snap(),s0=kwSampStat();fn();const a=snap(),
     eff=Object.keys(a).filter(k=>a[k]!==b[k]).map(k=>`${k} 的默认值由${kwT(b[k])}变成${kwT(a[k])}`),s1=kwSampStat(),sm=(s1.ok===s0.ok?`样本句子仍认对 ${s1.ok} / ${s1.n} 句`:`样本句子认对 ${s0.ok} → ${s1.ok} 句（共 ${s1.n} 句）`)+(s1.silent===s0.silent?'':`，该齐套却认成可分开、卡片上又没有提醒的 ${s0.silent} → ${s1.silent} 句`);
@@ -7143,6 +7178,21 @@ Object.assign(A,{
   kwDel:el=>{const g=el.dataset.g,w=el.dataset.w,K=apsKw();if(!K[g].includes(w))return;kwApply(`${KWN[g]}去掉「${w}」`,()=>{K[g]=K[g].filter(x=>x!==w)})},
   kwReset:()=>kwApply('备注识别词表恢复默认',()=>{AP.kw=C2_KW0()}),
   kwSamp:el=>{AP.kwSampF=el.dataset.f;const d=$('#resDet'),y=d?d.scrollTop:0;renderAps();if($('#resDet'))$('#resDet').scrollTop=y},
+  kwBatchRun:()=>{const t=AP.kwBatchTxt||'',P=kwBatchParse(t);if(!P.rows.length)return toast('先把备注贴进来，一行一句','warn');
+    kwKeep(()=>{AP.kwBatch={...P,f:'all'};const st=kwBatchStat();AP.kwBatch.f=st.bad.length?'bad':st.cnt('near')?'near':'all'})},
+  kwBatchDemo:()=>{AP.kwBatchTxt=KW_DEMO;A.kwBatchRun()},
+  kwBatchClr:()=>kwKeep(()=>{AP.kwBatch=null;AP.kwBatchTxt=''}),
+  kwBatchF:el=>kwKeep(()=>{AP.kwBatch.f=el.dataset.f}),
+  kwBatchWant:el=>kwKeep(()=>{const r=AP.kwBatch.rows[+el.dataset.i];r.want=r.want===el.dataset.v?'':el.dataset.v}),
+  kwBatchSave:()=>{const X=AP.kwSampX||(AP.kwSampX=[]),own=new Set(C2_KW_SAMP.map(x=>x[0])),lab=AP.kwBatch.rows.filter(r=>r.want);let add=0,upd=0,skip=0;if(!lab.length)return;
+    const todo=lab.filter(r=>{if(own.has(r.n)){skip++;return false}const o=X.find(x=>x[0]===r.n);if(o&&o[1]===r.want){skip++;return false}return true});
+    if(!todo.length)return toast(`这 ${lab.length} 句样本里都已经有了，没有再加`,'warn');
+    kwSampLog(`备注识别样本收进 ${todo.length} 句贴进来的备注${skip?`（另有 ${skip} 句样本里已经有，没有再加）`:''}`,()=>todo.forEach(r=>{const o=X.find(x=>x[0]===r.n);if(o)o[1]=r.want;else X.push([r.n,r.want,KW_XG])}))},
+  kwSampDel:el=>{const n=el.dataset.n;if((AP.kwSampX||[]).some(x=>x[0]===n))kwSampLog(`备注识别样本去掉 1 句贴进来的备注`,()=>{AP.kwSampX=AP.kwSampX.filter(x=>x[0]!==n)})},
+  kwSampClr:()=>{const c=(AP.kwSampX||[]).length;if(c)kwSampLog(`备注识别样本去掉全部 ${c} 句贴进来的备注`,()=>{AP.kwSampX=[]})},
+  kwSampExp:()=>{const X=AP.kwSampX||[];if(!X.length)return;const t=X.map(x=>x[0]+'\t'+(x[1]==='K'?'齐套':x[1]==='S'?'分开':'要人定')).join('\n');
+    kwKeep(()=>{AP.kwBatchTxt=t;AP.kwBatch=null});try{navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}
+    toast(`${X.length} 句贴进来的样本已放回「批量检查备注」的输入框，带着答案；全选复制出去保存，下次贴回来再收进样本`,'ok',5200)},
   resOk:()=>{const ed=JSON.parse(JSON.stringify(AP.resEd)),ch=resChanges();if(!ch.length){AP.resEd=null;return renderAps()}
     apsGate({type:'规则变更',obj:'约束与资源',desc:`${ch.slice(0,4).join('；')}${ch.length>4?' 等 '+ch.length+' 项':''}`,min:1,apply:()=>{AP.rules=JSON.parse(JSON.stringify(ed))},done:()=>{AP.resEd=null;renderAps();toast('约束规则已更新，计划已按新规则重排；已记入变更台账','ok',4200)}})},
   resSubOk:el=>{AP.subOk[el.dataset.k]=now();const x=AP.R.subs.find(s=>resSubKey(s)===el.dataset.k);
