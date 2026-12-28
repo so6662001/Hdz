@@ -245,6 +245,7 @@ details.rule p { margin-top: 8px; line-height: 1.75; background: var(--fill); bo
 .kv { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; min-width: 0; }
 .kv > span { color: var(--tx3); flex: none; }
 .kv b { font-weight: 400; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.nw { white-space: nowrap; }
 .kvs.two .kv { flex-direction: column; gap: 2px; }
 .kvs.two .kv b { text-align: left; font-size: 14px; font-weight: 500; }
 .kvs.two .kv > span { font-size: 12px; }
@@ -416,6 +417,8 @@ details.rule p { margin-top: 8px; line-height: 1.75; background: var(--fill); bo
 .px-sum { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--tx2); margin-bottom: 6px; }
 .px-sum .ic { color: var(--warn-a); flex: none; }
 .px-sum b { color: var(--warn); font-size: 15px; }
+.px-sum span { flex: 1; min-width: 0; }
+.px-sum em { flex: none; font-size: 11px; color: var(--tx3); }
 .px-ref { font-size: 12px; color: var(--tx3); margin-top: 8px; text-align: left; }
 .px-ref b { color: var(--tx); font-size: 13px; }
 .od-px { font-size: 12px !important; color: var(--tx3) !important; }

@@ -206,10 +206,10 @@
 
     return `
     <section class="card kpis" id="sec-kpi">
-      ${kpi('断单 / 周期', `${b.gap}<i>/</i>${b.cycle}<small>天</small>`, 'bad', `已断单 ${b.gap} 天，平时 ${b.cycle} 天一单`, 'goValue')}
+      ${kpi('断单 / 周期', `${b.gap}<i>/</i>${b.cycle}<small>天</small>`, 'bad', `平时约 ${b.cycle} 天下一单`, 'goValue')}
       ${kpi('近12月量 / 毛利', `${fmt.tons(b.tons, 1)}<small>吨</small>`, '', `毛利 <b class="num">${fmt.wan(b.profit)}</b> · 单吨 ${fmt.ppt(b.profit / b.tons)} 元`, 'goValue')}
-      ${kpi('逾期', b.overdueCnt ? `${b.overdueDays}<small>天</small>` : '无', b.overdueCnt ? 'bad' : 'ok', b.overdueCnt ? `${b.overdueCnt} 笔欠款已逾期 · <b class="num">${fmt.wan(b.overdueAmt)}</b>` : '没有到期未回的款', 'ar')}
-      ${kpi('赊账比 / 账期', `${Math.round(b.creditShare * 100)}<small>%</small><i>/</i>${b.term}<small>天</small>`, '', '近 12 月欠款结算的金额占比', 'ar')}
+      ${kpi('逾期', b.overdueCnt ? `${b.overdueDays}<small>天</small>` : '无', b.overdueCnt ? 'bad' : 'ok', b.overdueCnt ? `${b.overdueCnt} 笔欠款 · <b class="num">${fmt.wan(b.overdueAmt)}</b>` : '没有到期未回的款', 'ar')}
+      ${kpi('赊账比 / 账期', `${Math.round(b.creditShare * 100)}<small>%</small><i>/</i>${b.term}<small>天</small>`, '', '近 12 月赊账金额占比', 'ar')}
     </section>
 
     ${card({
@@ -410,10 +410,10 @@
     ${card({
       id: 'sec-last',
       title: '最近一次采购清单',
-      sub: `${fmt.ymd(lastDay)} · ${lastSum.orders} 单 / ${lastLs.length} 个规格 / ${fmt.tons(lastSum.tons)} 吨 / ${fmt.wan(lastSum.amount)} · 单吨净利 ${fmt.ppt(lastSum.ppt)} 元`,
+      sub: `${fmt.ymd(lastDay)} · ${lastSum.orders} 张单 · ${lastLs.length} 个规格<br>${fmt.tons(lastSum.tons)} 吨 · ${fmt.wan(lastSum.amount)} · 单吨净利 ${fmt.ppt(lastSum.ppt)} 元`,
       right: `<button class="btn sm" data-act="dayOrders" data-d="${lastDay}">当天全部单据</button>`,
       body: `${firstN ? note('warn', `这次有 <b>${firstN}</b> 个规格是第一次买：可能是试单或从别家转过来的货，值得当面问清用途与后续用量。`) : ''}
-        <p class="px-sum">${I('tag', 13)}这次成交价平均${lastDiff === 0 ? '与挂牌价持平' : `比挂牌价${lastDiff < 0 ? '低' : '高'} <b class="num">${Math.abs(lastDiff)}</b> 元/吨`}（按吨加权）</p>
+        <p class="px-sum">${I('tag', 13)}<span>成交价平均${lastDiff === 0 ? '与挂牌价持平' : `${lastDiff < 0 ? '低于' : '高于'}挂牌 <b class="num">${Math.abs(lastDiff)}</b> 元/吨`}</span><em>按吨加权</em></p>
         <div class="lp">${lastLs
           .map((l) => {
             const h = HS.get(DB.DIMS.spec.key(l))

@@ -557,7 +557,7 @@
         ${A.card({
           title: '开票信息',
           right: `<button class="btn sm" data-act="invCopy">${I('copy', 13)}复制</button>`,
-          body: `<div class="kvs">${kv('名称', L.name)}${kv('税号', `<span class="num">${L.code}</span>`)}${kv('地址、电话', L.addr + ' ' + L.invoice.tel)}${kv('开户行及账号', L.invoice.bank + ' ' + `<span class="num">${L.invoice.acct}</span>`)}</div>`,
+          body: `<div class="kvs">${kv('名称', L.name)}${kv('税号', `<span class="num">${L.code}</span>`)}${kv('地址、电话', `${L.addr}<br><span class="num nw">${L.invoice.tel}</span>`)}${kv('开户行及账号', `${L.invoice.bank}<br><span class="num nw">${L.invoice.acct}</span>`)}</div>`,
         })}
         ${A.card({
           title: `关联企业<em class="cnt">${DB.relations.length}</em>`,
@@ -746,6 +746,11 @@
       const f = S.follows.find((f) => f.id === x.plan)
       if (f && /上门/.test(f.next.text)) d.kind = '拜访'
       if (f && f.cats) d.cats = f.cats.filter((c) => catOpts.includes(c))
+      if (f) {
+        d.text = '上次约定「' + f.next.text + '」：'
+        const who = DB.contacts.find((c) => (f.who || '').startsWith(c.name))
+        if (who && !x.who) d.who = [who.name]
+      }
     }
     const multi = (k, list, cls = '') => `<div class="opts ${cls}">${list.map((v) => `<button data-act="ffMulti" data-k="${k}" data-v="${esc(v)}" class="${d[k].includes(v) ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>`
     const single = (k, list) => `<div class="opts">${list.map((v) => `<button data-act="ffSet" data-k="${k}" data-v="${esc(v)}" class="${d[k] === v ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>`
