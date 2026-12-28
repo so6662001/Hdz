@@ -3,7 +3,7 @@
  * 数据、计算规则和动作（锁卷、配卷、清单计价、报价、合同 / 订单）直接用 PC 原型那一段脚本，
  * 这里只重写界面：底部导航、卡片列表、底部弹层、逐页的头和底部操作条。
  * ===================================================================== */
-const M={sheet:null,shK:'',jobOpen:false,multi:false,paper:null,scroll:{},pg:'',from:'cart',ldMore:false,pzoom:true,withOrder:true,inEv:false};
+const M={sheet:null,shK:'',jobOpen:false,multi:false,paper:null,scroll:{},pg:'',from:'cart',ldMore:false,pzoom:true,withOrder:true,inEv:false,scan:null};
 Object.assign(IC,{
   back:'<svg viewBox="0 0 16 16"><path d="M10.2 2.6L4.8 8l5.4 5.4 1.1-1.1L7 8l4.3-4.3z"/></svg>',
   x:'<svg viewBox="0 0 16 16"><path d="M3.6 2.5L8 6.9l4.4-4.4 1.1 1.1L9.1 8l4.4 4.4-1.1 1.1L8 9.1l-4.4 4.4-1.1-1.1L6.9 8 2.5 3.6z"/></svg>',
@@ -25,6 +25,8 @@ function mPage(){
   if(state.qt)return mQuotePage();
   if(state.ld)return mLockFormPage();
   if(state.dm)return mDemandPage();
+  /* 扫码页盖在库存页上面；别的动作把页面带走了（去加工单、去清单、去单据），扫码页自己收起 */
+  if(M.scan){if(state.tab===M.scan.tab)return mScanPage();mScanEnd()}
   const t=state.tab;
   if(t==='docs'){
     const v=state.docView;

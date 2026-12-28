@@ -1,6 +1,7 @@
 /* ---------- 每一页的设计说明：PC 上是什么样、手机上怎么排、哪些没搬 ---------- */
 const MN={
   stock:{t:'可用库存',pc:'PC：左边品类树和仓库分组，上面一排筛选，中间约 20 列的表格，底部多选条。',how:[
+    '搜索框右边是扫码：在仓库对着卷标签扫，直接打开这一卷。',
     '搜索框在最上面，和 PC 一样一个框搜品名、规格、材质、产地、卡号、卷号，空格隔开多个词。',
     '品类树改成两排可以横滑的标签：第一排大类，选中后出第二排小类。',
     '筛选栏（仓库、材质、产地、厚度、宽度、库龄、是否含零库存和在途）收进「筛选」弹层，按钮上标出选了几项。',
@@ -9,6 +10,17 @@ const MN={
     '「多选」打开后卡片左边出勾选圈，底部导航换成多选条：加入清单、快速锁卷（多卷合并成一张加工单）、切割。',
     '行情快涨提示压成一行，带「只看可锁卷」。'],
     cut:['列设置：卡片只放最常看的字段，其余字段在货品详情里看全。','导出：换成「复制资源单文字」，把筛选出的可售现货整理成文字，粘贴到微信。','点表头排序：换成「排序」弹层，给了 7 种常用排法。']},
+  scan:{t:'扫码',pc:'PC：没有对应的页面。这是手机才有的用法：人站在卷旁边，不用记卷号、不用回工位查。',how:[
+    '入口在库存页搜索框的右边。扫到的卷不受当前筛选影响，直接打开。',
+    '「扫一个看详情」：扫到就弹出这一卷的货品详情。可售的当场锁卷或加入清单；已锁的看到是谁锁的、锁定价、到期时间、排了什么，可以直接去录加工明细。',
+    '「连续扫多个」：扫到的自动选上，底部一起「合并锁卷」（多卷并成一张加工订货单）或「加入清单」。带客户在库里挑卷时用。',
+    '连续扫会当场拦：已被别人锁定的、没有可用库存的选不上并说明原因；同一卷扫两次提示已经扫过；规格和前面扫的不一样给提醒，但不拦。',
+    '从加工订货单点「追加锁卷」过来时，扫码默认是连续扫，扫完「追加锁卷」并进那张加工单。',
+    '标签看不清可以手输卷号或卡号的后 4 位：只对上一条就直接打开，对上多条列出来挑。',
+    '退出扫码页时，连续扫选上的卷带回库存页，保持勾选。'],
+    cut:['摄像头：原型里没有接，用「示例标签」代替；认码、判断和后面的动作是真的。正式版用企业微信 / 小程序自带的扫一扫，或浏览器调摄像头，取决于最后选哪种载体。',
+      '标签上的码是什么内容是我假设的：钢厂标签读出卷号（或「卷号|材质|规格|重量」一长串），仓库自己贴的标签读出卡号。实际标签的格式要拿几张真标签对一下。',
+      '加工出来的成品（开平板、纵剪条）的标签：成品不在可用库存里，这次没做扫成品。']},
   filter:{t:'筛选弹层',pc:'PC：表格上方的一排下拉和输入框，加右上角三个勾选。',how:['字段和 PC 一样，改一项列表马上跟着变，底部按钮显示筛出多少条。','「重置」把搜索词、品类、常用标签一起清掉，和 PC 的「重置」一致。']},
   item:{t:'货品详情',pc:'PC：表格里的全部列；已锁的卷点行首箭头展开看锁定信息。',how:['PC 表格能显示的字段都在这里（含默认隐藏的理论件重、销售占用、预入在途、可用金额、供应商）。','已锁的卷 / 板直接带出加工订货单、锁定价、到期时间、排产占用条和将加工出的成品，可以跳去录明细。']},
   sort:{t:'排序',pc:'PC：点表头排序。',how:['给了价格、可用重量、库龄、规格几种常用排法。']},
@@ -41,7 +53,7 @@ const MN={
   notes:{t:'原型说明',pc:'',how:[]},
 };
 const MJG=[
-  ['可用库存',[['stock','库存列表'],['filter','筛选'],['item','货品详情（已锁的卷）'],['multi','多选 · 快速锁卷']]],
+  ['可用库存',[['stock','库存列表'],['filter','筛选'],['item','货品详情（已锁的卷）'],['multi','多选 · 快速锁卷'],['scan','扫码'],['scanhit','扫到一卷'],['scanmulti','连续扫 · 合并锁卷'],['scanmiss','扫到库存里没有的码']]],
   ['暂存清单 · 开单',[['cart','暂存清单'],['line','改一行明细'],['ns','添加非现货'],['batch','批量设置'],['quote','发送报价'],['docnew','新建销售订单'],['papernew','合同打印预览']]],
   ['锁卷 · 加工订货',[['lock','加工订货列表'],['lockform','快速锁卷'],['job','开平单（两卷合并）'],['out','改一条加工明细'],['jobz','纵剪单'],['jobl','激光切割单'],['jobs','按原料结算的单'],['demand','按需求配卷']]],
   ['卷板对照',[['mapc','按原料看'],['mapp','按成品看']]],
@@ -49,7 +61,7 @@ const MJG=[
 ];
 function mResetView(){
   state.qt=null;state.ld=null;state.dm=null;state.ns=null;state.docView=null;state.appendJob=null;state.sel.clear();
-  M.sheet=null;M.paper=null;M.multi=false;M.jobOpen=false;M.ldMore=false;closeModal();
+  M.sheet=null;M.paper=null;M.multi=false;M.jobOpen=false;M.ldMore=false;M.scan=null;closeModal();
   Object.assign(state.f,{kw:'',cat:'',sub:'',quick:''});
 }
 /* 目录跳转要用到清单时，清单是空的就放两条示例现货进去 */
@@ -70,6 +82,10 @@ const MJ={
   filter:()=>{state.tab='stock';M.sheet={k:'filter'}},
   item:()=>{state.tab='stock';M.sheet={k:'item',id:(STOCK.find(s=>lockOf(s.id))||STOCK[0]).id}},
   multi:()=>{state.tab='stock';state.f.quick='coil';M.multi=true;STOCK.filter(canLock).slice(0,2).forEach(c=>state.sel.add(c.id))},
+  scan:()=>{A.mScan()},
+  scanhit:()=>{A.mScan();mScanGot(mScanSims()[0][0])},
+  scanmulti:()=>{A.mScan();M.scan.multi=true;const s=mScanSims();[s[0],s[1],s.find(x=>x[1]==='已锁的卷'),s[2]].filter(Boolean).forEach(x=>mScanGot(x[0]))},
+  scanmiss:()=>{A.mScan();mScanGot('H26B9999999')},
   cart:()=>{mDemoCart();state.tab='cart'},
   line:()=>{mDemoCart();state.tab='cart';M.sheet={k:'line',id:state.cart[0].id}},
   ns:()=>{mDemoCart();state.tab='cart';state.ns=nsBlank({raw:'H型钢 400*200*8*13 Q355B 莱钢 20支 4150'});nsParse();nsAutoWt()},

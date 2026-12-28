@@ -40,13 +40,13 @@ function mStockTop(){
 function mStockAlert(){
   const aj=state.appendJob&&jobById(state.appendJob);
   if(aj){const las=aj.type==='激光';
-    return `<div class="alert lk">${IC.lock}<span>正在给 <b>${aj.no}</b>（${esc(cshort(aj.customer))} · ${las?'激光切割':aj.type}）追加锁${las?'板':'卷'}：${las?'点板材上的「切割」':'勾选热轧卷，点底部「快速锁卷」'}，新锁的并进这张加工单。</span><button class="btn sm" data-act="cancelAppend">取消</button></div>`}
+    return `<div class="alert lk">${IC.lock}<span>正在给 <b>${aj.no}</b>（${esc(cshort(aj.customer))} · ${las?'激光切割':aj.type}）追加锁${las?'板':'卷'}：${las?'点板材上的「切割」':'勾选热轧卷（或点搜索框右边的扫码，对着卷标签连续扫），点底部「追加锁卷」'}，新锁的并进这张加工单。</span><button class="btn sm" data-act="cancelAppend">取消</button></div>`}
   const cs=STOCK.filter(canLock);
   return `<div class="alert">${IC.bolt}<span><b>行情快涨</b>　热卷 Q235B 3.0 <b>3,850</b> <i>↑60</i>　可锁 <b>${cs.length}</b> 卷 / ${f3(cs.reduce((s,x)=>s+x.weight,0))} 吨</span><button class="btn sm lock" data-act="quick" data-q="coil">${state.f.quick==='coil'?'看全部':'只看可锁卷'}</button></div>`;
 }
 const mFltN=()=>{const f=state.f;return [f.wh,f.material,f.origin,f.t1,f.t2,f.w1,f.w2,f.age].filter(x=>x!=='').length+(f.whg!=='all')+f.onlyOk+f.zero+!f.transit};
 function mStockPage(){
-  return {key:'stock',root:true,noTab:M.multi,after:mStockPatch,html:`<header class="hd srchd"><div class="srch">${IC.search}<input class="in" id="kw" data-f="kw" type="search" enterkeyhint="search" autocomplete="off" placeholder="品名 规格 材质 产地 卡号，空格隔开" value="${esc(state.f.kw)}"></div>
+  return {key:'stock',root:true,noTab:M.multi,after:mStockPatch,html:`<header class="hd srchd"><div class="srch">${IC.search}<input class="in" id="kw" data-f="kw" type="search" enterkeyhint="search" autocomplete="off" placeholder="品名 规格 材质 产地 卡号，空格隔开" value="${esc(state.f.kw)}"><button class="scanb" data-act="mScan" aria-label="扫码">${IC.scan}</button></div>
       <button class="hbtn" data-act="mSheet" data-k="filter" id="fltBtn"></button><button class="hbtn q" data-act="mSheet" data-k="notes" aria-label="原型说明">?</button></header>
     <main class="bd" id="pgBody"><div id="stTop"></div><div id="stAlert"></div><div class="tool" id="stTool"></div><div id="stList"></div></main><div id="stSel"></div>`};
 }
