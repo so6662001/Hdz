@@ -215,7 +215,8 @@
         <div class="od-lines">${o.lines
           .map(
             (l) => `<div><b>${esc(l.cat)} ${esc(l.spec)}<small>${l.mat} · ${l.origin}</small></b>
-            <p><span class="num">${fmt.tons(l.tons)}</span> 吨 × <span class="num">${fmt.num(l.price, 0)}</span> 元/吨 = <span class="num">${fmt.yuan(l.amount)}</span><em class="${l.ppt < 0 ? 'bad' : ''}">单吨净利 ${fmt.ppt(l.ppt)}</em></p></div>`,
+            <p><span class="num">${fmt.tons(l.tons)}</span> 吨 × <span class="num">${fmt.num(l.price, 0)}</span> 元/吨 = <span class="num">${fmt.yuan(l.amount)}</span><em class="${l.ppt < 0 ? 'bad' : ''}">单吨净利 ${fmt.ppt(l.ppt)}</em></p>
+            <p class="od-px">当日挂牌 <span class="num">${fmt.num(l.list, 0)}</span> 元/吨 · 价差 <span class="num pd ${A.dtone(l.diff)}">${A.dnum(l.diff)}</span></p></div>`,
           )
           .join('')}</div>`,
         foot: `<button class="btn lg" data-act="copyNo" data-v="${o.id}">${I('copy', 15)}复制单号</button><button class="btn lg pri" data-act="follow" data-order="${o.id}">${I('plus', 15)}就这张单记跟进</button>`,
@@ -470,10 +471,12 @@
       A.sheet({
         title: '询报价详情',
         sub: `<span class="num">${q.id}</span>`,
+        cls: 'tall',
         body: `<div class="od-top">${tag(q.status, A.Q_TONE[q.status], 'lg')}</div>
         <div class="kvs two">${kv('询价时间', q.day + ' ' + q.time)}${kv('来源', q.src)}${kv('询价人', q.who)}${kv('报价人', q.by)}${kv('合计吨数', fmt.tons(q.tons) + ' 吨')}${kv('报价金额', q.amount ? fmt.yuan(q.amount) : '—')}</div>
         <div class="sub-h">询价货品<em>${q.items.length}</em></div>
-        <div class="od-lines">${q.items.map((i) => `<div><b>${esc(i.name)}<small>${i.mat}</small></b><p><span class="num">${fmt.tons(i.tons)}</span> 吨 · ${i.price ? `报价 <span class="num">${fmt.num(i.price, 0)}</span> 元/吨` : '<span class="bad">还没报价</span>'}</p></div>`).join('')}</div>
+        <p class="hint">价格单位 元/吨；价差 = 价格 − 挂牌价，负数表示低于挂牌</p>
+        <div class="qis">${q.items.map((i) => quoteItem(q, i)).join('')}</div>
         ${q.note ? note(q.status === '未成交' ? 'warn' : 'info', (q.status === '未成交' ? '未成交原因：' : '备注：') + esc(q.note)) : ''}
         ${q.order ? `<button class="btn block ghost" data-act="order" data-id="${q.order}">${I('doc', 15)}查看成交订单 ${q.order}</button>` : ''}`,
         foot:
@@ -484,6 +487,43 @@
     },
     doQuote: () => A.toast('跳转到报价工作台（原型未包含）'),
   })
+
+  // 询价货品：挂牌价 / 报价 / 成交价和价差，下面是下次报价要看的几个数
+  function quoteItem(q, i) {
+    const { px, dnum, dtone, dsub } = A
+    const n0 = (v) => fmt.num(v, 0)
+    const r = DB.quoteRef(i.cat, i.spec, i.mat)
+    const prev = DB.inquiries
+      .filter((x) => x.day + x.time < q.day + q.time)
+      .sort((a, b) => (a.day + a.time < b.day + b.time ? 1 : -1))
+      .map((x) => ({ q: x, i: x.items.find((y) => y.name === i.name && y.mat === i.mat && y.price) }))
+      .find((x) => x.i)
+    const facts = [
+      i.expect ? `<li><span>客户期望价</span><b class="num">${n0(i.expect)}</b><em class="pd ${dtone(i.expect - i.list)}">${dsub(i.expect - i.list)}</em></li>` : '',
+      i.rival ? `<li><span>友商报价</span><b class="num">${n0(i.rival)}</b><em class="pd ${dtone(i.rival - i.list)}">${dsub(i.rival - i.list)}</em></li>` : '',
+    ].join('')
+    const ref = [
+      `<li><span>今日挂牌价</span><b class="num">${n0(r.today)}</b>${r.today !== i.list ? `<em>较询价日 ${dnum(r.today - i.list)}</em>` : ''}</li>`,
+      r.last
+        ? `<li><span>上次成交 ${fmt.md(r.last.day)}</span><b class="num">${n0(r.last.price)}</b><em class="pd ${dtone(r.last.diff)}">较当日挂牌 ${dnum(r.last.diff)}</em></li>
+           <li><span>按上次价差折算</span><b class="num">${n0(r.ref)}</b><em>今日挂牌 ${dnum(r.last.diff)}</em></li>`
+        : `<li><span>上次成交</span><b>没有成交过</b></li>`,
+      prev
+        ? `<li><span>上次报价 ${prev.q.day.slice(5)}</span><b class="num">${n0(prev.i.price)}</b><em class="pd ${dtone(prev.i.diff)}">${dsub(prev.i.diff)} · ${prev.q.status}${prev.i.rival ? '，友商 ' + n0(prev.i.rival) : ''}</em></li>`
+        : '',
+    ].join('')
+    return `<div class="qi">
+      <div class="qi-h"><b>${esc(i.name)}<small>${i.mat}</small></b><span class="num">${fmt.tons(i.tons, i.tons % 1 ? 3 : 0)} 吨</span></div>
+      ${px([
+        { k: '询价日挂牌价', v: n0(i.list) },
+        i.price ? { k: '报价', v: n0(i.price), sub: dsub(i.diff), cls: 'd ' + dtone(i.diff) } : { k: '报价', v: '待报', cls: 'mute' },
+        i.deal ? { k: '实际成交价', v: n0(i.deal), sub: dsub(i.dealDiff), cls: 'd ' + dtone(i.dealDiff) } : { k: '实际成交价', v: q.status === '未成交' ? '未成交' : '—', cls: 'mute' },
+      ])}
+      ${i.deal && i.dealList !== i.list ? `<p class="qi-n">成交日 ${fmt.md(i.dealDay)} 挂牌价 ${n0(i.dealList)}，成交价差按成交日的挂牌价算</p>` : ''}
+      ${facts ? `<ul class="qi-f">${facts}</ul>` : ''}
+      <div class="qi-ref"><h5>${I('tag', 12)}下次报价参考</h5><ul class="qi-f">${ref}</ul></div>
+    </div>`
+  }
 
   /* ================= 关联与营业执照 ================= */
   Object.assign(A.act, {
@@ -887,7 +927,7 @@
           lateOrd ? `直发订单 ${lateOrd.id} 超预交期 <b>${lateOrd.lateDays}</b> 天还没到货，客户已经催问。交付不解决，谈增量没有说服力。` : '',
         ].filter(Boolean))}
         <h4>机会</h4>${li([
-          '客户明确表态：镀锌方管到 4,160 元/吨并保持 30 天账期，可以先切回 30 吨试单。',
+          '客户明确表态：镀锌方管到 4,430 元/吨并保持 30 天账期，可以先切回 30 吨试单。',
           '12-27 客户在企微再次问价，还没有回复。',
           soon.length ? `按采购周期推算，${soon.map((h) => h.name).join('、')} 刚过采购期，适合一起带上报价。` : '',
         ].filter(Boolean))}

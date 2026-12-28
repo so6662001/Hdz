@@ -59,6 +59,12 @@
     </div>`
   }
   const ORD_TONE = { 执行中: 'brand', 已完成: 'ok' }
+  // 价差 = 价格 − 挂牌价：负数是低于挂牌（让了多少），正数是高于挂牌
+  const dnum = (n) => (n === 0 ? '0' : (n > 0 ? '+' : '−') + fmt.num(Math.abs(n), 0))
+  const dtone = (n) => (n < 0 ? 'low' : n > 0 ? 'high' : 'flat')
+  const dword = (n) => (n < 0 ? '低于挂牌' : n > 0 ? '高于挂牌' : '与挂牌持平')
+  const dsub = (n) => (n === 0 ? '与挂牌持平' : '较挂牌 ' + dnum(n))
+  const px = (cells) => `<div class="px">${cells.map((c) => `<div class="${c.cls || ''}"><span>${c.k}</span><b class="num">${c.v}</b>${c.sub ? `<em>${c.sub}</em>` : ''}</div>`).join('')}</div>`
   function orderRow(o, compact) {
     const flags = [
       o.lateDays ? tag('超预交期 ' + o.lateDays + ' 天', 'bad') : '',
@@ -304,6 +310,7 @@
     const HS = DB.hist('spec')
     const isFirst = (l) => HS.get(DB.DIMS.spec.key(l)).buys === 1
     const firstN = lastLs.filter(isFirst).length
+    const lastDiff = Math.round(lastLs.reduce((t, l) => t + l.diff * l.tons, 0) / lastSum.tons)
 
     // 常买货品
     const dimName = DB.DIMS[S.dim].name
@@ -390,11 +397,19 @@
       sub: `${fmt.ymd(lastDay)} · ${lastSum.orders} 单 / ${lastLs.length} 个规格 / ${fmt.tons(lastSum.tons)} 吨 / ${fmt.wan(lastSum.amount)} · 单吨净利 ${fmt.ppt(lastSum.ppt)} 元`,
       right: `<button class="btn sm" data-act="dayOrders" data-d="${lastDay}">当天全部单据</button>`,
       body: `${firstN ? note('warn', `这次有 <b>${firstN}</b> 个规格是第一次买：可能是试单或从别家转过来的货，值得当面问清用途与后续用量。`) : ''}
+        <p class="px-sum">${I('tag', 13)}这次成交价平均${lastDiff === 0 ? '与挂牌价持平' : `比挂牌价${lastDiff < 0 ? '低' : '高'} <b class="num">${Math.abs(lastDiff)}</b> 元/吨`}（按吨加权）</p>
         <div class="lp">${lastLs
           .map((l) => {
             const h = HS.get(DB.DIMS.spec.key(l))
+            const today = DB.listPrice(l.cat, DB.TODAY)
             return `<button class="lp-i" data-act="order" data-id="${l.order.id}">
             <div class="lp-h"><b>${esc(l.cat)} ${esc(l.spec)}<small>${l.mat}</small></b>${isFirst(l) ? tag('首次采购', 'warn') : tag('常买 · 约 ' + h.cycle + ' 天一回', 'mute')}</div>
+            ${px([
+              { k: '实际成交价', v: fmt.num(l.price, 0) },
+              { k: '当日挂牌价', v: fmt.num(l.list, 0) },
+              { k: '价差', v: dnum(l.diff), sub: dword(l.diff), cls: 'd ' + dtone(l.diff) },
+            ])}
+            <p class="px-ref">今日挂牌 <b class="num">${fmt.num(today, 0)}</b>，按这次价差折算 <b class="num">${fmt.num(today + l.diff, 0)}</b></p>
             <div class="lp-g">
               <div><span>销量</span><b class="num">${fmt.tons(l.tons)}吨</b></div>
               <div><span>金额</span><b class="num">${fmt.wan(l.amount)}</b></div>
@@ -404,7 +419,8 @@
             <div class="lp-f"><span class="m num">${l.order.id}</span>${I('right', 13, 'go')}</div>
           </button>`
           })
-          .join('')}</div>`,
+          .join('')}</div>
+        <details class="rule"><summary>${I('info', 13)}价差怎么看</summary><p>价格单位都是元/吨。价差 = 实际成交价 − 开单当天的挂牌价，负数表示比挂牌低了多少。「按这次价差折算」= 今天的挂牌价 + 这次的价差，是照上次让价幅度算出来的数，不是系统建议价；报价前还要看询报价记录里客户的期望价和友商报价。</p></details>`,
     })}
 
     ${card({
@@ -530,7 +546,7 @@
     if (e.type === 'quote') {
       const q = e.q
       return `<button class="tn tap" data-act="quote" data-id="${q.id}"><div class="tn-h"><b>询价 · ${esc(q.src)}</b>${tag(q.status, Q_TONE[q.status])}</div>
-        <p>${q.items.map((i) => esc(i.name) + ' ' + fmt.tons(i.tons, i.tons % 1 ? 3 : 0) + ' 吨').join('；')}${q.items[0].price && q.items.length === 1 ? ' · 报 ' + fmt.num(q.items[0].price, 0) + ' 元/吨' : ''}</p>
+        <p>${q.items.map((i) => esc(i.name) + ' ' + fmt.tons(i.tons, i.tons % 1 ? 3 : 0) + ' 吨').join('；')}${q.items[0].price && q.items.length === 1 ? ' · 报 ' + fmt.num(q.items[0].price, 0) + ' 元/吨（' + dsub(q.items[0].diff) + '）' : ''}</p>
         ${q.note ? `<p class="m">${esc(q.note)}</p>` : ''}${I('right', 14, 'go')}</button>`
     }
     if (e.type === 'touch') {
@@ -748,5 +764,5 @@
     if (S.tab === 'value') mountValue()
   })
 
-  Object.assign(A, { shell, render, renderTab, setTab, scrollToSec, card, orderRow, followCard, taskRow, taskState, pendingTasks, plans, overTag, ORD_TONE, Q_TONE, RESULT_TONE, WAY_ICON })
+  Object.assign(A, { px, dnum, dtone, dword, dsub, shell, render, renderTab, setTab, scrollToSec, card, orderRow, followCard, taskRow, taskState, pendingTasks, plans, overTag, ORD_TONE, Q_TONE, RESULT_TONE, WAY_ICON })
 })()

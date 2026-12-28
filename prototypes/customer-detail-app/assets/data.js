@@ -146,6 +146,10 @@
     ['镀锌H型钢', '200*100', 'Q235B', 30, '2026-07-24', 0.9, { n: 1 }],
   ]
 
+  // 挂牌价：当天对外报价牌上的吨价，按品类给。成交价在它下方浮动，价差 = 成交价 − 挂牌价
+  const LIST_UP = 40
+  const listPrice = (cat, day) => Math.round((CATS[cat].p * (1 + 0.035 * Math.sin(((day - START) / DAY / 365) * 6.283 + 1))) / 10) * 10 + LIST_UP
+
   const lines = []
   SPECS.forEach(([cat, spec, mat, cyc, last, t, opt = {}]) => {
     const C = CATS[cat]
@@ -166,6 +170,8 @@
         origin: C.o[rnd() < 0.72 ? 0 : C.o.length - 1],
         tons,
         price,
+        list: listPrice(cat, day),
+        diff: price - listPrice(cat, day),
         amount: r2(tons * price),
         ppt,
         profit: r2(tons * ppt),
@@ -221,7 +227,7 @@
   })
   const onDay = (s) => orders.filter((o) => o.date === D(s))
 
-  // 与 PC 截图一致的两张 12 月订单
+  // 12 月仅有的两张小单
   Object.assign(onDay('2026-12-12')[0], {
     type: '现货订单',
     settle: '现金',
@@ -467,30 +473,49 @@
   }
 
   /* ---------- 询报价 ---------- */
-  const ordItems = (o) => o.lines.map((l) => ({ name: l.cat + ' ' + l.spec, mat: l.mat, tons: l.tons, price: l.price }))
+  // price 报价，deal 成交价，expect 客户期望价，rival 友商报价；挂牌价和价差在下面统一补
+  const ordItems = (o) => o.lines.map((l, i) => ({ name: l.cat + ' ' + l.spec, mat: l.mat, tons: l.tons, bump: [10, 0, 20][i % 3], deal: l.price, dealDay: l.day, dealList: l.list }))
   const o1215 = onDay('2026-12-15')[0],
     o1212 = onDay('2026-12-12')[0],
     o1105 = onDay('2026-11-05').slice(-1)[0]
   const inquiries = [
-    { id: 'XJ2612270001', day: '2026-12-27', time: '17:42', src: '企微', who: '张建国', by: '陈雨桐', status: '待报价', items: [{ name: '镀锌方管 50*50*3.75', mat: 'Q235B', tons: 30, price: null }], note: '客户期望价 4,150 元/吨，问周一能否做到' },
-    { id: 'XJ2612220003', day: '2026-12-22', time: '10:12', src: '货袋子小程序', who: '张建国', by: '陈雨桐', status: '未成交', items: [{ name: '镀锌方管 50*50*3.75', mat: 'Q235B', tons: 30, price: 4180 }], note: '友商报 4,150 元/吨，并给 30 天账期' },
+    { id: 'XJ2612270001', day: '2026-12-27', time: '17:42', src: '企微', who: '张建国', by: '陈雨桐', status: '待报价', items: [{ name: '镀锌方管 50*50*3.75', mat: 'Q235B', tons: 30, price: null, expect: 4420 }], note: '客户期望价 4,420 元/吨，问周一能否做到' },
+    { id: 'XJ2612220003', day: '2026-12-22', time: '10:12', src: '货袋子小程序', who: '张建国', by: '陈雨桐', status: '未成交', items: [{ name: '镀锌方管 50*50*3.75', mat: 'Q235B', tons: 30, price: 4460, rival: 4420 }], note: '友商报 4,420 元/吨，并给 30 天账期' },
     { id: 'XJ2612100002', day: '2026-12-10', time: '16:05', src: '货袋子小程序', who: '张建国', by: '陈雨桐', status: '已成交', items: ordItems(o1215), order: o1215.id, note: '上门后按约定发的报价，客户当天确认' },
     { id: 'XJ2612080001', day: '2026-12-08', time: '09:40', src: '电话', who: '张建国', by: '陈雨桐', status: '已成交', items: ordItems(o1212), order: o1212.id, note: '门市补货，现款自提' },
-    { id: 'XJ2611280002', day: '2026-11-28', time: '14:20', src: '企微', who: '张建国', by: '陈雨桐', status: '未成交', items: [{ name: '方管 50*50*3.75', mat: 'Q235B', tons: 20, price: 3960 }], note: '客户称近期货够用，暂不需要' },
+    { id: 'XJ2611280002', day: '2026-11-28', time: '14:20', src: '企微', who: '张建国', by: '陈雨桐', status: '未成交', items: [{ name: '方管 50*50*3.75', mat: 'Q235B', tons: 20, price: 3970 }], note: '客户称近期货够用，暂不需要' },
     { id: 'XJ2611120001', day: '2026-11-12', time: '11:30', src: '电话', who: '张建国', by: '王海涛', status: '未成交', items: [
-      { name: '镀锌角钢 50*16.5', mat: 'Q235B', tons: 12, price: 4170 },
-      { name: '镀锌方管 100*100*1.9', mat: 'Q235B', tons: 8, price: 4370 },
+      { name: '镀锌角钢 50*16.5', mat: 'Q235B', tons: 12, price: 4180 },
+      { name: '镀锌方管 100*100*1.9', mat: 'Q235B', tons: 8, price: 4360 },
     ], note: '报价后没有再跟进，报价单过期' },
     { id: 'XJ2611030004', day: '2026-11-03', time: '15:18', src: '货袋子小程序', who: '张建国', by: '王海涛', status: '已成交', items: ordItems(o1105), order: o1105.id, note: '' },
   ]
   inquiries.forEach((q) => {
+    q.items.forEach((i) => {
+      const at = i.name.indexOf(' ')
+      i.cat = i.name.slice(0, at)
+      i.spec = i.name.slice(at + 1)
+      i.list = listPrice(i.cat, D(q.day))
+      // 成交的单子：报价比成交价略高或持平，但不会高过挂牌
+      if (i.deal) i.price = Math.min(i.deal + i.bump, Math.max(i.list, i.deal))
+      i.diff = i.price ? i.price - i.list : null
+      i.dealDiff = i.deal ? i.deal - i.dealList : null
+    })
     q.tons = r3(q.items.reduce((s, i) => s + i.tons, 0))
     q.amount = q.items.every((i) => i.price) ? r2(q.items.reduce((s, i) => s + i.tons * i.price, 0)) : null
   })
 
+  // 下次报价的参考：今日挂牌价 + 该规格上一次成交的价差
+  function quoteRef(cat, spec, mat) {
+    const today = listPrice(cat, TODAY)
+    let last = null
+    for (let i = lines.length - 1; i >= 0 && !last; i--) if (lines[i].cat === cat && lines[i].spec === spec && lines[i].mat === mat) last = lines[i]
+    return { today, last, ref: last ? today + last.diff : null }
+  }
+
   /* ---------- 互动 ---------- */
   const touches = [
-    { day: '2026-12-27', time: '17:42', ch: '企微', title: '客户发来消息', text: '张建国：镀锌方管 50*50*3.75 周一什么价？能到 4150 吗', state: '未回复' },
+    { day: '2026-12-27', time: '17:42', ch: '企微', title: '客户发来消息', text: '张建国：镀锌方管 50*50*3.75 周一什么价？能到 4420 吗', state: '未回复' },
     { day: '2026-12-26', time: '08:15', ch: '货袋子', title: '浏览行情海报', text: '打开《12-26 镀锌管早报》，停留 2 分 10 秒，点了「镀锌方管现货资源」' },
     { day: '2026-12-22', time: '10:05', ch: '货袋子', title: '小程序询价', text: '提交询价：镀锌方管 50*50*3.75，30 吨' },
     { day: '2026-12-19', time: '14:30', ch: '企微', title: '查看报价单', text: '打开了你发的《12 月第 3 周报价单》，停留 48 秒' },
@@ -510,7 +535,7 @@
   const follows = [
     {
       id: 'F9', day: '2026-12-24', time: '16:20', kind: '跟进', way: '电话', by: '陈雨桐', who: '张建国 · 采购经理', dur: '通话 6 分钟',
-      text: '客户主动问直发订单 ' + o1215.id + ' 的到货时间（预交 12-16，已超期）。已和钢厂确认 12-29 发车，并向客户致歉。顺带确认 12-22 镀锌方管报价没成的原因：友商报 4,150 元/吨，还给 30 天账期。客户表示如果我们能到 4,160 并保持账期，可以先切回 30 吨试单。',
+      text: '客户主动问直发订单 ' + o1215.id + ' 的到货时间（预交 12-16，已超期）。已和钢厂确认 12-29 发车，并向客户致歉。顺带确认 12-22 镀锌方管报价没成的原因：友商报 4,420 元/吨，还给 30 天账期。客户表示如果我们能到 4,430 并保持账期，可以先切回 30 吨试单。',
       tags: ['价格敏感', '竞品在供', '交付有抱怨'], result: '有意向', next: { day: '2026-12-30', text: '上门拜访，带镀锌方管、方管最新报价和账期方案' }, task: '报价跟进', cats: ['镀锌方管'],
     },
     {
@@ -621,7 +646,7 @@
   }
 
   window.DB = {
-    DAY, D, TODAY, NOW_TIME, START, ymd, r2, r3,
+    DAY, D, TODAY, NOW_TIME, START, ymd, r2, r3, listPrice, quoteRef,
     customer, contacts, lines, orders, ledger, inquiries, touches, tasks, follows, reviews, changes, license, relations,
     CATS, DIMS, RANGES, hist, sum, inRange, group, trend, rangeOf, base, timeline, weekStart,
   }

@@ -1915,6 +1915,195 @@ details.rule p {
 .lp-g b {
   font-size: 14px;
 }
+/* 价格条：成交价 / 挂牌价 / 价差 */
+.px {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  margin-top: 9px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-align: left;
+}
+.px > div {
+  padding: 8px 10px 7px;
+  min-width: 0;
+}
+.px > div + div {
+  box-shadow: inset 1px 0 0 var(--line);
+}
+.px span {
+  display: block;
+  font-size: 11px;
+  color: var(--tx3);
+  white-space: nowrap;
+}
+.px b {
+  display: block;
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.px em {
+  display: block;
+  font-size: 11px;
+  color: var(--tx3);
+  white-space: nowrap;
+}
+.px .d {
+  background: #fafbfd;
+  border-radius: 0 10px 10px 0;
+}
+.px .d + .d,
+.px .d:not(:last-child) {
+  border-radius: 0;
+}
+.px .d:last-child {
+  border-radius: 0 10px 10px 0;
+}
+.px .low b,
+.px .low em,
+.pd.low {
+  color: #c2410c;
+}
+.px .high b,
+.px .high em,
+.pd.high {
+  color: var(--ok);
+}
+.px .low {
+  background: #fff8ef;
+}
+.px .high {
+  background: #f1faf5;
+}
+.px .mute b {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--tx3);
+  font-weight: 500;
+}
+.px-sum {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--tx2);
+  margin-bottom: 10px;
+}
+.px-sum .ic {
+  color: var(--warn);
+  flex: none;
+}
+.px-sum b {
+  color: #c2410c;
+  font-size: 14px;
+}
+.px-ref {
+  font-size: 12px;
+  color: var(--tx2);
+  margin-top: 6px;
+  text-align: left;
+}
+.px-ref b {
+  color: var(--tx);
+  font-size: 13px;
+}
+.od-px {
+  font-size: 12px !important;
+  color: var(--tx3) !important;
+}
+.od-px .num {
+  font-size: 12.5px !important;
+}
+.od-px .pd.low {
+  color: #c2410c;
+}
+.od-px .pd.high {
+  color: var(--ok);
+}
+
+/* 询报价详情里的货品 */
+.qi {
+  background: #f7f9fc;
+  border-radius: 12px;
+  padding: 11px 12px 12px;
+  margin-bottom: 10px;
+}
+.qi-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.qi-h b {
+  font-size: 14px;
+}
+.qi-h small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--tx3);
+  margin-left: 6px;
+  background: #eceff4;
+  border-radius: 4px;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+.qi-h span {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.qi-n {
+  font-size: 11.5px;
+  color: var(--tx3);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.qi-f {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.qi-f li {
+  display: grid;
+  grid-template-columns: 98px auto 1fr;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 3px 0;
+}
+.qi-f span {
+  color: var(--tx2);
+  white-space: nowrap;
+}
+.qi-f b {
+  font-size: 14px;
+}
+.qi-f em {
+  font-size: 11.5px;
+  color: var(--tx3);
+  text-align: right;
+}
+.qi-ref {
+  margin-top: 10px;
+  padding: 9px 10px 6px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--brand-l);
+}
+.qi-ref h5 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--brand);
+  font-weight: 600;
+  margin: 0;
+}
+.qi-ref .qi-f {
+  margin-top: 4px;
+}
 .lp-f {
   display: flex;
   justify-content: space-between;
