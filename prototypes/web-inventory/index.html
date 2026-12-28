@@ -770,6 +770,8 @@ kbd{font-family:inherit;font-size:10.5px;border:1px solid var(--line);border-bot
 .c2-doc{border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:12.5px}.c2-doc.on{border-color:var(--pri);background:#f8fbff}
 .c2-dh{display:flex;align-items:center;gap:7px;cursor:pointer;flex-wrap:wrap}.c2-dh i{font-style:normal;color:var(--tx3);margin-left:auto;font-size:12px}
 .c2-note{font-size:12px;color:var(--tx2);margin:2px 0 2px 22px}
+.c2-ship{display:flex;align-items:center;gap:8px;margin:3px 0 4px 22px;font-size:12px;color:var(--tx2);flex-wrap:wrap}.c2-ship em{font-style:normal;color:var(--tx3)}.c2-ship em.warnc{color:var(--warn,#b45309)}.c2-ship b{color:var(--tx)}
+.c2-f.n3{grid-template-columns:90px minmax(0,1fr) auto}.c2-cmp.n3 th{white-space:normal}.c2-cmp.n3 th b{display:block}
 .c2-ln{display:grid;grid-template-columns:16px minmax(0,1fr) 64px 70px 92px;gap:6px;align-items:center;padding:2px 0 2px 22px;cursor:pointer;color:var(--tx2)}
 .c2-ln b{text-align:right;font-variant-numeric:tabular-nums;color:var(--tx)}.c2-ln em,.c2-ln i{font-style:normal;font-size:12px;color:var(--tx3);white-space:nowrap}.c2-ln.dis{opacity:.5;cursor:not-allowed}
 .c2-f{display:grid;grid-template-columns:90px 130px minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:10px}
@@ -2526,8 +2528,8 @@ function renderNotes(){
     <li><b>从单据选择</b>：列出待排产的合同 / 销售订单 / 加工订货，以及已排产的合同、备库计划、加工单。勾单据头 = 整张单所有规格，也可只勾其中几行；可搜索单号、客户、规格。已排产的单据勾选后按所选优先级提级，并可统一提前交期。</li>
     <li><b>批量录入 / 粘贴</b>：没有单据时逐行录入，或从 Excel / 微信粘贴多行「规格 数量 [交期]」自动识别，识别不了的行留在文本框里提示。</li>
     <li><b>结果</b>：所选优先级和「紧急」各算一遍；给出全部规格可交的时间、每个规格的可承诺交期、货源与拼料路径（成品现货、带钢现货、与谁同批配刀、是否需要上游镀锌 / 酸轧、加工件与谁拼卷或搭单），以及被影响的现有合同。提交时整单走一次变更闸口。</li>
-    <li><b>发货要求</b>：新接的多规格合同 / 销售订单 / 加工订货可以选「可分开发货」（默认）或「整单齐套」（加工订货单据上写的「一次送货」）。选齐套时每张单据按一份齐套合同算（第 23 节）：交期统一，各规格不一样的按最早的一个；可承诺交期给的是整单时间，每行注明本规格几点完工、整单等的是哪个规格；赶不上交期按整单算一单，并写明有几个规格自己能按期、可分开发货时可以先交。接单后合同上就是齐套；加工订货接进来各规格记在同一个单号下，发货要求在进度跟踪单里看和改。批量录入里管材和加工件混着录的，订货合同和加工订货各成一套。</li>
-    <li><b>并排对照</b>：新接的单据里有两个以上规格的，两种发货要求都会试算，结果区最上面并排列出：每张单据什么时候能发、本次延期罚金、全计划延期、对现有合同的影响、计划金额，再用一句话点出齐套时有几个规格（多少吨）本来能按期、要等到整单时间才发。点表头的「改看这种」或改左下的发货要求，下面的明细换成那一种，不重新试算；提交按钮上写着按哪一种接单。系统不替人选。单规格单据、已排的合同和加工订货、单据已有规格在计划里的、规则没启用时没有对照。</li>
+    <li><b>发货要求</b>：每张待排产的多规格合同 / 销售订单 / 加工订货各有各的「可分开发货」或「整单齐套」，在单据卡片上选。默认值：单据上填了的按单据；没填的看备注里有没有「一次送货、一次到货、整单到场、整单到货、整单发货、整单送、一起发、一车送、齐套」这几个词，有就按整单齐套并标「按备注识别，请确认」；都没有按可分开发货。卡片上写着是哪一种来历，改了以后写「试算时改的」。单据已有规格在计划里的不能选，跟合同走。批量录入的在左下选，默认可分开发货。选齐套时每张单据按一份齐套合同算（第 23 节）：交期统一，各规格不一样的按最早的一个；可承诺交期给的是整单时间，每行注明本规格几点完工、整单等的是哪个规格；赶不上交期按整单算一单，并写明有几个规格自己能按期、可分开发货时可以先交。接单后合同上就是齐套；加工订货接进来各规格记在同一个单号下，发货要求在进度跟踪单里看和改。批量录入里管材和加工件混着录的，订货合同和加工订货各成一套。</li>
+    <li><b>并排对照</b>：新接的单据里有两个以上规格的，两种发货要求都会试算，结果区最上面并排列出：每张单据什么时候能发、本次延期罚金、全计划延期、对现有合同的影响、计划金额，再用一句话点出齐套时有几个规格（多少吨）本来能按期、要等到整单时间才发。勾了几张多规格单据时两列是「全部可分开」「全部齐套」，各单据选的不一样时多一列「按各单据的要求」；默认显示各单据现在选的那一种。点表头的「改看这种」，对照里的单据都改成那一种，明细跟着换，不重新试算；在卡片上单改一张的，换到对应的一列，没有的只补算这一种。提交按钮上写着按哪一种接单；变更说明里写明发货要求的来历，单据要求齐套而改成可分开接的也写一句。系统不替人选，按备注识别出来的在结果里再提醒确认。单规格单据、已排的合同和加工订货、单据已有规格在计划里的、规则没启用时没有对照。</li>
     <li>一张单据分几次接的，第一次接时定发货要求，后面接进来的规格跟合同当时的发货要求走；已排的齐套合同只勾一个规格提级 / 提前交期，整份合同一起提（齐套的加工订货一样）。各规格的单号按签订时的行号编，不随接的先后变。</li>
     <li>示例（综合均衡，待排产合同 HT261201-03 江苏华建 5 个规格 230 吨，按「高」插入）：可分开发货时 46 单里延期 2 单、34 小时，圆 Φ60.3×3.0 晚 12 小时，其余 4 个规格按期；整单齐套时 42 单里延期 2 单、32 小时，交期统一为 12-06，整单 12-07 02:57、晚 9 小时，等的是圆 Φ60.3×3.0。本次延期罚金 270 元（60 吨晚 1 天）对 1,035 元（230 吨晚 1 天）；计划金额 91.58 对 90.51 万元；两种都推后 7 单现有合同、没有新增延期。</li></ul>
   <h4>16. 拼料：多宽度母卷、加工中心拼卷与搭单</h4><ul>
@@ -2617,6 +2619,7 @@ function renderNotes(){
     <li>简化：放后是先排一版再试着放的外层比较，每试一轮多排一遍整份计划；只把先完工的规格往后放，不把最晚的规格往前提；能按期的齐套合同不压缩先完工规格的等待时间；齐套只有一个交期，各规格交期不同的设齐套时统一成最早的一个；订货合同和加工订货各按自己的单号成套，同一客户既订管又订加工件的不能跨单据齐套。</li>
     <li><b>加工订货的齐套</b>：多规格的加工订货（开平板加纵剪条、一次送货）在插单试算接单时选「整单齐套」，接进来以后在进度跟踪单的「发货要求」里改，走变更闸口。整单时间、延期、延期罚金（按加工费口径）、延期合同数和准交率都按整单算，一张算一单；需求池里单号后有「齐套」标记，「约束与资源 → 合同齐套」的清单里带「加工」标记。和订货合同不同的两点：加工件不进成品库位和库存资金的计算，先完工的规格等整单的时间不算库位和资金占用；交期统一以后拼卷对象可能跟着变（拼卷看交期相差 72 小时以内）。放后同样会试，但加工线上一个规格只占一两个小时：随机 200 组共 580 张齐套加工订货，整单延期 284 张，试放后 31 次，27 次结果完全一样、4 次只省 2～256 元，一次也没采用。</li>
     <li>加工订货示例（综合均衡，按「高」插入 JG261201-031 苏州科瑞 3 个规格 19.5 吨）：按单据上的交期，可分开发货 12-02 13:57～18:02 各发各的、都按期，整单齐套交期统一为 12-04、整单 12-02 18:02、富余 48 小时，等的是纵剪条；要求交期整单统一为 12-02 时，可分开发货只有纵剪条晚 1 小时（罚金 2 元），整单齐套整单晚 1 小时（19.5 吨都算延期，罚金 7 元）。两种发货要求计划金额都是 81.15 万元，现有合同不受影响。</li>
+    <li>局限：备注识别靠固定的几个词，词表不能在页面上改，写法不在词表里的按可分开发货处理；开单页面还没有「发货要求」字段，示例单据上的值是示例数据里带的；几张单据一起时只比全部可分开、全部齐套和当前选的这一种。</li>
   </ul>
   <p class="muted" style="margin-top:8px">全部为示例数据，刷新页面重置。</p>`;
 }
@@ -5867,12 +5870,12 @@ Object.assign(A,{
 /* =====================================================================
    插单试算（从单据选择 / 批量录入，整单多规格一次试算）
    ===================================================================== */
-/* 已签订但还没进入排产计划的单据（示例）：一张单据通常有多个规格 */
+/* 已签订但还没进入排产计划的单据（示例）：一张单据通常有多个规格。ship = 单据上填的发货要求（kit 整单齐套 / sep 可分开发货），没填的不带这个字段 */
 const APS_PENDING=()=>{const L=(it,qty,due)=>({item:it.key,qty,due:AT(due)}),J=(jt,mat,t,w,o,qty,due)=>({jg:{jt,mat,t,w,...o},qty,due:AT(due)});
   return [
-  {no:'HT261201-03',type:'订货合同',cust:'江苏华建',sign:'12-01',note:'工地赶工，客户要求整单尽快到场',lines:[L(P.y48,80,'12-06'),L(P.y60,60,'12-06'),L(P.j64,40,'12-07'),L(P.f40,30,'12-07'),L(P.s232,20,'12-07')]},
+  {no:'HT261201-03',type:'订货合同',cust:'江苏华建',sign:'12-01',note:'工地赶工，客户要求整单到场',lines:[L(P.y48,80,'12-06'),L(P.y60,60,'12-06'),L(P.j64,40,'12-07'),L(P.f40,30,'12-07'),L(P.s232,20,'12-07')]},
   {no:'HT261201-05',type:'订货合同',cust:'上海宏钢',sign:'12-01',note:'',lines:[L(P.f50,45,'12-08'),L(P.j42,25,'12-08'),L(P.y26,15,'12-08'),L(P.y480,120,'12-09')]},
-  {no:'JG261201-031',type:'加工订货',cust:'苏州科瑞',sign:'12-01',note:'板材 + 纵剪小卷，一次送货',lines:[J('开平','镀锌卷',2.0,1250,{len:2400},1.2,'12-04'),J('纵剪','冷轧卷',1.5,1250,{sw:200},6.3,'12-05'),J('开平','热轧卷',3.0,1500,{len:6000},12,'12-05')]},
+  {no:'JG261201-031',type:'加工订货',cust:'苏州科瑞',sign:'12-01',ship:'kit',note:'板材 + 纵剪小卷，一次送货',lines:[J('开平','镀锌卷',2.0,1250,{len:2400},1.2,'12-04'),J('纵剪','冷轧卷',1.5,1250,{sw:200},6.3,'12-05'),J('开平','热轧卷',3.0,1500,{len:6000},12,'12-05')]},
   {no:'XS261201-018',type:'销售订单',cust:'常熟龙腾',sign:'12-01',note:'',lines:[L(P.s232,40,'12-05'),L(P.s180,30,'12-06')]},
 ].map(p=>({...p,tot:p.lines.length,lines:p.lines.map((l,i)=>({...l,n:i+1}))}))};   /* tot / n：签订时的规格数和行号，分几次接进来单号也不重 */
 AP.pending=APS_PENDING();
@@ -5910,12 +5913,21 @@ const c2ManLines=()=>{const c=AP.ctp,cat=c2Cat();return c.rows.map((r,i)=>{const
 const c2Lines=()=>{const c=AP.ctp;return c.tab==='man'?c2ManLines():c2Docs().flatMap(d=>d.lines).filter(l=>c.pick[l.uid]&&!l.dis)};
 /* 新接单据的合同号：批量录入的还没有单号，试算时先用占位 */
 const c2Key=l=>l.man?(l.jg?'（试算加工）':'（试算）'):l.p.no,c2Nm=k=>k==='（试算）'?'本次录入的合同':k==='（试算加工）'?'本次录入的加工订货':k,c2IsK=d=>d.kind==='MTO'||d.kind==='JG';
-/* 新接的单据哪些按整单齐套接：订货合同和加工订货各按自己的单号成套，互不混在一起。合同已经有规格在计划里的，跟它现在的发货要求走；还没有的，看本次选的发货要求。
+/* 待排产单据的发货要求从哪来：单据上填了的按单据；没填的看备注里有没有「一次送货」这类词；都没有按可分开发货。试算时每张单据可以各自改 */
+const C2_SHIP_KW=['一次送货','一次到货','整单到场','整单到货','整单发货','整单送','一起发','一车送','齐套'];
+const c2Ship=p=>{if(p.ship)return {v:p.ship==='kit'?'1':'',src:'doc'};const w=C2_SHIP_KW.find(x=>(p.note||'').includes(x));return w?{v:'1',src:'note',w}:{v:'',src:''}};
+/* 一张新接单据现在选的发货要求：批量录入的看左下的选择，待排产单据看单据上选的（没动过就是单据带来的） */
+const c2Want=k=>{const c=AP.ctp;if(k[0]==='（')return c.kit?'1':'';if(c.kitBy[k]!=null)return c.kitBy[k];const p=AP.pending.find(x=>x.no===k);return p?c2Ship(p).v:''};
+const c2SetWant=(k,v)=>{if(k[0]==='（')AP.ctp.kit=v;else AP.ctp.kitBy[k]=v};
+const c2Sig=keys=>keys.map(k=>c2Want(k)?'1':'0').join('');
+/* 发货要求的来历，写进结果提示和变更说明 */
+const c2Src=k=>{const p=k[0]==='（'?null:AP.pending.find(x=>x.no===k);if(!p)return '';const d=c2Ship(p);return c2Want(k)!==d.v?'试算时改的':d.src==='doc'?'单据上填的':d.src==='note'?`按备注「${d.w}」识别`:''};
+/* 新接的单据哪些按整单齐套接：订货合同和加工订货各按自己的单号成套，互不混在一起。合同已经有规格在计划里的，跟它现在的发货要求走；还没有的，看这张单据选的发货要求（mode 给了 '' / '1' 时全部按可分开 / 全部按齐套，并排对照用）。
    n 本次勾选的规格数，ex 已在计划里的，rest 单据里还没勾选的；flag = 需求上记齐套，live = 这次试算里就按整单算（规则启用、够两个规格） */
-function c2Kits(ls,kit=AP.ctp.kit){const on=kitCfg(AP.rules).on,g={},out={};
+function c2Kits(ls,mode){const on=kitCfg(AP.rules).on,g={},out={};
   ls.forEach(l=>{if(l.src!=='new')return;const k=c2Key(l);(g[k]=g[k]||[]).push(l)});
   Object.keys(g).forEach(k=>{const a=g[k],ex=[...AP.demands,...AP.jg].filter(d=>c2IsK(d)&&(d.con||d.no)===k),exKit=ex.some(d=>d.kit),rest=a[0].man?0:a[0].p.lines.length-a.length,
-      want=ex.length?exKit:!!kit,flag=want&&a.length+ex.length+rest>1;
+      want=ex.length?exKit:mode!=null?!!mode:!!c2Want(k),flag=want&&a.length+ex.length+rest>1;
     out[k]={n:a.length,ex:ex.length,exKit,rest,want,flag,live:flag&&on&&a.length+ex.length>1}});
   return out}
 /* 齐套合同的交期统一成各规格里最早的一个、优先级取最高的一个（和引擎算整单延期的口径一样）；arr 里要改的需求换成副本 */
@@ -5923,9 +5935,10 @@ const c2KitSync=(arrs,keys)=>keys.forEach(k=>{const ix=[];arrs.forEach(arr=>arr.
   const ds=ix.map(([a,i])=>a[i]),due=Math.min(...ds.map(d=>d.due)),pri=ds.map(d=>d.pri).sort((x,y)=>PRANK[x]-PRANK[y])[0];ix.forEach(([a,i])=>{const d=a[i];if(d.due!==due||d.pri!==pri)a[i]={...d,due,pri}})});
 function c2Calc(){
   const c=AP.ctp,R=AP.R,ls=c2Lines();if(!ls.length)return toast(c.tab==='man'?'请先录入规格和数量':'请先勾选要插单的单据或明细','warn');
-  /* 发货要求选哪种会让结果不一样的单据（新接、两个以上规格、规则启用）：有的话两种都算，结果里并排对照 */
+  /* 发货要求选哪种会让结果不一样的单据（新接、两个以上规格、规则启用）：有的话全部可分开、全部齐套都算，结果里并排对照；
+     几张单据选得不一样时（有的齐套、有的分开），再按各单据选的算一份 */
   const due1=c.dueMode==='one'?dueT(c.due):0,kmK=c2Kits(ls,'1'),cmpKeys=Object.keys(kmK).filter(k=>!kmK[k].ex&&kmK[k].live);
-  const one=(pri,kit)=>{const km=c2Kits(ls,kit),dem=AP.demands.slice(),jg=AP.jg.slice(),map={},touch=new Set();let n=0;
+  const one=(pri,mode)=>{const km=c2Kits(ls,mode),dem=AP.demands.slice(),jg=AP.jg.slice(),map={},touch=new Set();let n=0;
     ls.forEach(l=>{
       if(l.src==='old'){const arr=l.d.kind==='JG'?jg:dem,i=arr.findIndex(x=>x.id===l.d.id);if(i<0)return;const x={...arr[i]};if(PRANK[pri]<PRANK[x.pri])x.pri=pri;if(due1&&due1<x.due)x.due=due1;arr[i]=x;map[l.uid]=x.id;if(x.kit&&c2IsK(x))touch.add(x.kit)}
       else{const id='CT'+(++n),b={id,no:'（试算）',cust:l.cust,qty:l.qty,due:due1||l.due,pri,seq:900+APS_UID+n};
@@ -5937,34 +5950,38 @@ function c2Calc(){
     const R2=apsRun({...apsInpX(),demands:[...dem,...jg]},apsS()),mine=new Set(Object.values(map));
     R2.kits.forEach(g=>{if(g.ids.some(id=>mine.has(id)))g.ids.forEach(id=>mine.add(id))});   /* 齐套合同里没勾选的规格也算本次的，不算「受影响的其他合同」 */
     const hit=kitOne(R2.dm.filter(y=>!mine.has(y.id)&&R.byId[y.id]&&y.kind!=='MTS'&&y.estAll-R.byId[y.id].estAll>H)).map(y=>({d:y,dh:(y.estAll-R.byId[y.id].estAll)/H,newLate:y.late&&!R.byId[y.id].late}));
-    return {pri,kit:kit?'1':'',R2,map,hit,km,touch:[...touch],mts:R2.dm.filter(y=>!mine.has(y.id)&&y.kind==='MTS'&&R.byId[y.id]&&y.estAll-R.byId[y.id].estAll>H).length}};
-  const run=kit=>{const a=[one(c.pri,kit)];if(c.pri!=='紧急')a.push(one('紧急',kit));return a},v=c.kit?'1':'';
-  c.ls=ls;c.due1=due1;c.ri=0;c.cmpKeys=cmpKeys;
-  if(cmpKeys.length){c.cmp={'':run(''),'1':run('1')};c.res=c.cmp[v]}else{c.cmp=null;c.res=run(v)}
+    return {pri,R2,map,hit,km,touch:[...touch],mts:R2.dm.filter(y=>!mine.has(y.id)&&y.kind==='MTS'&&R.byId[y.id]&&y.estAll-R.byId[y.id].estAll>H).length}};
+  const run=mode=>{const a=[one(c.pri,mode)];if(c.pri!=='紧急')a.push(one('紧急',mode));return a};
+  c.ls=ls;c.due1=due1;c.ri=0;c.cmpKeys=cmpKeys;c.run=run;
+  if(cmpKeys.length){c.cmp={S:run(''),K:run('1'),M:null};c.res=c2Pick()}else{c.cmp=null;c.res=run()}
   apsCtpRender()}
-/* 并排对照：同一优先级下「可分开发货」和「整单齐套」各一列。每张受影响的单据一行，再加本次单据的延期罚金、全计划延期、对现有合同的影响、计划金额 */
-const c2Cmp=()=>{const c=AP.ctp,v=c.kit?'1':'';return c.res&&c.cmp&&c.cmp[v]===c.res?c.cmp:null};
+/* 现在各单据选的发货要求对应对照里的哪一份：全部可分开 S、全部齐套 K，都不是就按各单据选的现算一份 M（只留最近的一份） */
+function c2Pick(){const c=AP.ctp,m=c.cmp,sig=c2Sig(c.cmpKeys),n=sig.length;if(sig==='0'.repeat(n))return m.S;if(sig==='1'.repeat(n))return m.K;
+  if(!m.M||m.M.sig!==sig)m.M={sig,res:c.run()};return m.M.res}
+const c2Col=()=>{const c=AP.ctp,m=c.cmp;return !c.res||!m?'':m.S===c.res?'S':m.K===c.res?'K':m.M&&m.M.res===c.res?'M':''};
+/* 并排对照：同一优先级下「可分开发货」和「整单齐套」各一列；几张单据选得不一样时多一列「按各单据的要求」。每张受影响的单据一行，再加本次单据的延期罚金、全计划延期、对现有合同的影响、计划金额 */
+const c2Cmp=()=>c2Col()?AP.ctp.cmp:null;
 function c2CmpH(){const c=AP.ctp,cmp=c2Cmp();if(!cmp)return '';
-  const v=c.kit?'1':'',a=cmp[''][c.ri],b=cmp['1'][c.ri],yuan=x=>Math.round(x).toLocaleString('en-US')+' 元',nm=c2Nm,tn=q=>fmt(q,q<20&&q%1?1:0);
+  const v=c2Col(),a=cmp.S[c.ri],b=cmp.K[c.ri],many=c.cmpKeys.length>1,cols=[['S',many?'全部可分开':'可分开发货',a],['K',many?'全部齐套':'整单齐套',b],...(cmp.M?[['M','按各单据的要求',cmp.M.res[c.ri]]]:[])],yuan=x=>Math.round(x).toLocaleString('en-US')+' 元',nm=c2Nm,tn=q=>fmt(q,q<20&&q%1?1:0);
   const xs=r=>c.ls.map(l=>r.R2.byId[r.map[l.uid]]),of=(r,k)=>c.ls.filter(l=>l.src==='new'&&c2Key(l)===k).map(l=>r.R2.byId[r.map[l.uid]]);
   const pen=r=>{const ds=xs(r).filter(x=>x.late),p=ds.reduce((s,x)=>s+apsLatePen(x),0);return p>0?`<b class="warnc">${yuan(p)}</b><div class="muted">${ds.length} 个规格 ${tn(ds.reduce((s,x)=>s+x.qty,0))} 吨算延期</div>`:'<span class="okc">没有</span>'};
   const kpi=(r,t)=>{const K=r.R2.kpi;return `<b class="${K.late?'':'okc'}">${K.late} 单 · ${Math.round(K.lateH)} 小时</b><div class="muted">${t}，共 ${K.n} 单</div>`};
   const hit=r=>{const nh=r.hit.filter(h=>h.newLate).length;return (r.hit.length?`推后 <b>${r.hit.length}</b> 单，${nh?`<b class="badc">新增延期 ${nh} 单</b>`:'<span class="okc">没有新增延期</span>'}`:'<span class="okc">不影响现有合同</span>')+(r.mts?`<div class="muted">备库计划顺延 ${r.mts} 笔</div>`:'')};
-  const sep=k=>{const ds=of(a,k),late=ds.filter(x=>x.late),e=ds.map(x=>x.estAll),w=late.slice().sort((x,y)=>y.lateH-x.lateH)[0];
+  const sep=(a,k)=>{const ds=of(a,k),late=ds.filter(x=>x.late),e=ds.map(x=>x.estAll),w=late.slice().sort((x,y)=>y.lateH-x.lateH)[0];
     return `各发各的：<b>${dtstr(Math.min(...e)).slice(0,11)}</b> ～ <b class="${late.length?'warnc':'okc'}">${dtstr(Math.max(...e)).slice(0,11)}</b><div class="${late.length?'warnc':'muted'}">${late.length?`${ds.length-late.length} 个按期，${late.length} 个晚（${dSpecS(w)} 晚 ${lateTxt(w.lateH)}${late.length>1?' 等':''}）`:`${ds.length} 个规格全部按期`}</div>`};
-  const kit=k=>{const g=b.R2.kits.find(x=>x.con===k),ds=of(b,k),rx=ds.filter(x=>x.kdue).length;if(!g)return '-';
+  const kit=(b,k)=>{const g=b.R2.kits.find(x=>x.con===k),ds=of(b,k),rx=ds.filter(x=>x.kdue).length;if(!g)return '-';
     return `一起发：<b class="${g.late?'warnc':'okc'}">${dtstr(g.est).slice(0,11)}</b><div class="${g.late?'warnc':'muted'}">${g.late?'整单晚 '+lateTxt(g.lateH):'整单按期，富余 '+lateTxt(g.lateH)}（交期 ${md(g.due)}），等的是 ${dSpecS(b.R2.byId[g.last])}${rx?`；${rx} 个先完工的规格放后排`:''}</div>`};
   /* 齐套比分开多付出的：分开时能按期、齐套时跟着整单算延期的规格 */
   const lost=c.cmpKeys.flatMap(k=>{const x=of(a,k),y=of(b,k);return x.filter((d,i)=>!d.late&&y[i].late)}),allOk=c.cmpKeys.every(k=>{const g=b.R2.kits.find(x=>x.con===k);return g&&!g.late});
-  const head=(k,t)=>`<th class="${v===k?'on':''}"><b>${t}</b>${v===k?'<span class="chip pri">下面按这种显示</span>':`<a class="lnk" data-act="c2Kit" data-v="${k}">改看这种 ›</a>`}</th>`;
-  const row=(t,x,y)=>`<tr><td>${t}</td><td class="${v===''?'on':''}">${x}</td><td class="${v==='1'?'on':''}">${y}</td></tr>`;
-  return `<table class="mini-t c2-cmp"><thead><tr><th>发货要求</th>${head('','可分开发货')}${head('1','整单齐套')}</tr></thead><tbody>
-      ${c.cmpKeys.map(k=>row(`<b>${nm(k)}</b><div class="muted">什么时候能发</div>`,sep(k),kit(k))).join('')}
-      ${row('<span title="本次试算的全部规格，按延期天数向上取整算">本次延期罚金</span>',pen(a),pen(b))}
-      ${row('全计划延期',kpi(a,'各规格各算一单'),kpi(b,'齐套合同算一单'))}
-      ${row('对现有合同',hit(a),hit(b))}
-      ${row('计划金额',`<b>${(a.R2.money.total/1e4).toFixed(2)}</b> 万元`,`<b>${(b.R2.money.total/1e4).toFixed(2)}</b> 万元`)}</tbody></table>
-    <div class="c2-note" style="margin:4px 0 8px">${allOk?'按齐套接，整单也赶得上交期。':lost.length?`按齐套接，<b>${lost.length}</b> 个规格（${tn(lost.reduce((s,d)=>s+d.qty,0))} 吨）分开发时能按期，要等到整单时间才发，跟着算延期。`:'两种发货要求下，赶不上交期的规格一样多。'}两列都是按「${a.pri}」插入的结果；提交时按下面显示的这一种接单。</div>`}
+  const head=([k,t])=>`<th class="${v===k?'on':''}"><b>${t}</b>${v===k?'<span class="chip pri">下面按这种显示</span>':`<a class="lnk" data-act="c2Kit" data-v="${k}">改看这种 ›</a>`}</th>`;
+  const row=(t,f)=>`<tr><td>${t}</td>${cols.map(([k,,r])=>`<td class="${v===k?'on':''}">${f(r,k)}</td>`).join('')}</tr>`;
+  return `<table class="mini-t c2-cmp ${cols.length>2?'n3':''}"><thead><tr><th>发货要求</th>${cols.map(head).join('')}</tr></thead><tbody>
+      ${c.cmpKeys.map(k=>row(`<b>${nm(k)}</b><div class="muted">什么时候能发</div>`,r=>r.km[k].live?kit(r,k):sep(r,k))).join('')}
+      ${row('<span title="本次试算的全部规格，按延期天数向上取整算">本次延期罚金</span>',pen)}
+      ${row('全计划延期',(r,k)=>kpi(r,k==='S'?'各规格各算一单':k==='K'?'齐套合同算一单':'齐套的算一单'))}
+      ${row('对现有合同',hit)}
+      ${row('计划金额',r=>`<b>${(r.R2.money.total/1e4).toFixed(2)}</b> 万元`)}</tbody></table>
+    <div class="c2-note" style="margin:4px 0 8px">${allOk?`${many?'全部':''}按齐套接，整单也赶得上交期。`:lost.length?`${many?'全部':''}按齐套接，<b>${lost.length}</b> 个规格（${tn(lost.reduce((s,d)=>s+d.qty,0))} 吨）分开发时能按期，要等到整单时间才发，跟着算延期。`:'两种发货要求下，赶不上交期的规格一样多。'}${cols.length>2?'各':'两'}列都是按「${a.pri}」插入的结果；提交时按下面显示的这一种接单。</div>`}
 /* 每一行的货源与拼料路径 */
 function c2Path(x,l){const a=[],ch=(t,k)=>a.push(`<span class="chip ${k||''}">${t}</span>`);
   if(x.kind==='JG'){const o=x.fg[0],q=o&&o.pool;if(!q){ch('指定卷加工');return a}
@@ -5991,15 +6008,24 @@ function c2Notes(r,rows,kg){const c=AP.ctp,km=r.km,out=[],nm=k=>k[0]==='（'?c2N
     if(g&&ds.some(y=>(c.due1||y.l.due)!==g.due))out.push(`${nm(k)}各规格交期不一样，整单齐套只有一个交期：按最早的 <b>${md(g.due)}</b> 统一${c.due1?'':'；想按别的日期，要求交期选「整单统一为」'}。`);
     if(m.flag&&m.rest)out.push(`${nm(k)}还有 ${m.rest} 个规格没有勾选：${m.live?'整单时间只算已勾选的，':'这次只接 1 个规格，先记成整单齐套，'}其余规格接进来以后和它们一起发。`)});
   r.touch.filter(k=>!km[k]).forEach(k=>{const g=r.R2.kits.find(x=>x.con===k);if(g&&g.ids.some(id=>!rows.some(y=>y.x.id===id)))out.push(`${k} 是整单齐套：提级和提前交期对整单的 ${g.ids.length} 个规格一起生效。`)});
-  if(c.kit&&!kitCfg(AP.rules).on)out.push('「合同齐套」规则没有启用，这次按各规格分开算；接单以后合同上仍记为整单齐套。');
+  Object.keys(km).forEach(k=>{const m=km[k],p=AP.pending.find(x=>x.no===k);if(!p||m.ex||m.n+m.rest<2)return;const d=c2Ship(p);
+    if(d.src==='note'&&c2Want(k)===d.v)out.push(`${k} 的发货要求是按备注「${d.w}」识别成整单齐套的，单据上没有填，提交前请确认。`);
+    else if(d.v&&!c2Want(k))out.push(`${k} ${d.src==='doc'?'单据上填的':'按备注识别的'}是整单齐套，这次改成了可分开发货，变更说明里会写明。`)});
+  if(Object.values(km).some(m=>m.flag)&&!kitCfg(AP.rules).on)out.push('「合同齐套」规则没有启用，这次按各规格分开算；接单以后合同上仍记为整单齐套。');
   return out}
 function apsCtpRender(){
   const c=AP.ctp,R=AP.R,docs=c2Docs(),q=c.q.trim().toLowerCase(),cnt=k=>docs.filter(d=>d.k===k).length;
   const show=docs.filter(d=>(c.kind==='all'||d.k===c.kind)&&(!q||[d.no,d.cust,d.type,...d.lines.map(l=>l.label)].join(' ').toLowerCase().includes(q)));
   const sel=c2Lines(),selT=sel.reduce((s,l)=>s+l.qty,0),nOld=sel.filter(l=>l.src==='old').length;
+  /* 待排产的多规格单据：每张单据自己的发货要求 */
+  const kitOn=kitCfg(AP.rules).on,shipH=d=>{if(d.k!=='new')return '';const p=AP.pending.find(x=>x.no===d.no);if(!p||(p.tot||p.lines.length)<2)return '';
+    const ex=[...AP.demands,...AP.jg].filter(x=>c2IsK(x)&&(x.con||x.no)===d.no),T=x=>x?'整单齐套':'可分开发货';
+    if(ex.length)return `<div class="c2-ship"><span>发货要求</span><b>${T(ex.some(x=>x.kit))}</b><em>已有 ${ex.length} 个规格在计划里，跟${ex[0].kind==='JG'?'这张单':'合同'}现在的一样</em></div>`;
+    const df=c2Ship(p),v=c2Want(d.no),why=v!==df.v?`试算时改的，${df.src==='doc'?'单据上填的':df.src==='note'?'按备注识别的':'原来默认'}是${T(df.v)}`:df.src==='doc'?'单据上填的':df.src==='note'?`按备注「${df.w}」识别，请确认`:'单据上没填，默认可分开';
+    return `<div class="c2-ship"><span>发货要求</span><span class="seg2 sm">${[['','可分开发货'],['1','整单齐套']].map(([x,t])=>`<button class="${v===x?'on':''}" data-act="c2Ship" data-no="${d.no}" data-v="${x}">${t}</button>`).join('')}</span><em class="${df.src==='note'&&v===df.v?'warnc':''}">${why}${v&&!kitOn?'；「合同齐套」规则没启用，这次按分开算':''}</em></div>`};
   const docH=d=>{const ok=d.lines.filter(l=>!l.dis),all=ok.length&&ok.every(l=>c.pick[l.uid]),some=ok.some(l=>c.pick[l.uid]);
     return `<div class="c2-doc ${some?'on':''}"><label class="c2-dh"><input type="checkbox" data-act="c2Doc" data-no="${d.no}" ${all?'checked':''} ${ok.length?'':'disabled'}><b>${d.no}</b><span>${d.cust}</span><span class="chip ${d.k==='new'?'warn':KC[d.k]||''}">${d.type}</span>${d.kit?'<span class="chip pri" title="整单齐套：各规格一起发货，延期按整单算">齐套</span>':''}<span class="muted">${d.lines.length} 个规格 · ${(t=>fmt(t,t<20&&t%1?1:0))(d.lines.reduce((s,l)=>s+l.qty,0))} 吨</span><i class="${d.late?'badc':''}">${d.sub}</i></label>
-      ${d.note?`<div class="c2-note">${d.note}</div>`:''}
+      ${d.note?`<div class="c2-note">${d.note}</div>`:''}${shipH(d)}
       ${d.lines.map(l=>`<label class="c2-ln ${l.dis?'dis':''}"><input type="checkbox" data-act="c2Ln" data-u="${l.uid}" ${c.pick[l.uid]&&!l.dis?'checked':''} ${l.dis?'disabled':''}><span>${l.label}</span><b>${fmt(l.qty,l.qty<20?1:0)} 吨</b><em>交期 ${md(l.due)}</em>${l.src==='old'?`<i class="${l.late?'badc':''}">${l.dis||'预计 '+md(l.est)+(l.late?' 延期':'')}</i>`:'<i></i>'}</label>`).join('')}</div>`};
   const cat=c2Cat(),grps=cat.map(x=>x.grp).filter(uniq),custs=[...new Set([...CUSTOMERS.map(x=>x.short),...AP.demands.map(d=>d.cust).filter(x=>x!=='现货备库')])];
   const left=c.tab==='doc'?`
@@ -6019,7 +6045,7 @@ function apsCtpRender(){
       notes=c2Notes(r,rows,kg);
     const allE=Math.max(...rows.map(y=>y.x.estAll)),nl=free.filter(y=>y.late),nh=r.hit.filter(h=>h.newLate),early=free.filter(y=>!y.late).length,rush=r.hit.length>0||r.pri==='紧急'||nOld>0;
     const pool=rows.filter(y=>y.x.kind==='JG'&&y.x.fg[0]&&y.x.fg[0].pool&&y.x.fg[0].pool.ds.length>1).length,pull=rows.filter(y=>y.x.sreq&&y.x.sreq.sl.some(o=>!o.nest.reqs.includes(y.x.sreq))).length,stk=rows.filter(y=>y.x.lot<=0.01&&y.x.kind!=='JG').length;
-    const cmp=c2Cmp(),way=cmp?(c.kit?'按整单齐套':'按可分开发货'):'';
+    const cmp=c2Cmp(),way={S:'按可分开发货',K:'按整单齐套',M:'按各单据的要求'}[c2Col()]||'';
     return `${c.res.length>1?`<div class="apsrow" style="margin-bottom:8px"><span class="seg2 sm">${c.res.map((z,i)=>`<button class="${i===c.ri?'on':''}" data-act="c2Ri" data-i="${i}">按「${z.pri}」插入</button>`).join('')}</span><span class="muted" style="font-size:12px">两种优先级各算一遍，对比后再决定</span></div>`:''}
       ${c2CmpH()}
       <div class="al ${nlU?'warn':'ok'}"><div class="apsrow"><span class="sub">${sole?'整单齐套可交':'全部规格可交'}</span><span class="big ${nlU?'warnc':'okc'}">${dtstr(allE)}</span>${sole?(sole.late?`<span class="chip warn">整单晚 ${lateTxt(sole.lateH)}，赶不上交期 ${md(sole.due)}</span>`:`<span class="chip ok">整单按期，交期 ${md(sole.due)}，富余 ${lateTxt(-sole.lateH)}</span>`)
@@ -6037,12 +6063,12 @@ function apsCtpRender(){
     <div class="md-b"><div class="c2"><div class="c2-l">
         <div class="apsrow" style="margin-bottom:8px"><span class="seg2">${[['doc','从单据选择'],['man','批量录入 / 粘贴']].map(([k,t])=>`<button class="${c.tab===k?'on':''}" data-act="c2Tab" data-k="${k}">${t}</button>`).join('')}</span><span style="flex:1"></span><span class="muted" style="font-size:12px">已选 <b>${sel.length}</b> 个规格 · ${fmt(selT,1)} 吨</span></div>
         ${left}
-        <div class="c2-f"><label class="fld"><span>插入优先级</span><select class="in" data-aps="ct2" data-k="pri">${['高','普通','紧急'].map(x=>`<option ${x===c.pri?'selected':''}>${x}</option>`).join('')}</select></label>
-          <label class="fld" title="新接的多规格合同 / 订单 / 加工订货怎么发货。整单齐套：各规格一起发，交期统一，整单看最晚完工的规格，延期按整单算一次。可分开发货：各规格各按自己的交期算。两种都会试算，结果里并排对照；这里选的是按哪一种显示和接单"><span>发货要求</span><select class="in" data-aps="ct2" data-k="kit" ${kitCfg(AP.rules).on?'':'title="「合同齐套」规则没有启用"'}><option value="" ${c.kit?'':'selected'}>可分开发货</option><option value="1" ${c.kit?'selected':''}>整单齐套</option></select></label>
+        <div class="c2-f ${c.tab==='man'?'':'n3'}"><label class="fld"><span>插入优先级</span><select class="in" data-aps="ct2" data-k="pri">${['高','普通','紧急'].map(x=>`<option ${x===c.pri?'selected':''}>${x}</option>`).join('')}</select></label>
+          ${c.tab==='man'?`<label class="fld" title="本次录入的多规格合同 / 加工订货怎么发货。整单齐套：各规格一起发，交期统一，整单看最晚完工的规格，延期按整单算一次。可分开发货：各规格各按自己的交期算。两种都会试算，结果里并排对照；这里选的是按哪一种显示和接单"><span>发货要求</span><select class="in" data-aps="ct2" data-k="kit" ${kitOn?'':'title="「合同齐套」规则没有启用"'}><option value="" ${c.kit?'':'selected'}>可分开发货</option><option value="1" ${c.kit?'selected':''}>整单齐套</option></select></label>`:''}
           <label class="fld"><span>要求交期</span><select class="in" data-aps="ct2" data-k="dueMode"><option value="keep" ${c.dueMode==='keep'?'selected':''}>按各行原交期</option><option value="one" ${c.dueMode==='one'?'selected':''}>整单统一为</option></select></label>
           <label class="fld"><span>统一交期</span><input class="in" type="date" data-aps="ct2" data-k="due" value="${c.due}" ${c.dueMode==='one'?'':'disabled'}></label>
           </div>
-        <div class="apsrow" style="margin-top:8px"><span class="muted" style="font-size:12px;flex:1;white-space:normal">${c.kit?(kitCfg(AP.rules).on?'整单齐套：新接的多规格合同 / 订单 / 加工订货各规格一起发货，交期统一（不一样的按最早的），延期按整单算一次':'<span class="warnc">「合同齐套」规则没有启用</span>：这次按各规格分开算，接单后合同上仍记为整单齐套'):'可分开发货：各规格各按自己的交期算，先完工的先发'}${kitCfg(AP.rules).on?'。两种都会试算，结果里并排对照':''}</span><button class="btn lock lg" data-act="c2Run">${IC.bolt}试算交期</button></div>
+        <div class="apsrow" style="margin-top:8px"><span class="muted" style="font-size:12px;flex:1;white-space:normal">${c.tab==='man'?(c.kit?(kitOn?'整单齐套：本次录入的多规格合同 / 加工订货各规格一起发货，交期统一（不一样的按最早的），延期按整单算一次':'<span class="warnc">「合同齐套」规则没有启用</span>：这次按各规格分开算，接单后合同上仍记为整单齐套'):'可分开发货：各规格各按自己的交期算，先完工的先发'):'发货要求在每张待排产单据上选：默认按单据上填的；没填的看备注里有没有「一次送货」「整单到场」这类词；都没有按可分开发货'}${kitOn?'。多规格单据两种都会试算，结果里并排对照':''}</span><button class="btn lock lg" data-act="c2Run">${IC.bolt}试算交期</button></div>
         <div class="tip" style="margin-top:8px">本周插单已用 <b>${apsQuotaUsed()}</b> / ${RULE.quota} 次。已排合同和备库计划也可以勾选：按所选优先级提级，并可把交期提前。试算不改动当前计划。${apsS().fifo?'<br><b class="warnc">当前为人工经验排程</b>：按接单先后排，只有「紧急」会插队。':''}</div></div>
       <div class="c2-r">${r?resH():`<div class="empty" style="padding:110px 20px">${IC.box}勾选单据（可整单勾选）或批量录入后点击「试算交期」<br>系统逐个规格给出可承诺交期、货源与拼料路径，以及对现有合同的影响</div>`}</div></div></div>
     <div class="md-f"><span class="sp"></span><button class="btn" data-act="closeModal">关闭</button></div>`,'w-xl');
@@ -6055,13 +6081,15 @@ function c2Commit(){
     return {l,no0,kit:r.km[c2Key(l)].flag,id:(l.jg?'J':'D')+(100+ ++APS_UID),no:tot>1?no0+'/'+(l.man?sib.indexOf(l)+1:l.n):no0}});
   /* 齐套接的合同：交期统一成各规格里最早的（含已在计划里的规格） */
   const kitNos=mk.filter(x=>x.kit).map(x=>x.no0).filter(uniq),kitTxt=kitNos.map(no=>{const a=mk.filter(x=>x.no0===no),ds=[...a.map(x=>due1||x.l.due),...[...AP.demands,...AP.jg].filter(d=>d.kit===no&&c2IsK(d)).map(d=>d.due)],t=Math.min(...ds);
-    return `${no} 整单齐套发货${ds.some(x=>x!==t)?`，交期统一为 ${md(t)}`:''}`});
+    const src=a[0].l.man||r.km[no].ex?'':c2Src(no);return `${no} 整单齐套发货${src?`（${src}）`:''}${ds.some(x=>x!==t)?`，交期统一为 ${md(t)}`:''}`}),
+    /* 单据上要求齐套、这次改成可分开接的，也写进变更说明 */
+    sepTxt=mk.filter(x=>!x.kit&&!x.l.man).map(x=>x.no0).filter(uniq).filter(no=>{const m=r.km[no],p=AP.pending.find(y=>y.no===no);return p&&!m.ex&&m.n+m.rest>1&&c2Ship(p).v&&!c2Want(no)}).map(no=>`${no} ${c2Ship(AP.pending.find(y=>y.no===no)).src==='doc'?'单据上填的':'按备注识别的'}是整单齐套，这次改为可分开发货`);
   /* 已排的齐套合同：勾了其中一个规格，提级 / 提前对整份合同生效 */
   const oldKits=AP.R.kits.filter(g=>olds.some(l=>l.d.kitN&&l.d.kit===g.con)),oldSib=oldKits.flatMap(g=>g.ids).filter(id=>!olds.some(l=>l.d.id===id));
   const ids=[...mk.map(x=>x.id),...olds.map(l=>l.d.id),...oldSib],nos=[...mk.map(x=>x.no0),...olds.map(l=>l.d.con||l.d.no)].filter(uniq);
   AP.ctp=null;closeModal();
   apsGate({type:rush?'插单':'新签合同',obj:nos.slice(0,2).join('、')+(nos.length>2?` 等 ${nos.length} 张`:'')+' '+ls.map(l=>l.cust).filter(uniq).slice(0,2).join('、'),
-    desc:`${ls.length} 个规格 ${fmt(ls.reduce((s,l)=>s+l.qty,0),1)} 吨（${pri}${due1?'，统一交期 '+md(due1):''}）：`+ls.slice(0,4).map(l=>`${l.label} ${fmt(l.qty,l.qty<20?1:0)} 吨`).join('；')+(ls.length>4?' 等':'')+(kitTxt.length?'；'+kitTxt.join('；'):'')+(olds.length?`；其中已排需求 ${olds.length} 笔提级 / 提前`:'')+(oldSib.length?`；${oldKits.map(g=>g.con).join('、')} 是整单齐套，同一单的另外 ${oldSib.length} 个规格一起提级 / 提前`:'')+(rides.length?`；搭入已下达加工单 ${rides.join('、')}，需通知机组追加定尺`:''),
+    desc:`${ls.length} 个规格 ${fmt(ls.reduce((s,l)=>s+l.qty,0),1)} 吨（${pri}${due1?'，统一交期 '+md(due1):''}）：`+ls.slice(0,4).map(l=>`${l.label} ${fmt(l.qty,l.qty<20?1:0)} 吨`).join('；')+(ls.length>4?' 等':'')+(kitTxt.length?'；'+kitTxt.join('；'):'')+(sepTxt.length?'；'+sepTxt.join('；'):'')+(olds.length?`；其中已排需求 ${olds.length} 笔提级 / 提前`:'')+(oldSib.length?`；${oldKits.map(g=>g.con).join('、')} 是整单齐套，同一单的另外 ${oldSib.length} 个规格一起提级 / 提前`:'')+(rides.length?`；搭入已下达加工单 ${rides.join('、')}，需通知机组追加定尺`:''),
     dem:ids,min:rush?1:0,reason:rush?'':'新签合同',
     apply:()=>{
       const touch=new Set(kitNos);
@@ -6076,13 +6104,17 @@ function c2Commit(){
     done:R=>{const est=Math.max(...ids.map(id=>R.byId[id]?R.byId[id].estAll:0));AP.view='board';renderAps();toast(`${ls.length} 个规格已进入需求池并排产，整单预计 ${dtstr(est)} 可交付；已记入变更台账`,'ok',5200)}});
 }
 Object.assign(A,{
-  apsCtp:()=>{AP.ctp={tab:'doc',q:'',kind:'all',pick:{},pri:'高',kit:'',dueMode:'keep',due:dstr(APS_NOW+5*D),cust:'苏州锦程',rows:[{v:P.f50.key,qty:'',due:''}],paste:'',bad:null,res:null,ri:0};apsCtpRender()},
+  apsCtp:()=>{AP.ctp={tab:'doc',q:'',kind:'all',pick:{},kitBy:{},pri:'高',kit:'',dueMode:'keep',due:dstr(APS_NOW+5*D),cust:'苏州锦程',rows:[{v:P.f50.key,qty:'',due:''}],paste:'',bad:null,res:null,ri:0};apsCtpRender()},
   apsCtpD:el=>{A.apsCtp();const d=c2Docs().find(x=>x.no===el.dataset.no);if(d)d.lines.forEach(l=>{if(!l.dis)AP.ctp.pick[l.uid]=true});apsCtpRender()},
   c2Tab:el=>{AP.ctp.tab=el.dataset.k;AP.ctp.res=null;apsCtpRender()},
   c2Kind:el=>{AP.ctp.kind=el.dataset.k;apsCtpRender()},
   c2Doc:el=>{const c=AP.ctp,d=c2Docs().find(x=>x.no===el.dataset.no),on=el.checked;d.lines.forEach(l=>{if(!l.dis)c.pick[l.uid]=on});c.res=null;c2Keep()},
   c2Ln:el=>{AP.ctp.pick[el.dataset.u]=el.checked;AP.ctp.res=null;c2Keep()},
-  c2Kit:el=>{const c=AP.ctp;if(!c2Cmp())return;c.kit=el.dataset.v;c.res=c.cmp[c.kit?'1':''];c2Keep()},
+  /* 对照表头「改看这种」：把对照里的单据都改成那一种（M = 回到各单据各选各的那一份），不重新试算 */
+  c2Kit:el=>{const c=AP.ctp,m=c2Cmp(),v=el.dataset.v;if(!m||(v==='M'&&!m.M))return;c.cmpKeys.forEach((k,i)=>c2SetWant(k,v==='M'?(m.M.sig[i]==='1'?'1':''):v==='K'?'1':''));c.res=v==='M'?m.M.res:m[v];c2Keep()},
+  /* 单据卡片上改发货要求：已有结果、这张单据在对照里的，直接换到对应的一份（没有就现算这一份）；不在对照里的清掉结果重新试算 */
+  c2Ship:el=>{const c=AP.ctp,no=el.dataset.no,v=el.dataset.v;if(c2Want(no)===v)return;c.kitBy[no]=v;
+    if(c.res&&c.ls.some(l=>l.src==='new'&&!l.man&&l.p.no===no))c.res=c.cmp&&c.cmpKeys.includes(no)?c2Pick():null;c2Keep()},
   c2Run:()=>c2Calc(),c2Ri:el=>{AP.ctp.ri=+el.dataset.i;c2Keep()},c2Add:()=>c2Commit(),
   c2RowAdd:()=>{const c=AP.ctp;c.rows.push({v:c.rows[c.rows.length-1].v,qty:'',due:''});c.res=null;apsCtpRender()},
   c2RowDel:el=>{AP.ctp.rows.splice(+el.dataset.i,1);AP.ctp.res=null;apsCtpRender()},
@@ -6096,7 +6128,7 @@ apsInput=function(t,e,skip){const k=t.dataset.aps;
   if(k==='ct2'){const c=AP.ctp,f=t.dataset.k;c[f]=t.value;if(f==='paste')return;if(f==='q'){if(e.type!=='input')return;const p=t.selectionStart;apsCtpRender();const i=$('[data-aps="ct2"][data-k="q"]');if(i){i.focus();i.setSelectionRange(p,p)}return}
     if(e.type!=='change')return;
     /* 发货要求：两种都算过的，直接换一种显示，不用重新试算 */
-    if(f==='kit'&&c.res&&c.cmp&&(c.cmp['']===c.res||c.cmp['1']===c.res)){c.res=c.cmp[c.kit?'1':''];apsCtpRender();return}
+    if(f==='kit'&&c.res&&c.cmp&&c.cmpKeys.every(k=>k[0]==='（')){c.res=c.cmp[c.kit?'K':'S'];apsCtpRender();return}
     c.res=null;apsCtpRender();return}
   if(k==='ct2r'){const r=AP.ctp.rows[+t.dataset.i];r[t.dataset.k]=t.value;if(AP.ctp.res&&e.type==='change'){AP.ctp.res=null;apsCtpRender()}return}
   if(k==='lg')return lgInput(t,e);
