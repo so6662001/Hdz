@@ -14,7 +14,7 @@ function mLockPage(){
   const w=act.reduce((s,l)=>s+srcWt(l),0), used=act.reduce((s,l)=>s+lockUsed(l),0);
   const list=jobs.filter(j=>mJobFilter(j,fl)).sort((a,b)=>(jobPhase(a)==='ordered')-(jobPhase(b)==='ordered')||jobExpire(a)-jobExpire(b));
   const fc=(k,t)=>`<button class="pill lk ${fl===k?'on':''}" data-act="lkFilter" data-k="${k}">${t}</button>`;
-  return {key:'lock',root:true,html:mHd('锁卷 · 加工订货',{right:`<button class="hbtn lockc" data-act="goCoils">${IC.bolt}快速锁卷</button><button class="hbtn" data-act="openDemand">${IC.layers}配卷</button>`})
+  return {key:'lock',root:true,html:mHd('锁卷 · 加工订货',{right:`<button class="hbtn lockc" data-act="goCoils">${IC.bolt}快速锁卷</button><button class="hbtn" data-act="openDemand">${IC.layers}配卷</button>${mBell()}`})
     +`<main class="bd" id="pgBody"><div class="stats">
         <div class="stat"><span>加工订货单</span><b>${jobs.length} <small>单 / ${f3(w)} 吨</small></b></div>
         <div class="stat"><span>待录明细</span><b class="${cnt('empty')?'warnc':''}">${cnt('empty')} <small>单</small></b></div>

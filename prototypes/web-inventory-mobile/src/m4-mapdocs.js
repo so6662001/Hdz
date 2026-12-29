@@ -1,7 +1,7 @@
 /* ---------- 卷板对照 ---------- */
 function mMapPage(){
   return {key:'map',root:true,after:renderMapBody,html:`<header class="hd srchd"><div class="srch">${IC.search}<input class="in" id="mapQ" data-mapq type="search" autocomplete="off" placeholder="卷号 / 卡号 / 客户 / 成品规格 / 单号" value="${esc(state.mapQ)}"><button class="scanb" data-act="mScan" aria-label="扫码">${IC.scan}</button></div>
-      <button class="hbtn" data-act="mock" data-m="已导出卷板对照表（演示）">${IC.dl}导出</button></header>
+      <button class="hbtn" data-act="mock" data-m="已导出卷板对照表（演示）">${IC.dl}导出</button>${mBell()}</header>
     <main class="bd" id="pgBody"><div class="seg2" style="margin-bottom:10px"><button class="${state.mapView==='coil'?'on':''}" data-act="mapView" data-v="coil">按原料看</button><button class="${state.mapView==='plate'?'on':''}" data-act="mapView" data-v="plate">按成品看</button></div>
       <div id="mapBody"></div></main>`};
 }
@@ -54,7 +54,7 @@ function mQuoteCard(q){
 }
 function mDocsPage(){
   const n=state.cart.length, qs=state.docSeg==='quotes';
-  return {key:'docs',root:true,html:mHd('销售单据',{right:`<button class="hbtn" data-act="genDoc" data-type="合同">${IC.plus}合同</button><button class="hbtn" data-act="genDoc" data-type="订单">${IC.plus}订单</button>`})
+  return {key:'docs',root:true,html:mHd('销售单据',{right:`<button class="hbtn" data-act="genDoc" data-type="合同">${IC.plus}合同</button><button class="hbtn" data-act="genDoc" data-type="订单">${IC.plus}订单</button>${mBell()}`})
     +`<main class="bd" id="pgBody"><div class="seg2" style="margin-bottom:10px"><button class="${qs?'':'on'}" data-act="docSeg" data-k="docs">合同 / 订单 ${state.docs.length}</button><button class="${qs?'on':''}" data-act="docSeg" data-k="quotes">报价记录${state.quotes.length?' '+state.quotes.length:''}</button></div>
       ${!qs&&n?`<div class="alert lk" data-act="mTab" data-tab="cart">${IC.cart}<span>暂存清单里有 <b>${n}</b> 条还没生成单据</span><em style="font-style:normal">去清单 ›</em></div>`:''}
       ${qs?(state.quotes.length?state.quotes.map(mQuoteCard).join(''):`<div class="empty">${IC.box}还没有报价记录<br>在暂存清单底部点「报价」</div>`)

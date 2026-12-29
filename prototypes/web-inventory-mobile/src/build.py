@@ -26,7 +26,7 @@ e = core.index(tail, k)
 assert core[e + len(tail):].strip() == '', 'PC 脚本 init() 之后多了内容，检查一下再拼'
 core = core[:i] + 'function mSeed(){\n  ' + core[k:e].rstrip() + '\n}\n'
 
-mob = '\n'.join(rd(f) for f in ['m0-shell.js', 'm1-stock.js', 'm1b-scan.js', 'm2-cart.js', 'm3-lock.js', 'm4-mapdocs.js', 'm4b-pack.js', 'm4c-check.js', 'm4d-weigh.js', 'm5-desk.js'])
+mob = '\n'.join(rd(f) for f in ['m0-shell.js', 'm1-stock.js', 'm1b-scan.js', 'm2-cart.js', 'm3-lock.js', 'm4-mapdocs.js', 'm4b-pack.js', 'm4c-check.js', 'm4d-weigh.js', 'm4e-remind.js', 'm5-desk.js'])
 assert '</script' not in core and '</script' not in mob
 
 html = f"""<!DOCTYPE html>

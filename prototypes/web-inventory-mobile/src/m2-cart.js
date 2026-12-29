@@ -32,7 +32,7 @@ function mCartBody(){
 }
 function mCartPage(){
   const n=state.cart.length, cnt=a=>state.cart.filter(l=>a.includes(l.type)).length, t=cartTotals();
-  return {key:'cart',root:true,html:mHd('暂存清单',{sub:(n?`${n} 条（现货 ${cnt(['stock'])} · 非现货 ${cnt(['ns'])} · 加工 ${cnt(['out','src','fee'])}） · `:'')+'不占库存，保存订单后占用',
+  return {key:'cart',root:true,html:mHd('暂存清单',{bell:1,sub:(n?`${n} 条（现货 ${cnt(['stock'])} · 非现货 ${cnt(['ns'])} · 加工 ${cnt(['out','src','fee'])}） · `:'')+'不占库存，保存订单后占用',
       right:n?`<button class="hbtn" data-act="mSheet" data-k="batch">批量</button><button class="hbtn danger" data-act="cartClear">清空</button>`:''})
     +`<main class="bd" id="pgBody">${mCartBody()}</main>
     <footer class="ft cf"><div class="tt"><small>${n} 条 · <span data-sum="wt">${f3(t.wt)}</span> 吨</small><b>¥<span data-sum="final">${fmt(t.final)}</span></b></div>

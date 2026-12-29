@@ -384,6 +384,20 @@ select.in{padding-right:26px;background:#fff url("data:image/svg+xml,%3Csvg xmln
 .wtc.over{border:1px solid #f3c4c4}.cwgo{margin-top:10px}
 .ckrs{margin:14px 0 2px}.ckrec{position:relative;padding-right:20px}.ckrec:after{content:'';position:absolute;right:4px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--tx3);border-top:1.5px solid var(--tx3);transform:translateY(-50%) rotate(45deg)}
 .cwgo{width:100%}
+/* ---- 提醒 ---- */
+.hbtn.bell{color:var(--tx2)}.hbtn.bell svg{width:17px;height:17px}.bdg.am{background:#ff9f1a;color:#1a1200}
+.td{background:#fff;border-radius:12px;padding:11px 12px 10px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,24,48,.05);position:relative;overflow:hidden}
+.td::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:#f3b13d}.td.bad::before{background:var(--bad)}
+.td .r1{display:flex;align-items:center;gap:7px}.td .r1 b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td .r1 code{margin-left:auto;flex:none;font-size:12px;color:var(--tx3)}
+.td .r2{display:flex;align-items:center;gap:7px;margin-top:6px}.td .r2 b{font-size:14px;color:#8a4a04}.td.bad .r2 b{color:var(--bad)}
+.td .r2>span:last-child{margin-left:auto;flex:none;font-size:12px;color:var(--tx3)}
+.td .r3{margin-top:5px;font-size:12.5px;color:var(--tx2);line-height:1.55}.td .r3 p{margin:0}
+.td .r4{display:flex;align-items:center;gap:8px;margin-top:9px}.td .r4 .mu{margin-right:auto;font-size:12.5px;color:var(--tx3);padding:6px 0}
+.sec.tds{margin-top:4px}.sec.tds span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pill.z{color:var(--tx3);background:#f6f8fc}
+.tdm{font-size:12.5px;color:var(--tx3);text-align:center;margin:12px 0 2px}.tdm a{margin-left:8px}
+.tdn{font-size:12px;color:var(--tx3);margin:6px 2px 0;line-height:1.55}
 </style>
 </head>
 <body>
@@ -2036,7 +2050,7 @@ function mSeed(){
  * 数据、计算规则和动作（锁卷、配卷、清单计价、报价、合同 / 订单）直接用 PC 原型那一段脚本，
  * 这里只重写界面：底部导航、卡片列表、底部弹层、逐页的头和底部操作条。
  * ===================================================================== */
-const M={sheet:null,shK:'',jobOpen:false,multi:false,paper:null,scroll:{},pg:'',from:'cart',ldMore:false,pzoom:true,withOrder:true,inEv:false,scan:null,chk:null};
+const M={sheet:null,shK:'',jobOpen:false,multi:false,paper:null,scroll:{},pg:'',from:'cart',ldMore:false,pzoom:true,withOrder:true,inEv:false,scan:null,chk:null,todo:null};
 Object.assign(IC,{
   back:'<svg viewBox="0 0 16 16"><path d="M10.2 2.6L4.8 8l5.4 5.4 1.1-1.1L7 8l4.3-4.3z"/></svg>',
   x:'<svg viewBox="0 0 16 16"><path d="M3.6 2.5L8 6.9l4.4-4.4 1.1 1.1L9.1 8l4.4 4.4-1.1 1.1L8 9.1l-4.4 4.4-1.1-1.1L6.9 8 2.5 3.6z"/></svg>',
@@ -2049,7 +2063,7 @@ Object.assign(IC,{
 });
 const mP=p=>fmt(p,Math.round(p*100)%100?2:0);
 const mKv=(k,v,cls='')=>`<div class="${cls}"><span>${k}</span><b>${v===''||v==null?'-':v}</b></div>`;
-const mHd=(t,o={})=>`<header class="hd">${o.back?`<button class="hb" data-act="${o.back}" aria-label="返回">${IC.back}</button>`:''}<div class="ht"><b>${t}</b>${o.sub?`<small>${o.sub}</small>`:''}</div>${o.right||''}</header>`;
+const mHd=(t,o={})=>`<header class="hd">${o.back?`<button class="hb" data-act="${o.back}" aria-label="返回">${IC.back}</button>`:''}<div class="ht"><b>${t}</b>${o.sub?`<small>${o.sub}</small>`:''}</div>${o.right||''}${o.bell?mBell():''}</header>`;
 const mWrap=(k,fn)=>{const o=A[k];A[k]=(el,e)=>fn(o,el,e)};
 
 /* ---------- 当前该画哪一页：全部从状态推出来，PC 的动作改了状态，这里就跟着换页 ---------- */
@@ -2059,6 +2073,7 @@ function mPage(){
   if(state.qt)return mQuotePage();
   if(state.ld)return mLockFormPage();
   if(state.dm)return mDemandPage();
+  if(mTodoShow())return mTodoPage();              /* 提醒页盖在主页面上面；从里面点开的报价、清点盖在它上面，关掉回到提醒 */
   /* 扫码页盖在库存页上面；别的动作把页面带走了（去加工单、去清单、去单据），扫码页自己收起 */
   /* 例外：从成品包点进订单 / 加工明细（M.scan.ret），扫码页先留着，点返回回到刚才那一包 */
   if(M.scan){if(state.tab===M.scan.tab)return mScanPage();if(!M.scan.ret)mScanEnd()}
@@ -2091,6 +2106,7 @@ function render(){
   if(state.cartOpen){state.cartOpen=false;state.tab='cart'}          /* PC 的「打开暂存清单抽屉」在手机上就是切到清单页 */
   const fk=M.inEv?mFocusKey():null, old=$('#pgBody'); if(old&&M.pg)M.scroll[M.pg]=old.scrollTop;
   let pg=mPage(); if(M.scan&&M.scan.ret&&pg.root)mScanEnd();       /* 没按返回、走到别的主页面去了：扫码页不再留 */
+  if(M.todo&&M.todo.away&&pg.root)M.todo=null;
   const same=pg.key===M.pg;
   $('#view').innerHTML=pg.html;
   M.pg=pg.key; $('#tabbar').hidden=!pg.root||!!pg.noTab; mTabbar();
@@ -2205,7 +2221,7 @@ function mStockAlert(){
 const mFltN=()=>{const f=state.f;return [f.wh,f.material,f.origin,f.t1,f.t2,f.w1,f.w2,f.age].filter(x=>x!=='').length+(f.whg!=='all')+f.onlyOk+f.zero+!f.transit};
 function mStockPage(){
   return {key:'stock',root:true,noTab:M.multi,after:mStockPatch,html:`<header class="hd srchd"><div class="srch">${IC.search}<input class="in" id="kw" data-f="kw" type="search" enterkeyhint="search" autocomplete="off" placeholder="品名 规格 材质 产地 卡号，空格隔开" value="${esc(state.f.kw)}"><button class="scanb" data-act="mScan" aria-label="扫码">${IC.scan}</button></div>
-      <button class="hbtn" data-act="mSheet" data-k="filter" id="fltBtn"></button><button class="hbtn q" data-act="mSheet" data-k="notes" aria-label="原型说明">?</button></header>
+      <button class="hbtn" data-act="mSheet" data-k="filter" id="fltBtn"></button>${mBell()}<button class="hbtn q" data-act="mSheet" data-k="notes" aria-label="原型说明">?</button></header>
     <main class="bd" id="pgBody"><div id="stTop"></div><div id="stAlert"></div><div class="tool" id="stTool"></div><div id="stList"></div></main><div id="stSel"></div>`};
 }
 /* 搜索框每敲一个字 PC 的代码都会调 renderStock：这里只换列表那几块，搜索框不动，键盘不会收起 */
@@ -2475,7 +2491,7 @@ function mCartBody(){
 }
 function mCartPage(){
   const n=state.cart.length, cnt=a=>state.cart.filter(l=>a.includes(l.type)).length, t=cartTotals();
-  return {key:'cart',root:true,html:mHd('暂存清单',{sub:(n?`${n} 条（现货 ${cnt(['stock'])} · 非现货 ${cnt(['ns'])} · 加工 ${cnt(['out','src','fee'])}） · `:'')+'不占库存，保存订单后占用',
+  return {key:'cart',root:true,html:mHd('暂存清单',{bell:1,sub:(n?`${n} 条（现货 ${cnt(['stock'])} · 非现货 ${cnt(['ns'])} · 加工 ${cnt(['out','src','fee'])}） · `:'')+'不占库存，保存订单后占用',
       right:n?`<button class="hbtn" data-act="mSheet" data-k="batch">批量</button><button class="hbtn danger" data-act="cartClear">清空</button>`:''})
     +`<main class="bd" id="pgBody">${mCartBody()}</main>
     <footer class="ft cf"><div class="tt"><small>${n} 条 · <span data-sum="wt">${f3(t.wt)}</span> 吨</small><b>¥<span data-sum="final">${fmt(t.final)}</span></b></div>
@@ -2622,7 +2638,7 @@ function mLockPage(){
   const w=act.reduce((s,l)=>s+srcWt(l),0), used=act.reduce((s,l)=>s+lockUsed(l),0);
   const list=jobs.filter(j=>mJobFilter(j,fl)).sort((a,b)=>(jobPhase(a)==='ordered')-(jobPhase(b)==='ordered')||jobExpire(a)-jobExpire(b));
   const fc=(k,t)=>`<button class="pill lk ${fl===k?'on':''}" data-act="lkFilter" data-k="${k}">${t}</button>`;
-  return {key:'lock',root:true,html:mHd('锁卷 · 加工订货',{right:`<button class="hbtn lockc" data-act="goCoils">${IC.bolt}快速锁卷</button><button class="hbtn" data-act="openDemand">${IC.layers}配卷</button>`})
+  return {key:'lock',root:true,html:mHd('锁卷 · 加工订货',{right:`<button class="hbtn lockc" data-act="goCoils">${IC.bolt}快速锁卷</button><button class="hbtn" data-act="openDemand">${IC.layers}配卷</button>${mBell()}`})
     +`<main class="bd" id="pgBody"><div class="stats">
         <div class="stat"><span>加工订货单</span><b>${jobs.length} <small>单 / ${f3(w)} 吨</small></b></div>
         <div class="stat"><span>待录明细</span><b class="${cnt('empty')?'warnc':''}">${cnt('empty')} <small>单</small></b></div>
@@ -2844,7 +2860,7 @@ mWrap('openDemand',(o,el)=>{const a=state.activeJob;if(!(state.tab==='lock'&&M.j
 /* ---------- 卷板对照 ---------- */
 function mMapPage(){
   return {key:'map',root:true,after:renderMapBody,html:`<header class="hd srchd"><div class="srch">${IC.search}<input class="in" id="mapQ" data-mapq type="search" autocomplete="off" placeholder="卷号 / 卡号 / 客户 / 成品规格 / 单号" value="${esc(state.mapQ)}"><button class="scanb" data-act="mScan" aria-label="扫码">${IC.scan}</button></div>
-      <button class="hbtn" data-act="mock" data-m="已导出卷板对照表（演示）">${IC.dl}导出</button></header>
+      <button class="hbtn" data-act="mock" data-m="已导出卷板对照表（演示）">${IC.dl}导出</button>${mBell()}</header>
     <main class="bd" id="pgBody"><div class="seg2" style="margin-bottom:10px"><button class="${state.mapView==='coil'?'on':''}" data-act="mapView" data-v="coil">按原料看</button><button class="${state.mapView==='plate'?'on':''}" data-act="mapView" data-v="plate">按成品看</button></div>
       <div id="mapBody"></div></main>`};
 }
@@ -2897,7 +2913,7 @@ function mQuoteCard(q){
 }
 function mDocsPage(){
   const n=state.cart.length, qs=state.docSeg==='quotes';
-  return {key:'docs',root:true,html:mHd('销售单据',{right:`<button class="hbtn" data-act="genDoc" data-type="合同">${IC.plus}合同</button><button class="hbtn" data-act="genDoc" data-type="订单">${IC.plus}订单</button>`})
+  return {key:'docs',root:true,html:mHd('销售单据',{right:`<button class="hbtn" data-act="genDoc" data-type="合同">${IC.plus}合同</button><button class="hbtn" data-act="genDoc" data-type="订单">${IC.plus}订单</button>${mBell()}`})
     +`<main class="bd" id="pgBody"><div class="seg2" style="margin-bottom:10px"><button class="${qs?'':'on'}" data-act="docSeg" data-k="docs">合同 / 订单 ${state.docs.length}</button><button class="${qs?'on':''}" data-act="docSeg" data-k="quotes">报价记录${state.quotes.length?' '+state.quotes.length:''}</button></div>
       ${!qs&&n?`<div class="alert lk" data-act="mTab" data-tab="cart">${IC.cart}<span>暂存清单里有 <b>${n}</b> 条还没生成单据</span><em style="font-style:normal">去清单 ›</em></div>`:''}
       ${qs?(state.quotes.length?state.quotes.map(mQuoteCard).join(''):`<div class="empty">${IC.box}还没有报价记录<br>在暂存清单底部点「报价」</div>`)
@@ -3525,6 +3541,143 @@ Object.assign(A,{
 window.addEventListener('input',e=>{const el=e.target, k=el&&el.dataset&&el.dataset.cw, s=M.sheet; if(!k||!s||s.k!=='chkWt'||!s.v)return; s.v[k]=el.value; if(k!=='note'&&k!=='no')mWtLive()},true);
 window.addEventListener('keydown',e=>{if(e.key!=='Enter'||!(e.target&&e.target.dataset&&e.target.dataset.cw))return; e.stopPropagation(); e.preventDefault(); A.mWtOk()},true);
 
+/* ============ 提醒：到期和催办 ============ */
+/* 四类：锁卷快到期、报价快过期（和刚过期还没成交的）、订单快到交货日还没发完、清点了还没过磅。
+   全部从现有数据现算：事情办了（延期、下单、发完货、录了磅单），那一条自己消失，没有「已读」。
+   提前多久、过期后跟几天、多久算紧急，都是原型先定的数，不是问来的；前三个可以在「提前多久」里改。
+   只在应用里列出来，不往微信推送。 */
+Object.assign(IC,{bell:'<svg viewBox="0 0 16 16"><path d="M8 1.5A4.5 4.5 0 003.5 6v2.6L2 11v1h12v-1l-1.5-2.4V6A4.5 4.5 0 008 1.5zM6.4 13a1.6 1.6 0 003.2 0z"/></svg>'});
+const MME='王磊';                                        /* 当前登录的业务员：PC 原型右上角写死的就是他 */
+const MTD0={lock:24,quote:1,due:2};                      /* 锁卷到期前（小时）、报价到期前（天）、交货日前（天） */
+const MTD={...MTD0,mute:{}};                             /* mute：今天不再提醒的 */
+const MTDQ=3, MTDW=2, MTDU=6;                            /* 报价过期后再跟 3 天；清点后 2 小时没过磅算紧急；锁卷、报价剩 6 小时内算紧急（和 PC「即将到期」一致） */
+const MTK={lock:['锁卷','lock'],quote:['报价','pri'],due:['交货','ns'],wt:['过磅','ok']};
+const MTDO={lock:[[6,'6 小时'],[12,'12 小时'],[24,'24 小时'],[48,'48 小时']],quote:[[1,'1 天'],[2,'2 天'],[3,'3 天']],due:[[0,'当天'],[1,'1 天'],[2,'2 天'],[3,'3 天']]};
+const mMine=x=>(x.salesman||MME)===MME;
+const mDayDiff=ds=>Math.round((Date.parse(ds)-Date.parse(dstr(now())))/D);
+const mDueWord=n=>n<0?`已超期 ${-n} 天`:n===0?'今天交货':n===1?'明天交货':n===2?'后天交货':`${n} 天后交货`;
+const mSpan=ms=>{const h=Math.floor(ms/H);return h>=24?`${Math.floor(h/24)} 天${h%24?` ${h%24} 小时`:''}`:h?`${h} 小时`:`${Math.max(1,Math.floor(ms/6e4))} 分钟`};
+/* 这张订单还没发出去的：加工成品没发完的、现货没发完的、非现货（原型里没有到货数据，一律算没到） */
+function mDocLeft(d){
+  const outs=mDocOuts(d.no).filter(([l,p])=>{const g=mPackProg(l,p);return g.out<g.need}), spot=mSpotDue(d), ns=mNsLines(d);
+  return {n:outs.length+spot.length+ns.length,outs,spot,ns};
+}
+function mTodoAll(){
+  const a=[], t=now();
+  actJobs().filter(j=>mMine(j)&&jobPhase(j)!=='ordered').forEach(j=>{
+    const ex=jobExpire(j), left=ex-t; if(!ex||left>=MTD.lock*H)return;
+    const ph=jobPhase(j), ls=jobLocks(j).filter(l=>phase(l)!=='ordered'), w=ls.reduce((s,l)=>s+srcWt(l),0);
+    a.push({k:'lock',id:j.id,lv:left<MTDU*H?'bad':'warn',at:left,cust:j.customer,no:j.no,
+      why:left<=0?'锁卷已到期':`锁卷${remainText(ex).replace('剩 ','还剩 ')}`,when:`${dtstr(ex)} 到期`,
+      more:[`${j.type==='激光'?'激光切割':j.type} · ${ls.length} ${srcU(ls[0])} ${f3(w)} 吨 · ${ph==='empty'?'还没录加工明细':'明细录了，还没转订单'}`,'到期还没转订单，锁的货自动放回可用库存，别人就能卖'],
+      acts:[['延期 24 小时','ext'],[ph==='empty'?'录明细':'去下单','job']]});
+  });
+  state.quotes.filter(q=>!q.link&&mMine(q)).forEach(q=>{
+    const left=q.validTo-t; if(left>=MTD.quote*D||left<=-MTDQ*D)return;
+    const exp=left<=0, last=q.sends&&q.sends[q.sends.length-1], sum=`${q.lines.length} 条明细 · ¥${fmt(q.totals.final)}${last?` · ${dtstr(last.t)} 发给客户`:' · 还没发给客户'}`;
+    a.push({k:'quote',id:q.no,lv:!exp&&left<MTDU*H?'bad':'warn',at:exp?MTD.quote*D-left:left,cust:q.customer,no:q.no,
+      why:exp?`报价已过期 ${mSpan(-left)}`:`报价${remainText(q.validTo).replace('剩 ','还剩 ')}`,when:`有效到 ${dtstr(q.validTo)}`,
+      more:[sum,exp?'客户还没下单。还要接着谈，先和客户重新确认价格':'客户还没下单，过期后价格要重新确认'],
+      acts:[['转下单','qorder'],['看报价','quote']]});
+  });
+  state.docs.filter(d=>d.type==='订单'&&d.dueDate&&mMine(d)).forEach(d=>{
+    const lf=mDocLeft(d), n=mDayDiff(d.dueDate); if(!lf.n||n>MTD.due)return;
+    const gap=mChkGap(d), wait=d.status!=='已审核', due=mChkDue(d.no).length, sp=mSpotDue(d).length, packs=mDocPacks(d.no).length;
+    const can=[due&&`成品 ${due} 包`,sp&&`现货 ${sp} 条`].filter(Boolean).join('、');
+    const more=[wait&&'订单还没审核，审核后才能安排发货',...gap.slice(0,2),gap.length>2&&`还有 ${gap.length-2} 项没齐`,
+      wait?'':!gap.length?(can&&`货都在库：${can}还没发`):d.ship==='kit'?'订单要求整单齐套，没齐之前不发':can&&`在库的${can}可以先发${d.ship?'':'，要不要先发和客户确认'}`].filter(Boolean);
+    a.push({k:'due',id:d.no,lv:n<=0?'bad':'warn',at:n*D,cust:d.customer,no:d.no,st:gap.length?'还没齐':wait?'待审核':'待发货',
+      why:mDueWord(n),when:`交货日 ${d.dueDate.slice(5)}`,more,
+      acts:gap.length||wait?[packs&&['复制进度','copy'],['看订单','doc']].filter(Boolean):[['看订单','doc'],['发货清点','chkgo']]});
+  });
+  MCHKS.filter(r=>!r.void).forEach(r=>{
+    const d=state.docs.find(x=>x.no===r.doc); if(d&&!mMine(d))return;
+    const n=r.packs.length+r.spot.length, base={k:'wt',id:r.no,cust:r.customer,no:r.no,when:`${dtstr(r.t)} 清点`,acts:[['看清点单','chk'],[r.w?'补录':'录磅单','wt']]};
+    if(!r.w){const age=t-r.t;
+      a.push({...base,lv:age>MTDW*H?'bad':'warn',at:-age,why:age>MTDW*H?`清点完 ${mSpan(age)}了，还没过磅`:'清点了，还没过磅',
+        more:[`订单 ${r.doc} · ${n} 项 · 清点重量 ${f3(r.wt)} 吨`,'磅单没录：多装、少装发现不了，按磅计价的货也定不了结算重量']})}
+    else{const c=mWtCalc(r,r.w.v); if(!c.p.mixed||c.bNet!=null)return;
+      a.push({...base,lv:'warn',at:r.w.t-t,why:'结算重量待补',
+        more:[`订单 ${r.doc} · 整车磅重 ${f3(c.net)} 吨已录`,`按磅计价的货（${c.p.names.join('、')}）${f3(c.p.bW)} 吨和理计的货混装，还没单独过磅，结算金额定不了`]})}
+  });
+  a.forEach(x=>{x.key=x.k+':'+x.id;x.mute=!!MTD.mute[x.key]});
+  return a.sort((x,y)=>(y.lv==='bad')-(x.lv==='bad')||x.at-y.at);
+}
+const mTodoList=()=>mTodoAll().filter(x=>!x.mute);
+function mBell(){
+  const a=mTodoList(), bad=a.some(x=>x.lv==='bad');
+  return `<button class="hbtn q bell" data-act="mTodo" aria-label="提醒">${IC.bell}${a.length?`<i class="bdg ${bad?'':'am'}">${a.length}</i>`:''}</button>`;
+}
+function mTodoCard(x){
+  const [tn,tc]=MTK[x.k];
+  return `<div class="td ${x.lv}" data-key="${x.key}">
+    <div class="r1"><span class="chip ${tc}">${tn}</span><b>${esc(cshort(x.cust))||'未指定客户'}</b><code>${x.no}</code></div>
+    <div class="r2"><b>${x.why}</b>${x.st?`<span class="chip ${x.st==='待发货'?'ok':'warn'}">${x.st}</span>`:''}<span>${x.when}</span></div>
+    <div class="r3">${x.more.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
+    <div class="r4"><a class="mu" data-act="mTodoMute" data-key="${x.key}">今天不提醒</a>${x.acts.map(([t,go],i,ar)=>`<button class="btn sm ${i===ar.length-1?'pri':''}" data-act="mTodoDo" data-go="${go}" data-id="${x.id}">${t}</button>`).join('')}</div></div>`;
+}
+const mTodoRule=()=>`锁卷到期前 ${MTD.lock} 小时 · 报价到期前 ${MTD.quote} 天 · 交货日前${MTD.due?` ${MTD.due} 天`:'当天'}`;
+function mTodoPage(){
+  const raw=mTodoAll(), all=raw.filter(x=>!x.mute), nm=raw.length-all.length, f=M.todo.f, cnt=k=>all.filter(x=>k==='all'||x.k===k).length;
+  const list=all.filter(x=>f==='all'||x.k===f), bad=list.filter(x=>x.lv==='bad'), warn=list.filter(x=>x.lv!=='bad'), nb=all.filter(x=>x.lv==='bad').length;
+  const pill=(k,t)=>`<button class="pill ${f===k?'on':''} ${k!=='all'&&!cnt(k)?'z':''}" data-act="mTodoF" data-k="${k}">${t} ${cnt(k)}</button>`;
+  return {key:'todo',html:mHd('提醒',{back:'mTodoBack',sub:`${MME}的 · ${all.length?`${all.length} 条${nb?`，${nb} 条今天要办`:''}`:nm?'剩下的今天不提醒':'现在没有要催办的'}`,right:'<button class="hbtn" data-act="mSheet" data-k="todoSet">提前多久</button>'})
+    +`<main class="bd" id="pgBody">
+      <div class="pills">${pill('all','全部')}${Object.keys(MTK).map(k=>pill(k,MTK[k][0])).join('')}</div>
+      ${bad.length?`<div class="sec tds"><b class="badc">今天要办</b><span>已经到期、今天到期，或者只剩几个小时</span></div>${bad.map(mTodoCard).join('')}`:''}
+      ${warn.length?`<div class="sec tds"><b>快到了</b><span>${mTodoRule()}</span></div>${warn.map(mTodoCard).join('')}`:''}
+      ${list.length?'':`<div class="empty">${IC.bell}${f==='all'?(nm?'剩下的都设了「今天不提醒」':'现在没有要催办的事'):`没有「${MTK[f][0]}」这一类的提醒`}<br><span class="xs">${mTodoRule()}</span></div>`}
+      ${nm?`<div class="tdm">今天不再提醒的 ${nm} 条<a class="lnk" data-act="mTodoUnmute">恢复</a></div>`:''}
+      <div class="tip">提醒是打开时现算的：延期了、下单了、货发完了、磅单录了，那一条自己消失。原型只在这里列出来，不会推送到微信。</div>
+    </main>`};
+}
+MS.todoSet=()=>{
+  const row=(k,t,tip)=>`<div class="bt">${t}</div><div class="seg2 sm">${MTDO[k].map(([v,n])=>`<button class="${MTD[k]===v?'on':''}" data-act="mTodoSet" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div><p class="tdn">${tip}</p>`;
+  const n=mTodoList(), c=k=>n.filter(x=>x.k===k).length;
+  return {title:'提前多久提醒',right:'<button class="hbtn" data-act="mTodoReset">恢复默认</button>',
+    body:`${row('lock','锁卷到期前',`现在有 ${c('lock')} 张加工订货在这个范围里。剩 ${MTDU} 小时以内的算「今天要办」。`)}
+      ${row('quote','报价到期前',`现在有 ${c('quote')} 张报价在这个范围里。过期后 ${MTDQ} 天内还没转合同 / 订单的也列出来，提醒跟进。`)}
+      ${row('due','交货日前',`现在有 ${c('due')} 张订单在这个范围里。今天交货和已经超期的算「今天要办」。`)}
+      <div class="bt">清点后没过磅</div><p class="tdn" style="margin-top:0">清点完成就列出来，超过 ${MTDW} 小时算「今天要办」。现在有 ${c('wt')} 条。这一项不能调。</p>
+      <div class="tip">这几个数是原型先定的，不是问来的，正式用之前要按你们的习惯改。改了只影响这台手机上看到的提醒。</div>`,
+    foot:'<button class="btn pri blk" data-act="mClose">好了</button>'};
+};
+/* 从提醒点进订单、加工单之后按返回，回到提醒页；走到别的主页面去了，提醒页不再留 */
+const mTodoSig=()=>`${state.tab}|${M.jobOpen}|${JSON.stringify(state.docView)}`;
+function mTodoShow(){
+  const t=M.todo; if(!t)return false;
+  if(!t.away&&t.sig!=null&&t.sig!==mTodoSig())t.away=true;
+  if(t.away)return false;
+  t.sig=mTodoSig(); return true;
+}
+function mTodoRet(){
+  const t=M.todo; if(!t||!t.away)return false;
+  t.away=false;t.sig=null;state.tab=t.back.tab;state.docView=t.back.docView;M.jobOpen=t.back.jobOpen;state.activeJob=t.back.activeJob;render();return true;
+}
+Object.assign(A,{
+  mTodo:()=>{M.todo={f:'all',sig:null,away:false,back:{tab:state.tab,docView:state.docView,jobOpen:M.jobOpen,activeJob:state.activeJob}};M.sheet=null;M.scroll.todo=0;render()},
+  mTodoBack:()=>{M.todo=null;render()},
+  mTodoF:el=>{M.todo.f=el.dataset.k;M.scroll.todo=0;render()},
+  mTodoSet:el=>{MTD[el.dataset.k]=+el.dataset.v;render()},
+  mTodoReset:()=>{Object.assign(MTD,MTD0);render()},
+  mTodoMute:el=>{MTD.mute[el.dataset.key]=1;render();toast('这一条今天不再提醒。事情没办的话，明天还会出现','',3500)},
+  mTodoUnmute:()=>{MTD.mute={};render()},
+  mTodoDo:el=>{
+    const {go,id}=el.dataset, ds={dataset:{no:id,id}};
+    if(go==='ext'){const a=state.activeJob;state.activeJob=id;A.lockExtend();state.activeJob=a;return render()}
+    if(go==='job'){state.tab='lock';return A.pickJob(ds)}
+    if(go==='quote')return A.quoteView(ds);
+    if(go==='qorder')return A.quoteOrder(ds);
+    if(go==='doc')return A.viewDoc(ds);
+    if(go==='copy'){const pk=mDocPacks(id)[0];return pk&&A.mPackCopy({dataset:{id:pk.no}})}
+    if(go==='chkgo')return A.mChk(ds);
+    if(go==='chk')return A.mChkOpen(ds);
+    if(go==='wt'){A.mChkOpen(ds);return mChkRec(id)&&A.mSheet({dataset:{k:'chkWt',id}})}     /* 补录的带出上次填的 */
+  },
+});
+mWrap('docBack',(o,el)=>{if(!(M.todo&&M.todo.away))return o(el);const d=drafting()&&state.cart.length;mTodoRet();if(d)toast('明细仍保留在暂存清单中，可稍后继续开单')});
+mWrap('mJobBack',(o,el)=>{if(!mTodoRet())o(el)});
+
 /* ---------- 每一页的设计说明：PC 上是什么样、手机上怎么排、哪些没搬 ---------- */
 const MN={
   stock:{t:'可用库存',pc:'PC：左边品类树和仓库分组，上面一排筛选，中间约 20 列的表格，底部多选条。',how:[
@@ -3598,6 +3751,26 @@ const MN={
     '现货分几车拉的：下一次清点时，这一条只剩还没发的数量。发完的再扫到，会被当作「已经发过」拦下。',
     '「过磅」卡片：重车过完磅，在这里录磅单，和清点重量对比。录过之后显示毛重、皮重、净重、相差多少、在不在允许范围、结算上怎么算。',
     '清点单之后还能再打开：订单详情「发货进度」卡片下面的「清点记录」。']},
+  todo:{t:'提醒',pc:'PC：没有汇总的提醒。锁卷页有「即将到期」筛选和倒计时，报价、订单、清点各在各的页面里，要自己一页页去翻。',how:[
+    '入口：五个主页面右上角的铃铛，数字是现在有几条。有「今天要办」的是红的，没有的是黄的。',
+    '四类：锁卷快到期还没转订单；报价快过期，或者刚过期还没成交；订单快到交货日还没发完；清点了还没过磅。',
+    '分两段：「今天要办」（已经到期、今天到期、只剩 6 小时以内）排在前面，「快到了」按剩下的时间排。',
+    '每条写清楚是谁的、哪张单、还剩多久、差在哪。右下角是最该做的那一步：锁卷可以直接延期 24 小时，或者进去录明细、下单；报价可以看、可以转下单；订单可以看、复制进度发给客户，货都在库的直接去发货清点；清点单可以录磅单。',
+    '交货这一类分三种：还没齐（列出差什么）、待审核、货都在库但还没发。已经发完的订单不提醒。',
+    '从提醒点进订单、加工单之后按返回，回到提醒页；报价、清点单是盖在上面的，关掉就回来。',
+    '事情办了那一条自己消失，没有「已读」。暂时办不了的可以点「今天不提醒」，页面底部能恢复。',
+    '只列自己的单（王磊）。'],cut:[
+    '只在应用里列出来，不推送。要不要推到企业微信或微信服务通知、几点推、推给谁，原型里没有做。',
+    '提前多久是原型先定的数（锁卷 24 小时、报价 1 天、交货 2 天），不是问来的，可以在「提前多久」里改。',
+    '只提醒业务员自己。主管要不要看全部门的、仓库要不要收到「清点了没过磅」，没有做。',
+    '非现货没有到货数据，带非现货的订单一律算「还没齐」。',
+    '锁卷到期自动释放，PC 原型只写了这句话没有做，这里也一样：到期的加工订货会一直留在提醒里。',
+    '原型的时间从 12-01 10:30 开始走，不会真的跨天；「今天不提醒」刷新页面就恢复。']},
+  todoSet:{t:'提前多久提醒',pc:'PC：没有。',how:[
+    '三个提前量可以调：锁卷到期前 6 / 12 / 24 / 48 小时，报价到期前 1 / 2 / 3 天，交货日前当天 / 1 / 2 / 3 天。每一项下面写着现在有几条在范围里，改了马上能看到。',
+    '固定的三个数：锁卷、报价剩 6 小时以内算「今天要办」（和 PC 锁卷页的「即将到期」一致）；报价过期后再跟 3 天；清点后 2 小时没过磅算「今天要办」。'],cut:[
+    '这些数都是原型先定的。',
+    '改了只在这台手机上有效，刷新恢复默认。正式版是每人自己设，还是公司统一设，没有定。']},
   chkWt:{t:'录磅单',pc:'PC：没有对应的页面。PC 的合同条款里写了「过磅按出库磅单重量结算，合理磅差 ±3‰」，但没有录磅单的地方。',how:[
     '为什么要过磅对比：清点只能保证扫到的是对的，保证不了车上只有扫到的。多装了没扫的、扫了没装上车的、拦下的没卸，净重一对就露出来。',
     '填毛重和皮重，净重自己算；磅单上只有净重的可以直接填。单位是吨，填公斤也行（200 以上的数按公斤算）。',
@@ -3646,6 +3819,7 @@ const MN={
 const MJG=[
   ['可用库存',[['stock','库存列表'],['filter','筛选'],['item','货品详情（已锁的卷）'],['multi','多选 · 快速锁卷'],['scan','扫码'],['scanhit','扫到一卷'],['scanmulti','连续扫 · 合并锁卷'],['scanmiss','扫到对不上的码'],['scanpack','扫到成品 · 开平板'],['scanpack2','扫到成品 · 纵剪条'],['scanpackbad','扫到成品 · 次品']]],
   ['发货清点',[['chk','先定订单'],['chkrun','清点中'],['chkstop','拦下别家的、次品、没入库的'],['chkkit','整单齐套但没齐'],['chkfull','整张订单：成品 + 现货'],['chkqty','现货：填这一车的数量'],['chkcard','现货：同规格不同卡号'],['chkdone','完成前确认'],['chkres','清点完成'],['chkwt','过磅：录磅单'],['chkwtover','过磅：磅重对不上'],['chkwtres','过磅：录完之后'],['docpack','订单详情里的入口']]],
+  ['提醒',[['todo','提醒列表'],['todoset','提前多久提醒'],['todonone','全部设了「今天不提醒」']]],
   ['暂存清单 · 开单',[['cart','暂存清单'],['line','改一行明细'],['ns','添加非现货'],['batch','批量设置'],['quote','发送报价'],['docnew','新建销售订单'],['papernew','合同打印预览']]],
   ['锁卷 · 加工订货',[['lock','加工订货列表'],['lockform','快速锁卷'],['job','开平单（两卷合并）'],['out','改一条加工明细'],['jobz','纵剪单'],['jobl','激光切割单'],['jobs','按原料结算的单'],['demand','按需求配卷']]],
   ['卷板对照',[['mapc','按原料看'],['mapp','按成品看']]],
@@ -3653,7 +3827,7 @@ const MJG=[
 ];
 function mResetView(){
   state.qt=null;state.ld=null;state.dm=null;state.ns=null;state.docView=null;state.appendJob=null;state.sel.clear();
-  M.sheet=null;M.paper=null;M.multi=false;M.jobOpen=false;M.ldMore=false;M.scan=null;M.chk=null;closeModal();
+  M.sheet=null;M.paper=null;M.multi=false;M.jobOpen=false;M.ldMore=false;M.scan=null;M.chk=null;M.todo=null;closeModal();
   mChkUndoAll();                                   /* 目录跳转前，把上一次演示清点发掉的货放回去 */
   Object.assign(state.f,{kw:'',cat:'',sub:'',quick:''});
 }
@@ -3714,6 +3888,9 @@ const MJ={
   chkwt:()=>{MJ.chkres();const r=M.chk.done;mWtOpen(r,{g:(r.wt+16.305).toFixed(2),t:'16.12',no:'BD20261201-018'})},
   chkwtover:()=>{MJ.chkres();const r=M.chk.done;mWtOpen(r,{g:(r.wt+12.42).toFixed(2),t:'16.12',no:'BD20261201-018'})},
   chkwtres:()=>{MJ.chkres();const r=M.chk.done;mWtOpen(r,{g:(r.wt+16.305).toFixed(2),t:'16.12',b:(mWtParts(r).bW+.125).toFixed(2),no:'BD20261201-018'});A.mWtOk();$('#toasts').innerHTML=''},
+  todo:()=>{Object.assign(MTD,MTD0,{mute:{}});MJ.chkres();M.chk=null;state.tab='stock';state.docView=null;A.mTodo()},
+  todoset:()=>{MJ.todo();M.sheet={k:'todoSet'}},
+  todonone:()=>{MJ.todo();mTodoAll().forEach(x=>{MTD.mute[x.key]=1})},
   docpack:()=>{state.tab='docs';state.docView={mode:'view',no:mDemoMixOrder().no};M.scroll.docview=9999},
   cart:()=>{mDemoCart();state.tab='cart'},
   line:()=>{mDemoCart();state.tab='cart';M.sheet={k:'line',id:state.cart[0].id}},

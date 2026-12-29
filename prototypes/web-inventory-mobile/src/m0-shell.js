@@ -3,7 +3,7 @@
  * 数据、计算规则和动作（锁卷、配卷、清单计价、报价、合同 / 订单）直接用 PC 原型那一段脚本，
  * 这里只重写界面：底部导航、卡片列表、底部弹层、逐页的头和底部操作条。
  * ===================================================================== */
-const M={sheet:null,shK:'',jobOpen:false,multi:false,paper:null,scroll:{},pg:'',from:'cart',ldMore:false,pzoom:true,withOrder:true,inEv:false,scan:null,chk:null};
+const M={sheet:null,shK:'',jobOpen:false,multi:false,paper:null,scroll:{},pg:'',from:'cart',ldMore:false,pzoom:true,withOrder:true,inEv:false,scan:null,chk:null,todo:null};
 Object.assign(IC,{
   back:'<svg viewBox="0 0 16 16"><path d="M10.2 2.6L4.8 8l5.4 5.4 1.1-1.1L7 8l4.3-4.3z"/></svg>',
   x:'<svg viewBox="0 0 16 16"><path d="M3.6 2.5L8 6.9l4.4-4.4 1.1 1.1L9.1 8l4.4 4.4-1.1 1.1L8 9.1l-4.4 4.4-1.1-1.1L6.9 8 2.5 3.6z"/></svg>',
@@ -16,7 +16,7 @@ Object.assign(IC,{
 });
 const mP=p=>fmt(p,Math.round(p*100)%100?2:0);
 const mKv=(k,v,cls='')=>`<div class="${cls}"><span>${k}</span><b>${v===''||v==null?'-':v}</b></div>`;
-const mHd=(t,o={})=>`<header class="hd">${o.back?`<button class="hb" data-act="${o.back}" aria-label="返回">${IC.back}</button>`:''}<div class="ht"><b>${t}</b>${o.sub?`<small>${o.sub}</small>`:''}</div>${o.right||''}</header>`;
+const mHd=(t,o={})=>`<header class="hd">${o.back?`<button class="hb" data-act="${o.back}" aria-label="返回">${IC.back}</button>`:''}<div class="ht"><b>${t}</b>${o.sub?`<small>${o.sub}</small>`:''}</div>${o.right||''}${o.bell?mBell():''}</header>`;
 const mWrap=(k,fn)=>{const o=A[k];A[k]=(el,e)=>fn(o,el,e)};
 
 /* ---------- 当前该画哪一页：全部从状态推出来，PC 的动作改了状态，这里就跟着换页 ---------- */
@@ -26,6 +26,7 @@ function mPage(){
   if(state.qt)return mQuotePage();
   if(state.ld)return mLockFormPage();
   if(state.dm)return mDemandPage();
+  if(mTodoShow())return mTodoPage();              /* 提醒页盖在主页面上面；从里面点开的报价、清点盖在它上面，关掉回到提醒 */
   /* 扫码页盖在库存页上面；别的动作把页面带走了（去加工单、去清单、去单据），扫码页自己收起 */
   /* 例外：从成品包点进订单 / 加工明细（M.scan.ret），扫码页先留着，点返回回到刚才那一包 */
   if(M.scan){if(state.tab===M.scan.tab)return mScanPage();if(!M.scan.ret)mScanEnd()}
@@ -58,6 +59,7 @@ function render(){
   if(state.cartOpen){state.cartOpen=false;state.tab='cart'}          /* PC 的「打开暂存清单抽屉」在手机上就是切到清单页 */
   const fk=M.inEv?mFocusKey():null, old=$('#pgBody'); if(old&&M.pg)M.scroll[M.pg]=old.scrollTop;
   let pg=mPage(); if(M.scan&&M.scan.ret&&pg.root)mScanEnd();       /* 没按返回、走到别的主页面去了：扫码页不再留 */
+  if(M.todo&&M.todo.away&&pg.root)M.todo=null;
   const same=pg.key===M.pg;
   $('#view').innerHTML=pg.html;
   M.pg=pg.key; $('#tabbar').hidden=!pg.root||!!pg.noTab; mTabbar();

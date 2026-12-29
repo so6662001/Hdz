@@ -71,6 +71,26 @@ const MN={
     '现货分几车拉的：下一次清点时，这一条只剩还没发的数量。发完的再扫到，会被当作「已经发过」拦下。',
     '「过磅」卡片：重车过完磅，在这里录磅单，和清点重量对比。录过之后显示毛重、皮重、净重、相差多少、在不在允许范围、结算上怎么算。',
     '清点单之后还能再打开：订单详情「发货进度」卡片下面的「清点记录」。']},
+  todo:{t:'提醒',pc:'PC：没有汇总的提醒。锁卷页有「即将到期」筛选和倒计时，报价、订单、清点各在各的页面里，要自己一页页去翻。',how:[
+    '入口：五个主页面右上角的铃铛，数字是现在有几条。有「今天要办」的是红的，没有的是黄的。',
+    '四类：锁卷快到期还没转订单；报价快过期，或者刚过期还没成交；订单快到交货日还没发完；清点了还没过磅。',
+    '分两段：「今天要办」（已经到期、今天到期、只剩 6 小时以内）排在前面，「快到了」按剩下的时间排。',
+    '每条写清楚是谁的、哪张单、还剩多久、差在哪。右下角是最该做的那一步：锁卷可以直接延期 24 小时，或者进去录明细、下单；报价可以看、可以转下单；订单可以看、复制进度发给客户，货都在库的直接去发货清点；清点单可以录磅单。',
+    '交货这一类分三种：还没齐（列出差什么）、待审核、货都在库但还没发。已经发完的订单不提醒。',
+    '从提醒点进订单、加工单之后按返回，回到提醒页；报价、清点单是盖在上面的，关掉就回来。',
+    '事情办了那一条自己消失，没有「已读」。暂时办不了的可以点「今天不提醒」，页面底部能恢复。',
+    '只列自己的单（王磊）。'],cut:[
+    '只在应用里列出来，不推送。要不要推到企业微信或微信服务通知、几点推、推给谁，原型里没有做。',
+    '提前多久是原型先定的数（锁卷 24 小时、报价 1 天、交货 2 天），不是问来的，可以在「提前多久」里改。',
+    '只提醒业务员自己。主管要不要看全部门的、仓库要不要收到「清点了没过磅」，没有做。',
+    '非现货没有到货数据，带非现货的订单一律算「还没齐」。',
+    '锁卷到期自动释放，PC 原型只写了这句话没有做，这里也一样：到期的加工订货会一直留在提醒里。',
+    '原型的时间从 12-01 10:30 开始走，不会真的跨天；「今天不提醒」刷新页面就恢复。']},
+  todoSet:{t:'提前多久提醒',pc:'PC：没有。',how:[
+    '三个提前量可以调：锁卷到期前 6 / 12 / 24 / 48 小时，报价到期前 1 / 2 / 3 天，交货日前当天 / 1 / 2 / 3 天。每一项下面写着现在有几条在范围里，改了马上能看到。',
+    '固定的三个数：锁卷、报价剩 6 小时以内算「今天要办」（和 PC 锁卷页的「即将到期」一致）；报价过期后再跟 3 天；清点后 2 小时没过磅算「今天要办」。'],cut:[
+    '这些数都是原型先定的。',
+    '改了只在这台手机上有效，刷新恢复默认。正式版是每人自己设，还是公司统一设，没有定。']},
   chkWt:{t:'录磅单',pc:'PC：没有对应的页面。PC 的合同条款里写了「过磅按出库磅单重量结算，合理磅差 ±3‰」，但没有录磅单的地方。',how:[
     '为什么要过磅对比：清点只能保证扫到的是对的，保证不了车上只有扫到的。多装了没扫的、扫了没装上车的、拦下的没卸，净重一对就露出来。',
     '填毛重和皮重，净重自己算；磅单上只有净重的可以直接填。单位是吨，填公斤也行（200 以上的数按公斤算）。',
@@ -119,6 +139,7 @@ const MN={
 const MJG=[
   ['可用库存',[['stock','库存列表'],['filter','筛选'],['item','货品详情（已锁的卷）'],['multi','多选 · 快速锁卷'],['scan','扫码'],['scanhit','扫到一卷'],['scanmulti','连续扫 · 合并锁卷'],['scanmiss','扫到对不上的码'],['scanpack','扫到成品 · 开平板'],['scanpack2','扫到成品 · 纵剪条'],['scanpackbad','扫到成品 · 次品']]],
   ['发货清点',[['chk','先定订单'],['chkrun','清点中'],['chkstop','拦下别家的、次品、没入库的'],['chkkit','整单齐套但没齐'],['chkfull','整张订单：成品 + 现货'],['chkqty','现货：填这一车的数量'],['chkcard','现货：同规格不同卡号'],['chkdone','完成前确认'],['chkres','清点完成'],['chkwt','过磅：录磅单'],['chkwtover','过磅：磅重对不上'],['chkwtres','过磅：录完之后'],['docpack','订单详情里的入口']]],
+  ['提醒',[['todo','提醒列表'],['todoset','提前多久提醒'],['todonone','全部设了「今天不提醒」']]],
   ['暂存清单 · 开单',[['cart','暂存清单'],['line','改一行明细'],['ns','添加非现货'],['batch','批量设置'],['quote','发送报价'],['docnew','新建销售订单'],['papernew','合同打印预览']]],
   ['锁卷 · 加工订货',[['lock','加工订货列表'],['lockform','快速锁卷'],['job','开平单（两卷合并）'],['out','改一条加工明细'],['jobz','纵剪单'],['jobl','激光切割单'],['jobs','按原料结算的单'],['demand','按需求配卷']]],
   ['卷板对照',[['mapc','按原料看'],['mapp','按成品看']]],
@@ -126,7 +147,7 @@ const MJG=[
 ];
 function mResetView(){
   state.qt=null;state.ld=null;state.dm=null;state.ns=null;state.docView=null;state.appendJob=null;state.sel.clear();
-  M.sheet=null;M.paper=null;M.multi=false;M.jobOpen=false;M.ldMore=false;M.scan=null;M.chk=null;closeModal();
+  M.sheet=null;M.paper=null;M.multi=false;M.jobOpen=false;M.ldMore=false;M.scan=null;M.chk=null;M.todo=null;closeModal();
   mChkUndoAll();                                   /* 目录跳转前，把上一次演示清点发掉的货放回去 */
   Object.assign(state.f,{kw:'',cat:'',sub:'',quick:''});
 }
@@ -187,6 +208,9 @@ const MJ={
   chkwt:()=>{MJ.chkres();const r=M.chk.done;mWtOpen(r,{g:(r.wt+16.305).toFixed(2),t:'16.12',no:'BD20261201-018'})},
   chkwtover:()=>{MJ.chkres();const r=M.chk.done;mWtOpen(r,{g:(r.wt+12.42).toFixed(2),t:'16.12',no:'BD20261201-018'})},
   chkwtres:()=>{MJ.chkres();const r=M.chk.done;mWtOpen(r,{g:(r.wt+16.305).toFixed(2),t:'16.12',b:(mWtParts(r).bW+.125).toFixed(2),no:'BD20261201-018'});A.mWtOk();$('#toasts').innerHTML=''},
+  todo:()=>{Object.assign(MTD,MTD0,{mute:{}});MJ.chkres();M.chk=null;state.tab='stock';state.docView=null;A.mTodo()},
+  todoset:()=>{MJ.todo();M.sheet={k:'todoSet'}},
+  todonone:()=>{MJ.todo();mTodoAll().forEach(x=>{MTD.mute[x.key]=1})},
   docpack:()=>{state.tab='docs';state.docView={mode:'view',no:mDemoMixOrder().no};M.scroll.docview=9999},
   cart:()=>{mDemoCart();state.tab='cart'},
   line:()=>{mDemoCart();state.tab='cart';M.sheet={k:'line',id:state.cart[0].id}},

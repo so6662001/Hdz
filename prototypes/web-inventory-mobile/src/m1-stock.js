@@ -47,7 +47,7 @@ function mStockAlert(){
 const mFltN=()=>{const f=state.f;return [f.wh,f.material,f.origin,f.t1,f.t2,f.w1,f.w2,f.age].filter(x=>x!=='').length+(f.whg!=='all')+f.onlyOk+f.zero+!f.transit};
 function mStockPage(){
   return {key:'stock',root:true,noTab:M.multi,after:mStockPatch,html:`<header class="hd srchd"><div class="srch">${IC.search}<input class="in" id="kw" data-f="kw" type="search" enterkeyhint="search" autocomplete="off" placeholder="品名 规格 材质 产地 卡号，空格隔开" value="${esc(state.f.kw)}"><button class="scanb" data-act="mScan" aria-label="扫码">${IC.scan}</button></div>
-      <button class="hbtn" data-act="mSheet" data-k="filter" id="fltBtn"></button><button class="hbtn q" data-act="mSheet" data-k="notes" aria-label="原型说明">?</button></header>
+      <button class="hbtn" data-act="mSheet" data-k="filter" id="fltBtn"></button>${mBell()}<button class="hbtn q" data-act="mSheet" data-k="notes" aria-label="原型说明">?</button></header>
     <main class="bd" id="pgBody"><div id="stTop"></div><div id="stAlert"></div><div class="tool" id="stTool"></div><div id="stList"></div></main><div id="stSel"></div>`};
 }
 /* 搜索框每敲一个字 PC 的代码都会调 renderStock：这里只换列表那几块，搜索框不动，键盘不会收起 */
