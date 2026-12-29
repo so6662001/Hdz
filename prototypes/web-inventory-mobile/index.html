@@ -398,6 +398,18 @@ select.in{padding-right:26px;background:#fff url("data:image/svg+xml,%3Csvg xmln
 .pill.z{color:var(--tx3);background:#f6f8fc}
 .tdm{font-size:12.5px;color:var(--tx3);text-align:center;margin:12px 0 2px}.tdm a{margin-left:8px}
 .tdn{font-size:12px;color:var(--tx3);margin:6px 2px 0;line-height:1.55}
+.td.hl{box-shadow:0 0 0 2px var(--pri),0 4px 14px rgba(29,78,216,.18)}
+.tip.wxe{display:flex;align-items:center;gap:8px}.tip.wxe>svg{flex:none;color:var(--pri)}.tip.wxe>span{flex:1;min-width:0}.tip.wxe b{display:block;color:var(--tx)}.tip.wxe .lnk{flex:none}
+.tr{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13.5px}.tr>span{flex:none;width:76px;color:var(--tx2)}
+.tr>div{flex:1;min-width:0}.tr b{font-weight:600}.tr .chip{font-style:normal;margin-left:6px;height:18px;font-size:11px;vertical-align:1px}
+.tr small{display:block;color:var(--tx3);font-size:12px;margin-top:2px;line-height:1.5}
+.bd.wxp{background:#ededed}
+.wxt{text-align:center;font-size:12px;color:#9a9a9a;margin:14px 0 6px}
+.wxm{display:flex;gap:8px;align-items:flex-start}.wxm>i{flex:none;width:36px;height:36px;border-radius:6px;background:var(--pri);color:#fff;display:grid;place-items:center}.wxm>i svg{width:20px;height:20px}
+.wxc{flex:1;min-width:0;background:#fff;border-radius:8px;padding:11px 12px 0;font-size:13px;line-height:1.6}
+.wxc>b{display:block;font-size:15px;margin-bottom:4px}.wxc h6{margin:7px 0 1px;font-size:12px;color:var(--tx3);font-weight:400}.wxc p{margin:0;color:var(--tx2)}
+.wxf{display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding:9px 0;border-top:1px solid var(--line2);color:var(--tx2);font-size:13px}.wxf svg{transform:rotate(180deg);width:13px;height:13px;color:var(--tx3)}
+.wxn{font-size:12px;color:#9a9a9a;text-align:center;margin:16px 8px 4px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -2050,7 +2062,7 @@ function mSeed(){
  * 数据、计算规则和动作（锁卷、配卷、清单计价、报价、合同 / 订单）直接用 PC 原型那一段脚本，
  * 这里只重写界面：底部导航、卡片列表、底部弹层、逐页的头和底部操作条。
  * ===================================================================== */
-const M={sheet:null,shK:'',jobOpen:false,multi:false,paper:null,scroll:{},pg:'',from:'cart',ldMore:false,pzoom:true,withOrder:true,inEv:false,scan:null,chk:null,todo:null};
+const M={sheet:null,shK:'',jobOpen:false,multi:false,paper:null,scroll:{},pg:'',from:'cart',ldMore:false,pzoom:true,withOrder:true,inEv:false,scan:null,chk:null,todo:null,wx:null};
 Object.assign(IC,{
   back:'<svg viewBox="0 0 16 16"><path d="M10.2 2.6L4.8 8l5.4 5.4 1.1-1.1L7 8l4.3-4.3z"/></svg>',
   x:'<svg viewBox="0 0 16 16"><path d="M3.6 2.5L8 6.9l4.4-4.4 1.1 1.1L9.1 8l4.4 4.4-1.1 1.1L8 9.1l-4.4 4.4-1.1-1.1L6.9 8 2.5 3.6z"/></svg>',
@@ -2073,6 +2085,7 @@ function mPage(){
   if(state.qt)return mQuotePage();
   if(state.ld)return mLockFormPage();
   if(state.dm)return mDemandPage();
+  if(M.wx)return mWxPage();                       /* 企业微信推送的示意页，从提醒页进 */
   if(mTodoShow())return mTodoPage();              /* 提醒页盖在主页面上面；从里面点开的报价、清点盖在它上面，关掉回到提醒 */
   /* 扫码页盖在库存页上面；别的动作把页面带走了（去加工单、去清单、去单据），扫码页自己收起 */
   /* 例外：从成品包点进订单 / 加工明细（M.scan.ret），扫码页先留着，点返回回到刚才那一包 */
@@ -3544,17 +3557,22 @@ window.addEventListener('keydown',e=>{if(e.key!=='Enter'||!(e.target&&e.target.d
 /* ============ 提醒：到期和催办 ============ */
 /* 四类：锁卷快到期、报价快过期（和刚过期还没成交的）、订单快到交货日还没发完、清点了还没过磅。
    全部从现有数据现算：事情办了（延期、下单、发完货、录了磅单），那一条自己消失，没有「已读」。
-   提前多久、过期后跟几天、多久算紧急，都是原型先定的数，不是问来的；前三个可以在「提前多久」里改。
-   只在应用里列出来，不往微信推送。 */
+   已确认的规则（2026-12-29）：锁卷到期前 24 小时、报价到期前 1 天并在过期后再跟 3 天、交货日前 2 天开始提醒；只提醒业务员自己的单；
+   这几个数公司统一定，业务员只能看；推到企业微信，每天早上推一次汇总，变成「今天要办」的当时再推一次。
+   还是原型先定的：剩 6 小时算「今天要办」、清点后 2 小时没过磅算「今天要办」、早上 8:30 推汇总。
+   原型发不了企业微信消息：推送只做了「会收到什么」的示意页，消息内容是按同一套规则生成的。 */
 Object.assign(IC,{bell:'<svg viewBox="0 0 16 16"><path d="M8 1.5A4.5 4.5 0 003.5 6v2.6L2 11v1h12v-1l-1.5-2.4V6A4.5 4.5 0 008 1.5zM6.4 13a1.6 1.6 0 003.2 0z"/></svg>'});
 const MME='王磊';                                        /* 当前登录的业务员：PC 原型右上角写死的就是他 */
 const MTD0={lock:24,quote:1,due:2};                      /* 锁卷到期前（小时）、报价到期前（天）、交货日前（天） */
 const MTD={...MTD0,mute:{}};                             /* mute：今天不再提醒的 */
 const MTDQ=3, MTDW=2, MTDU=6;                            /* 报价过期后再跟 3 天；清点后 2 小时没过磅算紧急；锁卷、报价剩 6 小时内算紧急（和 PC「即将到期」一致） */
 const MTK={lock:['锁卷','lock'],quote:['报价','pri'],due:['交货','ns'],wt:['过磅','ok']};
-const MTDO={lock:[[6,'6 小时'],[12,'12 小时'],[24,'24 小时'],[48,'48 小时']],quote:[[1,'1 天'],[2,'2 天'],[3,'3 天']],due:[[0,'当天'],[1,'1 天'],[2,'2 天'],[3,'3 天']]};
+const MPUSHH=8.5, MPUSHT='8:30';                         /* 每天早上几点推汇总：原型先定的 */
+const mDaySp=(ts,ref)=>{const d=mDayT(ts,ref);return (/^\d/.test(d)?' ':'')+d};
 const mMine=x=>(x.salesman||MME)===MME;
-const mDayDiff=ds=>Math.round((Date.parse(ds)-Date.parse(dstr(now())))/D);
+const mDayDiff=(ds,t=now())=>Math.round((Date.parse(ds)-Date.parse(dstr(t)))/D);
+/* 推送里的时间写成「今天 14:00」这种，不写「还剩多久」：消息可能过几个小时才看到 */
+const mDayT=(ts,ref=now())=>{const n=mDayDiff(dstr(ts),ref), s=dtstr(ts);return (n===0?'今天':n===1?'明天':n===-1?'昨天':s.slice(0,5))+' '+s.slice(6)};
 const mDueWord=n=>n<0?`已超期 ${-n} 天`:n===0?'今天交货':n===1?'明天交货':n===2?'后天交货':`${n} 天后交货`;
 const mSpan=ms=>{const h=Math.floor(ms/H);return h>=24?`${Math.floor(h/24)} 天${h%24?` ${h%24} 小时`:''}`:h?`${h} 小时`:`${Math.max(1,Math.floor(ms/6e4))} 分钟`};
 /* 这张订单还没发出去的：加工成品没发完的、现货没发完的、非现货（原型里没有到货数据，一律算没到） */
@@ -3562,12 +3580,13 @@ function mDocLeft(d){
   const outs=mDocOuts(d.no).filter(([l,p])=>{const g=mPackProg(l,p);return g.out<g.need}), spot=mSpotDue(d), ns=mNsLines(d);
   return {n:outs.length+spot.length+ns.length,outs,spot,ns};
 }
-function mTodoAll(){
-  const a=[], t=now();
+function mTodoAll(t=now()){
+  const a=[];
   actJobs().filter(j=>mMine(j)&&jobPhase(j)!=='ordered').forEach(j=>{
     const ex=jobExpire(j), left=ex-t; if(!ex||left>=MTD.lock*H)return;
     const ph=jobPhase(j), ls=jobLocks(j).filter(l=>phase(l)!=='ordered'), w=ls.reduce((s,l)=>s+srcWt(l),0);
-    a.push({k:'lock',id:j.id,lv:left<MTDU*H?'bad':'warn',at:left,cust:j.customer,no:j.no,
+    a.push({k:'lock',id:j.id,lv:left<MTDU*H?'bad':'warn',at:left,cust:j.customer,no:j.no,urgAt:ex-MTDU*H,pt:`锁卷还有 ${MTDU} 小时到期`,
+      pl:ref=>`锁卷${left<=0?'已到期':mDaySp(ex,ref)+' 到期'}，${ph==='empty'?'还没录明细':'还没转订单'}`,
       why:left<=0?'锁卷已到期':`锁卷${remainText(ex).replace('剩 ','还剩 ')}`,when:`${dtstr(ex)} 到期`,
       more:[`${j.type==='激光'?'激光切割':j.type} · ${ls.length} ${srcU(ls[0])} ${f3(w)} 吨 · ${ph==='empty'?'还没录加工明细':'明细录了，还没转订单'}`,'到期还没转订单，锁的货自动放回可用库存，别人就能卖'],
       acts:[['延期 24 小时','ext'],[ph==='empty'?'录明细':'去下单','job']]});
@@ -3575,24 +3594,27 @@ function mTodoAll(){
   state.quotes.filter(q=>!q.link&&mMine(q)).forEach(q=>{
     const left=q.validTo-t; if(left>=MTD.quote*D||left<=-MTDQ*D)return;
     const exp=left<=0, last=q.sends&&q.sends[q.sends.length-1], sum=`${q.lines.length} 条明细 · ¥${fmt(q.totals.final)}${last?` · ${dtstr(last.t)} 发给客户`:' · 还没发给客户'}`;
-    a.push({k:'quote',id:q.no,lv:!exp&&left<MTDU*H?'bad':'warn',at:exp?MTD.quote*D-left:left,cust:q.customer,no:q.no,
+    a.push({k:'quote',id:q.no,lv:!exp&&left<MTDU*H?'bad':'warn',at:exp?MTD.quote*D-left:left,cust:q.customer,no:q.no,urgAt:exp?null:q.validTo-MTDU*H,pt:`报价还有 ${MTDU} 小时过期`,
+      pl:ref=>`报价有效到${mDaySp(q.validTo,ref)}，${exp?'已过期，':''}客户还没下单`,
       why:exp?`报价已过期 ${mSpan(-left)}`:`报价${remainText(q.validTo).replace('剩 ','还剩 ')}`,when:`有效到 ${dtstr(q.validTo)}`,
       more:[sum,exp?'客户还没下单。还要接着谈，先和客户重新确认价格':'客户还没下单，过期后价格要重新确认'],
       acts:[['转下单','qorder'],['看报价','quote']]});
   });
   state.docs.filter(d=>d.type==='订单'&&d.dueDate&&mMine(d)).forEach(d=>{
-    const lf=mDocLeft(d), n=mDayDiff(d.dueDate); if(!lf.n||n>MTD.due)return;
+    const lf=mDocLeft(d), n=mDayDiff(d.dueDate,t); if(!lf.n||n>MTD.due)return;
     const gap=mChkGap(d), wait=d.status!=='已审核', due=mChkDue(d.no).length, sp=mSpotDue(d).length, packs=mDocPacks(d.no).length;
     const can=[due&&`成品 ${due} 包`,sp&&`现货 ${sp} 条`].filter(Boolean).join('、');
     const more=[wait&&'订单还没审核，审核后才能安排发货',...gap.slice(0,2),gap.length>2&&`还有 ${gap.length-2} 项没齐`,
       wait?'':!gap.length?(can&&`货都在库：${can}还没发`):d.ship==='kit'?'订单要求整单齐套，没齐之前不发':can&&`在库的${can}可以先发${d.ship?'':'，要不要先发和客户确认'}`].filter(Boolean);
-    a.push({k:'due',id:d.no,lv:n<=0?'bad':'warn',at:n*D,cust:d.customer,no:d.no,st:gap.length?'还没齐':wait?'待审核':'待发货',
+    a.push({k:'due',id:d.no,lv:n<=0?'bad':'warn',at:n*D,cust:d.customer,no:d.no,st:gap.length?'还没齐':wait?'待审核':'待发货',urgAt:null,
+      pl:()=>`${mDueWord(n)}（${d.dueDate.slice(5)}），${gap.length?'还没齐':wait?'还没审核':'货都在库还没发'}`,
       why:mDueWord(n),when:`交货日 ${d.dueDate.slice(5)}`,more,
       acts:gap.length||wait?[packs&&['复制进度','copy'],['看订单','doc']].filter(Boolean):[['看订单','doc'],['发货清点','chkgo']]});
   });
   MCHKS.filter(r=>!r.void).forEach(r=>{
     const d=state.docs.find(x=>x.no===r.doc); if(d&&!mMine(d))return;
-    const n=r.packs.length+r.spot.length, base={k:'wt',id:r.no,cust:r.customer,no:r.no,when:`${dtstr(r.t)} 清点`,acts:[['看清点单','chk'],[r.w?'补录':'录磅单','wt']]};
+    const n=r.packs.length+r.spot.length, base={k:'wt',id:r.no,cust:r.customer,no:r.no,when:`${dtstr(r.t)} 清点`,urgAt:r.w?null:r.t+MTDW*H,pt:`清点完 ${MTDW} 小时了，还没过磅`,
+      pl:ref=>`${mDayT(r.t,ref)} 清点，${r.w?'按磅计价的货还没单独过磅，结算重量待补':'还没过磅'}`,acts:[['看清点单','chk'],[r.w?'补录':'录磅单','wt']]};
     if(!r.w){const age=t-r.t;
       a.push({...base,lv:age>MTDW*H?'bad':'warn',at:-age,why:age>MTDW*H?`清点完 ${mSpan(age)}了，还没过磅`:'清点了，还没过磅',
         more:[`订单 ${r.doc} · ${n} 项 · 清点重量 ${f3(r.wt)} 吨`,'磅单没录：多装、少装发现不了，按磅计价的货也定不了结算重量']})}
@@ -3605,12 +3627,12 @@ function mTodoAll(){
 }
 const mTodoList=()=>mTodoAll().filter(x=>!x.mute);
 function mBell(){
-  const a=mTodoList(), bad=a.some(x=>x.lv==='bad');
+  mPushSync(); const a=mTodoList(), bad=a.some(x=>x.lv==='bad');
   return `<button class="hbtn q bell" data-act="mTodo" aria-label="提醒">${IC.bell}${a.length?`<i class="bdg ${bad?'':'am'}">${a.length}</i>`:''}</button>`;
 }
 function mTodoCard(x){
   const [tn,tc]=MTK[x.k];
-  return `<div class="td ${x.lv}" data-key="${x.key}">
+  return `<div class="td ${x.lv} ${M.todo&&M.todo.hl===x.key?'hl':''}" data-key="${x.key}">
     <div class="r1"><span class="chip ${tc}">${tn}</span><b>${esc(cshort(x.cust))||'未指定客户'}</b><code>${x.no}</code></div>
     <div class="r2"><b>${x.why}</b>${x.st?`<span class="chip ${x.st==='待发货'?'ok':'warn'}">${x.st}</span>`:''}<span>${x.when}</span></div>
     <div class="r3">${x.more.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
@@ -3618,30 +3640,78 @@ function mTodoCard(x){
 }
 const mTodoRule=()=>`锁卷到期前 ${MTD.lock} 小时 · 报价到期前 ${MTD.quote} 天 · 交货日前${MTD.due?` ${MTD.due} 天`:'当天'}`;
 function mTodoPage(){
-  const raw=mTodoAll(), all=raw.filter(x=>!x.mute), nm=raw.length-all.length, f=M.todo.f, cnt=k=>all.filter(x=>k==='all'||x.k===k).length;
+  mPushSync(); const raw=mTodoAll(), all=raw.filter(x=>!x.mute), nm=raw.length-all.length, f=M.todo.f, cnt=k=>all.filter(x=>k==='all'||x.k===k).length;
   const list=all.filter(x=>f==='all'||x.k===f), bad=list.filter(x=>x.lv==='bad'), warn=list.filter(x=>x.lv!=='bad'), nb=all.filter(x=>x.lv==='bad').length;
   const pill=(k,t)=>`<button class="pill ${f===k?'on':''} ${k!=='all'&&!cnt(k)?'z':''}" data-act="mTodoF" data-k="${k}">${t} ${cnt(k)}</button>`;
-  return {key:'todo',html:mHd('提醒',{back:'mTodoBack',sub:`${MME}的 · ${all.length?`${all.length} 条${nb?`，${nb} 条今天要办`:''}`:nm?'剩下的今天不提醒':'现在没有要催办的'}`,right:'<button class="hbtn" data-act="mSheet" data-k="todoSet">提前多久</button>'})
+  return {key:'todo',after:mTodoAfter,html:mHd('提醒',{back:'mTodoBack',sub:`${MME}的 · ${all.length?`${all.length} 条${nb?`，${nb} 条今天要办`:''}`:nm?'剩下的今天不提醒':'现在没有要催办的'}`,right:'<button class="hbtn" data-act="mSheet" data-k="todoRule">提醒规则</button>'})
     +`<main class="bd" id="pgBody">
       <div class="pills">${pill('all','全部')}${Object.keys(MTK).map(k=>pill(k,MTK[k][0])).join('')}</div>
       ${bad.length?`<div class="sec tds"><b class="badc">今天要办</b><span>已经到期、今天到期，或者只剩几个小时</span></div>${bad.map(mTodoCard).join('')}`:''}
       ${warn.length?`<div class="sec tds"><b>快到了</b><span>${mTodoRule()}</span></div>${warn.map(mTodoCard).join('')}`:''}
       ${list.length?'':`<div class="empty">${IC.bell}${f==='all'?(nm?'剩下的都设了「今天不提醒」':'现在没有要催办的事'):`没有「${MTK[f][0]}」这一类的提醒`}<br><span class="xs">${mTodoRule()}</span></div>`}
       ${nm?`<div class="tdm">今天不再提醒的 ${nm} 条<a class="lnk" data-act="mTodoUnmute">恢复</a></div>`:''}
-      <div class="tip">提醒是打开时现算的：延期了、下单了、货发完了、磅单录了，那一条自己消失。原型只在这里列出来，不会推送到微信。</div>
+      <div class="tip">提醒是打开时现算的：延期了、下单了、货发完了、磅单录了，那一条自己消失。</div>
+      <div class="tip wxe" data-act="mWx">${IC.share}<span><b>企业微信也会收到</b>每天 ${MPUSHT} 推一条汇总；白天有事情变成「今天要办」，当时再推一条。</span><a class="lnk">看收到的样子</a></div>
     </main>`};
 }
-MS.todoSet=()=>{
-  const row=(k,t,tip)=>`<div class="bt">${t}</div><div class="seg2 sm">${MTDO[k].map(([v,n])=>`<button class="${MTD[k]===v?'on':''}" data-act="mTodoSet" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div><p class="tdn">${tip}</p>`;
-  const n=mTodoList(), c=k=>n.filter(x=>x.k===k).length;
-  return {title:'提前多久提醒',right:'<button class="hbtn" data-act="mTodoReset">恢复默认</button>',
-    body:`${row('lock','锁卷到期前',`现在有 ${c('lock')} 张加工订货在这个范围里。剩 ${MTDU} 小时以内的算「今天要办」。`)}
-      ${row('quote','报价到期前',`现在有 ${c('quote')} 张报价在这个范围里。过期后 ${MTDQ} 天内还没转合同 / 订单的也列出来，提醒跟进。`)}
-      ${row('due','交货日前',`现在有 ${c('due')} 张订单在这个范围里。今天交货和已经超期的算「今天要办」。`)}
-      <div class="bt">清点后没过磅</div><p class="tdn" style="margin-top:0">清点完成就列出来，超过 ${MTDW} 小时算「今天要办」。现在有 ${c('wt')} 条。这一项不能调。</p>
-      <div class="tip">这几个数是原型先定的，不是问来的，正式用之前要按你们的习惯改。改了只影响这台手机上看到的提醒。</div>`,
-    foot:'<button class="btn pri blk" data-act="mClose">好了</button>'};
+/* 规则是公司统一定的，业务员只能看：这里不能改 */
+MS.todoRule=()=>{
+  const ok='<i class="chip ok">已确认</i>', as='<i class="chip">原型先定</i>', row=(t,v,tag,tip)=>`<div class="tr"><span>${t}</span><div><b>${v}</b>${tag}${tip?`<small>${tip}</small>`:''}</div></div>`;
+  return {title:'提醒规则',
+    body:`<div class="tip" style="margin-top:0">这些规则由公司统一定，每个业务员都一样，这里只能看，不能改。</div>
+      <div class="bt">什么时候开始提醒</div>
+      ${row('锁卷',`到期前 ${MTD.lock} 小时`,ok,'还没转订单的加工订货')}
+      ${row('报价',`到期前 ${MTD.quote} 天，过期后再跟 ${MTDQ} 天`,ok,'还没转合同 / 订单的报价')}
+      ${row('交货',`交货日前 ${MTD.due} 天`,ok,'还有货没发出去的订单')}
+      ${row('过磅','清点完成就提醒',as,'还没录磅单，或按磅计价的货没单独过磅')}
+      <div class="bt">什么算「今天要办」</div>
+      ${row('锁卷、报价',`剩 ${MTDU} 小时以内`,as,'和 PC 锁卷页的「即将到期」是同一个数')}
+      ${row('交货','今天交货，或已经超期',as)}
+      ${row('过磅',`清点完超过 ${MTDW} 小时`,as)}
+      <div class="bt">谁收到、怎么收到</div>
+      ${row('谁收到','业务员本人，只有自己的单',ok)}
+      ${row('企业微信',`每天早上推一条汇总；变成「今天要办」的，当时再推一条`,ok,`早上几点推是原型先定的：${MPUSHT}。没有要办的事那天不推`)}
+      <div class="tip">标「原型先定」的不是问来的，正式用之前要再确认。</div>`,
+    foot:'<button class="btn" data-act="mWx">看企业微信收到的样子</button><button class="btn pri blk" data-act="mClose">知道了</button>'};
 };
+/* ---------- 企业微信推送：会收到什么（示意） ----------
+   MWX 是已经「发出去」的消息，发出去就不变了：事情后来办了，消息还在，点开时提醒页里已经没有那一条。
+   早上的汇总在打开原型时按 8:30 那一刻的数据生成一次；之后每次进提醒页、画铃铛时看有没有新变成「今天要办」的，有就补一条。 */
+const MWX=[], MWXS={};
+const mPushLine=(x,ref)=>`${cshort(x.cust)||'未指定客户'} ${x.no}：${x.pl(ref)}`;
+function mPushInit(){
+  MWX.length=0; Object.keys(MWXS).forEach(k=>delete MWXS[k]);
+  const t=Date.parse(dstr(now())+'T00:00:00+08:00')+MPUSHH*H; if(t>now())return mPushSync();
+  const a=mTodoAll(t), bad=a.filter(x=>x.lv==='bad'), warn=a.filter(x=>x.lv!=='bad');
+  if(a.length)MWX.push({k:'sum',t,title:`今天的提醒：${a.length} 条${bad.length?`，${bad.length} 条今天要办`:''}`,
+    groups:[['今天要办',bad],['快到了',warn]].filter(g=>g[1].length).map(([n,l])=>[n,l.slice(0,5).map(x=>mPushLine(x,t)),l.length>5?`还有 ${l.length-5} 条`:''])});
+  mPushSync();
+}
+function mPushSync(){
+  const t=now(); let n=0;
+  mTodoAll(t).forEach(x=>{
+    if(x.lv!=='bad'||x.urgAt==null||x.mute)return;             /* 交货日按天算：今天交货和超期的在早上的汇总里，不单独推；设了今天不提醒的不推 */
+    const k=x.key+'@'+x.urgAt; if(MWXS[k])return; MWXS[k]=1; n++;
+    const pt=Math.min(t,x.urgAt); MWX.push({k:'now',t:pt,key:x.key,kind:x.k,title:x.pt,groups:[['',[mPushLine(x,pt)],'']]});
+  });
+  if(n)MWX.sort((a,b)=>a.t-b.t);
+}
+function mWxPage(){
+  mPushSync();
+  const msg=m=>`<div class="wxt">${mDayT(m.t)}</div><div class="wxm" data-act="mWxOpen" data-key="${m.key||''}"><i>${IC.bell}</i><div class="wxc">
+      <b>${esc(m.title)}</b>${m.groups.map(([n,ls,more])=>`${n?`<h6>${n}</h6>`:''}${ls.map(l=>`<p>${esc(l)}</p>`).join('')}${more?`<p class="muted">${more}</p>`:''}`).join('')}
+      <div class="wxf"><span>${m.k==='sum'?'打开提醒':'打开处理'}</span>${IC.back}</div></div></div>`;
+  return {key:'wx',after:()=>{const b=$('#pgBody');if(b)b.scrollTop=b.scrollHeight},html:mHd('销售工作台',{back:'mWxBack',sub:'企业微信 · 应用消息（示意）'})
+    +`<main class="bd wxp" id="pgBody">
+      <div class="tip" style="margin-top:0">这一页不是应用里的页面，是示意业务员在企业微信里会收到什么。原型发不了真的消息，内容是按同一套规则生成的。应用叫什么名字、消息用哪种卡片，是原型先定的。</div>
+      ${MWX.length?MWX.map(msg).join(''):`<div class="empty">${IC.bell}今天还没有推送<br><span class="xs">每天 ${MPUSHT} 有要办的事才推汇总</span></div>`}
+      <div class="wxn">消息里的时间写「今天 14:00」，不写「还剩几小时」，因为可能过一阵才看到。<br>消息发出去就不变；点开时事情已经办了的，提醒页里不会再有那一条。</div>
+    </main>`};
+}
+function mTodoAfter(){
+  const t=M.todo, el=t&&t.hl&&$(`.td[data-key="${t.hl}"]`); if(!el)return;
+  if(!t.hlDone){t.hlDone=true;el.scrollIntoView({block:'center'})}
+}
 /* 从提醒点进订单、加工单之后按返回，回到提醒页；走到别的主页面去了，提醒页不再留 */
 const mTodoSig=()=>`${state.tab}|${M.jobOpen}|${JSON.stringify(state.docView)}`;
 function mTodoShow(){
@@ -3657,9 +3727,15 @@ function mTodoRet(){
 Object.assign(A,{
   mTodo:()=>{M.todo={f:'all',sig:null,away:false,back:{tab:state.tab,docView:state.docView,jobOpen:M.jobOpen,activeJob:state.activeJob}};M.sheet=null;M.scroll.todo=0;render()},
   mTodoBack:()=>{M.todo=null;render()},
-  mTodoF:el=>{M.todo.f=el.dataset.k;M.scroll.todo=0;render()},
-  mTodoSet:el=>{MTD[el.dataset.k]=+el.dataset.v;render()},
-  mTodoReset:()=>{Object.assign(MTD,MTD0);render()},
+  mTodoF:el=>{M.todo.f=el.dataset.k;M.todo.hl='';M.scroll.todo=0;render()},
+  mWx:()=>{if(!M.todo)A.mTodo();M.sheet=null;M.wx={};M.scroll.wx=0;render()},
+  mWxBack:()=>{M.wx=null;render()},
+  mWxOpen:el=>{
+    const key=el.dataset.key; M.wx=null; if(!M.todo)A.mTodo(); Object.assign(M.todo,{f:'all',hl:'',hlDone:false});
+    if(key){const x=mTodoAll().find(y=>y.key===key);
+      if(x&&!x.mute)M.todo.hl=key;
+      else toast(x?'这一条设了「今天不提醒」，在页面底部可以恢复':'这件事已经办了，提醒里没有这一条了','',4000)}
+    render()},
   mTodoMute:el=>{MTD.mute[el.dataset.key]=1;render();toast('这一条今天不再提醒。事情没办的话，明天还会出现','',3500)},
   mTodoUnmute:()=>{MTD.mute={};render()},
   mTodoDo:el=>{
@@ -3759,18 +3835,33 @@ const MN={
     '交货这一类分三种：还没齐（列出差什么）、待审核、货都在库但还没发。已经发完的订单不提醒。',
     '从提醒点进订单、加工单之后按返回，回到提醒页；报价、清点单是盖在上面的，关掉就回来。',
     '事情办了那一条自己消失，没有「已读」。暂时办不了的可以点「今天不提醒」，页面底部能恢复。',
-    '只列自己的单（王磊）。'],cut:[
-    '只在应用里列出来，不推送。要不要推到企业微信或微信服务通知、几点推、推给谁，原型里没有做。',
-    '提前多久是原型先定的数（锁卷 24 小时、报价 1 天、交货 2 天），不是问来的，可以在「提前多久」里改。',
-    '只提醒业务员自己。主管要不要看全部门的、仓库要不要收到「清点了没过磅」，没有做。',
+    '只列自己的单（王磊）。',
+    '企业微信也会收到：页面底部「看收到的样子」。',
+    '已确认的规则（2026-12-29）：锁卷到期前 24 小时、报价到期前 1 天并在过期后再跟 3 天、交货日前 2 天开始提醒；只提醒业务员自己；这些数公司统一定，业务员只能看；推到企业微信，每天早上一条汇总，今天要办的当时再推。'],cut:[
+    '还是原型先定的数：剩 6 小时算「今天要办」、清点后 2 小时没过磅算「今天要办」、早上 8:30 推汇总。',
+    '原型发不了企业微信消息，推送只做了示意页。',
+    '只提醒业务员自己。主管、仓库、司磅员、计划员都不收。',
     '非现货没有到货数据，带非现货的订单一律算「还没齐」。',
     '锁卷到期自动释放，PC 原型只写了这句话没有做，这里也一样：到期的加工订货会一直留在提醒里。',
     '原型的时间从 12-01 10:30 开始走，不会真的跨天；「今天不提醒」刷新页面就恢复。']},
-  todoSet:{t:'提前多久提醒',pc:'PC：没有。',how:[
-    '三个提前量可以调：锁卷到期前 6 / 12 / 24 / 48 小时，报价到期前 1 / 2 / 3 天，交货日前当天 / 1 / 2 / 3 天。每一项下面写着现在有几条在范围里，改了马上能看到。',
-    '固定的三个数：锁卷、报价剩 6 小时以内算「今天要办」（和 PC 锁卷页的「即将到期」一致）；报价过期后再跟 3 天；清点后 2 小时没过磅算「今天要办」。'],cut:[
-    '这些数都是原型先定的。',
-    '改了只在这台手机上有效，刷新恢复默认。正式版是每人自己设，还是公司统一设，没有定。']},
+  todoRule:{t:'提醒规则',pc:'PC：没有。',how:[
+    '规则由公司统一定，每个业务员都一样。手机上只能看，不能改。',
+    '每一条后面标着「已确认」还是「原型先定」：已确认的是 2026-12-29 问来的，原型先定的正式用之前要再确认。',
+    '分三块：什么时候开始提醒、什么算「今天要办」、谁收到和怎么收到。'],cut:[
+    '公司在哪里改这些数（PC 后台的哪一页、谁有权改），原型没有做。',
+    '规则是全公司一套。不同部门、不同品种要不要不一样，没有做。']},
+  wx:{t:'企业微信里收到的样子（示意）',pc:'PC：没有。',how:[
+    '这一页不是应用里的页面，是示意业务员在企业微信里会收到什么，用来确认推送的内容和时机。',
+    '两种消息。早上的汇总：今天一共几条、几条今天要办，按「今天要办」「快到了」分开列，每条一行（客户、单号、什么事、什么时候），每段最多列 5 条。当时推的：锁卷、报价剩 6 小时，或者清点完 2 小时没过磅，单独推一条。',
+    '交货日是按天算的：今天交货和已经超期的在早上的汇总里，白天不单独推。',
+    '消息里的时间写「今天 14:00」，不写「还剩几小时」，因为消息可能过一阵才看到。',
+    '点汇总打开提醒页；点单独推的那一条，打开提醒页并定位到那一条（蓝框）。事情已经办了的，提示「已经办了」。',
+    '同一件事只推一次；锁卷延期后又快到期，会再推一次。设了「今天不提醒」的不推。没有要办的事那天不推汇总。'],cut:[
+    '原型发不了真的消息。这几条是按同一套规则生成的：汇总按今天 8:30 那一刻的数据生成，单独推的按变成「今天要办」的时刻生成。',
+    '早上 8:30 推、应用叫「销售工作台」、用文本卡片，都是原型先定的。',
+    '晚上和休息日怎么办没有定：按现在的规则，凌晨到期的锁卷会在夜里推。要不要设免打扰时段、改成提前到下班前推，需要定。',
+    '推了没人点怎么办（要不要再推一次、要不要抄送主管）没有做。',
+    '从企业微信点进来要先登录：应用是放在企业微信里的 H5，还是另外的小程序或 App，没有定。']},
   chkWt:{t:'录磅单',pc:'PC：没有对应的页面。PC 的合同条款里写了「过磅按出库磅单重量结算，合理磅差 ±3‰」，但没有录磅单的地方。',how:[
     '为什么要过磅对比：清点只能保证扫到的是对的，保证不了车上只有扫到的。多装了没扫的、扫了没装上车的、拦下的没卸，净重一对就露出来。',
     '填毛重和皮重，净重自己算；磅单上只有净重的可以直接填。单位是吨，填公斤也行（200 以上的数按公斤算）。',
@@ -3819,7 +3910,7 @@ const MN={
 const MJG=[
   ['可用库存',[['stock','库存列表'],['filter','筛选'],['item','货品详情（已锁的卷）'],['multi','多选 · 快速锁卷'],['scan','扫码'],['scanhit','扫到一卷'],['scanmulti','连续扫 · 合并锁卷'],['scanmiss','扫到对不上的码'],['scanpack','扫到成品 · 开平板'],['scanpack2','扫到成品 · 纵剪条'],['scanpackbad','扫到成品 · 次品']]],
   ['发货清点',[['chk','先定订单'],['chkrun','清点中'],['chkstop','拦下别家的、次品、没入库的'],['chkkit','整单齐套但没齐'],['chkfull','整张订单：成品 + 现货'],['chkqty','现货：填这一车的数量'],['chkcard','现货：同规格不同卡号'],['chkdone','完成前确认'],['chkres','清点完成'],['chkwt','过磅：录磅单'],['chkwtover','过磅：磅重对不上'],['chkwtres','过磅：录完之后'],['docpack','订单详情里的入口']]],
-  ['提醒',[['todo','提醒列表'],['todoset','提前多久提醒'],['todonone','全部设了「今天不提醒」']]],
+  ['提醒',[['todo','提醒列表'],['todorule','提醒规则'],['todowx','企业微信里收到的样子'],['todowxgo','从推送点进来'],['todonone','全部设了「今天不提醒」']]],
   ['暂存清单 · 开单',[['cart','暂存清单'],['line','改一行明细'],['ns','添加非现货'],['batch','批量设置'],['quote','发送报价'],['docnew','新建销售订单'],['papernew','合同打印预览']]],
   ['锁卷 · 加工订货',[['lock','加工订货列表'],['lockform','快速锁卷'],['job','开平单（两卷合并）'],['out','改一条加工明细'],['jobz','纵剪单'],['jobl','激光切割单'],['jobs','按原料结算的单'],['demand','按需求配卷']]],
   ['卷板对照',[['mapc','按原料看'],['mapp','按成品看']]],
@@ -3827,7 +3918,7 @@ const MJG=[
 ];
 function mResetView(){
   state.qt=null;state.ld=null;state.dm=null;state.ns=null;state.docView=null;state.appendJob=null;state.sel.clear();
-  M.sheet=null;M.paper=null;M.multi=false;M.jobOpen=false;M.ldMore=false;M.scan=null;M.chk=null;M.todo=null;closeModal();
+  M.sheet=null;M.paper=null;M.multi=false;M.jobOpen=false;M.ldMore=false;M.scan=null;M.chk=null;M.todo=null;M.wx=null;closeModal();
   mChkUndoAll();                                   /* 目录跳转前，把上一次演示清点发掉的货放回去 */
   Object.assign(state.f,{kw:'',cat:'',sub:'',quick:''});
 }
@@ -3889,7 +3980,9 @@ const MJ={
   chkwtover:()=>{MJ.chkres();const r=M.chk.done;mWtOpen(r,{g:(r.wt+12.42).toFixed(2),t:'16.12',no:'BD20261201-018'})},
   chkwtres:()=>{MJ.chkres();const r=M.chk.done;mWtOpen(r,{g:(r.wt+16.305).toFixed(2),t:'16.12',b:(mWtParts(r).bW+.125).toFixed(2),no:'BD20261201-018'});A.mWtOk();$('#toasts').innerHTML=''},
   todo:()=>{Object.assign(MTD,MTD0,{mute:{}});MJ.chkres();M.chk=null;state.tab='stock';state.docView=null;A.mTodo()},
-  todoset:()=>{MJ.todo();M.sheet={k:'todoSet'}},
+  todorule:()=>{MJ.todo();M.sheet={k:'todoRule'}},
+  todowx:()=>{MJ.todo();M.wx={}},
+  todowxgo:()=>{MJ.todo();const ks=mTodoList().map(x=>x.key),m=MWX.find(x=>x.k==='now'&&ks.includes(x.key))||MWX.find(x=>x.k==='now');m&&A.mWxOpen({dataset:{key:m.key}});$('#toasts').innerHTML=''},
   todonone:()=>{MJ.todo();mTodoAll().forEach(x=>{MTD.mute[x.key]=1})},
   docpack:()=>{state.tab='docs';state.docView={mode:'view',no:mDemoMixOrder().no};M.scroll.docview=9999},
   cart:()=>{mDemoCart();state.tab='cart'},
@@ -3929,7 +4022,7 @@ Object.assign(A,{
 });
 
 /* ---------- 启动 ---------- */
-mSeed(); mPackSeed();
+mSeed(); mPackSeed(); mPushInit();
 $('#dleft').innerHTML=`<h1>销售工作台 · 移动端原型<small>可用库存 / 暂存清单开单 / 锁卷加工订货 / 卷板对照 / 销售单据</small></h1>
   <p>中间是手机界面，可以直接点。用手机打开这个页面就是全屏的。</p><p>${MINTRO}</p>
   <h5 style="margin-top:18px;color:var(--tx)">页面目录（点了直接跳到那一页）</h5>${mJumpHTML()}
