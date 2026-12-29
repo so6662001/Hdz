@@ -329,6 +329,21 @@ select.in{padding-right:26px;background:#fff url("data:image/svg+xml,%3Csvg xmln
 .sl-3{font-size:12.5px;margin-top:5px;font-weight:600}.sl:has(.xb.t) .sl-3{padding-right:52px}
 .xb.t{position:absolute;right:8px;bottom:8px;width:auto;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:13px;background:#fff;font-size:12px;color:var(--tx2)}
 .miss{border:1px solid #f3c4c4;background:#fffafa}.miss b{color:var(--bad)}.miss code{display:block;margin:4px 0 6px;font:600 14px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}.miss div{font-size:12.5px;color:var(--tx2)}
+
+/* ---------- 成品包 ---------- */
+.sim h5{margin:10px 0 6px;font-size:12px;color:var(--tx2)}.sim h6+h5{margin-top:0}
+.pkno{font:700 16px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3px}
+.pkq{text-align:right;line-height:1.35;color:var(--tx)}
+.tip.bad{background:var(--bad2);color:var(--bad)}.tip.warn{background:var(--warn2);color:#8a4a04}.tip.ok{background:var(--ok2);color:#07694a}
+.pbar .po{background:#8d96a9}.pbar .pi{background:#16a37b}.pbar .pw{background:#e08a1e}
+.plg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--tx2);margin-top:2px}
+.plg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:#e9edf4;border:1px solid var(--line)}
+.plg i.po{background:#8d96a9;border-color:#8d96a9}.plg i.pi{background:#16a37b;border-color:#16a37b}.plg i.pw{background:#e08a1e;border-color:#e08a1e}
+.plg b{color:var(--tx)}
+.pkl>div{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;font-size:12.5px;color:var(--tx2)}
+.pkl>div.on{background:var(--pri2)}
+.pkl code{font:600 12.5px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--tx);white-space:nowrap}
+.pkl span:nth-child(2){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -2004,7 +2019,8 @@ function mPage(){
   if(state.ld)return mLockFormPage();
   if(state.dm)return mDemandPage();
   /* 扫码页盖在库存页上面；别的动作把页面带走了（去加工单、去清单、去单据），扫码页自己收起 */
-  if(M.scan){if(state.tab===M.scan.tab)return mScanPage();mScanEnd()}
+  /* 例外：从成品包点进订单 / 加工明细（M.scan.ret），扫码页先留着，点返回回到刚才那一包 */
+  if(M.scan){if(state.tab===M.scan.tab)return mScanPage();if(!M.scan.ret)mScanEnd()}
   const t=state.tab;
   if(t==='docs'){
     const v=state.docView;
@@ -2033,7 +2049,8 @@ function mRefocus(f){
 function render(){
   if(state.cartOpen){state.cartOpen=false;state.tab='cart'}          /* PC 的「打开暂存清单抽屉」在手机上就是切到清单页 */
   const fk=M.inEv?mFocusKey():null, old=$('#pgBody'); if(old&&M.pg)M.scroll[M.pg]=old.scrollTop;
-  const pg=mPage(), same=pg.key===M.pg;
+  let pg=mPage(); if(M.scan&&M.scan.ret&&pg.root)mScanEnd();       /* 没按返回、走到别的主页面去了：扫码页不再留 */
+  const same=pg.key===M.pg;
   $('#view').innerHTML=pg.html;
   M.pg=pg.key; $('#tabbar').hidden=!pg.root||!!pg.noTab; mTabbar();
   mRenderSheet(); pg.after&&pg.after();
@@ -2252,8 +2269,9 @@ mWrap('cancelAppend',o=>{M.multi=false;state.sel.clear();state.appendJob=null;re
 mWrap('clearSel',o=>{M.multi=false;state.sel.clear();render()});
 mWrap('addSel',o=>{M.multi=false;o()});
 
-/* ---------- 扫码：在仓库对着卷上的标签扫，直接打开这一卷 ----------
- * 扫一个：出这一卷的货品详情，当场锁卷 / 加入清单 / 去录明细。
+/* ---------- 扫码：在仓库对着标签扫，直接打开这一卷 / 这一包 ----------
+ * 原料（卷、板、型材的标签）扫一个：出货品详情，当场锁卷 / 加入清单 / 去录明细。
+ * 成品（开平板、纵剪条报工时贴的标签）：出这一包是哪张订单的、哪个卷出的、这种成品做到哪了，见 m4b-pack.js。
  * 连续扫：扫到的自动选上，扫完一起锁卷（多卷合并成一张加工单）或加入清单；追加锁卷时也能用。
  * 原型没有接摄像头，用「示例标签」代替；认码、判断、后面的动作都是真的。 */
 IC.scan='<svg viewBox="0 0 16 16"><path d="M1.5 1.5h4V3H3v2.5H1.5zM10.5 1.5h4v4H13V3h-2.5zM1.5 10.5H3V13h2.5v1.5h-4zM13 10.5h1.5v4h-4V13H13zM1 7.25h14v1.5H1z"/></svg>';
@@ -2280,16 +2298,27 @@ function mScanWhy(it,aj){
   if(aj)return canLock(it)?'':`加工单 ${aj.no} 只能追加热轧卷，没有选上`;
   return selectable(it)?'':'没有可用库存，没有选上';
 }
-/* 扫到一个码之后。it：手输时已经定位到的货；不传就按码去找 */
-function mScanGot(code,it){
+/* 码对上的是什么：成品包（p）还是库存里的货（s）。成品标签号带生产加工单号，和卷号、卡号不会重 */
+function mScanResolve(code){
+  const pk=mPackFind(code); if(pk)return {k:'p',id:pk.no};
+  const it=mScanFind(code); return it?{k:'s',id:it.id}:null;
+}
+/* 扫到一个码之后。tg：手输时已经定位到的那一条；不传就按码去找 */
+function mScanGot(code,tg){
   const sc=M.scan; if(!sc)return;
-  if(it===undefined)it=mScanFind(code);
+  if(tg===undefined)tg=mScanResolve(code);
   sc.cands=null; sc.miss=''; sc.kw='';
-  try{navigator.vibrate&&navigator.vibrate(it?40:[60,60,60])}catch(e){}
-  if(!it){sc.miss=String(code);sc.flash={ok:false,t:'库存里没有这个号'};return render()}
+  try{navigator.vibrate&&navigator.vibrate(tg?40:[60,60,60])}catch(e){}
+  if(!tg){sc.miss=String(code);sc.flash={ok:false,t:'库存和成品里都没有这个号'};return render()}
+  const put=id=>{const i=sc.log.findIndex(x=>x.id===id), e=i>=0?sc.log.splice(i,1)[0]:{id,k:tg.k,rej:'',note:''};sc.log.unshift(e);return e};
+  if(tg.k==='p'){
+    const x=mPackCtx(MPACKS.find(k=>k.no===tg.id)); put(tg.id); sc.flash={ok:true,t:tg.id};
+    if(!sc.multi){M.sheet={k:'pack',id:tg.id};return render()}
+    render(); return toast(`${tg.id} 是成品（${esc(cshort(x.l.customer))} · ${x.docNo}），不参与锁卷和加入清单。点开看详情`,'warn',4000);
+  }
+  const it=item(tg.id);
   sc.flash={ok:true,t:srcName(it)};
-  const i=sc.log.findIndex(x=>x.id===it.id), ent=i>=0?sc.log.splice(i,1)[0]:{id:it.id,rej:'',note:''};
-  sc.log.unshift(ent);
+  const ent=put(it.id);
   if(!sc.multi){M.sheet={k:'item',id:it.id};return render()}
   if(state.sel.has(it.id)){render();return toast(`${srcName(it)} 已经扫过了`,'warn')}
   const aj=state.appendJob&&jobById(state.appendJob);
@@ -2306,7 +2335,14 @@ function mScanSims(){
   const cs=STOCK.filter(s=>s.isCoil&&s.availPcs>0&&canLock(s)).slice(0,3), lk=STOCK.find(s=>s.isCoil&&lockOf(s.id)), tr=STOCK.find(s=>s.isCoil&&s.availPcs<=0&&s.transitPcs>0&&canLock(s)),
     pl=STOCK.find(canCut), sec=STOCK.find(s=>s.cat==='型材'&&canCart(s)), c4=STOCK.filter(s=>s.isCoil&&s.availPcs>0&&canLock(s))[3];
   return [...cs.map(c=>[c.coilNo,'可售的卷',c.coilNo]), lk&&[lk.coilNo,'已锁的卷',lk.coilNo], tr&&[tr.coilNo,'在途的卷',tr.coilNo], pl&&[pl.card,'板材 · 卡号标签',pl.card], sec&&[sec.card,'型材 · 卡号标签',sec.card],
-    c4&&[`${c4.coilNo}|${c4.material}|${c4.spec.replace('*C','')}|${c4.weight}`,'钢厂标签 · 一长串',c4.coilNo+'|'+c4.material+'|…'], ['H26B9999999','不在库存里的码','H26B9999999']].filter(Boolean);
+    c4&&[`${c4.coilNo}|${c4.material}|${c4.spec.replace('*C','')}|${c4.weight}`,'钢厂标签 · 一长串',c4.coilNo+'|'+c4.material+'|…']].filter(Boolean);
+}
+/* 成品标签的示例：二维码内容按车间报工贴的标签来，「标签号|规格|重量|生产加工单」 */
+function mScanPackSims(){
+  const qr=pk=>{const x=mPackCtx(pk);return `${pk.no}|${outSpec(x.l,x.p)}|${pk.wt}|${pk.wo}`}, has=(f,t)=>{const pk=MPACKS.find(f);return pk&&mPackCtx(pk)&&[qr(pk),t,pk.no]};
+  const kp=pk=>jt(lockById(pk.lockId))==='开平', kit=pk=>{const x=mPackCtx(pk);return x&&x.doc&&x.doc.ship==='kit'};
+  return [has(pk=>kp(pk)&&pk.st==='in'&&kit(pk),'开平板 · 已入库'),has(pk=>!kp(pk)&&pk.st==='in','纵剪条 · 已入库'),has(pk=>pk.st==='wait'&&!kit(pk),'开平板 · 刚下线'),
+    has(pk=>pk.st==='out','开平板 · 已发货'),has(pk=>pk.st==='bad','开平板 · 次品'),['H26B9999999','哪里都对不上的码','H26B9999999']].filter(Boolean);
 }
 function mScanBar(aj){
   const ids=[...state.sel].map(item).filter(Boolean), forCart=ids.filter(canCart), forLock=ids.filter(canLock), forCut=ids.filter(canCut);
@@ -2320,41 +2356,47 @@ function mScanBar(aj){
 function mScanPage(){
   const sc=M.scan, aj=state.appendJob&&jobById(state.appendJob), n=state.cart.length, fl=sc.flash;
   const row=(it,e)=>{const s=mScanStat(it), on=sc.multi&&state.sel.has(it.id);
-    return `<div class="sl ${e&&e.rej?'rej':''}" data-act="${e?'mItem':'mScanPick'}" data-id="${it.id}"><div class="sl-1"><b>${esc(it.sub)} ${esc(it.spec)}</b><span class="chip ${s[0]}">${s[1]}</span></div>
+    return `<div class="sl ${e&&e.rej?'rej':''}" data-act="${e?'mItem':'mScanPick'}" data-k="s" data-id="${it.id}"><div class="sl-1"><b>${esc(it.sub)} ${esc(it.spec)}</b><span class="chip ${s[0]}">${s[1]}</span></div>
       <div class="sl-2">${esc(it.material)} · ${esc(it.origin)} · ${it.coilNo?it.coilNo+' · ':''}卡号 ${it.card}</div>
       <div class="sl-2">${it.availPcs>0?`${it.availPcs} ${it.unit} / ${f3(availWt(it))} 吨`:it.transitPcs?`在途 ${it.transitPcs} ${it.unit}`:'无可用'} · ${esc(it.wh)}${it.loc?' '+esc(it.loc):''} · ${mP(it.price)} 元/吨</div>
       ${e&&e.rej?`<div class="sl-3 badc">${esc(e.rej)}</div>`:e&&e.note&&on?`<div class="sl-3 warnc">${esc(e.note)}</div>`:''}
       ${on?`<button class="xb t" data-act="mScanDel" data-id="${it.id}">移出</button>`:''}</div>`};
-  const log=sc.log.map(e=>[item(e.id),e]).filter(x=>x[0]);
-  return {key:'scan',html:mHd('扫码',{back:'mScanBack',sub:aj?`给 ${aj.no}（${esc(cshort(aj.customer))}）追加锁卷`:'对准卷标签上的二维码或条码',
+  const prow=(id,cand)=>{const x=mPackCtx(MPACKS.find(k=>k.no===id)); if(!x)return '';
+    return `<div class="sl" data-act="${cand?'mScanPick':'mPack'}" data-k="p" data-id="${id}"><div class="sl-1"><b>${esc(mPackName(x.l,x.p))}</b><span class="chip ${MPST[x.pk.st][0]}">${MPST[x.pk.st][1]}</span></div>
+      <div class="sl-2">成品标签 ${id} · ${x.pk.pcs} ${OUTU[x.j.type]} · ${f3(x.pk.wt)} 吨</div><div class="sl-2">${esc(cshort(x.l.customer))} · ${x.docNo} · 来源 ${srcName(x.c)}</div>
+      ${sc.multi&&!cand?'<div class="sl-3 muted">成品已经属于订单，不参与锁卷和加入清单</div>':''}</div>`};
+  const any=(e,cand)=>e.k==='p'?prow(e.id,cand):item(e.id)?row(item(e.id),cand?null:e):'';
+  const simg=a=>`<div class="simg">${a.map(([c,t,s])=>`<button class="simc" data-act="mScanSim" data-c="${esc(c)}"><b>${t}</b><small>${esc(s)}</small></button>`).join('')}</div>`;
+  const log=sc.log.map(e=>any(e)).filter(Boolean);
+  return {key:'scan',html:mHd('扫码',{back:'mScanBack',sub:aj?`给 ${aj.no}（${esc(cshort(aj.customer))}）追加锁卷`:'对准原料标签或成品标签上的码',
       right:n?`<button class="hbtn" data-act="mTab" data-tab="cart">${IC.cart}清单 ${n}</button>`:''})
     +`<main class="bd" id="pgBody">
-      <div class="scv"><div class="fr"><i></i><i></i><i></i><i></i><u class="ln"></u></div>${fl?`<span class="fl ${fl.ok?'ok':'no'}">${fl.ok?IC.check:IC.x}${esc(fl.t)}</span>`:''}<span class="tp">${sc.multi?'扫到一卷响一下，接着扫下一卷':'扫到就打开这一卷'}</span></div>
+      <div class="scv"><div class="fr"><i></i><i></i><i></i><i></i><u class="ln"></u></div>${fl?`<span class="fl ${fl.ok?'ok':'no'}">${fl.ok?IC.check:IC.x}${esc(fl.t)}</span>`:''}<span class="tp">${sc.multi?'扫到一卷响一下，接着扫下一卷':'扫到就打开这一卷 / 这一包'}</span></div>
       <div class="seg2" style="margin-bottom:10px"><button class="${sc.multi?'':'on'}" data-act="mScanMode" data-v="0">扫一个看详情</button><button class="${sc.multi?'on':''}" data-act="mScanMode" data-v="1">连续扫多个</button></div>
-      <div class="sim"><h6>原型演示：这里没有接摄像头，点一张示例标签当作扫到</h6><div class="simg">${mScanSims().map(([c,t,s])=>`<button class="simc" data-act="mScanSim" data-c="${esc(c)}"><b>${t}</b><small>${esc(s)}</small></button>`).join('')}</div></div>
-      <div class="scin"><input class="in" id="scanKw" autocomplete="off" autocapitalize="characters" enterkeyhint="search" placeholder="标签看不清？输卷号或卡号的后 4 位" value="${esc(sc.kw||'')}"><button class="btn" data-act="mScanGo">查</button></div>
-      ${sc.cands?`<div class="sec"><b>对得上的有 ${sc.candN} 条</b><span>${sc.candN>sc.cands.length?`只列前 ${sc.cands.length} 条，多输几位更准；`:''}点一条</span></div>${sc.cands.map(id=>row(item(id))).join('')}`:''}
-      ${sc.miss?`<div class="card miss"><b>库存里没有这个号</b><code>${esc(sc.miss)}</code><div>可能还没办入库、不是本公司的货，或者标签上的号和系统里录的不一样。换一张标签再扫，或者在上面手输卡号。</div></div>`:''}
-      ${log.length?`<div class="sec"><b>本次扫到 ${log.length} 条</b><span>点一条看详情</span></div>${log.map(([it,e])=>row(it,e)).join('')}`:''}
+      <div class="sim"><h6>原型演示：这里没有接摄像头，点一张示例标签当作扫到</h6><h5>原料标签</h5>${simg(mScanSims())}<h5>成品标签（车间报工时贴的）</h5>${simg(mScanPackSims())}</div>
+      <div class="scin"><input class="in" id="scanKw" autocomplete="off" autocapitalize="characters" enterkeyhint="search" placeholder="看不清？输卷号 / 卡号 / 标签号后 4 位" value="${esc(sc.kw||'')}"><button class="btn" data-act="mScanGo">查</button></div>
+      ${sc.cands?`<div class="sec"><b>对得上的有 ${sc.candN} 条</b><span>${sc.candN>sc.cands.length?`只列前 ${sc.cands.length} 条，多输几位更准；`:''}点一条</span></div>${sc.cands.map(e=>any(e,true)).join('')}`:''}
+      ${sc.miss?`<div class="card miss"><b>库存和成品里都没有这个号</b><code>${esc(sc.miss)}</code><div>原料：可能还没办入库、不是本公司的货，或者标签上的号和系统里录的不一样。成品：可能车间还没报工。换一张标签再扫，或者在上面手输。</div></div>`:''}
+      ${log.length?`<div class="sec"><b>本次扫到 ${log.length} 条</b><span>点一条看详情</span></div>${log.join('')}`:''}
     </main>${sc.multi?`<footer class="ft selbar jf">${mScanBar(aj)}</footer>`:''}`};
 }
 Object.assign(A,{
-  mScan:()=>{const aj=state.appendJob&&jobById(state.appendJob);
-    M.scan={tab:'stock',multi:M.multi||!!(aj&&aj.type!=='激光'),log:[...state.sel].filter(item).map(id=>({id,rej:'',note:''})),miss:'',cands:null,candN:0,flash:null,kw:''};M.sheet=null;state.tab='stock';render()},
+  mScan:()=>{const aj=state.appendJob&&jobById(state.appendJob), tab=state.tab==='map'&&!aj?'map':'stock';
+    M.scan={tab,ret:'',multi:M.multi||!!(aj&&aj.type!=='激光'),log:[...state.sel].filter(item).map(id=>({id,rej:'',note:''})),miss:'',cands:null,candN:0,flash:null,kw:''};M.sheet=null;state.tab=tab;render()},
   mScanBack:()=>{mScanEnd();render()},
   mScanMode:el=>{M.scan.multi=el.dataset.v==='1';M.scan.flash=null;render()},
   mScanSim:el=>mScanGot(el.dataset.c),
-  mScanPick:el=>mScanGot(el.dataset.id,item(el.dataset.id)),
+  mScanPick:el=>mScanGot('',{k:el.dataset.k,id:el.dataset.id}),
   mScanDel:el=>{state.sel.delete(el.dataset.id);M.scan.log=M.scan.log.filter(x=>x.id!==el.dataset.id);render()},
   /* 手输：整号直接对；不是整号就按后几位找，只有一条直接当作扫到，多条列出来挑 */
   mScanGo:()=>{const el=$('#scanKw'), raw=(el?el.value:'').trim(), q=mNz(raw), sc=M.scan; if(!sc)return;
     if(q.length<4){toast('至少输 4 位','warn');el&&el.focus();return}
-    const hit=mScanFind(raw); if(hit)return mScanGot(raw,hit);
-    const has=f=>STOCK.filter(s=>f(mNz(s.coilNo))||f(mNz(s.card)));
+    const hit=mScanResolve(raw); if(hit)return mScanGot(raw,hit);
+    const pool=[...STOCK.map(x=>({k:'s',id:x.id,keys:[mNz(x.coilNo),mNz(x.card)]})),...MPACKS.filter(mPackCtx).map(x=>({k:'p',id:x.no,keys:[mNz(x.no)]}))], has=f=>pool.filter(x=>x.keys.some(f));
     let c=has(x=>x.endsWith(q)); if(!c.length)c=has(x=>x.includes(q));
     if(c.length===1)return mScanGot(raw,c[0]);
     if(!c.length)return mScanGot(raw,null);
-    Object.assign(sc,{kw:raw,cands:c.slice(0,6).map(s=>s.id),candN:c.length,miss:'',flash:null});render()},
+    Object.assign(sc,{kw:raw,cands:c.slice(0,6).map(x=>({k:x.k,id:x.id})),candN:c.length,miss:'',flash:null});render()},
 });
 window.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='scanKw'){e.stopPropagation();e.preventDefault();A.mScanGo()}},true);
 
@@ -2760,7 +2802,7 @@ mWrap('openDemand',(o,el)=>{const a=state.activeJob;if(!(state.tab==='lock'&&M.j
 
 /* ---------- 卷板对照 ---------- */
 function mMapPage(){
-  return {key:'map',root:true,after:renderMapBody,html:`<header class="hd srchd"><div class="srch">${IC.search}<input class="in" id="mapQ" data-mapq type="search" autocomplete="off" placeholder="卷号 / 卡号 / 客户 / 成品规格 / 单号" value="${esc(state.mapQ)}"></div>
+  return {key:'map',root:true,after:renderMapBody,html:`<header class="hd srchd"><div class="srch">${IC.search}<input class="in" id="mapQ" data-mapq type="search" autocomplete="off" placeholder="卷号 / 卡号 / 客户 / 成品规格 / 单号" value="${esc(state.mapQ)}"><button class="scanb" data-act="mScan" aria-label="扫码">${IC.scan}</button></div>
       <button class="hbtn" data-act="mock" data-m="已导出卷板对照表（演示）">${IC.dl}导出</button></header>
     <main class="bd" id="pgBody"><div class="seg2" style="margin-bottom:10px"><button class="${state.mapView==='coil'?'on':''}" data-act="mapView" data-v="coil">按原料看</button><button class="${state.mapView==='plate'?'on':''}" data-act="mapView" data-v="plate">按成品看</button></div>
       <div id="mapBody"></div></main>`};
@@ -2862,6 +2904,100 @@ MS.docMore=s=>{
 };
 mWrap('viewDoc',(o,el)=>{state.qt=null;M.paper=null;M.sheet=null;o(el)});
 
+/* ---------- 成品包：开平板一包、纵剪条一条，车间报工时各贴一张标签 ----------
+ * 标签号 = 生产加工单号-序号，二维码里是「标签号|规格|重量|生产加工单」，和车间 PDA 原型报工贴的标签同一种格式。
+ * PC 销售侧原型里没有生产报工数据：这里的包是为了演示扫成品另外编的。
+ * 正式版这份数据来自车间报工（下线）、仓库扫码入库（入库、库位）、出库单（已发货）。 */
+const MPACKS=[];
+const MPST={in:['ok','已入库'],wait:['warn','待入库'],out:['','已发货'],bad:['bad','次品 · 待处置']};
+function mPackSeed(){
+  const seq={};
+  const mk=(coilId,pi,wo,line,per,plan)=>{
+    const l=actLocks().find(x=>x.coilId===coilId), p=l&&l.plates[pi]; if(!p||!(p.docNo||l.docNo))return;
+    const c=item(l.coilId), k=jt(l)==='开平'&&c.actThick?c.actThick/c.thick:1;       /* 开平板的实重按实厚折算 */
+    plan.forEach(([st,ago,o={}])=>{const n=seq[wo]=(seq[wo]||0)+1, pcs=o.pcs||per, t=T0-ago*H;
+      MPACKS.push({no:`${wo}-${String(n).padStart(3,'0')}`,wo,line,lockId:l.id,plateId:p.id,pcs,wt:r3(unitTheo(l,p)*pcs*k),t,st,
+        loc:o.loc||'',inT:o.loc?t+.8*H:0,outNo:o.outNo||'',outT:o.outNo?T0-o.outAgo*H:0,why:o.why||''})});
+  };
+  /* 无锡鑫达 2.5×1250×2500 × 380 张：发了 2 包，库里 3 包，1 包刚下线，1 包次品，还有 80 张没做 */
+  mk('261121-02',0,'KP1201-07','1# 开平线 · 甲班',50,[['out',19,{loc:'成品库 C-02',outNo:'CK20261201-003',outAgo:1.8}],['out',18.6,{loc:'成品库 C-02',outNo:'CK20261201-003',outAgo:1.8}],
+    ['in',18.2,{loc:'成品库 C-02'}],['in',17.8,{loc:'成品库 C-02'}],['in',2.6,{loc:'成品库 C-03'}],['bad',2.2,{pcs:10,why:'板面划伤'}],['wait',.4]]);
+  /* 苏州锦程那张「整单齐套」的订单：纵剪条 4 条都入库了，开平板 120 张只做了 45 张 */
+  mk('261124-02',0,'KP1201-08','2# 开平线 · 甲班',15,[['in',1.7,{loc:'成品库 C-05'}],['in',1.3,{loc:'成品库 C-05'}],['wait',.3]]);
+  mk('260826-09',0,'ZJ1201-04','纵剪线 · 乙班',1,[['in',20,{loc:'成品库 D-01'}],['in',20,{loc:'成品库 D-01'}]]);
+  mk('260826-09',1,'ZJ1201-04','纵剪线 · 乙班',1,[['in',19.6,{loc:'成品库 D-01'}],['in',19.6,{loc:'成品库 D-01'}]]);
+}
+/* 二维码读出来是「标签号|规格|重量|加工单」，也可能只有标签号：逐段去对 */
+function mPackFind(code){
+  for(const t of String(code).toUpperCase().split(/[\s|,;，；]+/).filter(Boolean)){const pk=MPACKS.find(x=>x.no===t); if(pk)return pk}
+  return null;
+}
+function mPackCtx(pk){
+  const l=pk&&lockById(pk.lockId), p=l&&l.plates.find(x=>x.id===pk.plateId); if(!p)return null;
+  const no=p.docNo||l.docNo;
+  return {pk,l,p,j:jobOf(l),c:item(l.coilId),docNo:no,doc:state.docs.find(d=>d.no===no)};
+}
+/* 一种成品做到哪了。次品不算完成 */
+function mPackProg(l,p){
+  const ps=MPACKS.filter(x=>x.plateId===p.id), sum=st=>ps.filter(x=>x.st===st).reduce((s,x)=>s+x.pcs,0);
+  const g={need:p.qty,inn:sum('in'),out:sum('out'),wait:sum('wait'),bad:sum('bad'),packs:ps};
+  g.done=g.inn+g.out+g.wait; g.rem=Math.max(0,g.need-g.done); g.ready=g.inn+g.out>=g.need; return g;
+}
+const mDocOuts=no=>actLocks().flatMap(l=>l.plates.filter(p=>(p.docNo||l.docNo)===no).map(p=>[l,p]));
+const mPackName=(l,p)=>`${OUTN[jt(l)]} ${outSpec(l,p)}`;
+/* 这张订单的加工成品齐了没有、按订单的发货要求现在能不能发 */
+function mDocReady(doc){
+  const outs=mDocOuts(doc.no), n=outs.length, ok=outs.filter(([l,p])=>mPackProg(l,p).ready).length;
+  if(ok===n)return ['ok',`这张订单的 ${n} 种加工成品都已入库${doc.ship==='kit'?'，齐套了':''}，可以安排发货`];
+  if(doc.ship==='kit')return ['warn',`订单要求<b>整单齐套</b>：${n} 种加工成品齐了 ${ok} 种，没齐之前不发货`];
+  if(doc.ship==='sep')return ['',`订单可分开发货：${n} 种加工成品齐了 ${ok} 种，已入库的可以先发`];
+  return ['',`订单没填发货要求：${n} 种加工成品齐了 ${ok} 种，已入库的要不要先发，和客户确认`];
+}
+function mPackBar(g,u){
+  const tot=Math.max(g.need,g.done)||1, seg=(n,c,t)=>n?`<div class="${c}" style="width:${n/tot*100}%">${n/tot>.16?t+' '+n:''}</div>`:'';
+  return `<div class="abar pbar">${seg(g.out,'po','已发')}${seg(g.inn,'pi','已入库')}${seg(g.wait,'pw','待入库')}${g.rem?`<div class="rm" style="width:${g.rem/tot*100}%">${g.rem/tot>.16?'没做 '+g.rem:''}</div>`:''}</div>
+    <div class="plg"><span><i class="po"></i>已发货 <b>${g.out}</b></span><span><i class="pi"></i>已入库 <b>${g.inn}</b></span><span><i class="pw"></i>待入库 <b>${g.wait}</b></span><span><i class="pr"></i>还没做 <b>${g.rem}</b></span>${g.bad?`<span class="badc">次品 <b>${g.bad}</b> ${u}，不算</span>`:''}</div>`;
+}
+const mPackWhere=pk=>pk.st==='in'?`${pk.loc}（${dtstr(pk.inT)} 入库）`:pk.st==='out'?`${dtstr(pk.outT)} 已发货 · 出库单 ${pk.outNo}`:pk.st==='bad'?`${pk.line.split(' · ')[0]}次品区，等质检处置`:`${pk.line.split(' · ')[0]}下料区，还没入库`;
+MS.pack=s=>{
+  const x=mPackCtx(MPACKS.find(k=>k.no===s.id)); if(!x)return null;
+  const {pk,l,p,j,c,doc}=x, u=OUTU[j.type], g=mPackProg(l,p), rd=doc&&mDocReady(doc), all=MPACKS.filter(k=>k.lockId===l.id), multi=l.plates.length>1;
+  return {title:`${esc(mPackName(l,p))}`,
+    body:`<div class="it-h"><div><code class="pkno">${pk.no}</code><div class="sts" style="margin-top:6px"><span class="chip ${MPST[pk.st][0]}">${MPST[pk.st][1]}</span><span class="muted xs">${esc(mPackWhere(pk))}</span></div></div>
+        <span class="price pkq">${pk.pcs}<small>${u}</small><br>${f3(pk.wt)}<small>吨</small></span></div>
+      ${pk.st==='bad'?`<div class="tip bad">这一包是次品（${esc(pk.why)}），不能发给客户，也不算订单的完成数量。</div>`:pk.st==='wait'?'<div class="tip">这一包刚下线，仓库还没扫码入库，现在不能发。</div>':''}
+      <div class="sec"><b>谁的货</b></div>
+      <div class="kvg">${mKv('客户',esc(l.customer),'w2')}${mKv('销售订单',doc?`<a class="lnk" data-act="mPackGo" data-do="viewDoc" data-no="${doc.no}">${doc.no}</a>`:x.docNo)}${mKv('加工订货单',`<a class="lnk" data-act="mPackGo" data-do="goLock" data-id="${l.id}">${j.no}</a>`)}
+        ${mKv('交货日期',doc?doc.dueDate:p.due)}${mKv('发货要求',doc?shipName(doc.ship):'')}${mKv('生产加工单',pk.wo)}${mKv('下线',`${dtstr(pk.t)}<br><span class="muted xs">${esc(pk.line)}</span>`)}</div>
+      <div class="sec"><b>这种成品做到哪了</b><span>订单要 ${g.need} ${u}</span></div>
+      ${mPackBar(g,u)}
+      ${rd?`<div class="tip ${rd[0]}">${rd[1]}</div>`:''}
+      <div class="sec"><b>哪个卷出的</b></div>
+      <div class="kvg">${mKv(c.isCoil?'卷号':'卡号',srcName(c))}${mKv('钢厂 · 材质',`${esc(c.origin)} · ${c.material}`)}${mKv('原料规格',`${tf(c)}×${c.width}${c.isCoil?'':'×'+c.lenM*1000}${c.actThick?` · 实厚 ${c.actThick.toFixed(2)}`:''}`)}${mKv('卡号 · 原料重',`${c.card} · ${f3(srcWt(l))} 吨`)}</div>
+      <div class="sec"><b>这个卷出的全部包</b><span>${all.length} ${j.type==='纵剪'?'条':'包'} · 查质量问题时用</span></div>
+      <div class="pkl">${all.map(k=>{const kp=l.plates.find(q=>q.id===k.plateId);return `<div class="${k===pk?'on':''}" data-act="mPack" data-id="${k.no}"><code>${k.no}</code><span>${multi?esc(outSpec(l,kp))+' · ':''}${k.pcs} ${u} · ${f3(k.wt)} 吨</span><span class="chip ${MPST[k.st][0]}">${MPST[k.st][1]}</span></div>`}).join('')}</div>`,
+    foot:`<button class="btn" data-act="mPackCopy" data-id="${pk.no}">复制进度</button><button class="btn" data-act="mPackGo" data-do="goLock" data-id="${l.id}">加工明细</button>${doc?`<button class="btn pri blk" data-act="mPackGo" data-do="viewDoc" data-no="${doc.no}">看订单</button>`:''}`};
+};
+/* 发给客户的进度文字：这张订单的每种加工成品做了多少 */
+function mPackText(x){
+  const {l,p,doc}=x, outs=doc?mDocOuts(doc.no):[[l,p]];
+  const line=([a,b],i)=>{const g=mPackProg(a,b),u=OUTU[jt(a)],parts=[g.out&&`已发货 ${g.out}`,g.inn&&`已入库 ${g.inn}`,g.wait&&`待入库 ${g.wait}`].filter(Boolean).join('、');
+    return `${i+1}. ${mPackName(a,b)} ${item(a.coilId).material}：订单 ${g.need} ${u}，${g.ready&&!g.out?'已全部入库':g.done?`已完成 ${g.done} ${u}（${parts}）${g.rem?`，还差 ${g.rem} ${u}`:''}`:'还没开始做'}`};
+  return [`【加工进度】${l.customer}${doc?' 销售订单 '+doc.no:''}`,...outs.map(line),doc?`交货日期 ${doc.dueDate}${doc.ship?' · '+shipName(doc.ship):''}`:'',`${dtstr(now())} · 业务员 ${state.ch.salesman}`].filter(Boolean).join('\n');
+}
+/* 从扫码页看完订单 / 加工明细，点返回要回到扫码页和刚才那一包 */
+function mScanRet(){
+  const sc=M.scan; if(!sc||!sc.ret)return false;
+  state.tab=sc.tab; state.docView=null; M.jobOpen=false; M.paper=null; M.sheet={k:'pack',id:sc.ret}; sc.ret=''; render(); return true;
+}
+Object.assign(A,{
+  mPack:el=>{M.sheet={k:'pack',id:el.dataset.id};mRenderSheet();mDesk()},
+  mPackGo:el=>{if(M.scan&&M.sheet&&M.sheet.k==='pack')M.scan.ret=M.sheet.id;A[el.dataset.do](el)},
+  mPackCopy:el=>{const x=mPackCtx(MPACKS.find(k=>k.no===el.dataset.id));if(!x)return;copyText(mPackText(x));toast('已复制这张订单的加工进度，可以直接粘贴到微信发给客户','ok',4000)},
+});
+mWrap('docBack',(o,el)=>{if(!mScanRet())o(el)});
+mWrap('mJobBack',(o,el)=>{if(!mScanRet())o(el)});
+
 /* ---------- 每一页的设计说明：PC 上是什么样、手机上怎么排、哪些没搬 ---------- */
 const MN={
   stock:{t:'可用库存',pc:'PC：左边品类树和仓库分组，上面一排筛选，中间约 20 列的表格，底部多选条。',how:[
@@ -2884,7 +3020,19 @@ const MN={
     '退出扫码页时，连续扫选上的卷带回库存页，保持勾选。'],
     cut:['摄像头：原型里没有接，用「示例标签」代替；认码、判断和后面的动作是真的。正式版用企业微信 / 小程序自带的扫一扫，或浏览器调摄像头，取决于最后选哪种载体。',
       '标签上的码是什么内容是我假设的：钢厂标签读出卷号（或「卷号|材质|规格|重量」一长串），仓库自己贴的标签读出卡号。实际标签的格式要拿几张真标签对一下。',
-      '加工出来的成品（开平板、纵剪条）的标签：成品不在可用库存里，这次没做扫成品。']},
+      '连续扫遇到成品标签：成品已经属于订单，不参与锁卷和加入清单，只记在「本次扫到」里，点开看详情。']},
+  pack:{t:'扫到成品（开平板 / 纵剪条）',pc:'PC：没有对应的页面。PC 上从成品查来源要到卷板对照里搜规格或单号；人在成品库里对着一包货时，手上只有标签。',how:[
+    '扫车间报工时贴在成品上的标签，弹出这一包：标签号、多少张、多重、现在在哪（库位 / 还没入库 / 已发货 / 次品区）。',
+    '「谁的货」：客户、销售订单、加工订货单、交货日期、发货要求。点单号进订单或加工明细，点返回回到这一包。',
+    '「这种成品做到哪了」：订单要多少，已发货、已入库、待入库、还没做各多少；次品单列，不算完成。',
+    '下面一句话回答能不能发：订单填了整单齐套的，要这张订单的加工成品都入库了才说可以发；可分开发货的，已入库的可以先发。',
+    '「哪个卷出的」：卷号、钢厂、材质、实厚、卡号；再列出这个卷出的全部包。客户反映质量问题时，从他手上那一包的标签查到同一卷的其他包在哪、发给了谁。',
+    '「复制进度」把这张订单每种加工成品的进度整理成文字，粘贴到微信回复客户催单。',
+    '入口和扫原料是同一个；卷板对照页的搜索框右边也有扫码。'],
+    cut:['成品包的数据是这个原型为了演示另外编的：PC 销售侧原型里没有生产报工数据。正式版来自车间报工贴标（下线）、仓库扫码入库（库位）、出库单（已发货），也就是车间 PDA 原型里「报工 · 贴标」和「入库」两步产生的记录。',
+      '标签号的格式按车间 PDA 原型的来：生产加工单号-序号，二维码内容是「标签号|规格|重量|生产加工单」。',
+      '齐不齐只看这张订单的加工成品；订单里的现货和非现货明细到没到，这里不判断。',
+      '激光切割件：排程和车间原型都没覆盖激光，这里没有编它的成品包。']},
   filter:{t:'筛选弹层',pc:'PC：表格上方的一排下拉和输入框，加右上角三个勾选。',how:['字段和 PC 一样，改一项列表马上跟着变，底部按钮显示筛出多少条。','「重置」把搜索词、品类、常用标签一起清掉，和 PC 的「重置」一致。']},
   item:{t:'货品详情',pc:'PC：表格里的全部列；已锁的卷点行首箭头展开看锁定信息。',how:['PC 表格能显示的字段都在这里（含默认隐藏的理论件重、销售占用、预入在途、可用金额、供应商）。','已锁的卷 / 板直接带出加工订货单、锁定价、到期时间、排产占用条和将加工出的成品，可以跳去录明细。']},
   sort:{t:'排序',pc:'PC：点表头排序。',how:['给了价格、可用重量、库龄、规格几种常用排法。']},
@@ -2917,7 +3065,7 @@ const MN={
   notes:{t:'原型说明',pc:'',how:[]},
 };
 const MJG=[
-  ['可用库存',[['stock','库存列表'],['filter','筛选'],['item','货品详情（已锁的卷）'],['multi','多选 · 快速锁卷'],['scan','扫码'],['scanhit','扫到一卷'],['scanmulti','连续扫 · 合并锁卷'],['scanmiss','扫到库存里没有的码']]],
+  ['可用库存',[['stock','库存列表'],['filter','筛选'],['item','货品详情（已锁的卷）'],['multi','多选 · 快速锁卷'],['scan','扫码'],['scanhit','扫到一卷'],['scanmulti','连续扫 · 合并锁卷'],['scanmiss','扫到对不上的码'],['scanpack','扫到成品 · 开平板'],['scanpack2','扫到成品 · 纵剪条'],['scanpackbad','扫到成品 · 次品']]],
   ['暂存清单 · 开单',[['cart','暂存清单'],['line','改一行明细'],['ns','添加非现货'],['batch','批量设置'],['quote','发送报价'],['docnew','新建销售订单'],['papernew','合同打印预览']]],
   ['锁卷 · 加工订货',[['lock','加工订货列表'],['lockform','快速锁卷'],['job','开平单（两卷合并）'],['out','改一条加工明细'],['jobz','纵剪单'],['jobl','激光切割单'],['jobs','按原料结算的单'],['demand','按需求配卷']]],
   ['卷板对照',[['mapc','按原料看'],['mapp','按成品看']]],
@@ -2950,6 +3098,9 @@ const MJ={
   scanhit:()=>{A.mScan();mScanGot(mScanSims()[0][0])},
   scanmulti:()=>{A.mScan();M.scan.multi=true;const s=mScanSims();[s[0],s[1],s.find(x=>x[1]==='已锁的卷'),s[2]].filter(Boolean).forEach(x=>mScanGot(x[0]))},
   scanmiss:()=>{A.mScan();mScanGot('H26B9999999')},
+  scanpack:()=>{A.mScan();mScanGot(mScanPackSims()[0][0])},
+  scanpack2:()=>{A.mScan();mScanGot(mScanPackSims()[1][0])},
+  scanpackbad:()=>{A.mScan();mScanGot(mScanPackSims().find(x=>x[1].includes('次品'))[0])},
   cart:()=>{mDemoCart();state.tab='cart'},
   line:()=>{mDemoCart();state.tab='cart';M.sheet={k:'line',id:state.cart[0].id}},
   ns:()=>{mDemoCart();state.tab='cart';state.ns=nsBlank({raw:'H型钢 400*200*8*13 Q355B 莱钢 20支 4150'});nsParse();nsAutoWt()},
@@ -2987,7 +3138,7 @@ Object.assign(A,{
 });
 
 /* ---------- 启动 ---------- */
-mSeed();
+mSeed(); mPackSeed();
 $('#dleft').innerHTML=`<h1>销售工作台 · 移动端原型<small>可用库存 / 暂存清单开单 / 锁卷加工订货 / 卷板对照 / 销售单据</small></h1>
   <p>中间是手机界面，可以直接点。用手机打开这个页面就是全屏的。</p><p>${MINTRO}</p>
   <h5 style="margin-top:18px;color:var(--tx)">页面目录（点了直接跳到那一页）</h5>${mJumpHTML()}

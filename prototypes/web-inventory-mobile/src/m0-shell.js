@@ -26,7 +26,8 @@ function mPage(){
   if(state.ld)return mLockFormPage();
   if(state.dm)return mDemandPage();
   /* 扫码页盖在库存页上面；别的动作把页面带走了（去加工单、去清单、去单据），扫码页自己收起 */
-  if(M.scan){if(state.tab===M.scan.tab)return mScanPage();mScanEnd()}
+  /* 例外：从成品包点进订单 / 加工明细（M.scan.ret），扫码页先留着，点返回回到刚才那一包 */
+  if(M.scan){if(state.tab===M.scan.tab)return mScanPage();if(!M.scan.ret)mScanEnd()}
   const t=state.tab;
   if(t==='docs'){
     const v=state.docView;
@@ -55,7 +56,8 @@ function mRefocus(f){
 function render(){
   if(state.cartOpen){state.cartOpen=false;state.tab='cart'}          /* PC 的「打开暂存清单抽屉」在手机上就是切到清单页 */
   const fk=M.inEv?mFocusKey():null, old=$('#pgBody'); if(old&&M.pg)M.scroll[M.pg]=old.scrollTop;
-  const pg=mPage(), same=pg.key===M.pg;
+  let pg=mPage(); if(M.scan&&M.scan.ret&&pg.root)mScanEnd();       /* 没按返回、走到别的主页面去了：扫码页不再留 */
+  const same=pg.key===M.pg;
   $('#view').innerHTML=pg.html;
   M.pg=pg.key; $('#tabbar').hidden=!pg.root||!!pg.noTab; mTabbar();
   mRenderSheet(); pg.after&&pg.after();

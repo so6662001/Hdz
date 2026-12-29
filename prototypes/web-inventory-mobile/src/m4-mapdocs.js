@@ -1,6 +1,6 @@
 /* ---------- 卷板对照 ---------- */
 function mMapPage(){
-  return {key:'map',root:true,after:renderMapBody,html:`<header class="hd srchd"><div class="srch">${IC.search}<input class="in" id="mapQ" data-mapq type="search" autocomplete="off" placeholder="卷号 / 卡号 / 客户 / 成品规格 / 单号" value="${esc(state.mapQ)}"></div>
+  return {key:'map',root:true,after:renderMapBody,html:`<header class="hd srchd"><div class="srch">${IC.search}<input class="in" id="mapQ" data-mapq type="search" autocomplete="off" placeholder="卷号 / 卡号 / 客户 / 成品规格 / 单号" value="${esc(state.mapQ)}"><button class="scanb" data-act="mScan" aria-label="扫码">${IC.scan}</button></div>
       <button class="hbtn" data-act="mock" data-m="已导出卷板对照表（演示）">${IC.dl}导出</button></header>
     <main class="bd" id="pgBody"><div class="seg2" style="margin-bottom:10px"><button class="${state.mapView==='coil'?'on':''}" data-act="mapView" data-v="coil">按原料看</button><button class="${state.mapView==='plate'?'on':''}" data-act="mapView" data-v="plate">按成品看</button></div>
       <div id="mapBody"></div></main>`};
