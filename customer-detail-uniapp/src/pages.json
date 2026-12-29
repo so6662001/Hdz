@@ -1,0 +1,57 @@
+{
+  "pages": [
+    {
+      "path": "pages/customer/detail",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTextStyle": "black",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/customer/orders",
+      "style": {
+        "navigationBarTitleText": "销售订单"
+      }
+    },
+    {
+      "path": "pages/customer/ledger",
+      "style": {
+        "navigationBarTitleText": "客户往来账"
+      }
+    },
+    {
+      "path": "pages/customer/receivable",
+      "style": {
+        "navigationBarTitleText": "应收款余额表"
+      }
+    },
+    {
+      "path": "pages/customer/quotes",
+      "style": {
+        "navigationBarTitleText": "询报价记录"
+      }
+    },
+    {
+      "path": "pages/customer/license",
+      "style": {
+        "navigationBarTitleText": "关联与营业执照"
+      }
+    },
+    {
+      "path": "pages/customer/follow",
+      "style": {
+        "navigationBarTitleText": "添加跟进 / 拜访记录"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "客户详情",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#f3f4f6",
+    "h5": {
+      "maxWidth": 480
+    }
+  }
+}
