@@ -52,7 +52,7 @@
 <script setup>
 /* 客户详情：头部 + 三个页签（基本信息 / 企业价值 / 跟进时间轴）+ 底部操作栏。
  * 整页用页面自己的滚动；导航栏和底部栏固定，页签吸顶。入参 ?id=客户编号。 */
-import { computed, getCurrentInstance } from 'vue'
+import { computed, getCurrentInstance, nextTick } from 'vue'
 import { onLoad, onShow, onPageScroll, onPullDownRefresh } from '@dcloudio/uni-app'
 import AppIcon from '@/components/AppIcon.vue'
 import LoadState from '@/components/LoadState.vue'
@@ -138,12 +138,13 @@ onPageScroll((e) => {
 
 async function switchTab(id) {
   if (id === store.tab) return
-  setTab(id)
-  // 头部已经滚出屏幕时，新页签的内容从页签下方开始显示
+  // 头部已经滚出屏幕时，新页签的内容从页签下方开始显示。
+  // 先量位置再切换：切换以后内容在加载，页面高度会变
   const { rects, scrollTop } = await measure(proxy, ['#tabs-top'])
+  setTab(id)
   if (!rects[0]) return
-  const top = rects[0].top + scrollTop - navTop
-  if (scrollTop > top) uni.pageScrollTo({ scrollTop: top, duration: 0 })
+  const top = Math.round(rects[0].top + scrollTop - navTop)
+  if (scrollTop > top) nextTick(() => uni.pageScrollTo({ scrollTop: top, duration: 0 }))
 }
 
 function back() {
@@ -237,9 +238,11 @@ const more = () => header.value && sheets.open('more', { name: header.value.name
   color: var(--tx3);
   margin-left: 3px;
 }
+/* 最小高度 = 一屏减去导航栏、页签和底部栏：内容还在加载时页面也够长，切换页签后能停在页签吸顶的位置 */
 .tabc {
   padding-bottom: 16px;
-  min-height: 70vh;
+  box-sizing: border-box;
+  min-height: calc(100vh - var(--stick-top) - 60px - env(safe-area-inset-bottom));
 }
 .abar {
   position: fixed;

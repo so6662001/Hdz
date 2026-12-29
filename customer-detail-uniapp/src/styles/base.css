@@ -6,6 +6,9 @@
    4. 间距按 4 的倍数：页边 12，卡片内边 16，卡片间 10
    写法约定：尺寸一律用 px（不用 rpx），只用 class 选择器（小程序的组件样式不支持标签选择器） */
 page {
+  /* 关掉滚动锚定：切换页签、筛选以后内容整块替换，锚定会把页面拽回原来的滚动位置。
+     要写在滚动容器上才生效：小程序是 page，H5 和 App 是 html / body（见 App.vue） */
+  overflow-anchor: none;
   --brand: #2158e8;
   --brand-d: #1a47c2;
   --brand-l: #edf2fe;

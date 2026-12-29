@@ -5,4 +5,12 @@
 <style>
 @import './styles/num-font.css';
 @import './styles/base.css';
+
+/* #ifndef MP */
+/* H5 和 App 里滚动的是整个文档，滚动锚定要在 html / body 上关（原因见 base.css 的 page） */
+html,
+body {
+  overflow-anchor: none;
+}
+/* #endif */
 </style>
