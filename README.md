@@ -9,3 +9,4 @@ hdz
 ## 前端工程
 
 - [CRM 营销销售数据看板（Vue 3）](crm-dashboard-vue/README.md)：上面原型的 Vue 实现。数据来自本地模拟后端，页面按真实接口编写，接口文档在 `crm-dashboard-vue/docs/api`
+- [AI 经营 · 客户详情（uni-app / Vue 3）](customer-detail-uniapp/README.md)：客户详情 App 版原型的 uni-app 实现，一套代码编译成 H5、微信小程序和 App。数据来自本地模拟后端，页面按真实接口编写，接口清单在 `customer-detail-uniapp/README.md`
