@@ -359,3 +359,10 @@ select.in{padding-right:26px;background:#fff url("data:image/svg+xml,%3Csvg xmln
 .ckag{margin:10px 0 0;border:1px solid #f1c79f;box-shadow:none;font-size:13.5px;line-height:1.45;align-items:flex-start}
 .ckd{padding:5px 0;font-size:13px}.ckd b{display:block;font-weight:600}.ckd span{color:var(--tx2);font-size:12.5px}.ckd+.ckd{border-top:1px solid var(--line2)}
 .ckgo{width:100%;margin-top:10px}.ckgo svg{width:15px;height:15px}
+.ckr code .tag,.ckg .tag,.ckd .tag{margin:0 0 0 6px;font-family:inherit;font-weight:400;vertical-align:1px}.ckg .tag,.ckd .tag{margin:0 5px 0 0}
+.ckr>div span.warnc{color:var(--warn);white-space:normal}
+.ckq{display:flex;align-items:center;gap:8px;margin:14px 0 6px}.ckq .in{flex:1;min-width:0;height:44px;font-size:20px;font-weight:700;text-align:center}.ckq .btn{height:44px;min-width:44px;font-size:18px}
+.ckq .btn[data-v]{font-size:13.5px}.ckq span{color:var(--tx2);font-size:13px}
+.ckqw{min-height:18px;color:var(--tx2)}
+.ckdemo{width:100%;margin-top:8px;border-style:dashed;color:var(--tx2);font-size:13px}
+.ckr.sp>div span{white-space:normal;overflow:visible}

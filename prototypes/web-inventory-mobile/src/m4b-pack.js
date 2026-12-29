@@ -4,14 +4,28 @@
  * 正式版这份数据来自车间报工（下线）、仓库扫码入库（入库、库位）、出库单（已发货）。 */
 const MPACKS=[];
 const MPST={in:['ok','已入库'],wait:['warn','待入库'],out:['','已发货'],bad:['bad','次品 · 待处置']};
+const MPSEQ={n:0,wo:{}};
+function mPackPut(l,p,wo,line,per,plan){
+  const c=item(l.coilId), k=jt(l)==='开平'&&c.actThick?c.actThick/c.thick:1;       /* 开平板的实重按实厚折算 */
+  plan.forEach(([st,ago,o={}])=>{const n=MPSEQ.wo[wo]=(MPSEQ.wo[wo]||0)+1, pcs=o.pcs||per, t=T0-ago*H;
+    MPACKS.push({no:`${wo}-${String(n).padStart(3,'0')}`,wo,line,lockId:l.id,plateId:p.id,pcs,wt:r3(unitTheo(l,p)*pcs*k),t,st,
+      loc:o.loc||'',inT:o.loc?t+.8*H:0,outNo:o.outNo||'',outT:o.outNo?T0-o.outAgo*H:0,why:o.why||''})});
+}
+/* 原型演示用：给一张订单里还没有成品包的加工成品，模拟车间已经做完、仓库已经入库。正式版这些来自车间报工和仓库入库 */
+function mPackMake(doc){
+  let n=0; const wos={};
+  mDocOuts(doc.no).forEach(([l,p])=>{const t=jt(l); if(t==='激光'||MPACKS.some(k=>k.plateId===p.id))return;
+    const slit=t==='纵剪', wo=wos[l.jobId]||(wos[l.jobId]=`${slit?'ZJ':'KP'}1201-${pad(10+ ++MPSEQ.n)}`);
+    if(slit){mPackPut(l,p,wo,'纵剪线 · 甲班',1,Array.from({length:p.qty},(_,i)=>['in',4-i*.2,{loc:'成品库 D-03'}]));n+=p.qty;return}
+    const per=p.qty<=60?Math.ceil(p.qty/2):50, cnt=Math.ceil(p.qty/per);
+    mPackPut(l,p,wo,'1# 开平线 · 乙班',per,Array.from({length:cnt},(_,i)=>[cnt>=3&&i===cnt-1?'wait':'in',4-i*.3,{pcs:i===cnt-1?p.qty-per*(cnt-1):per,...(cnt>=3&&i===cnt-1?{}:{loc:'成品库 C-06'})}]));n+=cnt});
+  doc.packDemo=true; return n;
+}
 function mPackSeed(){
-  const seq={};
+  MPSEQ.n=0; MPSEQ.wo={};
   const mk=(coilId,pi,wo,line,per,plan)=>{
     const l=actLocks().find(x=>x.coilId===coilId), p=l&&l.plates[pi]; if(!p||!(p.docNo||l.docNo))return;
-    const c=item(l.coilId), k=jt(l)==='开平'&&c.actThick?c.actThick/c.thick:1;       /* 开平板的实重按实厚折算 */
-    plan.forEach(([st,ago,o={}])=>{const n=seq[wo]=(seq[wo]||0)+1, pcs=o.pcs||per, t=T0-ago*H;
-      MPACKS.push({no:`${wo}-${String(n).padStart(3,'0')}`,wo,line,lockId:l.id,plateId:p.id,pcs,wt:r3(unitTheo(l,p)*pcs*k),t,st,
-        loc:o.loc||'',inT:o.loc?t+.8*H:0,outNo:o.outNo||'',outT:o.outNo?T0-o.outAgo*H:0,why:o.why||''})});
+    mPackPut(l,p,wo,line,per,plan);
   };
   /* 无锡鑫达 2.5×1250×2500 × 380 张：发了 2 包，库里 3 包，1 包刚下线，1 包次品，还有 80 张没做 */
   mk('261121-02',0,'KP1201-07','1# 开平线 · 甲班',50,[['out',19,{loc:'成品库 C-02',outNo:'CK20261201-003',outAgo:1.8}],['out',18.6,{loc:'成品库 C-02',outNo:'CK20261201-003',outAgo:1.8}],
@@ -20,6 +34,7 @@ function mPackSeed(){
   mk('261124-02',0,'KP1201-08','2# 开平线 · 甲班',15,[['in',1.7,{loc:'成品库 C-05'}],['in',1.3,{loc:'成品库 C-05'}],['wait',.3]]);
   mk('260826-09',0,'ZJ1201-04','纵剪线 · 乙班',1,[['in',20,{loc:'成品库 D-01'}],['in',20,{loc:'成品库 D-01'}]]);
   mk('260826-09',1,'ZJ1201-04','纵剪线 · 乙班',1,[['in',19.6,{loc:'成品库 D-01'}],['in',19.6,{loc:'成品库 D-01'}]]);
+  state.docs.filter(d=>d.packDemo).forEach(d=>mPackMake(d));           /* 演示时模拟入库过的订单，重置后照样有包 */
 }
 /* 二维码读出来是「标签号|规格|重量|加工单」，也可能只有标签号：逐段去对 */
 function mPackFind(code){
@@ -41,11 +56,12 @@ const mDocOuts=no=>actLocks().flatMap(l=>l.plates.filter(p=>(p.docNo||l.docNo)==
 const mPackName=(l,p)=>`${OUTN[jt(l)]} ${outSpec(l,p)}`;
 /* 这张订单的加工成品齐了没有、按订单的发货要求现在能不能发 */
 function mDocReady(doc){
-  const outs=mDocOuts(doc.no), n=outs.length, ok=outs.filter(([l,p])=>mPackProg(l,p).ready).length;
-  if(ok===n)return ['ok',`这张订单的 ${n} 种加工成品都已入库${doc.ship==='kit'?'，齐套了':''}，可以安排发货`];
-  if(doc.ship==='kit')return ['warn',`订单要求<b>整单齐套</b>：${n} 种加工成品齐了 ${ok} 种，没齐之前不发货`];
-  if(doc.ship==='sep')return ['',`订单可分开发货：${n} 种加工成品齐了 ${ok} 种，已入库的可以先发`];
-  return ['',`订单没填发货要求：${n} 种加工成品齐了 ${ok} 种，已入库的要不要先发，和客户确认`];
+  const outs=mDocOuts(doc.no), n=outs.length, ok=outs.filter(([l,p])=>mPackProg(l,p).ready).length, ns=doc.lines.filter(l=>l.type==='ns').length;      /* 非现货：原型里没有到货数据，一律当作还没到 */
+  if(ok===n&&!ns)return ['ok',n?`这张订单的 ${n} 种加工成品都已入库${doc.ship==='kit'?'，齐套了':''}，可以安排发货`:'这张订单都是现货，在库，可以安排发货'];
+  const t=[n&&(ok<n?`${n} 种加工成品齐了 ${ok} 种`:`${n} 种加工成品都已入库`),ns&&`${ns} 条非现货还没到货`].filter(Boolean).join('，'), w=n?'已入库的':'现货';
+  if(doc.ship==='kit')return ['warn',`订单要求<b>整单齐套</b>：${t}，没齐之前不发货`];
+  if(doc.ship==='sep')return ['',`订单可分开发货：${t}，${w}可以先发`];
+  return ['',`订单没填发货要求：${t}，${w}要不要先发，和客户确认`];
 }
 function mPackBar(g,u){
   const tot=Math.max(g.need,g.done)||1, seg=(n,c,t)=>n?`<div class="${c}" style="width:${n/tot*100}%">${n/tot>.16?t+' '+n:''}</div>`:'';
