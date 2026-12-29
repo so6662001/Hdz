@@ -374,6 +374,16 @@ select.in{padding-right:26px;background:#fff url("data:image/svg+xml,%3Csvg xmln
 .ckqw{min-height:18px;color:var(--tx2)}
 .ckdemo{width:100%;margin-top:8px;border-style:dashed;color:var(--tx2);font-size:13px}
 .ckr.sp>div span{white-space:normal;overflow:visible}
+.cwc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.cwc>div{background:#f6f8fc;border-radius:9px;padding:8px 9px;min-width:0}
+.cwc span{display:block;font-size:11.5px;color:var(--tx2)}.cwc b{display:block;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:1px}
+.cwc small{display:block;font-size:11px;color:var(--tx3);line-height:1.35;margin-top:2px}
+.cwc .ok{background:var(--ok2)}.cwc .ok b{color:#07694a}.cwc .bad{background:var(--bad2)}.cwc .bad b{color:var(--bad)}
+.cwr{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}.cwr button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 12px;font-size:13px;color:var(--tx)}
+.cwr button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.wtc.over{border:1px solid #f3c4c4}.cwgo{margin-top:10px}
+.ckrs{margin:14px 0 2px}.ckrec{position:relative;padding-right:20px}.ckrec:after{content:'';position:absolute;right:4px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--tx3);border-top:1.5px solid var(--tx3);transform:translateY(-50%) rotate(45deg)}
+.cwgo{width:100%}
 </style>
 </head>
 <body>
@@ -3251,7 +3261,7 @@ MS.chkDone=()=>{
       ${gap.length?`<div class="tip ${doc.ship==='kit'?'warn':''}">订单还有发不了的：${mGapText(gap)}。</div>`:''}
       ${blocked?`<div class="tip bad">订单还是「${doc.status}」，审核通过之前不能发货。</div>`:''}
       ${need&&!blocked?`<label class="ck card ckag"><input type="checkbox" data-act="mChkAgree" ${ck.agree?'checked':''}>订单要求整单齐套。客户已同意这一车先发，不等齐</label>`:''}
-      <div class="tip">确认后：${[s.got.length&&`这 ${s.got.length} 包成品记为已发货`,s.spGot.length&&'现货记已发数量、减掉销售占用'].filter(Boolean).join('，')}，订单的操作记录里留一条清点记录。${spot?'重量合计里成品按标签、现货按订单上的件重，':'标签重量合计'}可以和过磅重量对一下。</div>`,
+      <div class="tip">确认后：${[s.got.length&&`这 ${s.got.length} 包成品记为已发货`,s.spGot.length&&'现货记已发数量、减掉销售占用'].filter(Boolean).join('，')}，订单的操作记录里留一条清点记录。${spot?'重量合计里成品按标签、现货按订单上的件重。':''}重车过磅后，在清点单上录磅单，和这里的重量对比。</div>`,
     foot:`<button class="btn blk" data-act="mClose">继续扫</button><button class="btn pri blk" data-act="mChkDone" ${blocked||(need&&!ck.agree)?'disabled':''}>确认，这一车就这些</button>`};
 };
 function mChkText(r){
@@ -3261,7 +3271,7 @@ function mChkText(r){
   r.spot.forEach(x=>lines.push(`现货 ${x.name} ${x.spec} ${x.material} ${x.origin}：${x.qty} ${x.unit} ${f3(x.wt)} 吨（${x.coilNo||'卡号 '+x.card}${x.manual?'，手工点数':''}）`));
   const done=!r.left.length&&!r.spotLeft.length&&!gap.length;
   return [`【发货清点】${r.customer} 销售订单 ${r.doc}`,`清点单 ${r.no} · ${dtstr(r.t)} · ${r.who}`,
-    `本车 ${[packs.length&&`${r.spot.length?'成品 ':''}${packs.length} 包`,r.spot.length&&`现货 ${r.spot.length} 条`].filter(Boolean).join('、')}，${r.spot.length?'重量合计':'标签重量合计'} ${f3(r.wt)} 吨`,...lines.map((x,i)=>`${i+1}. ${x}`),
+    `本车 ${[packs.length&&`${r.spot.length?'成品 ':''}${packs.length} 包`,r.spot.length&&`现货 ${r.spot.length} 条`].filter(Boolean).join('、')}，${r.spot.length?'重量合计':'标签重量合计'} ${f3(r.wt)} 吨`,...lines.map((x,i)=>`${i+1}. ${x}`),...mWtText(r),
     r.left.length?`已入库还没装：${r.left.length} 包（${r.left.join('、')}）`:'',r.spotLeft.length?`现货还没发完：${r.spotLeft.map(x=>`${x.name} ${x.spec} 还差 ${x.lack} ${x.unit}`).join('；')}`:'',
     gap.length?`订单还${r.spot.length||mNsLines(doc).length?'发不了的':'没入库的'}：${mGapText(gap)}`:'',done&&r.spot.length?'这张订单已全部发完':'',r.agree?'订单要求整单齐套，客户已同意先发':''].filter(Boolean).join('\n');
 }
@@ -3274,7 +3284,8 @@ function mChkResPage(r){
       <div class="kvg" style="margin-top:8px">${mKv('清点单',r.no)}${mKv('清点人 · 时间',`${esc(r.who)} · ${dtstr(r.t)}`)}${mKv('没装的',nl?`${nl} ${sp?'项':'包'}`:'没有')}${mKv('拦下的',r.stop.length?`${r.stop.length} ${sp?'件':'包'}`:'没有')}</div>
       ${r.agree?'<div class="tip warn">订单要求整单齐套，客户已同意先发。已记到订单的操作记录里。</div>':''}
       ${gap.length?`<div class="tip">订单还${sp||mNsLines(doc).length?'发不了的':'没入库的'}：${mGapText(gap)}。</div>`:nl?'':`<div class="tip ok">${sp?'这张订单已全部发完。':'这张订单的加工成品已全部发完。'}</div>`}</div>
-    <div class="sec"><b>这一车装的</b><span>过磅后和这里的重量对一下</span></div>${packs.map(k=>mChkRow(k,{ok:true,cls:'got'})).join('')}${r.spot.map(mChkSRec).join('')}
+    ${mWtCard(r)}
+    <div class="sec"><b>这一车装的</b><span>${sp?'成品按标签重量，现货按订单件重':'重量是标签上的'}</span></div>${packs.map(k=>mChkRow(k,{ok:true,cls:'got'})).join('')}${r.spot.map(mChkSRec).join('')}
     ${nl?`<div class="sec"><b>${sp?'能发还没装':'已入库还没装'}</b><span>下一车</span></div>${left.map(k=>mChkRow(k)).join('')}${r.spotLeft.map(x=>`<div class="ckr sp"><i class="ckm"></i><div><code>${x.coilNo||'卡号 '+x.card}<em class="tag">现货</em></code><span>${esc(x.name)} ${esc(x.spec)} · 还差 ${x.lack} ${x.unit}</span></div><span class="loc">${esc(x.loc)}</span></div>`).join('')}`:''}
     ${r.stop.length?`<div class="sec"><b>清点时拦下的</b><span>没有跟车走</span></div>${r.stop.map(x=>`<div class="ckr stop"><i class="ckm">${IC.x}</i><div><code>${esc(x.no)}</code><span>${esc(x.t)}</span></div><span class="chip bad">${MCKK[x.k]}</span></div>`).join('')}`:''}
   </main><footer class="ft"><button class="btn" data-act="mChkCopy">${IC.share}复制清点结果</button><button class="btn" data-act="mChkDocView">看订单</button><button class="btn pri blk" data-act="mChkBack">完成</button></footer>`};
@@ -3283,14 +3294,16 @@ function mChkResPage(r){
 function mDocPackCard(d){
   if(d.type!=='订单')return ''; const outs=mDocOuts(d.no), sp=mSpotLines(d), ns=mNsLines(d); if(!outs.length&&!sp.length)return '';
   const due=mChkDue(d.no), spd=sp.filter(x=>x.rem>0), rd=mDocReady(d), wt=r3(mSumWt(due)+spd.reduce((t,x)=>t+x.rem*x.uw,0)), can=due.length||spd.length;
-  const noPack=outs.filter(([l,p])=>jt(l)!=='激光'&&!MPACKS.some(k=>k.plateId===p.id)).length;
+  const noPack=outs.filter(([l,p])=>jt(l)!=='激光'&&!MPACKS.some(k=>k.plateId===p.id)).length, recs=MCHKS.filter(r=>r.doc===d.no&&!r.void);
   return `<div class="card"><h4>发货进度<span class="muted">${outs.length?'成品按标签统计':'现货按清点记录'}</span></h4>
     ${outs.map(([l,p])=>{const g=mPackProg(l,p),u=OUTU[jt(l)];return `<div class="ckd"><b>${esc(mPackName(l,p))} × ${g.need} ${u}</b><span>${[g.out&&`已发货 ${g.out}`,g.inn&&`已入库 ${g.inn}`,g.wait&&`待入库 ${g.wait}`,g.rem&&`还没做 ${g.rem}`].filter(Boolean).join(' · ')||'还没开始做'}${g.bad?` · <span class="badc">次品 ${g.bad} ${u}，不算</span>`:''}</span></div>`}).join('')}
     ${sp.map(x=>`<div class="ckd"><b><em class="tag">现货</em>${esc(x.l.name)} ${esc(x.l.spec)} × ${x.l.qty} ${x.l.unit}</b><span>${x.l.shipQty?`已发货 ${x.l.shipQty}${x.rem?` · 还没发 ${x.rem}`:''}`:'在库，还没发'} · 卡号 ${x.l.card}</span></div>`).join('')}
     ${ns.map(l=>`<div class="ckd"><b><em class="tag ns">非现货</em>${esc(l.name)} ${esc(l.spec)} × ${l.qty} ${l.unit}</b><span>还没到货</span></div>`).join('')}
     <div class="tip ${rd[0]}">${rd[1]}</div>
     <button class="btn pri blk ckgo" data-act="mChk" data-no="${d.no}" ${can?'':'disabled'}>${IC.scan}${can?`发货清点 · 可发 ${[due.length&&`${spd.length?'成品 ':''}${due.length} 包`,spd.length&&`现货 ${spd.length} 条`].filter(Boolean).join('、')} / ${f3(wt)} 吨`:'现在没有可以发的'}</button>
-    ${noPack&&d.status==='已审核'?`<button class="btn blk ckdemo" data-act="mPackDemo" data-no="${d.no}">原型演示：模拟车间已生产、仓库已入库</button>`:''}</div>`;
+    ${noPack&&d.status==='已审核'?`<button class="btn blk ckdemo" data-act="mPackDemo" data-no="${d.no}">原型演示：模拟车间已生产、仓库已入库</button>`:''}
+    ${recs.length?`<div class="sec ckrs"><b>清点记录</b><span>点开看这一车装了什么、录磅单</span></div>${recs.map(r=>`<div class="ckd ckrec" data-act="mChkOpen" data-no="${r.no}"><b>${r.no} · ${dtstr(r.t)}</b>
+      <span>${[r.packs.length&&`${r.spot.length?'成品 ':''}${r.packs.length} 包`,r.spot.length&&`现货 ${r.spot.length} 条`].filter(Boolean).join('、')} / ${f3(r.wt)} 吨 · ${mWtBrief(r)}</span></div>`).join('')}`:''}</div>`;
 }
 Object.assign(A,{
   mChk:el=>{const ds=el&&el.dataset||{};M.chk={doc:ds.no||'',ok:[],spot:{},stop:[],flash:null,last:null,agree:false,done:null,cands:null,dcands:null,pend:'',qman:false,kw:''};M.sheet=null;
@@ -3351,12 +3364,165 @@ Object.assign(A,{
 /* 演示清点发掉的货放回去（目录跳转前用） */
 function mChkUndoAll(){
   if(!MCHKS.length)return;
-  MCHKS.forEach(r=>{const d=state.docs.find(x=>x.no===r.doc); r.spot.forEach(x=>{const l=d&&d.lines[x.i], it=item(x.itemId); if(l)l.shipQty=Math.max(0,(l.shipQty||0)-x.qty); if(it)it.reservedPcs+=x.qty})});
+  MCHKS.filter(r=>!r.void).forEach(r=>{const d=state.docs.find(x=>x.no===r.doc); r.spot.forEach(x=>{const l=d&&d.lines[x.i], it=item(x.itemId); if(l)l.shipQty=Math.max(0,(l.shipQty||0)-x.qty); if(it)it.reservedPcs+=x.qty})});
   MCHKS.length=0; MPACKS.length=0; mPackSeed(); state.docs.forEach(d=>{d.log=(d.log||[]).filter(x=>!x.chk)});
 }
 window.addEventListener('keydown',e=>{const id=e.target&&e.target.id; if(e.key!=='Enter'||id!=='chkKw'&&id!=='ckQty')return; e.stopPropagation(); e.preventDefault();
   if(id==='chkKw')A.mChkGo();else{const b=$('#sheet [data-act="mChkQOk"]');b&&A.mChkQOk(b)}},true);
 window.addEventListener('input',e=>{if(e.target&&e.target.id==='ckQty')mChkQW()},true);
+
+/* ---------- 过磅：清点完成后录磅单上的重量，和清点重量对比 ----------
+ * 清点只能保证「扫到的是对的」，保证不了「车上只有扫到的」。重车过磅的净重和清点重量一对，多装、少装、拦下的没卸，差出来的重量会露出来。
+ * 这一车允许差多少，按计价方式分两类算：
+ *   按磅计价的货（整卷、纵剪条）：±3‰。PC 合同条款里写的合理磅差就是 ±3‰。
+ *   理计的货（型材、开平板按理重卖）：±3%。理重和实重本来就有偏差，这个比例是原型的假设，要按实际定。
+ * 结算：按磅计价的货以磅单重量结算，和订单上预估的重量多退少补；理计的货按理重结算，磅重只用来核对装车。
+ * 按磅计价和理计的货混装时，一个整车净重分不出按磅计价那部分的重量：要单独过磅后补录，原型不去估。 */
+const MWT={bang:.003,theo:.03};
+const MWTR=[['pack','垫木、托架、包装的重量'],['theo','理计的货实重和理重有差'],['scale','地磅有偏差，或车上有别的东西'],['other','其他']];
+const mChkRec=no=>MCHKS.find(r=>r.no===no&&!r.void);
+/* 磅单上的数：单位吨；200 以上的当作公斤 */
+const mWtNum=raw=>{const s=String(raw==null?'':raw).trim(); if(!s)return null; const n=num(s); return !(n>0)?{bad:true}:n>=200?{v:r3(n/1000),kg:true}:{v:r3(n)}};
+const mWtSg=v=>(v>0?'+':v<0?'−':'')+f3(Math.abs(v));
+const mWtPm=x=>(x>0?'+':x<0?'−':'')+(Math.abs(x)*1000).toFixed(1)+'‰';
+/* 这一车的货按计价方式分成两部分 */
+function mWtParts(r){
+  const doc=state.docs.find(d=>d.no===r.doc), ln=pk=>doc&&(doc.lines.find(l=>l.plateId===pk.plateId)||doc.lines.find(l=>l.type==='src'&&l.lockId===pk.lockId));
+  const isB=l=>!!l&&l.mode==='过磅'&&l.type!=='src';                    /* 代加工按原卷过磅重量结算，和出库磅重无关 */
+  const packs=r.packs.map(no=>MPACKS.find(k=>k.no===no)).filter(Boolean).map(pk=>{const x=mPackCtx(pk), l=ln(pk), sn=mPackName(x.l,x.p);return {name:`${pk.no}（${sn}）`,sn,wt:pk.wt,l,b:isB(l)}});
+  const spots=r.spot.map(x=>{const l=doc&&doc.lines[x.i], sn=`${x.name} ${x.spec}`;return {name:sn,sn,wt:x.wt,qty:x.qty,unit:x.unit,l,b:isB(l)}});
+  const bs=[...packs,...spots].filter(x=>x.b), bW=r3(bs.reduce((t,x)=>t+x.wt,0)), tW=Math.max(0,r3(r.wt-bW));
+  return {doc,packs,spots,bs,bW,tW,tol:r3(bW*MWT.bang+tW*MWT.theo),mixed:bW>0&&tW>0,names:[...new Set(bs.map(x=>x.sn))]};
+}
+/* 差出来的重量像是哪一件：少了在装车的里面找，多了在没装的、拦下的里面找 */
+function mWtNear(r,p,diff){
+  const a=Math.abs(diff), c=[];
+  if(diff<0){
+    p.packs.forEach(x=>c.push({t:`1 包 ${x.name}`,wt:x.wt}));
+    p.spots.forEach(x=>{for(let k=1;k<=Math.min(3,x.qty);k++)c.push({t:`${k} ${x.unit} ${x.name}`,wt:r3(x.wt/x.qty*k)})});
+  }else{
+    r.left.forEach(no=>{const pk=MPACKS.find(k=>k.no===no); if(pk){const x=mPackCtx(pk);c.push({t:`这张订单没装的那一包 ${no}（${mPackName(x.l,x.p)}）`,wt:pk.wt})}});
+    r.spotLeft.forEach(x=>{const l=p.doc&&p.doc.lines.find(v=>v.type==='stock'&&v.card===x.card), uw=l&&l.qty?l.weight/l.qty:0;
+      if(uw)for(let k=1;k<=Math.min(3,x.lack);k++)c.push({t:`${k} ${x.unit} ${x.name} ${x.spec}（订单上还没发的）`,wt:r3(uw*k)})});
+    r.stop.forEach(s=>{const pk=MPACKS.find(k=>k.no===s.no), it=pk?null:STOCK.find(v=>v.coilNo===s.no||v.card===s.no), wt=pk?pk.wt:it?it.pieceWt:0;
+      if(wt)c.push({t:`清点时拦下的 ${s.no}（${MCKK[s.k]}）`,wt,stop:true})});
+  }
+  const best=c.map(x=>({...x,d:Math.abs(x.wt-a)})).sort((x,y)=>x.d-y.d)[0];
+  return best&&best.d<=best.wt*.1?best:null;
+}
+function mWtCalc(r,v){
+  const p=mWtParts(r), g=mWtNum(v.g), t=mWtNum(v.t), n0=mWtNum(v.n), b0=p.mixed?mWtNum(v.b):null, err=[]; let net=null;
+  if(v.md==='n'){if(n0&&n0.bad)err.push('净重填数字');else if(n0)net=n0.v}
+  else if((g&&g.bad)||(t&&t.bad))err.push('毛重、皮重填数字');
+  else if(g&&t){if(g.v<=t.v)err.push('毛重要比皮重大，看看是不是填反了');else net=r3(g.v-t.v)}
+  const kg=(v.md==='n'?[n0,b0]:[g,t,b0]).some(x=>x&&x.kg);
+  if(net==null)return {p,err,net:null,kg};
+  const diff=r3(net-r.wt), rate=r.wt?diff/r.wt:0, tOver=Math.abs(diff)>p.tol+1e-9;
+  let bNet=null, bDiff=null, bOver=false, adj=null;
+  if(p.bW>0){
+    if(!p.mixed)bNet=net;
+    else if(b0){if(b0.bad)err.push('按磅计价部分的净重填数字');else if(b0.v>net)err.push('按磅计价部分的净重不能比整车净重大');else bNet=b0.v}
+    if(bNet!=null){bDiff=r3(bNet-p.bW); bOver=p.mixed&&Math.abs(bDiff)>p.bW*MWT.bang+1e-9;
+      adj=r2(p.bs.reduce((s,x)=>s+bDiff*(x.wt/p.bW)*(x.l.coef||1)*x.l.deal,0))}
+  }
+  return {p,err,kg,g:v.md==='n'?null:g.v,t:v.md==='n'?null:t.v,net,diff,rate,tOver,bOver,over:tOver||bOver,bNet,bDiff,adj,near:tOver?mWtNear(r,p,diff):null};
+}
+const mWtCmpHTML=(r,c)=>{const p=c.p;return `<div class="cwc">
+  <div><span>清点重量</span><b>${f3(r.wt)} 吨</b><small>${p.mixed?`按磅计价 ${f3(p.bW)} · 理计 ${f3(p.tW)}`:p.bW?'都是按磅计价的货':'都是理计的货'}</small></div>
+  <div><span>磅单净重</span><b>${f3(c.net)} 吨</b><small>${c.g!=null?`毛重 ${f3(c.g)} − 皮重 ${f3(c.t)}`:'磅单上的净重'}</small></div>
+  <div class="${c.tOver?'bad':'ok'}"><span>相差</span><b>${mWtSg(c.diff)} 吨</b><small>${mWtPm(c.rate)} · 允许 ±${f3(p.tol)}</small></div></div>`};
+/* 对得上对不上，一句话 */
+function mWtVerdict(r,c){
+  const p=c.p, a=f3(Math.abs(c.diff)), rule=`允许范围：${[p.bW&&'按磅计价的 ±3‰',p.tW&&'理计的 ±3%'].filter(Boolean).join('，')}`;
+  if(c.tOver){const n=c.near, more=c.diff>0;
+    return ['bad',`磅重比清点的<b>${more?'多':'少'} ${a} 吨</b>，超出这一车允许的 ±${f3(p.tol)} 吨。${n?`差的重量和 ${esc(n.t)}（${f3(n.wt)} 吨）差不多：${more?(n.stop?'看看拦下的那一件是不是没卸下来':'看看是不是多装了'):'看看是不是清点了但没装上车'}。`:more?'看看是不是多装了，或者车上有没清点的东西。':'看看是不是有清点了但没装上车的。'}`]}
+  if(c.bOver)return ['bad',`整车对得上，但按磅计价的货单独过磅比清点重量<b>${c.bDiff>0?'多':'少'} ${f3(Math.abs(c.bDiff))} 吨</b>，超过 ±3‰（±${f3(p.bW*MWT.bang)} 吨）。看看单独过磅的是不是就这些货。`];
+  return ['ok',`磅重和清点重量对得上。${rule}。`];
+}
+/* 结算上怎么算 */
+function mWtSettle(c){
+  const p=c.p, nm=esc(p.names.join('、'));
+  if(!p.bW)return '这一车都是理计的货，按理重结算，磅重只用来核对装车。';
+  if(c.bNet==null)return `这一车有 ${f3(p.bW)} 吨按磅计价的货（${nm}），和理计的货混装，一个净重分不开：<b>结算重量还没定</b>，这部分单独过磅后把净重补录进来。`;
+  const a=Math.abs(c.bDiff);
+  return `按磅计价的货（${nm}）：订单上预估 ${f3(p.bW)} 吨，磅重 ${f3(c.bNet)} 吨，按磅单结算${a?`，${c.bDiff>0?'多':'少'} ${f3(a)} 吨，<b>${c.adj>0?'客户应补':'应退客户'} ${fmt(Math.abs(c.adj))} 元</b>`:'，金额不变'}。${p.tW?'理计的货按理重结算，不受磅重影响。':''}`;
+}
+const mWtWhy=w=>{const t=(MWTR.find(x=>x[0]===w.reason)||[])[1]||'', n=(w.note||'').trim();return w.reason==='other'?n:t+(n?`（${n}）`:'')};
+function mWtLiveHTML(r,v){
+  const c=mWtCalc(r,v), p=c.p;
+  if(c.err.length)return `<div class="tip bad">${c.err[0]}。</div>`;
+  if(c.net==null)return `<div class="tip">清点重量 ${f3(r.wt)} 吨${p.mixed?`（按磅计价 ${f3(p.bW)}，理计 ${f3(p.tW)}）`:''}。填上磅单的重量，马上对比。</div>`;
+  const vd=mWtVerdict(r,c);
+  return `${mWtCmpHTML(r,c)}${c.kg?'<div class="muted xs" style="margin-top:6px">200 以上的数按公斤算，已经换成吨。</div>':''}<div class="tip ${vd[0]}">${vd[1]}</div>
+    ${c.over?`<div class="sec"><b>确认装的没错？选一个原因</b><span>不确定就撤回重点</span></div><div class="cwr">${MWTR.map(([k,t])=>`<button class="${v.reason===k?'on':''}" data-act="mWtWhy" data-k="${k}">${t}</button>`).join('')}</div>
+      <input class="in" data-cw="note" autocomplete="off" placeholder="${v.reason==='other'?'写一下原因':'备注（选填）'}" value="${esc(v.note||'')}">`:''}
+    <div class="tip">${mWtSettle(c)}</div>`;
+}
+const mWtFoot=(r,v)=>{const c=mWtCalc(r,v);return `<button class="btn" data-act="mClose">取消</button>${c.over?'<button class="btn danger blk" data-act="mWtRedo">撤回重点</button>':''}<button class="btn pri blk" data-act="mWtOk">${c.over?'确认磅重':'保存'}</button>`};
+function mWtLive(){const s=M.sheet, r=s&&s.k==='chkWt'&&mChkRec(s.id), el=$('#cwLive'), ft=$('#sheet .sh-f'); if(!r||!el)return; el.innerHTML=mWtLiveHTML(r,s.v); if(ft)ft.innerHTML=mWtFoot(r,s.v)}
+const mWtBlank=()=>({md:'gt',g:'',t:'',n:'',b:'',no:'',reason:'',note:''});
+function mWtOpen(r,v){M.sheet={k:'chkWt',id:r.no,v:{...mWtBlank(),...(v||{})}};mRenderSheet();mDesk()}
+MS.chkWt=sh=>{
+  const r=mChkRec(sh.id); if(!r)return null;
+  const v=sh.v||(sh.v=r.w?{...mWtBlank(),...r.w.v,reason:r.w.reason,note:r.w.note}:mWtBlank()), p=mWtParts(r);
+  const inp=(k,ph,dec=true)=>`<input class="in ${dec?'num':''}" data-cw="${k}" ${dec?'inputmode="decimal"':''} autocomplete="off" placeholder="${ph}" value="${esc(v[k]||'')}">`;
+  return {title:r.w?'改磅重':'录磅单',body:`<div class="muted xs">${esc(cshort(r.customer))} · ${r.doc} · 清点单 ${r.no}</div>
+      <div class="seg2 sm" style="margin-top:10px"><button data-act="mWtMd" data-m="gt" class="${v.md==='gt'?'on':''}">毛重 − 皮重</button><button data-act="mWtMd" data-m="n" class="${v.md==='n'?'on':''}">磅单上只有净重</button></div>
+      <div class="fg">${v.md==='gt'?`<label class="fld"><span>毛重（重车）<i>*</i></span>${inp('g','吨')}</label><label class="fld"><span>皮重（空车）<i>*</i></span>${inp('t','吨')}</label>`:`<label class="fld w2"><span>净重<i>*</i></span>${inp('n','吨')}</label>`}
+        ${p.mixed?`<label class="fld w2"><span>其中按磅计价的货单独过磅的净重<em>选填</em></span>${inp('b',`吨 · 这部分清点重量 ${f3(p.bW)}`)}</label>`:''}
+        <label class="fld w2"><span>磅单号<em>选填</em></span>${inp('no','',false)}</label></div>
+      <div id="cwLive">${mWtLiveHTML(r,v)}</div>`,
+    foot:mWtFoot(r,v)};
+};
+/* 清点单上的「过磅」卡片 */
+function mWtCard(r){
+  if(r.void)return '';
+  if(!r.w)return `<div class="card wtc"><h4>过磅<span class="muted">还没录磅单</span></h4><div class="muted xs">重车过完磅，把磅单上的重量录进来，和清点的 ${f3(r.wt)} 吨对一下。差得多，多半是多装、少装了，或者拦下的没卸。</div>
+    <button class="btn pri blk cwgo" data-act="mSheet" data-k="chkWt" data-id="${r.no}">录磅单</button></div>`;
+  const c=mWtCalc(r,r.w.v), vd=mWtVerdict(r,c);
+  return `<div class="card wtc ${c.over?'over':''}"><h4>过磅<span class="muted">${r.w.v.no?`磅单 ${esc(r.w.v.no)} · `:''}${esc(r.w.who)} · ${dtstr(r.w.t)}</span></h4>
+    ${mWtCmpHTML(r,c)}<div class="tip ${vd[0]}">${vd[1]}</div>${c.over?`<div class="tip warn">已确认装的没错。原因：${esc(mWtWhy(r.w))}</div>`:''}<div class="tip">${mWtSettle(c)}</div>
+    <button class="btn blk cwgo" data-act="mSheet" data-k="chkWt" data-id="${r.no}">${c.p.mixed&&c.bNet==null?'补录按磅计价部分的净重 / 改磅重':'改磅重'}</button></div>`;
+}
+/* 订单卡片、清点文字里的一句话 */
+const mWtBrief=r=>{if(!r.w)return '<span class="warnc">还没过磅</span>';const c=mWtCalc(r,r.w.v);
+  return `磅重 ${f3(c.net)} 吨（${mWtSg(c.diff)}）${c.over?' · <span class="badc">超出允许范围</span>':''}${c.p.mixed&&c.bNet==null?' · <span class="warnc">结算重量待补</span>':''}`};
+function mWtText(r){
+  if(!r.w)return []; const c=mWtCalc(r,r.w.v), p=c.p, a=Math.abs(c.diff);
+  return [`过磅：${c.g!=null?`毛重 ${f3(c.g)} 吨 − 皮重 ${f3(c.t)} 吨 = `:''}净重 ${f3(c.net)} 吨${r.w.v.no?`（磅单 ${r.w.v.no}）`:''}，${a?`比清点重量${c.diff>0?'多':'少'} ${f3(a)} 吨（${mWtPm(c.rate)}）`:'和清点重量一致'}${c.over?`，超出允许范围，已确认：${mWtWhy(r.w)}`:'，在允许范围内'}`,
+    !p.bW?'':c.bNet==null?`按磅计价的货 ${f3(p.bW)} 吨和理计的货混装，结算重量待单独过磅后确定`:`按磅计价的货（${p.names.join('、')}）：预估 ${f3(p.bW)} 吨，磅重 ${f3(c.bNet)} 吨，按磅单结算${c.bDiff?`，${c.adj>0?'客户应补':'应退客户'} ${fmt(Math.abs(c.adj))} 元`:'，金额不变'}`].filter(Boolean);
+}
+/* 磅重对不上：撤回这张清点单，回到清点页，已扫的都还在 */
+function mChkReopen(r,c){
+  const doc=state.docs.find(d=>d.no===r.doc); if(!doc||r.void)return;
+  r.packs.forEach(no=>{const k=MPACKS.find(x=>x.no===no); if(k){k.st='in';k.outNo='';k.outT=0;k.chk=false}});
+  r.spot.forEach(x=>{const l=doc.lines[x.i], it=item(x.itemId); if(l)l.shipQty=Math.max(0,(l.shipQty||0)-x.qty); if(it)it.reservedPcs+=x.qty});
+  r.void=true;
+  doc.log.push({t:now(),who:state.ch.salesman,chk:true,text:`撤回清点 ${r.no}${c&&c.net!=null?`：过磅净重 ${f3(c.net)} 吨，比清点重量${c.diff>0?'多':'少'} ${f3(Math.abs(c.diff))} 吨`:''}，重新清点`});
+  const spot={}; r.spot.forEach(x=>{spot[x.i]={qty:x.qty,manual:x.manual}});
+  M.chk={doc:r.doc,ok:r.packs.slice().reverse(),spot,stop:r.stop.slice(),flash:null,last:{ok:null,no:r.no,t:'清点单已撤回。已扫的都还在：多装的移出，少装的补扫，改完再点完成'},agree:r.agree,done:null,cands:null,dcands:null,pend:'',qman:false,kw:''};
+  M.sheet=null; render(); toast(`清点单 ${r.no} 已撤回，这一车的货回到「还没发」`,'warn',4000);
+}
+Object.assign(A,{
+  mWtMd:el=>{const s=M.sheet; if(!s||!s.v)return; s.v.md=el.dataset.m; mRenderSheet()},
+  mWtWhy:el=>{const s=M.sheet; if(!s||!s.v)return; s.v.reason=s.v.reason===el.dataset.k?'':el.dataset.k; mWtLive()},
+  mWtOk:()=>{
+    const s=M.sheet, r=s&&mChkRec(s.id); if(!r)return; const v=s.v, c=mWtCalc(r,v), doc=c.p.doc;
+    if(c.err.length)return toast(c.err[0],'warn');
+    if(c.net==null)return toast('先填磅单上的重量','warn');
+    if(c.over&&!v.reason)return toast('差得多：确认装的没错就选一个原因，不确定就撤回重点','warn',4000);
+    if(c.over&&v.reason==='other'&&!(v.note||'').trim())return toast('选了「其他」，写一下原因','warn');
+    const edit=!!r.w, a=Math.abs(c.diff);
+    r.w={v:{md:v.md,g:v.g,t:v.t,n:v.n,b:c.p.mixed?v.b:'',no:(v.no||'').trim()},reason:c.over?v.reason:'',note:c.over?(v.note||'').trim():'',t:now(),who:state.ch.salesman};
+    if(doc)doc.log.push({t:r.w.t,who:r.w.who,chk:true,text:`${edit?'改磅重':'过磅'} ${r.no}：净重 ${f3(c.net)} 吨，${a?`比清点重量${c.diff>0?'多':'少'} ${f3(a)} 吨（${mWtPm(c.rate)}）`:'和清点重量一致'}${c.over?`，超出允许范围，已确认：${mWtWhy(r.w)}`:'，在允许范围内'}${c.bNet!=null&&c.bDiff?`；按磅计价的货按磅单结算，${c.adj>0?'客户应补':'应退客户'} ${fmt(Math.abs(c.adj))} 元`:c.p.mixed&&c.bNet==null?'；按磅计价的货结算重量待补':''}`});
+    M.sheet=null; render(); toast(c.over?'磅重已记录，超出允许范围的原因记在清点单上':'磅重已记录，和清点重量对得上','ok')},
+  mWtRedo:()=>{const s=M.sheet, r=s&&mChkRec(s.id); if(!r)return; const c=mWtCalc(r,s.v);
+    confirmBox('撤回这张清点单？',`清点单 ${r.no} 作废，这一车的货回到「还没发」。回到清点页时已扫的都还在：多装的移出，少装的补扫，改完再点完成。`,()=>{closeModal();mChkReopen(r,c)},'撤回','danger')},
+  mChkOpen:el=>{const r=mChkRec(el.dataset.no); if(!r)return;
+    M.chk={doc:r.doc,ok:[],spot:{},stop:[],flash:null,last:null,agree:false,done:r,cands:null,dcands:null,pend:'',qman:false,kw:''};M.sheet=null;render()},
+});
+window.addEventListener('input',e=>{const el=e.target, k=el&&el.dataset&&el.dataset.cw, s=M.sheet; if(!k||!s||s.k!=='chkWt'||!s.v)return; s.v[k]=el.value; if(k!=='note'&&k!=='no')mWtLive()},true);
+window.addEventListener('keydown',e=>{if(e.key!=='Enter'||!(e.target&&e.target.dataset&&e.target.dataset.cw))return; e.stopPropagation(); e.preventDefault(); A.mWtOk()},true);
 
 /* ---------- 每一页的设计说明：PC 上是什么样、手机上怎么排、哪些没搬 ---------- */
 const MN={
@@ -3428,7 +3594,24 @@ const MN={
   chkres:{t:'清点完成',pc:'PC：没有对应的页面。',how:[
     '这一车装了哪些包、哪些现货各多少，没装的、拦下的，都留在清点单上；订单的操作记录里同步留一条。',
     '「复制清点结果」整理成文字，粘贴到微信发给客户、司机或仓库：本车成品几包、现货几条、多重，每种成品的标签号、现货的卡号，订单还差什么没发。',
-    '现货分几车拉的：下一次清点时，这一条只剩还没发的数量。发完的再扫到，会被当作「已经发过」拦下。']},
+    '现货分几车拉的：下一次清点时，这一条只剩还没发的数量。发完的再扫到，会被当作「已经发过」拦下。',
+    '「过磅」卡片：重车过完磅，在这里录磅单，和清点重量对比。录过之后显示毛重、皮重、净重、相差多少、在不在允许范围、结算上怎么算。',
+    '清点单之后还能再打开：订单详情「发货进度」卡片下面的「清点记录」。']},
+  chkWt:{t:'录磅单',pc:'PC：没有对应的页面。PC 的合同条款里写了「过磅按出库磅单重量结算，合理磅差 ±3‰」，但没有录磅单的地方。',how:[
+    '为什么要过磅对比：清点只能保证扫到的是对的，保证不了车上只有扫到的。多装了没扫的、扫了没装上车的、拦下的没卸，净重一对就露出来。',
+    '填毛重和皮重，净重自己算；磅单上只有净重的可以直接填。单位是吨，填公斤也行（200 以上的数按公斤算）。',
+    '边填边对比：清点重量、磅单净重、相差多少吨、千分之几，这一车允许差多少。',
+    '这一车允许差多少，按货的计价方式算：按磅计价的（整卷、纵剪条）±3‰，理计的（型材、按理重卖的开平板）±3%，两部分加起来。',
+    '超出允许范围：提示多了还是少了；差出来的重量如果和某一件差不多（装车的某一包、某几件现货、没装的那一包、清点时拦下的那一件），直接点出来。',
+    '超出时两条路：「撤回重点」把这张清点单作废，回到清点页，已扫的都还在，多装的移出、少装的补扫；或者确认装的没错，选一个原因（垫木包装、理重实重差、地磅偏差、其他）再保存。',
+    '结算：按磅计价的货以磅单重量结算，算出比订单预估多还是少、客户应补还是应退多少钱。理计的货按理重结算，磅重只用来核对。',
+    '按磅计价和理计的货混装时，一个整车净重分不出按磅计价那部分：多一栏「其中按磅计价的货单独过磅的净重」，填了才算结算金额；没填的标「结算重量待补」，以后可以补录。'],
+    cut:['理计的货允许 ±3% 是这个原型的假设：理重和实重的偏差随品种、钢厂不同，要按实际定，也可能要分品种设。按磅计价的 ±3‰ 取自 PC 合同条款里的合理磅差。',
+      '混装时不估：有的公司用「净重减去理计部分的理重」来算按磅计价那部分，这样理计货的负差会算到按磅计价的货上，原型没有这么做。实际怎么处理要定。',
+      '多退少补的金额只算出来显示，没有改订单的应收金额，也没有生成结算单。正式版应该进结算 / 开票。',
+      '磅单是手填的。正式版可以接地磅系统直接取数，或者拍磅单识别。皮重、毛重各是哪一次过磅、车牌号，原型里没有记。',
+      '谁能在超出允许范围时点「确认磅重」，要不要主管复核，原型没有限制。']},
+
   filter:{t:'筛选弹层',pc:'PC：表格上方的一排下拉和输入框，加右上角三个勾选。',how:['字段和 PC 一样，改一项列表马上跟着变，底部按钮显示筛出多少条。','「重置」把搜索词、品类、常用标签一起清掉，和 PC 的「重置」一致。']},
   item:{t:'货品详情',pc:'PC：表格里的全部列；已锁的卷点行首箭头展开看锁定信息。',how:['PC 表格能显示的字段都在这里（含默认隐藏的理论件重、销售占用、预入在途、可用金额、供应商）。','已锁的卷 / 板直接带出加工订货单、锁定价、到期时间、排产占用条和将加工出的成品，可以跳去录明细。']},
   sort:{t:'排序',pc:'PC：点表头排序。',how:['给了价格、可用重量、库龄、规格几种常用排法。']},
@@ -3456,13 +3639,13 @@ const MN={
   demand:{t:'按开平板需求配卷',pc:'PC：弹窗，上面需求表，下面配卷结果表。',how:['一种板一张小卡：材质、厚度、宽度只能选库存里有的，长度和张数自己填。','点「智能配卷」出结果：每种板由哪几卷开、各开多少张、哪些是新锁的，有缺口的标红。','规则和 PC 一样：先用这个客户已锁还有余量的卷，再用现货卷，库龄长的先出。']},
   map:{t:'卷板对照',pc:'PC：一张大表，按原料看 / 按成品看两种。',how:['按原料看：一个卷（板）一张卡，下面挂它加工出的成品。','按成品看：按客户分组，一种成品一张卡，下面列出来自哪几卷，点卷号跳到加工明细。','搜索和 PC 一样：卷号、卡号、客户、成品规格、加工单号、单据号。']},
   docs:{t:'销售单据',pc:'PC：一张表，上面切「合同 / 订单」和「报价记录」。',how:['一张单一张卡：单号、类型、状态、客户、日期、条数、重量、金额，带「含加工」「含非现货」「齐套」标记。','报价记录有效的那条「转销售下单」是主按钮。','清单里还有没开单的明细时，顶上有一条提示可以直接过去。']},
-  docview:{t:'单据详情',pc:'PC：单据页，16 列的明细表。',how:['基本信息、发货要求、明细、合计、操作记录从上到下排。','明细一行压成三行：品名规格和金额；数量、重量、计价数量 × 成交价；来源和加工说明。','底部最多一个主按钮（审核 / 下推订单 / 下推出库通知单），其余在「更多」里。'],cut:['进排程后发货要求的锁定：排程在 PC 端，手机原型里读不到排程状态，只给了文字提醒。正式版两端读同一份。','订单有加工成品或现货明细时，明细下面多一张「发货进度」卡片：每种成品已发货、已入库、待入库、还没做各多少，现货发了多少，非现货到没到，一句能不能发的结论，以及「发货清点」按钮。成品的数字按演示用的成品包统计。','订单已审核、加工成品还没有成品包时，卡片上有一个虚线按钮「原型演示：模拟车间已生产、仓库已入库」，点了给这张订单编出成品包，之后就能扫码、清点。正式版没有这个按钮，成品包来自车间报工和仓库入库。']},
+  docview:{t:'单据详情',pc:'PC：单据页，16 列的明细表。',how:['基本信息、发货要求、明细、合计、操作记录从上到下排。','明细一行压成三行：品名规格和金额；数量、重量、计价数量 × 成交价；来源和加工说明。','底部最多一个主按钮（审核 / 下推订单 / 下推出库通知单），其余在「更多」里。'],cut:['进排程后发货要求的锁定：排程在 PC 端，手机原型里读不到排程状态，只给了文字提醒。正式版两端读同一份。','订单有加工成品或现货明细时，明细下面多一张「发货进度」卡片：每种成品已发货、已入库、待入库、还没做各多少，现货发了多少，非现货到没到，一句能不能发的结论，以及「发货清点」按钮。成品的数字按演示用的成品包统计。','清点过的订单，卡片下面列出「清点记录」：每一车的清点单、重量、过没过磅，点开是那张清点单，可以录磅单。','订单已审核、加工成品还没有成品包时，卡片上有一个虚线按钮「原型演示：模拟车间已生产、仓库已入库」，点了给这张订单编出成品包，之后就能扫码、清点。正式版没有这个按钮，成品包来自车间报工和仓库入库。']},
   docMore:{t:'单据 · 更多',pc:'PC：单据页头部的一排按钮。',how:['这张单当前能做的下推动作都在这里。']},
   notes:{t:'原型说明',pc:'',how:[]},
 };
 const MJG=[
   ['可用库存',[['stock','库存列表'],['filter','筛选'],['item','货品详情（已锁的卷）'],['multi','多选 · 快速锁卷'],['scan','扫码'],['scanhit','扫到一卷'],['scanmulti','连续扫 · 合并锁卷'],['scanmiss','扫到对不上的码'],['scanpack','扫到成品 · 开平板'],['scanpack2','扫到成品 · 纵剪条'],['scanpackbad','扫到成品 · 次品']]],
-  ['发货清点',[['chk','先定订单'],['chkrun','清点中'],['chkstop','拦下别家的、次品、没入库的'],['chkkit','整单齐套但没齐'],['chkfull','整张订单：成品 + 现货'],['chkqty','现货：填这一车的数量'],['chkcard','现货：同规格不同卡号'],['chkdone','完成前确认'],['chkres','清点完成'],['docpack','订单详情里的入口']]],
+  ['发货清点',[['chk','先定订单'],['chkrun','清点中'],['chkstop','拦下别家的、次品、没入库的'],['chkkit','整单齐套但没齐'],['chkfull','整张订单：成品 + 现货'],['chkqty','现货：填这一车的数量'],['chkcard','现货：同规格不同卡号'],['chkdone','完成前确认'],['chkres','清点完成'],['chkwt','过磅：录磅单'],['chkwtover','过磅：磅重对不上'],['chkwtres','过磅：录完之后'],['docpack','订单详情里的入口']]],
   ['暂存清单 · 开单',[['cart','暂存清单'],['line','改一行明细'],['ns','添加非现货'],['batch','批量设置'],['quote','发送报价'],['docnew','新建销售订单'],['papernew','合同打印预览']]],
   ['锁卷 · 加工订货',[['lock','加工订货列表'],['lockform','快速锁卷'],['job','开平单（两卷合并）'],['out','改一条加工明细'],['jobz','纵剪单'],['jobl','激光切割单'],['jobs','按原料结算的单'],['demand','按需求配卷']]],
   ['卷板对照',[['mapc','按原料看'],['mapp','按成品看']]],
@@ -3528,6 +3711,9 @@ const MJ={
   chkcard:()=>{mChkDemo('mix',1);const o=mChkSims(M.chk).find(x=>x[1]==='同规格别的卡号');o&&mChkGot(o[0])},
   chkres:()=>{const d=mChkDemo('mix',9),ck=M.chk,o=mChkSims(ck).find(x=>x[1]==='同规格别的卡号');o&&mChkGot(o[0]);
     mSpotDue(d).forEach(x=>{ck.spot[x.i]={qty:x.rem>1?x.rem-1:1,manual:false}});A.mChkDone()},
+  chkwt:()=>{MJ.chkres();const r=M.chk.done;mWtOpen(r,{g:(r.wt+16.305).toFixed(2),t:'16.12',no:'BD20261201-018'})},
+  chkwtover:()=>{MJ.chkres();const r=M.chk.done;mWtOpen(r,{g:(r.wt+12.42).toFixed(2),t:'16.12',no:'BD20261201-018'})},
+  chkwtres:()=>{MJ.chkres();const r=M.chk.done;mWtOpen(r,{g:(r.wt+16.305).toFixed(2),t:'16.12',b:(mWtParts(r).bW+.125).toFixed(2),no:'BD20261201-018'});A.mWtOk();$('#toasts').innerHTML=''},
   docpack:()=>{state.tab='docs';state.docView={mode:'view',no:mDemoMixOrder().no};M.scroll.docview=9999},
   cart:()=>{mDemoCart();state.tab='cart'},
   line:()=>{mDemoCart();state.tab='cart';M.sheet={k:'line',id:state.cart[0].id}},

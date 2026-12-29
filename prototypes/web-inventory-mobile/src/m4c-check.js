@@ -201,7 +201,7 @@ MS.chkDone=()=>{
       ${gap.length?`<div class="tip ${doc.ship==='kit'?'warn':''}">订单还有发不了的：${mGapText(gap)}。</div>`:''}
       ${blocked?`<div class="tip bad">订单还是「${doc.status}」，审核通过之前不能发货。</div>`:''}
       ${need&&!blocked?`<label class="ck card ckag"><input type="checkbox" data-act="mChkAgree" ${ck.agree?'checked':''}>订单要求整单齐套。客户已同意这一车先发，不等齐</label>`:''}
-      <div class="tip">确认后：${[s.got.length&&`这 ${s.got.length} 包成品记为已发货`,s.spGot.length&&'现货记已发数量、减掉销售占用'].filter(Boolean).join('，')}，订单的操作记录里留一条清点记录。${spot?'重量合计里成品按标签、现货按订单上的件重，':'标签重量合计'}可以和过磅重量对一下。</div>`,
+      <div class="tip">确认后：${[s.got.length&&`这 ${s.got.length} 包成品记为已发货`,s.spGot.length&&'现货记已发数量、减掉销售占用'].filter(Boolean).join('，')}，订单的操作记录里留一条清点记录。${spot?'重量合计里成品按标签、现货按订单上的件重。':''}重车过磅后，在清点单上录磅单，和这里的重量对比。</div>`,
     foot:`<button class="btn blk" data-act="mClose">继续扫</button><button class="btn pri blk" data-act="mChkDone" ${blocked||(need&&!ck.agree)?'disabled':''}>确认，这一车就这些</button>`};
 };
 function mChkText(r){
@@ -211,7 +211,7 @@ function mChkText(r){
   r.spot.forEach(x=>lines.push(`现货 ${x.name} ${x.spec} ${x.material} ${x.origin}：${x.qty} ${x.unit} ${f3(x.wt)} 吨（${x.coilNo||'卡号 '+x.card}${x.manual?'，手工点数':''}）`));
   const done=!r.left.length&&!r.spotLeft.length&&!gap.length;
   return [`【发货清点】${r.customer} 销售订单 ${r.doc}`,`清点单 ${r.no} · ${dtstr(r.t)} · ${r.who}`,
-    `本车 ${[packs.length&&`${r.spot.length?'成品 ':''}${packs.length} 包`,r.spot.length&&`现货 ${r.spot.length} 条`].filter(Boolean).join('、')}，${r.spot.length?'重量合计':'标签重量合计'} ${f3(r.wt)} 吨`,...lines.map((x,i)=>`${i+1}. ${x}`),
+    `本车 ${[packs.length&&`${r.spot.length?'成品 ':''}${packs.length} 包`,r.spot.length&&`现货 ${r.spot.length} 条`].filter(Boolean).join('、')}，${r.spot.length?'重量合计':'标签重量合计'} ${f3(r.wt)} 吨`,...lines.map((x,i)=>`${i+1}. ${x}`),...mWtText(r),
     r.left.length?`已入库还没装：${r.left.length} 包（${r.left.join('、')}）`:'',r.spotLeft.length?`现货还没发完：${r.spotLeft.map(x=>`${x.name} ${x.spec} 还差 ${x.lack} ${x.unit}`).join('；')}`:'',
     gap.length?`订单还${r.spot.length||mNsLines(doc).length?'发不了的':'没入库的'}：${mGapText(gap)}`:'',done&&r.spot.length?'这张订单已全部发完':'',r.agree?'订单要求整单齐套，客户已同意先发':''].filter(Boolean).join('\n');
 }
@@ -224,7 +224,8 @@ function mChkResPage(r){
       <div class="kvg" style="margin-top:8px">${mKv('清点单',r.no)}${mKv('清点人 · 时间',`${esc(r.who)} · ${dtstr(r.t)}`)}${mKv('没装的',nl?`${nl} ${sp?'项':'包'}`:'没有')}${mKv('拦下的',r.stop.length?`${r.stop.length} ${sp?'件':'包'}`:'没有')}</div>
       ${r.agree?'<div class="tip warn">订单要求整单齐套，客户已同意先发。已记到订单的操作记录里。</div>':''}
       ${gap.length?`<div class="tip">订单还${sp||mNsLines(doc).length?'发不了的':'没入库的'}：${mGapText(gap)}。</div>`:nl?'':`<div class="tip ok">${sp?'这张订单已全部发完。':'这张订单的加工成品已全部发完。'}</div>`}</div>
-    <div class="sec"><b>这一车装的</b><span>过磅后和这里的重量对一下</span></div>${packs.map(k=>mChkRow(k,{ok:true,cls:'got'})).join('')}${r.spot.map(mChkSRec).join('')}
+    ${mWtCard(r)}
+    <div class="sec"><b>这一车装的</b><span>${sp?'成品按标签重量，现货按订单件重':'重量是标签上的'}</span></div>${packs.map(k=>mChkRow(k,{ok:true,cls:'got'})).join('')}${r.spot.map(mChkSRec).join('')}
     ${nl?`<div class="sec"><b>${sp?'能发还没装':'已入库还没装'}</b><span>下一车</span></div>${left.map(k=>mChkRow(k)).join('')}${r.spotLeft.map(x=>`<div class="ckr sp"><i class="ckm"></i><div><code>${x.coilNo||'卡号 '+x.card}<em class="tag">现货</em></code><span>${esc(x.name)} ${esc(x.spec)} · 还差 ${x.lack} ${x.unit}</span></div><span class="loc">${esc(x.loc)}</span></div>`).join('')}`:''}
     ${r.stop.length?`<div class="sec"><b>清点时拦下的</b><span>没有跟车走</span></div>${r.stop.map(x=>`<div class="ckr stop"><i class="ckm">${IC.x}</i><div><code>${esc(x.no)}</code><span>${esc(x.t)}</span></div><span class="chip bad">${MCKK[x.k]}</span></div>`).join('')}`:''}
   </main><footer class="ft"><button class="btn" data-act="mChkCopy">${IC.share}复制清点结果</button><button class="btn" data-act="mChkDocView">看订单</button><button class="btn pri blk" data-act="mChkBack">完成</button></footer>`};
@@ -233,14 +234,16 @@ function mChkResPage(r){
 function mDocPackCard(d){
   if(d.type!=='订单')return ''; const outs=mDocOuts(d.no), sp=mSpotLines(d), ns=mNsLines(d); if(!outs.length&&!sp.length)return '';
   const due=mChkDue(d.no), spd=sp.filter(x=>x.rem>0), rd=mDocReady(d), wt=r3(mSumWt(due)+spd.reduce((t,x)=>t+x.rem*x.uw,0)), can=due.length||spd.length;
-  const noPack=outs.filter(([l,p])=>jt(l)!=='激光'&&!MPACKS.some(k=>k.plateId===p.id)).length;
+  const noPack=outs.filter(([l,p])=>jt(l)!=='激光'&&!MPACKS.some(k=>k.plateId===p.id)).length, recs=MCHKS.filter(r=>r.doc===d.no&&!r.void);
   return `<div class="card"><h4>发货进度<span class="muted">${outs.length?'成品按标签统计':'现货按清点记录'}</span></h4>
     ${outs.map(([l,p])=>{const g=mPackProg(l,p),u=OUTU[jt(l)];return `<div class="ckd"><b>${esc(mPackName(l,p))} × ${g.need} ${u}</b><span>${[g.out&&`已发货 ${g.out}`,g.inn&&`已入库 ${g.inn}`,g.wait&&`待入库 ${g.wait}`,g.rem&&`还没做 ${g.rem}`].filter(Boolean).join(' · ')||'还没开始做'}${g.bad?` · <span class="badc">次品 ${g.bad} ${u}，不算</span>`:''}</span></div>`}).join('')}
     ${sp.map(x=>`<div class="ckd"><b><em class="tag">现货</em>${esc(x.l.name)} ${esc(x.l.spec)} × ${x.l.qty} ${x.l.unit}</b><span>${x.l.shipQty?`已发货 ${x.l.shipQty}${x.rem?` · 还没发 ${x.rem}`:''}`:'在库，还没发'} · 卡号 ${x.l.card}</span></div>`).join('')}
     ${ns.map(l=>`<div class="ckd"><b><em class="tag ns">非现货</em>${esc(l.name)} ${esc(l.spec)} × ${l.qty} ${l.unit}</b><span>还没到货</span></div>`).join('')}
     <div class="tip ${rd[0]}">${rd[1]}</div>
     <button class="btn pri blk ckgo" data-act="mChk" data-no="${d.no}" ${can?'':'disabled'}>${IC.scan}${can?`发货清点 · 可发 ${[due.length&&`${spd.length?'成品 ':''}${due.length} 包`,spd.length&&`现货 ${spd.length} 条`].filter(Boolean).join('、')} / ${f3(wt)} 吨`:'现在没有可以发的'}</button>
-    ${noPack&&d.status==='已审核'?`<button class="btn blk ckdemo" data-act="mPackDemo" data-no="${d.no}">原型演示：模拟车间已生产、仓库已入库</button>`:''}</div>`;
+    ${noPack&&d.status==='已审核'?`<button class="btn blk ckdemo" data-act="mPackDemo" data-no="${d.no}">原型演示：模拟车间已生产、仓库已入库</button>`:''}
+    ${recs.length?`<div class="sec ckrs"><b>清点记录</b><span>点开看这一车装了什么、录磅单</span></div>${recs.map(r=>`<div class="ckd ckrec" data-act="mChkOpen" data-no="${r.no}"><b>${r.no} · ${dtstr(r.t)}</b>
+      <span>${[r.packs.length&&`${r.spot.length?'成品 ':''}${r.packs.length} 包`,r.spot.length&&`现货 ${r.spot.length} 条`].filter(Boolean).join('、')} / ${f3(r.wt)} 吨 · ${mWtBrief(r)}</span></div>`).join('')}`:''}</div>`;
 }
 Object.assign(A,{
   mChk:el=>{const ds=el&&el.dataset||{};M.chk={doc:ds.no||'',ok:[],spot:{},stop:[],flash:null,last:null,agree:false,done:null,cands:null,dcands:null,pend:'',qman:false,kw:''};M.sheet=null;
@@ -301,7 +304,7 @@ Object.assign(A,{
 /* 演示清点发掉的货放回去（目录跳转前用） */
 function mChkUndoAll(){
   if(!MCHKS.length)return;
-  MCHKS.forEach(r=>{const d=state.docs.find(x=>x.no===r.doc); r.spot.forEach(x=>{const l=d&&d.lines[x.i], it=item(x.itemId); if(l)l.shipQty=Math.max(0,(l.shipQty||0)-x.qty); if(it)it.reservedPcs+=x.qty})});
+  MCHKS.filter(r=>!r.void).forEach(r=>{const d=state.docs.find(x=>x.no===r.doc); r.spot.forEach(x=>{const l=d&&d.lines[x.i], it=item(x.itemId); if(l)l.shipQty=Math.max(0,(l.shipQty||0)-x.qty); if(it)it.reservedPcs+=x.qty})});
   MCHKS.length=0; MPACKS.length=0; mPackSeed(); state.docs.forEach(d=>{d.log=(d.log||[]).filter(x=>!x.chk)});
 }
 window.addEventListener('keydown',e=>{const id=e.target&&e.target.id; if(e.key!=='Enter'||id!=='chkKw'&&id!=='ckQty')return; e.stopPropagation(); e.preventDefault();
