@@ -52,16 +52,17 @@ function mPackBar(g,u){
   return `<div class="abar pbar">${seg(g.out,'po','已发')}${seg(g.inn,'pi','已入库')}${seg(g.wait,'pw','待入库')}${g.rem?`<div class="rm" style="width:${g.rem/tot*100}%">${g.rem/tot>.16?'没做 '+g.rem:''}</div>`:''}</div>
     <div class="plg"><span><i class="po"></i>已发货 <b>${g.out}</b></span><span><i class="pi"></i>已入库 <b>${g.inn}</b></span><span><i class="pw"></i>待入库 <b>${g.wait}</b></span><span><i class="pr"></i>还没做 <b>${g.rem}</b></span>${g.bad?`<span class="badc">次品 <b>${g.bad}</b> ${u}，不算</span>`:''}</div>`;
 }
-const mPackWhere=pk=>pk.st==='in'?`${pk.loc}（${dtstr(pk.inT)} 入库）`:pk.st==='out'?`${dtstr(pk.outT)} 已发货 · 出库单 ${pk.outNo}`:pk.st==='bad'?`${pk.line.split(' · ')[0]}次品区，等质检处置`:`${pk.line.split(' · ')[0]}下料区，还没入库`;
+const mPackWhere=pk=>pk.st==='in'?`${pk.loc}（${dtstr(pk.inT)} 入库）`:pk.st==='out'?`${dtstr(pk.outT)} 已发货 · ${pk.chk?'清点单':'出库单'} ${pk.outNo}`:pk.st==='bad'?`${pk.line.split(' · ')[0]}次品区，等质检处置`:`${pk.line.split(' · ')[0]}下料区，还没入库`;
 MS.pack=s=>{
   const x=mPackCtx(MPACKS.find(k=>k.no===s.id)); if(!x)return null;
   const {pk,l,p,j,c,doc}=x, u=OUTU[j.type], g=mPackProg(l,p), rd=doc&&mDocReady(doc), all=MPACKS.filter(k=>k.lockId===l.id), multi=l.plates.length>1;
+  const ck=!!M.chk, lk=(t,a)=>ck?t:`<a class="lnk" data-act="mPackGo" ${a}>${t}</a>`, canChk=!ck&&doc&&mChkDue(doc.no).length;     /* 清点发货时点开一包只看，不跳走 */
   return {title:`${esc(mPackName(l,p))}`,
     body:`<div class="it-h"><div><code class="pkno">${pk.no}</code><div class="sts" style="margin-top:6px"><span class="chip ${MPST[pk.st][0]}">${MPST[pk.st][1]}</span><span class="muted xs">${esc(mPackWhere(pk))}</span></div></div>
         <span class="price pkq">${pk.pcs}<small>${u}</small><br>${f3(pk.wt)}<small>吨</small></span></div>
       ${pk.st==='bad'?`<div class="tip bad">这一包是次品（${esc(pk.why)}），不能发给客户，也不算订单的完成数量。</div>`:pk.st==='wait'?'<div class="tip">这一包刚下线，仓库还没扫码入库，现在不能发。</div>':''}
       <div class="sec"><b>谁的货</b></div>
-      <div class="kvg">${mKv('客户',esc(l.customer),'w2')}${mKv('销售订单',doc?`<a class="lnk" data-act="mPackGo" data-do="viewDoc" data-no="${doc.no}">${doc.no}</a>`:x.docNo)}${mKv('加工订货单',`<a class="lnk" data-act="mPackGo" data-do="goLock" data-id="${l.id}">${j.no}</a>`)}
+      <div class="kvg">${mKv('客户',esc(l.customer),'w2')}${mKv('销售订单',doc?lk(doc.no,`data-do="viewDoc" data-no="${doc.no}"`):x.docNo)}${mKv('加工订货单',lk(j.no,`data-do="goLock" data-id="${l.id}"`))}
         ${mKv('交货日期',doc?doc.dueDate:p.due)}${mKv('发货要求',doc?shipName(doc.ship):'')}${mKv('生产加工单',pk.wo)}${mKv('下线',`${dtstr(pk.t)}<br><span class="muted xs">${esc(pk.line)}</span>`)}</div>
       <div class="sec"><b>这种成品做到哪了</b><span>订单要 ${g.need} ${u}</span></div>
       ${mPackBar(g,u)}
@@ -70,7 +71,8 @@ MS.pack=s=>{
       <div class="kvg">${mKv(c.isCoil?'卷号':'卡号',srcName(c))}${mKv('钢厂 · 材质',`${esc(c.origin)} · ${c.material}`)}${mKv('原料规格',`${tf(c)}×${c.width}${c.isCoil?'':'×'+c.lenM*1000}${c.actThick?` · 实厚 ${c.actThick.toFixed(2)}`:''}`)}${mKv('卡号 · 原料重',`${c.card} · ${f3(srcWt(l))} 吨`)}</div>
       <div class="sec"><b>这个卷出的全部包</b><span>${all.length} ${j.type==='纵剪'?'条':'包'} · 查质量问题时用</span></div>
       <div class="pkl">${all.map(k=>{const kp=l.plates.find(q=>q.id===k.plateId);return `<div class="${k===pk?'on':''}" data-act="mPack" data-id="${k.no}"><code>${k.no}</code><span>${multi?esc(outSpec(l,kp))+' · ':''}${k.pcs} ${u} · ${f3(k.wt)} 吨</span><span class="chip ${MPST[k.st][0]}">${MPST[k.st][1]}</span></div>`}).join('')}</div>`,
-    foot:`<button class="btn" data-act="mPackCopy" data-id="${pk.no}">复制进度</button><button class="btn" data-act="mPackGo" data-do="goLock" data-id="${l.id}">加工明细</button>${doc?`<button class="btn pri blk" data-act="mPackGo" data-do="viewDoc" data-no="${doc.no}">看订单</button>`:''}`};
+    foot:ck?`<button class="btn" data-act="mPackCopy" data-id="${pk.no}">复制进度</button><button class="btn pri blk" data-act="mClose">回到清点</button>`
+      :`<button class="btn" data-act="mPackCopy" data-id="${pk.no}">复制进度</button>${canChk?`<button class="btn" data-act="mChk" data-no="${doc.no}" data-pk="${pk.no}">${IC.scan}发货清点</button>`:`<button class="btn" data-act="mPackGo" data-do="goLock" data-id="${l.id}">加工明细</button>`}${doc?`<button class="btn pri blk" data-act="mPackGo" data-do="viewDoc" data-no="${doc.no}">看订单</button>`:''}`};
 };
 /* 发给客户的进度文字：这张订单的每种加工成品做了多少 */
 function mPackText(x){

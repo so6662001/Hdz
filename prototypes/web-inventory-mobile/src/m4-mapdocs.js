@@ -88,6 +88,7 @@ function mDocViewPage(d){
         ${d.lines.map((l,i)=>`<div class="dl"><div class="t"><b><span class="tag ${l.tag[1]}">${l.tag[0]}</span>${esc(l.name)} ${esc(l.spec)}</b><b class="amt">¥${fmt(l.amount)}</b></div>
           <div class="d">${l.type==='fee'||!l.qty?'':`${l.qty} ${l.unit} · `}${l.type==='fee'?'':`${f3(l.weight)} 吨 · `}${l.mode}${l.mode==='过磅'&&l.coef!==1?'×'+l.coef:''} ${l.mode==='点数'?l.pq:f3(l.pq)} ${l.pqu} × ${fmt(l.deal)}${l.deal!==l.price?` <span class="muted">（原价 ${fmt(l.price)}）</span>`:''}</div>
           <div class="e">${esc([l.material,l.origin].filter(Boolean).join(' · '))}${l.material||l.origin?' · ':''}${esc(l.src)}${l.name2&&l.name2!==(l.name+' '+l.spec).trim()?`<br>开单品名：${esc(l.name2)}`:''}${l.desc?`<br>加工说明：${esc(l.desc)}`:''}</div></div>`).join('')}</div>
+      ${mDocPackCard(d)}
       <div class="card sumc"><div>数量合计<b>${f0(t.qty)}</b></div><div>重量合计（吨）<b>${f3(t.wt)}</b></div><div>货款（折前）<b>${fmt(t.gross)}</b></div><div>折扣合计<b>${t.disc?'-'+fmt(t.disc):'0.00'}</b></div>
         <div>整单优惠<b>${t.od?'-'+fmt(t.od):'0.00'}</b></div><div>运费<b>${fmt(t.fr)}</b></div><div class="tot">应收合计（元）<b>${fmt(t.final)}</b></div>
         <div class="muted xs" style="justify-content:flex-start">${isO?'现货明细已占用对应卡号库存':'合同不占库存，下推销售订单后占用'}</div></div>

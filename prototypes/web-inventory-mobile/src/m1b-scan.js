@@ -101,7 +101,7 @@ function mScanPage(){
       right:n?`<button class="hbtn" data-act="mTab" data-tab="cart">${IC.cart}清单 ${n}</button>`:''})
     +`<main class="bd" id="pgBody">
       <div class="scv"><div class="fr"><i></i><i></i><i></i><i></i><u class="ln"></u></div>${fl?`<span class="fl ${fl.ok?'ok':'no'}">${fl.ok?IC.check:IC.x}${esc(fl.t)}</span>`:''}<span class="tp">${sc.multi?'扫到一卷响一下，接着扫下一卷':'扫到就打开这一卷 / 这一包'}</span></div>
-      <div class="seg2" style="margin-bottom:10px"><button class="${sc.multi?'':'on'}" data-act="mScanMode" data-v="0">扫一个看详情</button><button class="${sc.multi?'on':''}" data-act="mScanMode" data-v="1">连续扫多个</button></div>
+      <div class="seg2" style="margin-bottom:10px"><button class="${sc.multi?'':'on'}" data-act="mScanMode" data-v="0">扫一个看详情</button><button class="${sc.multi?'on':''}" data-act="mScanMode" data-v="1">连续扫多个</button>${aj?'':'<button data-act="mChk">发货清点</button>'}</div>
       <div class="sim"><h6>原型演示：这里没有接摄像头，点一张示例标签当作扫到</h6><h5>原料标签</h5>${simg(mScanSims())}<h5>成品标签（车间报工时贴的）</h5>${simg(mScanPackSims())}</div>
       <div class="scin"><input class="in" id="scanKw" autocomplete="off" autocapitalize="characters" enterkeyhint="search" placeholder="看不清？输卷号 / 卡号 / 标签号后 4 位" value="${esc(sc.kw||'')}"><button class="btn" data-act="mScanGo">查</button></div>
       ${sc.cands?`<div class="sec"><b>对得上的有 ${sc.candN} 条</b><span>${sc.candN>sc.cands.length?`只列前 ${sc.cands.length} 条，多输几位更准；`:''}点一条</span></div>${sc.cands.map(e=>any(e,true)).join('')}`:''}
