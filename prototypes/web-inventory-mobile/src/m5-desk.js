@@ -98,6 +98,21 @@ const MN={
     '规则是全公司一套。不同部门、不同品种要不要不一样，没有做。',
     '法定节假日和调休上班日录了 2026、2027 两年（按国务院办公厅公布的放假安排）。以后每年谁来录、在哪里录，没有做。',
     '还是原型补的、没有问过的：剩 6 小时和清点后 2 小时算「今天要办」；同一件事只抄送主管一次；设了「今天不提醒」的过期了照样抄送主管；汇总每段最多列 5 条。']},
+  boss:{t:'销售主管：过期了还没处理的',pc:'PC：没有。',how:[
+    '这一页是销售主管（李主管）看到的。原型登录的是业务员王磊，这里换成主管的视角。从企业微信示意页点主管收到的抄送进来，或者点示意页底部的「看主管的页面」。',
+    '列的是全部门抄送过、到现在还没处理的三类事：锁卷到期了没延期也没转订单、订单过了交货日还没发完、清点了到第二天还没过磅。报价过期不抄送，不在这里。',
+    '按人分段，件数多的排前面；每个人里面抄送得早的排前面。上面可以按类别筛选。',
+    '每条写着：哪个客户、哪张单、过期多久了、什么时候抄送的、催过几次。',
+    '「催一下」：在企业微信里给这个业务员推一条「李主管催你处理」。业务员点开消息，直接定位到提醒页里的这一条，那一条上也写着主管什么时候催过。可以再催，卡片上记着次数。',
+    '「看加工单 / 看订单 / 看清点单」：打开单据，按返回回到这一页。加工单里可以延期、解锁释放。',
+    '业务员把事情办了（延期、转订单、发完货、录了磅单），这里那一条自己消失。从抄送消息点进来时事情已经办了的，提示「已经办了」。',
+    '业务员设了「今天不提醒」的，主管一催就重新出现在他的提醒页里。'],cut:[
+    '主管看哪些、能做什么，全是原型先定的，没有问过。',
+    '王磊的几条是从数据现算的；张敏、陈浩的几条是为了演示编的，点不进单据，也不会消失。它们都是前两天抄送的，所以今天的推送里没有。',
+    '目录里这一页为了让王磊也有内容，临时把一张加工订货改成今天 09:20 到期、一张订单的交货日改成昨天、刚清点的那一车改成昨天下午清点，离开这一页就改回去。',
+    '主管打开的单据和业务员看到的是同一页，能做的操作也一样。主管该有哪些权限（能不能代业务员延期、释放、改派给别人），没有做。',
+    '主管自己没有铃铛和汇总。抄送之后一直没人处理要不要再往上报、要不要每天再提醒主管，没有做。',
+    '主管不能把一条标成「知道了，先放着」。比如客户同意晚几天交货的订单，会一直留在这里。'],},
   wx:{t:'企业微信里收到的样子（示意）',pc:'PC：没有。',how:[
     '这一页不是应用里的页面，是示意在企业微信里会收到什么，用来确认推送的内容和时机。',
     '上半页是今天已经推的；下半页是从现在起一直不处理的话，接下来到明天早上会推的（虚线框）。事情办了，还没推的那几条就不会推。',
@@ -109,11 +124,12 @@ const MN={
     '最上面写着今天按日历是工作日还是休息日：周六、周日和法定节假日休息，调休上班的那天算工作日。开关可以假设今天是休息日：早上不推汇总，只推「今天要办」的那几条；其余照常。',
     '消息里的时间写「今天 14:00」，不写「还剩几小时」，因为消息可能过一阵才看到。',
     '点汇总、下班前那条打开提醒页；点单独推的那一条，打开提醒页并定位到那一条（蓝框）。事情已经办了的，提示「已经办了」。',
+    '点主管收到的抄送，打开主管的页面「过期了还没处理的」；底部也有一个入口。主管在那一页催了王磊，这里多一条王磊收到的「李主管催你处理」。',
     '同一件事同一个节点只推一次；锁卷延期后又快到期，会再推。设了「今天不提醒」的不推本人，但过期了照样抄送主管。'],cut:[
     '原型发不了真的消息。这些是按同一套规则、用现在的数据算出来的。',
     '目录里这一页为了让每种消息都有内容，临时把两张加工订货的到期时间改成了今天 12:20 和明天 02:00，离开这一页就改回去。',
     '应用叫「销售工作台」、用文本卡片，是原型先定的。',
-    '主管收到抄送后点开看到什么（全部门的提醒页？）没有做。抄送之后还是没人处理怎么办，没有做。',
+    '主管点开抄送看到的是「过期了还没处理的」那一页（原型先定的）。抄送之后还是没人处理要不要再往上报，没有做。',
     '法定节假日和调休上班日按国务院办公厅公布的放假安排录了 2026、2027 两年。以后每年谁来录、在哪里录，没有做；公司自己另外放假或加班的日子也没有做。',
     '从企业微信点进来要先登录：应用是放在企业微信里的 H5，还是另外的小程序或 App，没有定。']},
   chkWt:{t:'录磅单',pc:'PC：没有对应的页面。PC 的合同条款里写了「过磅按出库磅单重量结算，合理磅差 ±3‰」，但没有录磅单的地方。',how:[
@@ -164,7 +180,7 @@ const MN={
 const MJG=[
   ['可用库存',[['stock','库存列表'],['filter','筛选'],['item','货品详情（已锁的卷）'],['multi','多选 · 快速锁卷'],['scan','扫码'],['scanhit','扫到一卷'],['scanmulti','连续扫 · 合并锁卷'],['scanmiss','扫到对不上的码'],['scanpack','扫到成品 · 开平板'],['scanpack2','扫到成品 · 纵剪条'],['scanpackbad','扫到成品 · 次品']]],
   ['发货清点',[['chk','先定订单'],['chkrun','清点中'],['chkstop','拦下别家的、次品、没入库的'],['chkkit','整单齐套但没齐'],['chkfull','整张订单：成品 + 现货'],['chkqty','现货：填这一车的数量'],['chkcard','现货：同规格不同卡号'],['chkdone','完成前确认'],['chkres','清点完成'],['chkwt','过磅：录磅单'],['chkwtover','过磅：磅重对不上'],['chkwtres','过磅：录完之后'],['docpack','订单详情里的入口']]],
-  ['提醒',[['todo','提醒列表'],['todorule','提醒规则'],['todowx','企业微信里收到的样子'],['todowxhol','企业微信：休息日'],['todowxgo','从推送点进来'],['todonone','全部设了「今天不提醒」']]],
+  ['提醒',[['todo','提醒列表'],['todorule','提醒规则'],['todowx','企业微信里收到的样子'],['todowxhol','企业微信：休息日'],['todowxgo','从推送点进来'],['todonone','全部设了「今天不提醒」'],['boss','主管：过期了还没处理的'],['bossgo','主管：从抄送点进来'],['bossnudge','主管：催一下之后'],['bossme','被主管催了：业务员这边']]],
   ['暂存清单 · 开单',[['cart','暂存清单'],['line','改一行明细'],['ns','添加非现货'],['batch','批量设置'],['quote','发送报价'],['docnew','新建销售订单'],['papernew','合同打印预览']]],
   ['锁卷 · 加工订货',[['lock','加工订货列表'],['lockform','快速锁卷'],['job','开平单（两卷合并）'],['out','改一条加工明细'],['jobz','纵剪单'],['jobl','激光切割单'],['jobs','按原料结算的单'],['demand','按需求配卷']]],
   ['卷板对照',[['mapc','按原料看'],['mapp','按成品看']]],
@@ -172,7 +188,7 @@ const MJG=[
 ];
 function mResetView(){
   state.qt=null;state.ld=null;state.dm=null;state.ns=null;state.docView=null;state.appendJob=null;state.sel.clear();
-  M.sheet=null;M.paper=null;M.multi=false;M.jobOpen=false;M.ldMore=false;M.scan=null;M.chk=null;M.todo=null;M.wx=null;MWXH=null;mPushUndemo();closeModal();
+  M.sheet=null;M.paper=null;M.multi=false;M.jobOpen=false;M.ldMore=false;M.scan=null;M.chk=null;M.todo=null;M.wx=null;MWXH=null;mPushUndemo();mBossReset();closeModal();
   mChkUndoAll();                                   /* 目录跳转前，把上一次演示清点发掉的货放回去 */
   Object.assign(state.f,{kw:'',cat:'',sub:'',quick:''});
 }
@@ -239,6 +255,10 @@ const MJ={
   todowxhol:()=>{MJ.todowx();MWXH=true},
   todowxgo:()=>{MJ.todo();mPushDemo();mPushInit();const ks=mTodoList().map(x=>x.key),m=MWX.find(x=>x.k==='now'&&x.to==='me'&&ks.includes(x.key));m&&A.mWxOpen({dataset:{key:m.key,to:'me'}});$('#toasts').innerHTML=''},
   todonone:()=>{MJ.todo();mTodoAll().forEach(x=>{MTD.mute[x.key]=1})},
+  boss:()=>{MJ.todo();mBossDemo();mPushInit();A.mBoss({dataset:{}})},
+  bossgo:()=>{MJ.todo();mBossDemo();mPushInit();const m=MWX.find(x=>x.to==='boss'&&x.key);A.mWx();A.mWxOpen({dataset:{key:m?m.key:'',to:'boss'}})},
+  bossnudge:()=>{MJ.boss();const x=mBossAll().find(y=>y.real&&y.k==='lock');x&&A.mBossNudge({dataset:{key:x.key}});$('#toasts').innerHTML=''},
+  bossme:()=>{MJ.bossnudge();const k=Object.keys(MBN).find(y=>!y.startsWith('x:'));A.mTodoBack();A.mWxOpen({dataset:{key:k||'',to:'me'}});$('#toasts').innerHTML=''},
   docpack:()=>{state.tab='docs';state.docView={mode:'view',no:mDemoMixOrder().no};M.scroll.docview=9999},
   cart:()=>{mDemoCart();state.tab='cart'},
   line:()=>{mDemoCart();state.tab='cart';M.sheet={k:'line',id:state.cart[0].id}},

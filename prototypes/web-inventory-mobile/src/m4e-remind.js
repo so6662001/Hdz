@@ -10,6 +10,8 @@
    还是原型先定的：剩 6 小时算「今天要办」、清点后 2 小时没过磅算「今天要办」、同一件事只抄送一次、设了今天不提醒的过期了照样抄送。
    原型发不了企业微信消息：推送只做了「会收到什么」的示意页，消息内容是按同一套规则生成的。 */
 Object.assign(IC,{bell:'<svg viewBox="0 0 16 16"><path d="M8 1.5A4.5 4.5 0 003.5 6v2.6L2 11v1h12v-1l-1.5-2.4V6A4.5 4.5 0 008 1.5zM6.4 13a1.6 1.6 0 003.2 0z"/></svg>'});
+const MBOSS='李主管', MDEPT='销售一部';                  /* 销售主管和部门：PC 原型里审核单据的是李主管，右上角写的是销售一部 */
+const MBN={};                                            /* 主管催办的记录（m4f-boss.js）：提醒的 key -> [{t,to,title,line}] */
 const MME='王磊';                                        /* 当前登录的业务员：PC 原型右上角写死的就是他 */
 const MTD0={lock:24,quote:1,due:2};                      /* 锁卷到期前（小时）、报价到期前（天）、交货日前（天） */
 const MTD={...MTD0,mute:{}};                             /* mute：今天不再提醒的 */
@@ -93,15 +95,16 @@ function mBell(){
   return `<button class="hbtn q bell" data-act="mTodo" aria-label="提醒">${IC.bell}${a.length?`<i class="bdg ${bad?'':'am'}">${a.length}</i>`:''}</button>`;
 }
 function mTodoCard(x){
-  const [tn,tc]=MTK[x.k];
+  const [tn,tc]=MTK[x.k], ng=MBN[x.key];
   return `<div class="td ${x.lv} ${M.todo&&M.todo.hl===x.key?'hl':''}" data-key="${x.key}">
     <div class="r1"><span class="chip ${tc}">${tn}</span><b>${esc(cshort(x.cust))||'未指定客户'}</b><code>${x.no}</code></div>
     <div class="r2"><b>${x.why}</b>${x.st?`<span class="chip ${x.st==='待发货'?'ok':'warn'}">${x.st}</span>`:''}<span>${x.when}</span></div>
-    <div class="r3">${x.more.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
+    <div class="r3">${x.more.map(t=>`<p>${esc(t)}</p>`).join('')}${ng?`<p class="ng">${MBOSS}${mDaySp(ng[ng.length-1].t)} 催过${ng.length>1?`，一共催了 ${ng.length} 次`:''}</p>`:''}</div>
     <div class="r4"><a class="mu" data-act="mTodoMute" data-key="${x.key}">今天不提醒</a>${x.acts.map(([t,go],i,ar)=>`<button class="btn sm ${i===ar.length-1?'pri':''}" data-act="mTodoDo" data-go="${go}" data-id="${x.id}">${t}</button>`).join('')}</div></div>`;
 }
 const mTodoRule=()=>`锁卷到期前 ${MTD.lock} 小时 · 报价到期前 ${MTD.quote} 天 · 交货日前${MTD.due?` ${MTD.due} 天`:'当天'}`;
 function mTodoPage(){
+  if(M.todo.boss)return mBossPage();
   mPushSync(); const raw=mTodoAll(), all=raw.filter(x=>!x.mute), nm=raw.length-all.length, f=M.todo.f, cnt=k=>all.filter(x=>k==='all'||x.k===k).length;
   const list=all.filter(x=>f==='all'||x.k===f), bad=list.filter(x=>x.lv==='bad'), warn=list.filter(x=>x.lv!=='bad'), nb=all.filter(x=>x.lv==='bad').length;
   const pill=(k,t)=>`<button class="pill ${f===k?'on':''} ${k!=='all'&&!cnt(k)?'z':''}" data-act="mTodoF" data-k="${k}">${t} ${cnt(k)}</button>`;
@@ -133,6 +136,7 @@ MS.todoRule=()=>{
       <div class="bt">谁收到</div>
       ${row('本人','业务员本人，只有自己的单',ok)}
       ${row('抄送主管','过期了还没处理的，抄送销售主管',ok,'锁卷到期当时抄送，夜里到期的第二天早上抄送；订单过了交货日还没发完、清点了到第二天还没过磅，第二天早上抄送；报价过期不抄送')}
+      ${row('主管那边','看得到全部门抄送过还没处理的，可以催办',as,'主管催了，本人在企业微信里收到一条，提醒页那一条上写着主管什么时候催过')}
       <div class="bt">企业微信什么时候推</div>
       ${row('早上',`工作日 ${MPUSHT} 推一条汇总`,ok,'没有要办的事那天不推')}
       ${row('白天','变成「今天要办」的，当时推一条',ok)}
@@ -146,7 +150,7 @@ MS.todoRule=()=>{
    mPushDay() 按现在的数据算出今天到明天早上一共会推哪些（假设从现在起什么都不处理）。
    到了时间的记进 MWX，算「发出去」了，发出去就不变：事情后来办了，消息还在，点开时提醒页里已经没有那一条。
    还没到时间的不记，示意页上列在「接下来会推的」里；事情办了，它就不会推。 */
-const MWX=[], MWXS={}, MPDEMO={};
+const MWX=[], MWXS={}, MPDEMO={}, MPUNDO=[];
 const mPushLine=(x,ref)=>`${cshort(x.cust)||'未指定客户'} ${x.no}：${x.pl(ref)}`;
 const mBossLine=(x,ref)=>`${MME} · ${cshort(x.cust)||'未指定客户'} ${x.no}：${x.k==='lock'?`锁卷${mDaySp(x.ex,ref)} 到期，没延期也没转订单`:x.k==='due'?`交货日 ${x.due.slice(5)} 已过，还没发完`:`${mDayT(x.ct,ref)} 清点，到现在还没过磅`}`;
 const mPushGrp=(n,l,ln)=>[n,l.slice(0,5).map(ln),l.length>5?`还有 ${l.length-5} 条`:''];
@@ -173,6 +177,8 @@ function mPushDay(){
   const g=[['今晚到明早到期',S.filter(x=>nm[x.k]&&x.ex>pm&&x.ex<=am2)],['今天交货，还没发完',S.filter(x=>x.k==='due'&&x.n===0)],['清点了，还没过磅',S.filter(x=>x.k==='wt'&&!x.hasW)]]
     .map(([n,l])=>[n,l.filter(x=>!x.mute)]).filter(x=>x[1].length), cnt=g.reduce((s,x)=>s+x[1].length,0);
   if(cnt)ev.push({id:'off@'+dstr(t),k:'off',to:'me',t:pm,title:`下班前：还有 ${cnt} 件事没办`,groups:g.map(([n,l])=>mPushGrp(n,l,x=>mPushLine(x,pm)))});
+  /* 主管今天催办的：当时推给本人一条。内容是催的那一刻记下的，事情后来办了也不变 */
+  Object.keys(MBN).forEach(k=>MBN[k].forEach(n=>{if(n.to===MME&&n.line&&n.t>=d0)ev.push({id:'n:'+k+'@'+n.t,k:'now',to:'me',t:n.t,key:k,title:n.title,groups:[['',[n.line],'']]})}));
   return ev.concat(mPushMorning(am2)).sort((a,b)=>a.t-b.t||(a.to==='boss')-(b.to==='boss'));
 }
 function mPushSync(){
@@ -187,14 +193,14 @@ function mPushDemo(){
   const d0=mDay0(now()), js=actJobs().filter(j=>mMine(j)&&jobPhase(j)!=='ordered'&&jobExpire(j)-now()>24*H).sort((a,b)=>jobExpire(a)-jobExpire(b));
   [d0+12*H+20*6e4,d0+26*H].forEach((ex,i)=>{const j=js[i]; if(j)jobLocks(j).forEach(l=>{if(phase(l)!=='ordered'){MPDEMO[l.id]=l.expireAt;l.expireAt=ex}})});
 }
-function mPushUndemo(){Object.keys(MPDEMO).forEach(id=>{const l=state.locks.find(x=>x.id===id);if(l)l.expireAt=MPDEMO[id];delete MPDEMO[id]})}
+function mPushUndemo(){Object.keys(MPDEMO).forEach(id=>{const l=state.locks.find(x=>x.id===id);if(l)l.expireAt=MPDEMO[id];delete MPDEMO[id]});MPUNDO.splice(0).forEach(fn=>fn())}
 function mWxPage(){
   mPushSync();
   const t=now(), fut=mPushDay().filter(e=>e.t>t&&!MWXS[e.id]), hol=mIsHol(t), dk=mDayKind(t);
   const msg=(m,f)=>`<div class="wxt">${mDayT(m.t)}<em class="${m.to}">${m.to==='boss'?'销售主管收到':MME+'收到'}</em></div>
     <div class="wxm ${m.to} ${f?'fut':''}" data-act="mWxOpen" data-key="${m.key||''}" data-to="${m.to}" ${f?'data-fut="1"':''}><i>${IC.bell}</i><div class="wxc">
       <b>${esc(m.title)}</b>${m.groups.map(([n,ls,more])=>`${n?`<h6>${n}</h6>`:''}${ls.map(l=>`<p>${esc(l)}</p>`).join('')}${more?`<p class="muted">${more}</p>`:''}`).join('')}
-      ${m.to==='boss'||f?'<div class="wxe0"></div>':`<div class="wxf"><span>${m.k==='now'?'打开处理':'打开提醒'}</span>${IC.back}</div>`}</div></div>`;
+      ${f?'<div class="wxe0"></div>':`<div class="wxf"><span>${m.to==='boss'?'打开看过期了还没处理的':m.k==='now'?'打开处理':'打开提醒'}</span>${IC.back}</div>`}</div></div>`;
   return {key:'wx',html:mHd('销售工作台',{back:'mWxBack',sub:'企业微信 · 应用消息（示意）'})
     +`<main class="bd wxp" id="pgBody">
       <div class="tip" style="margin-top:0">这一页不是应用里的页面，是示意在企业微信里会收到什么。原型发不了真的消息，内容是按同一套规则生成的。应用叫什么名字、消息用哪种卡片，是原型先定的。</div>
@@ -203,6 +209,7 @@ function mWxPage(){
       ${MWX.length?MWX.map(m=>msg(m)).join(''):`<div class="wxz">今天还没有推送${hol?'。休息日不推汇总，早上没有「今天要办」的就不推':''}</div>`}
       <div class="wxd"><b>现在 ${dtstr(t).slice(6)}</b><span>从现在起一直不处理的话，接下来会推这些</span></div>
       ${fut.length?fut.map(m=>msg(m,1)).join(''):'<div class="wxz">到明天早上之前没有要推的</div>'}
+      <div class="tip wxe wxb" data-act="mBoss">${IC.share}<span><b>销售主管点开抄送看到什么</b>全部门抄送过、到现在还没处理的事，可以催办。</span><a class="lnk">看主管的页面</a></div>
       <div class="wxn">消息里的时间写「今天 14:00」，不写「还剩几小时」，因为可能过一阵才看到。<br>消息发出去就不变；点开时事情已经办了的，提醒页里不会再有那一条。<br>${MOFFT} 到第二天 ${MPUSHT} 之间不推。</div>
     </main>`};
 }
@@ -224,14 +231,14 @@ function mTodoRet(){
 }
 Object.assign(A,{
   mTodo:()=>{M.todo={f:'all',sig:null,away:false,back:{tab:state.tab,docView:state.docView,jobOpen:M.jobOpen,activeJob:state.activeJob}};M.sheet=null;M.scroll.todo=0;render()},
-  mTodoBack:()=>{M.todo=null;render()},
-  mTodoF:el=>{M.todo.f=el.dataset.k;M.todo.hl='';M.scroll.todo=0;render()},
+  mTodoBack:()=>{const t=M.todo;if(t&&t.boss){M.todo=t.prev;if(M.todo)M.todo.sig=null;if(t.wx)M.wx={}}else M.todo=null;render()},
+  mTodoF:el=>{M.todo.f=el.dataset.k;M.todo.hl='';M.scroll.todo=0;M.scroll.boss=0;render()},
   mWx:()=>{if(!M.todo)A.mTodo();M.sheet=null;M.wx={};M.scroll.wx=0;render()},
   mWxBack:()=>{M.wx=null;render()},
   mWxHol:el=>{MWXH=el.dataset.v==='1';mPushInit();render()},
   mWxOpen:el=>{
     if(el.dataset.fut)return toast('这一条还没推。到时间还没处理才会推','',3000);
-    if(el.dataset.to==='boss')return toast('这是抄送给销售主管的。主管点开看到什么，原型没有做','',3500);
+    if(el.dataset.to==='boss')return A.mBoss(el);
     const key=el.dataset.key; M.wx=null; if(!M.todo)A.mTodo(); Object.assign(M.todo,{f:'all',hl:'',hlDone:false});
     if(key){const x=mTodoAll().find(y=>y.key===key);
       if(x&&!x.mute)M.todo.hl=key;
