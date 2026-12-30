@@ -1,11 +1,13 @@
 /* ============ 提醒：到期和催办 ============ */
 /* 四类：锁卷快到期、报价快过期（和刚过期还没成交的）、订单快到交货日还没发完、清点了还没过磅。
    全部从现有数据现算：事情办了（延期、下单、发完货、录了磅单），那一条自己消失，没有「已读」。
-   已确认的规则（2026-12-29）：
+   已确认的规则（2026-12-29、12-30）：
    · 锁卷到期前 24 小时、报价到期前 1 天并在过期后再跟 3 天、交货日前 2 天开始提醒；只提醒业务员自己的单；这几个数公司统一定，业务员只能看。
    · 推到企业微信：工作日早上 8:30 一条汇总；白天变成「今天要办」的当时推一条；锁卷、报价快到点还没处理再推本人一次；过期了还没处理抄送销售主管。
-   · 晚上不推：17:30 把今晚到明早要到期的一次推出来。休息日不推汇总，只推今天要办的。
-   还是原型先定的：剩 6 小时算「今天要办」、清点后 2 小时没过磅算「今天要办」、「快到点」是剩 2 小时、抄送主管的细则、周六周日算休息日。
+   · 晚上不推：17:30 把今晚到明早要到期的一次推出来，今天交货还没发完的、清点了还没过磅的也放在这一条里。休息日不推汇总，只推今天要办的。
+   · 细则：「快到点」是剩 2 小时；锁卷到期当时抄送主管（夜里到期的第二天早上），订单过了交货日还没发完、清点了到第二天还没过磅的第二天早上抄送，报价过期不抄送；
+     周六、周日和法定节假日算休息日，调休上班的那天算工作日。
+   还是原型先定的：剩 6 小时算「今天要办」、清点后 2 小时没过磅算「今天要办」、同一件事只抄送一次、设了今天不提醒的过期了照样抄送。
    原型发不了企业微信消息：推送只做了「会收到什么」的示意页，消息内容是按同一套规则生成的。 */
 Object.assign(IC,{bell:'<svg viewBox="0 0 16 16"><path d="M8 1.5A4.5 4.5 0 003.5 6v2.6L2 11v1h12v-1l-1.5-2.4V6A4.5 4.5 0 008 1.5zM6.4 13a1.6 1.6 0 003.2 0z"/></svg>'});
 const MME='王磊';                                        /* 当前登录的业务员：PC 原型右上角写死的就是他 */
@@ -17,7 +19,17 @@ const MPUSHH=8.5, MPUSHT='8:30', MOFFH=17.5, MOFFT='17:30'; /* 早上几点推�
 const MTDR=2;                                            /* 锁卷、报价剩 2 小时还没处理，再推本人一次 */
 let MWXH=null;                                           /* 示意页上「假设今天是休息日」的开关；null 是按日历 */
 const mDay0=t=>Date.parse(dstr(t)+'T00:00:00+08:00');
-const mIsHol=t=>{if(MWXH!=null&&dstr(t)===dstr(now()))return MWXH;const w=new Date(t+8*H).getUTCDay();return w===0||w===6};
+/* 休息日的日历。法定节假日和调休上班日按国务院办公厅每年公布的放假安排录：2026 年是国办发明电〔2025〕7号，2027 年是国办发明电〔2026〕10号。
+   以后每年要有人录，谁录、在哪里录没有做。两个表都按日期从早到晚排。 */
+const MCAL={rest:[['元旦','2026-01-01','2026-01-03'],['春节','2026-02-15','2026-02-23'],['清明节','2026-04-04','2026-04-06'],['劳动节','2026-05-01','2026-05-05'],['端午节','2026-06-19','2026-06-21'],['中秋节','2026-09-25','2026-09-27'],['国庆节','2026-10-01','2026-10-07'],
+    ['元旦','2027-01-01','2027-01-03'],['春节','2027-02-05','2027-02-13'],['清明节','2027-04-03','2027-04-05'],['劳动节','2027-05-01','2027-05-05'],['端午节','2027-06-09','2027-06-09'],['中秋节','2027-09-15','2027-09-15'],['国庆节','2027-10-01','2027-10-07']],
+  work:['2026-01-04','2026-02-14','2026-02-28','2026-05-09','2026-09-20','2026-10-10','2027-01-31','2027-02-14','2027-05-08','2027-09-26','2027-10-09']};
+const mWk=t=>new Date(t+8*H).getUTCDay(), MWKN='日一二三四五六';
+const mDayKind=t=>{const d=dstr(t), h=MCAL.rest.find(r=>d>=r[1]&&d<=r[2]), w=mWk(t);
+  return h?{rest:true,why:h[0]}:MCAL.work.includes(d)?{rest:false,why:'调休上班'}:w===0||w===6?{rest:true,why:'周'+MWKN[w]}:{rest:false,why:''}};
+const mIsHol=t=>MWXH!=null&&dstr(t)===dstr(now())?MWXH:mDayKind(t).rest;
+const mCalNext=t=>{const d=dstr(t), h=MCAL.rest.find(r=>r[2]>=d), w=MCAL.work.find(x=>x>=d);
+  return [h?`${h[0]} ${h[1].slice(5)}${h[2]>h[1]?' 至 '+h[2].slice(5):''}`:'', w?`${w.slice(5)}（周${MWKN[mWk(Date.parse(w+'T12:00:00+08:00'))]}）`:'']};
 const mDaySp=(ts,ref)=>{const d=mDayT(ts,ref);return (/^\d/.test(d)?' ':'')+d};
 const mMine=x=>(x.salesman||MME)===MME;
 const mDayDiff=(ds,t=now())=>Math.round((Date.parse(ds)-Date.parse(dstr(t)))/D);
@@ -106,7 +118,7 @@ function mTodoPage(){
 }
 /* 规则是公司统一定的，业务员只能看：这里不能改 */
 MS.todoRule=()=>{
-  const ok='<i class="chip ok">已确认</i>', as='<i class="chip">原型先定</i>', row=(t,v,tag,tip)=>`<div class="tr"><span>${t}</span><div><b>${v}</b>${tag}${tip?`<small>${tip}</small>`:''}</div></div>`;
+  const nx=mCalNext(now()), ok='<i class="chip ok">已确认</i>', as='<i class="chip">原型先定</i>', row=(t,v,tag,tip)=>`<div class="tr"><span>${t}</span><div><b>${v}</b>${tag}${tip?`<small>${tip}</small>`:''}</div></div>`;
   return {title:'提醒规则',
     body:`<div class="tip" style="margin-top:0">这些规则由公司统一定，每个业务员都一样，这里只能看，不能改。</div>
       <div class="bt">什么时候开始提醒</div>
@@ -120,14 +132,14 @@ MS.todoRule=()=>{
       ${row('过磅',`清点完超过 ${MTDW} 小时`,as)}
       <div class="bt">谁收到</div>
       ${row('本人','业务员本人，只有自己的单',ok)}
-      ${row('抄送主管','过期了还没处理的，抄送销售主管',ok,'细则是原型先定的：锁卷到期当时抄送；订单过了交货日还没发完、清点了到第二天还没过磅，第二天早上抄送；报价过期不抄送。同一件事只抄送一次')}
+      ${row('抄送主管','过期了还没处理的，抄送销售主管',ok,'锁卷到期当时抄送，夜里到期的第二天早上抄送；订单过了交货日还没发完、清点了到第二天还没过磅，第二天早上抄送；报价过期不抄送')}
       <div class="bt">企业微信什么时候推</div>
       ${row('早上',`工作日 ${MPUSHT} 推一条汇总`,ok,'没有要办的事那天不推')}
       ${row('白天','变成「今天要办」的，当时推一条',ok)}
-      ${row('再推一次',`锁卷、报价快到点还没处理，再推本人一次`,ok,`「快到点」是原型先定的：剩 ${MTDR} 小时`)}
-      ${row('晚上',`${MOFFT} 到第二天 ${MPUSHT} 不推`,ok,`${MOFFT} 把今晚到明早要到期的一次推出来。今天交货还没发完的、清点了还没过磅的也放在这一条里（这一点是原型先定的）`)}
-      ${row('休息日','不推汇总，只推今天要办的',ok,'哪几天算休息日是原型先定的：周六、周日')}
-      <div class="tip">标「原型先定」的不是问来的，正式用之前要再确认。</div>`,
+      ${row('再推一次',`锁卷、报价剩 ${MTDR} 小时还没处理，再推本人一次`,ok)}
+      ${row('晚上',`${MOFFT} 到第二天 ${MPUSHT} 不推`,ok,`${MOFFT} 把今晚到明早要到期的一次推出来。今天交货还没发完的、清点了还没过磅的也放在这一条里`)}
+      ${row('休息日','不推汇总，只推今天要办的',ok,`周六、周日和法定节假日算休息日；调休上班的那天算工作日。法定节假日按国家每年公布的放假安排${nx[0]?`，下一个是${nx[0]}`:''}${nx[1]?`；下一个调休上班是 ${nx[1]}`:''}`)}
+      <div class="tip">标「已确认」的是 2026-12-29、12-30 问来的。标「原型先定」的不是问来的，正式用之前要再确认。</div>`,
     foot:'<button class="btn" data-act="mWx">看企业微信收到的样子</button><button class="btn pri blk" data-act="mClose">知道了</button>'};
 };
 /* ---------- 企业微信推送：会收到什么（示意） ----------
@@ -178,7 +190,7 @@ function mPushDemo(){
 function mPushUndemo(){Object.keys(MPDEMO).forEach(id=>{const l=state.locks.find(x=>x.id===id);if(l)l.expireAt=MPDEMO[id];delete MPDEMO[id]})}
 function mWxPage(){
   mPushSync();
-  const t=now(), fut=mPushDay().filter(e=>e.t>t&&!MWXS[e.id]), hol=mIsHol(t), wk='日一二三四五六'[new Date(t+8*H).getUTCDay()];
+  const t=now(), fut=mPushDay().filter(e=>e.t>t&&!MWXS[e.id]), hol=mIsHol(t), dk=mDayKind(t);
   const msg=(m,f)=>`<div class="wxt">${mDayT(m.t)}<em class="${m.to}">${m.to==='boss'?'销售主管收到':MME+'收到'}</em></div>
     <div class="wxm ${m.to} ${f?'fut':''}" data-act="mWxOpen" data-key="${m.key||''}" data-to="${m.to}" ${f?'data-fut="1"':''}><i>${IC.bell}</i><div class="wxc">
       <b>${esc(m.title)}</b>${m.groups.map(([n,ls,more])=>`${n?`<h6>${n}</h6>`:''}${ls.map(l=>`<p>${esc(l)}</p>`).join('')}${more?`<p class="muted">${more}</p>`:''}`).join('')}
@@ -186,7 +198,7 @@ function mWxPage(){
   return {key:'wx',html:mHd('销售工作台',{back:'mWxBack',sub:'企业微信 · 应用消息（示意）'})
     +`<main class="bd wxp" id="pgBody">
       <div class="tip" style="margin-top:0">这一页不是应用里的页面，是示意在企业微信里会收到什么。原型发不了真的消息，内容是按同一套规则生成的。应用叫什么名字、消息用哪种卡片，是原型先定的。</div>
-      <div class="wxh"><span>假设今天（${dstr(t).slice(5)} 周${wk}）是</span><div class="seg2 sm"><button class="${hol?'':'on'}" data-act="mWxHol" data-v="0">工作日</button><button class="${hol?'on':''}" data-act="mWxHol" data-v="1">休息日</button></div></div>
+      <div class="wxh"><span>今天 ${dstr(t).slice(5)} 周${MWKN[mWk(t)]}，日历上是${dk.rest?'休息日':'工作日'}${dk.why&&!/^周/.test(dk.why)?`（${dk.why}）`:''}。假设今天是</span><div class="seg2 sm"><button class="${hol?'':'on'}" data-act="mWxHol" data-v="0">工作日</button><button class="${hol?'on':''}" data-act="mWxHol" data-v="1">休息日</button></div></div>
       <div class="wxd"><b>今天已经推的</b></div>
       ${MWX.length?MWX.map(m=>msg(m)).join(''):`<div class="wxz">今天还没有推送${hol?'。休息日不推汇总，早上没有「今天要办」的就不推':''}</div>`}
       <div class="wxd"><b>现在 ${dtstr(t).slice(6)}</b><span>从现在起一直不处理的话，接下来会推这些</span></div>
