@@ -84,7 +84,7 @@ function mJobPage(j){
     +`<main class="bd" id="pgBody">
       <div class="card"><h4>${typeChip(j)}${phChip(ph)}${ls.some(l=>item(l.coilId).availPcs<=0&&item(l.coilId).transitPcs)?'<span class="chip warn">含在途预锁</span>':''}${jobSoon(j)?'<span class="chip bad">即将到期</span>':''}</h4>
         <div class="kvg">${mKv('客户',esc(j.customer),'w2')}${mKv('来源',`${ls.reduce((s,l)=>s+l.qty,0)} ${u} / ${f3(W)} 吨`)}${mKv('材质规格',`${c0.material} ${tf(c0)}×${c0.width}${c0.isCoil?'':'×'+c0.lenM*1000}`)}
-          ${mKv('锁定时间',dtstr(ls[0].lockedAt))}${mKv('到期',ph==='ordered'?'已转订单，锁定至发货':`${dtstr(ex)}<br><span class="${jobSoon(j)?'badc b':'muted'}" style="font-size:12px" data-exp="${ex}">${remainText(ex)}</span>`)}
+          ${mKv('锁定时间',dtstr(ls[0].lockedAt))}${mKv('到期',ph==='ordered'?'已转订单，锁定至发货':`${dtstr(ex)}<br><span class="${jobSoon(j)?'badc b':'muted'}" style="font-size:12px" data-exp="${ex}">${remainText(ex)}</span>${(q=>q?`<br><span class="askst">${q.no?`${MBOSS}没同意延期`:`已请${MBOSS}延期，等他处理`}</span>`:'')(!canExtend(j)&&mAsk(j))}`)}
           ${mKv('结算',`${j.settle==='src'?'按原料':'按成品'} · ${pn}费 ${j.fee} ${FEEU[j.type]}`)}${dep?mKv('定金','¥'+fmt(dep)):''}${mKv('业务员',j.salesman)}${j.note?mKv('备注',esc(j.note),'w2'):''}</div></div>
       <div class="sec"><b>来源${u==='卷'?'卷':'板'}与排产占用</b></div><div class="card" id="lkSum">${mJobSum(j)}</div>
       <div class="sec"><b>${j.type==='激光'?'切割':j.type}明细</b><span>点一条可以改</span></div><div id="lkOuts">${mJobOuts(j)}</div>
@@ -154,10 +154,12 @@ MS.out=s=>{
     foot:`${p.docNo?'':`<button class="btn danger" data-act="outDel" data-id="${p.id}">删除</button>`}<button class="btn pri blk" data-act="mClose">完成</button>`};
 };
 MS.jobMore=()=>{
-  const j=curJob(); if(!j)return null; const ph=jobPhase(j), u=srcU(jobLocks(j)[0]), dis=ph==='ordered'?'disabled':'', ex=jobExpire(j), ce=ph==='ordered'||canExtend(j);
+  const j=curJob(); if(!j)return null; const ph=jobPhase(j), u=srcU(jobLocks(j)[0]), dis=ph==='ordered'?'disabled':'', ex=jobExpire(j), ce=ph==='ordered'||canExtend(j), q=!ce&&mAsk(j);
   return {title:j.no,body:`<button class="opt" data-act="mDo" data-do="jobAppend" ${dis}>${IC.plus}<span>追加锁${u}<small>回库存里再选，新锁的并进这张加工单</small></span></button>
     ${j.type==='开平'?`<button class="opt" data-act="mDo" data-do="openDemand" ${dis}>${IC.layers}<span>按开平板需求配卷<small>录客户要的板，新锁的卷追加到这张加工单</small></span></button>`:''}
-    <button class="opt" data-act="mDo" data-do="lockExtend" ${ce?dis:'disabled'}>${IC.bolt}<span>延期 24 小时<small>${ph==='ordered'?'已转订单，锁定至发货':!ce?`从锁定算起，再延期就超过 ${LOCKMAXH} 小时了：自己延不了，要${MBOSS}来延`:`${ex<=now()?'已经到期，从现在起算 24 小时。':''}新的到期时间 ${dtstr(extendTo(ex))}`}</small></span></button>
+    ${ce?`<button class="opt" data-act="mDo" data-do="lockExtend" ${dis}>${IC.bolt}<span>延期 24 小时<small>${ph==='ordered'?'已转订单，锁定至发货':`${ex<=now()?'已经到期，从现在起算 24 小时。':''}新的到期时间 ${dtstr(extendTo(ex))}`}</small></span></button>`
+      :q&&!q.no?`<button class="opt" data-act="mAskOff" data-id="${j.id}">${IC.bolt}<span>撤回延期申请<small>${mDayT(q.t)} 请${MBOSS}延期了（${esc(mAskWhy(q))}），等他处理</small></span></button>`
+      :`<button class="opt" data-act="mSheet" data-k="askExt" data-id="${j.id}">${IC.bolt}<span>请主管延期<small>从锁定算起，再延期就超过 ${LOCKMAXH} 小时了：自己延不了，选个原因请${MBOSS}延${q?`。上一次他没同意：${esc(mAskWhy(q.no))}`:''}</small></span></button>`}
     <button class="opt danger" data-act="mDo" data-do="lockRelease" ${dis}>${IC.x}<span>解锁释放<small>原料恢复可售，已录的加工明细一并删除</small></span></button>
     <button class="opt" data-act="mDo" data-do="mApsJob">${IC.layers}<span>生产进度<small>排程和进度跟踪在 PC 端「生产排程」里</small></span></button>`};
 };
