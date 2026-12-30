@@ -8,6 +8,9 @@
    · 细则：「快到点」是剩 2 小时；锁卷到期当时抄送主管（夜里到期的第二天早上），订单过了交货日还没发完、清点了到第二天还没过磅的第二天早上抄送，报价过期不抄送；
      周六、周日和法定节假日算休息日，调休上班的那天算工作日。
    · 「今天要办」的三条线（2026-12-30 确认）：锁卷和报价剩 6 小时以内、交货当天和已经超期、清点后 2 小时还没过磅；清点完成就开始提醒过磅。
+   · 2026-12-30 查前后不一致之后确认的：锁卷到期不自动释放，留着等业务员或主管处理；延期已经到期的从点的那一刻起算 24 小时（主管代为延期也一样）；
+     从锁定算起累计超过 72 小时的延期业务员自己点不了，只能主管延（规则在 PC 原型里：canExtend / extendJob）；过期还在跟的报价单独一段，排在最后。
+   · 一件事是几点发生的（锁卷、发报价），那之前的节点不补推：10:30 发的 30 分钟有效的报价，不会出来一条 9:00 的「还有 2 小时过期」。
    还是原型先定的：同一件事只抄送一次、设了今天不提醒的过期了照样抄送、汇总每段最多列 5 条。
    原型发不了企业微信消息：推送只做了「会收到什么」的示意页，消息内容是按同一套规则生成的。 */
 Object.assign(IC,{bell:'<svg viewBox="0 0 16 16"><path d="M8 1.5A4.5 4.5 0 003.5 6v2.6L2 11v1h12v-1l-1.5-2.4V6A4.5 4.5 0 008 1.5zM6.4 13a1.6 1.6 0 003.2 0z"/></svg>'});
@@ -49,17 +52,18 @@ function mTodoAll(t=now()){
   const a=[];
   actJobs().filter(j=>mMine(j)&&jobPhase(j)!=='ordered'&&(j.createdAt||0)<=t).forEach(j=>{
     const ex=jobExpire(j), left=ex-t; if(!ex||left>=MTD.lock*H)return;
-    const ph=jobPhase(j), ls=jobLocks(j).filter(l=>phase(l)!=='ordered'), w=ls.reduce((s,l)=>s+srcWt(l),0);
-    a.push({k:'lock',id:j.id,lv:left<MTDU*H?'bad':'warn',at:left,cust:j.customer,no:j.no,ex,
+    const ph=jobPhase(j), ls=jobLocks(j).filter(l=>phase(l)!=='ordered'), w=ls.reduce((s,l)=>s+srcWt(l),0), ce=canExtend(j,t);
+    a.push({k:'lock',id:j.id,lv:left<MTDU*H?'bad':'warn',at:left,cust:j.customer,no:j.no,ex,born:j.createdAt||jobLockedAt(j),
       pl:ref=>`锁卷${mDaySp(ex,ref)} ${ex<=ref?'已到期':'到期'}，${ph==='empty'?'还没录明细':'还没转订单'}`,
       why:left<=0?'锁卷已到期':`锁卷${remainText(ex).replace('剩 ','还剩 ')}`,when:`${dtstr(ex)} 到期`,
-      more:[`${j.type==='激光'?'激光切割':j.type} · ${ls.length} ${srcU(ls[0])} ${f3(w)} 吨 · ${ph==='empty'?'还没录加工明细':'明细录了，还没转订单'}`,'到期还没转订单，锁的货自动放回可用库存，别人就能卖'],
-      acts:[['延期 24 小时','ext'],[ph==='empty'?'录明细':'去下单','job']]});
+      more:[`${j.type==='激光'?'激光切割':j.type} · ${ls.length} ${srcU(ls[0])} ${f3(w)} 吨 · ${ph==='empty'?'还没录加工明细':'明细录了，还没转订单'}`,left<=0?'到期了货不会自动放回去，还占着，别人卖不了':'到期不会自动放回去，货一直占着；过期了抄送主管',
+        !ce&&`从锁定算起，再延期就超过 ${LOCKMAXH} 小时了：自己延不了，要${MBOSS}来延`].filter(Boolean),
+      acts:[ce&&['延期 24 小时','ext'],[ph==='empty'?'录明细':'转下单','job']].filter(Boolean)});
   });
   state.quotes.filter(q=>!q.link&&mMine(q)&&(q.t||0)<=t).forEach(q=>{
     const left=q.validTo-t; if(left>=MTD.quote*D||left<=-MTDQ*D)return;
     const exp=left<=0, last=q.sends&&q.sends[q.sends.length-1], sum=`${q.lines.length} 条明细 · ¥${fmt(q.totals.final)}${last?` · ${dtstr(last.t)} 发给客户`:' · 还没发给客户'}`;
-    a.push({k:'quote',id:q.no,lv:!exp&&left<MTDU*H?'bad':'warn',at:exp?MTD.quote*D-left:left,cust:q.customer,no:q.no,ex:q.validTo,
+    a.push({k:'quote',id:q.no,lv:!exp&&left<MTDU*H?'bad':'warn',old:exp,at:exp?MTD.quote*D-left:left,cust:q.customer,no:q.no,ex:q.validTo,born:q.t||0,
       pl:ref=>`报价有效到${mDaySp(q.validTo,ref)}，${q.validTo<=ref?'已过期，':''}客户还没下单`,
       why:exp?`报价已过期 ${mSpan(-left)}`:`报价${remainText(q.validTo).replace('剩 ','还剩 ')}`,when:`有效到 ${dtstr(q.validTo)}`,
       more:[sum,exp?'客户还没下单。还要接着谈，先和客户重新确认价格':'客户还没下单，过期后价格要重新确认'],
@@ -88,7 +92,7 @@ function mTodoAll(t=now()){
         more:[`订单 ${r.doc} · 整车磅重 ${f3(c.net)} 吨已录`,`按磅计价的货（${c.p.names.join('、')}）${f3(c.p.bW)} 吨和理计的货混装，还没单独过磅，结算金额定不了`]})}
   });
   a.forEach(x=>{x.key=x.k+':'+x.id;x.mute=!!MTD.mute[x.key]});
-  return a.sort((x,y)=>(y.lv==='bad')-(x.lv==='bad')||x.at-y.at);
+  return a.sort((x,y)=>(y.lv==='bad')-(x.lv==='bad')||!!x.old-!!y.old||x.at-y.at);
 }
 const mTodoList=()=>mTodoAll().filter(x=>!x.mute);
 function mBell(){
@@ -103,21 +107,23 @@ function mTodoCard(x){
     <div class="r3">${x.more.map(t=>`<p>${esc(t)}</p>`).join('')}${ng?`<p class="ng">${MBOSS}${mDaySp(ng[ng.length-1].t)} 催过${ng.length>1?`，一共催了 ${ng.length} 次`:''}</p>`:''}${hd?`<p class="ng">${MBOSS}先放着了：${esc(mBossWhy(hd))}，放到 ${hd.until.slice(5)}</p>`:''}</div>
     <div class="r4"><a class="mu" data-act="mTodoMute" data-key="${x.key}">今天不提醒</a>${x.acts.map(([t,go],i,ar)=>`<button class="btn sm ${i===ar.length-1?'pri':''}" data-act="mTodoDo" data-go="${go}" data-id="${x.id}">${t}</button>`).join('')}</div></div>`;
 }
-const mTodoRule=()=>`锁卷到期前 ${MTD.lock} 小时 · 报价到期前 ${MTD.quote} 天 · 交货日前${MTD.due?` ${MTD.due} 天`:'当天'}`;
+const mTodoRule=()=>`锁卷到期前 ${MTD.lock} 小时 · 报价到期前 ${MTD.quote} 天 · 交货日前${MTD.due?` ${MTD.due} 天`:'当天'} · 清点完还没过磅`;
+const MTDSEC={bad:['今天要办',()=>`锁卷到期了或剩 ${MTDU} 小时以内 · 报价剩 ${MTDU} 小时以内 · 今天交货或已超期 · 清点完超过 ${MTDW} 小时没过磅`],
+  warn:['快到了',mTodoRule],old:['过期了还在跟的',()=>`报价过期 ${MTDQ} 天以内，客户还没下单`]};
+const mTodoSec=x=>x.lv==='bad'?'bad':x.old?'old':'warn';
 function mTodoPage(){
   if(M.todo.boss)return mBossPage();
   mPushSync(); const raw=mTodoAll(), all=raw.filter(x=>!x.mute), nm=raw.length-all.length, f=M.todo.f, cnt=k=>all.filter(x=>k==='all'||x.k===k).length;
-  const list=all.filter(x=>f==='all'||x.k===f), bad=list.filter(x=>x.lv==='bad'), warn=list.filter(x=>x.lv!=='bad'), nb=all.filter(x=>x.lv==='bad').length;
+  const list=all.filter(x=>f==='all'||x.k===f), nb=all.filter(x=>x.lv==='bad').length;
   const pill=(k,t)=>`<button class="pill ${f===k?'on':''} ${k!=='all'&&!cnt(k)?'z':''}" data-act="mTodoF" data-k="${k}">${t} ${cnt(k)}</button>`;
   return {key:'todo',after:mTodoAfter,html:mHd('提醒',{back:'mTodoBack',sub:`${MME}的 · ${all.length?`${all.length} 条${nb?`，${nb} 条今天要办`:''}`:nm?'剩下的今天不提醒':'现在没有要催办的'}`,right:'<button class="hbtn" data-act="mSheet" data-k="todoRule">提醒规则</button>'})
     +`<main class="bd" id="pgBody">
       <div class="pills">${pill('all','全部')}${Object.keys(MTK).map(k=>pill(k,MTK[k][0])).join('')}</div>
-      ${bad.length?`<div class="sec tds"><b class="badc">今天要办</b><span>已经到期、今天到期，或者只剩几个小时</span></div>${bad.map(mTodoCard).join('')}`:''}
-      ${warn.length?`<div class="sec tds"><b>快到了</b><span>${mTodoRule()}</span></div>${warn.map(mTodoCard).join('')}`:''}
+      ${Object.keys(MTDSEC).map(k=>{const l=list.filter(x=>mTodoSec(x)===k);return l.length?`<div class="sec tds"><b class="${k==='bad'?'badc':''}">${MTDSEC[k][0]}</b><span>${MTDSEC[k][1]()}</span></div>${l.map(mTodoCard).join('')}`:''}).join('')}
       ${list.length?'':`<div class="empty">${IC.bell}${f==='all'?(nm?'剩下的都设了「今天不提醒」':'现在没有要催办的事'):`没有「${MTK[f][0]}」这一类的提醒`}<br><span class="xs">${mTodoRule()}</span></div>`}
       ${nm?`<div class="tdm">今天不再提醒的 ${nm} 条<a class="lnk" data-act="mTodoUnmute">恢复</a></div>`:''}
       <div class="tip">提醒是打开时现算的：延期了、下单了、货发完了、磅单录了，那一条自己消失。</div>
-      <div class="tip wxe" data-act="mWx">${IC.share}<span><b>企业微信也会收到</b>工作日 ${MPUSHT} 推汇总，变成「今天要办」的当时推；快到点没处理再推一次，过期了抄送主管。</span><a class="lnk">看收到的样子</a></div>
+      <div class="tip wxe" data-act="mWx">${IC.share}<span><b>企业微信也会收到</b>工作日 ${MPUSHT} 推汇总，变成「今天要办」的当时推；快到点没处理再推一次；锁卷、交货、过磅过期了抄送主管。</span><a class="lnk">看收到的样子</a></div>
     </main>`};
 }
 /* 规则是公司统一定的，业务员只能看：这里不能改 */
@@ -126,8 +132,8 @@ MS.todoRule=()=>{
   return {title:'提醒规则',
     body:`<div class="tip" style="margin-top:0">这些规则由公司统一定，每个业务员都一样，这里只能看，不能改。</div>
       <div class="bt">什么时候开始提醒</div>
-      ${row('锁卷',`到期前 ${MTD.lock} 小时`,ok,'还没转订单的加工订货')}
-      ${row('报价',`到期前 ${MTD.quote} 天，过期后再跟 ${MTDQ} 天`,ok,'还没转合同 / 订单的报价')}
+      ${row('锁卷',`到期前 ${MTD.lock} 小时`,ok,'还没转订单的加工订货。到期不自动释放，留着等本人或主管处理')}
+      ${row('报价',`到期前 ${MTD.quote} 天，过期后再跟 ${MTDQ} 天`,ok,'还没转合同 / 订单的报价。过期的单独一段「过期了还在跟的」，排在最后')}
       ${row('交货',`交货日前 ${MTD.due} 天`,ok,'还有货没发出去的订单')}
       ${row('过磅','清点完成就提醒',ok,'还没录磅单，或按磅计价的货没单独过磅')}
       <div class="bt">什么算「今天要办」</div>
@@ -137,14 +143,14 @@ MS.todoRule=()=>{
       <div class="bt">谁收到</div>
       ${row('本人','业务员本人，只有自己的单',ok)}
       ${row('抄送主管','过期了还没处理的，抄送销售主管',ok,'锁卷到期当时抄送，夜里到期的第二天早上抄送；订单过了交货日还没发完、清点了到第二天还没过磅，第二天早上抄送；报价过期不抄送')}
-      ${row('主管那边','看得到全部门过期了还没处理的，可以催办、代为延期或释放锁卷、先放着',ok,'订单发货和过磅主管不代办。主管代为延期，从他点的那一刻起算 24 小时。主管催了、代办了，本人在企业微信里收到一条。主管先放着的，最长 7 天，本人这边照常提醒')}
+      ${row('主管那边','看得到全部门过期了还没处理的，可以催办、代为延期或释放锁卷、先放着',ok,`订单发货和过磅主管不代办。延期已经到期的锁卷，本人和主管都是从点的那一刻起算 24 小时；从锁定算起累计超过 ${LOCKMAXH} 小时的延期，本人点不了，只能主管延。主管催了、代办了，本人在企业微信里收到一条。主管先放着的，最长 7 天，本人这边照常提醒`)}
       <div class="bt">企业微信什么时候推</div>
       ${row('早上',`工作日 ${MPUSHT} 推一条汇总`,ok,'没有要办的事那天不推')}
       ${row('白天','变成「今天要办」的，当时推一条',ok)}
       ${row('再推一次',`锁卷、报价剩 ${MTDR} 小时还没处理，再推本人一次`,ok)}
       ${row('晚上',`${MOFFT} 到第二天 ${MPUSHT} 不推`,ok,`${MOFFT} 把今晚到明早要到期的一次推出来。今天交货还没发完的、清点了还没过磅的也放在这一条里`)}
       ${row('休息日','不推汇总，只推今天要办的',ok,`周六、周日和法定节假日算休息日；调休上班的那天算工作日。法定节假日按国家每年公布的放假安排${nx[0]?`，下一个是${nx[0]}`:''}${nx[1]?`；下一个调休上班是 ${nx[1]}`:''}`)}
-      <div class="tip">这一页上的每一条都是 2026-12-29、12-30 问来的。还有两处小的没问过，不在这一页上：同一件事同一个节点只推一次、抄送主管也只抄送一次；汇总每段最多列 5 条。</div>`,
+      <div class="tip">这一页上的每一条都是 2026-12-29、12-30 问来的。一件事发生之前的节点不补推（刚锁的 2 小时锁卷，不会当时就推「还有 2 小时到期」）。还有两处小的没问过，不在这一页上：同一件事同一个节点只推一次、抄送主管也只抄送一次；汇总每段最多列 5 条。</div>`,
     foot:'<button class="btn" data-act="mWx">看企业微信收到的样子</button><button class="btn pri blk" data-act="mClose">知道了</button>'};
 };
 /* ---------- 企业微信推送：会收到什么（示意） ----------
@@ -159,9 +165,9 @@ const mPushGrp=(n,l,ln)=>[n,l.slice(0,5).map(ln),l.length>5?`还有 ${l.length-5
    主管一条：工作日是部门汇总（全部门还有几件过期了没处理、分别是谁的，新抄送的单独列出来，先放着的不算）；
    休息日只有新抄送的（夜里到期的锁卷、昨天该交没交完的订单、昨天清点了还没过磅的）。 */
 function mPushMorning(tm){
-  const ev=[], a=mTodoAll(tm), hol=mIsHol(tm), bad=a.filter(x=>x.lv==='bad'), warn=hol?[]:a.filter(x=>x.lv!=='bad'), n=bad.length+warn.length, day=dstr(tm);
+  const ev=[], a=mTodoAll(tm), hol=mIsHol(tm), bad=a.filter(x=>x.lv==='bad'), warn=hol?[]:a.filter(x=>x.lv!=='bad'&&!x.old), old=hol?[]:a.filter(x=>x.old), n=bad.length+warn.length+old.length, day=dstr(tm);
   if(n)ev.push({id:'sum@'+day,k:'sum',to:'me',t:tm,title:hol?`今天要办：${n} 条`:`今天的提醒：${n} 条${bad.length?`，${bad.length} 条今天要办`:''}`,
-    groups:[['今天要办',bad],['快到了',warn]].filter(g=>g[1].length).map(([nm,l])=>mPushGrp(hol?'':nm,l,x=>mPushLine(x,tm)))});
+    groups:[['今天要办',bad],['快到了',warn],['过期了还在跟的',old]].filter(g=>g[1].length).map(([nm,l])=>mPushGrp(hol?'':nm,l,x=>mPushLine(x,tm)))});
   const ba=mBossAll(tm), B=ba.filter(x=>!x.held), nw=B.filter(x=>x.cc===tm), hn=ba.length-B.length, bk=B.filter(x=>x.back&&x.back.until===day).length;
   if(hol){if(nw.length){const ws=[...new Set(nw.map(x=>x.who))];
     ev.push({id:'ccs@'+day,k:'ccs',to:'boss',t:tm,title:`${ws.length===1?ws[0]:MDEPT}有 ${nw.length} 件事过期了，还没处理`,groups:[mPushGrp('',nw,x=>mBossLine(x,tm))]})}}
@@ -176,7 +182,7 @@ function mPushDay(){
   const t=now(), d0=mDay0(t), am=d0+MPUSHH*H, pm=d0+MOFFH*H, am2=am+D, ev=mPushMorning(am), S=mTodoAll(pm), nm={lock:['锁卷','到期'],quote:['报价','过期']};
   S.forEach(x=>{
     /* 白天（8:30 到 17:30）到点的单独推一条；落在晚上的不单独推，由 17:30 那条或第二天早上的汇总带上。设了今天不提醒的不推本人 */
-    const one=(id,tt,to,title,ln)=>{if(tt>am&&tt<=pm&&!(to==='me'&&x.mute))ev.push({id:id+':'+x.key+'@'+(x.ex||x.ct),k:'now',to,t:tt,key:x.key,title,groups:[['',[ln(x,tt)],'']]})};
+    const one=(id,tt,to,title,ln)=>{if(tt>am&&tt<=pm&&tt>(x.born||0)&&!(to==='me'&&x.mute))ev.push({id:id+':'+x.key+'@'+(x.ex||x.ct),k:'now',to,t:tt,key:x.key,title,groups:[['',[ln(x,tt)],'']]})};
     if(nm[x.k]){const [a,b]=nm[x.k];
       one('f',x.ex-MTDU*H,'me',`${a}还有 ${MTDU} 小时${b}`,mPushLine);
       one('r',x.ex-MTDR*H,'me',`${a}还有 ${MTDR} 小时${b}，还没处理`,mPushLine);

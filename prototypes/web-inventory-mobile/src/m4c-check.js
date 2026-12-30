@@ -132,7 +132,7 @@ function mChkPickPage(ck){
     return pk?[`${pk.no}|${outSpec(x.l,x.p)}|${pk.wt}|${pk.wo}`,cshort(d.customer)+'的一包',pk.no]:[sp.it.coilNo||sp.it.card,cshort(d.customer)+'的现货',sp.it.coilNo||'卡号 '+sp.it.card]});
   const row=d=>{const due=mChkDue(d.no), sp=mSpotDue(d), gap=mChkGap(d), wt=r3(mSumWt(due)+sp.reduce((t,x)=>t+x.rem*x.uw,0));
     return `<div class="sl" data-act="mChkPick" data-no="${d.no}"><div class="sl-1"><b>${esc(cshort(d.customer))}</b>${d.ship?`<span class="chip ${d.ship==='kit'?'warn':''}">${shipName(d.ship)}</span>`:''}${gap.length?'<span class="chip">部分可发</span>':'<span class="chip ok">已齐</span>'}</div>
-      <div class="sl-2">${d.no} · 交货 ${d.dueDate} · ${d.delivery}</div><div class="sl-2">可发：${[due.length&&`成品 ${due.length} 包`,sp.length&&`现货 ${sp.length} 条`].filter(Boolean).join(' · ')} / ${f3(wt)} 吨</div></div>`};
+      <div class="sl-2">${d.no} · 交货日 ${(d.dueDate||'').slice(5)} · ${d.delivery}</div><div class="sl-2">可发：${[due.length&&`成品 ${due.length} 包`,sp.length&&`现货 ${sp.length} 条`].filter(Boolean).join(' · ')} / ${f3(wt)} 吨</div></div>`};
   return {key:'chk',html:mHd('发货清点',{back:'mChkBack',sub:'先定清点哪张订单'})+`<main class="bd" id="pgBody">
     ${mChkView(ck,'扫这一车上任意一件，按它所在的订单清点')}
     ${ck.dcands?`<div class="sec"><b>这个卡号有 ${ck.dcands.length} 张订单要发</b><span>点一张</span></div>${ck.dcands.map(no=>state.docs.find(d=>d.no===no)).filter(Boolean).map(row).join('')}`:`

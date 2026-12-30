@@ -15,7 +15,7 @@ function mStockCard(it){
   const st=statusOf(it), sel=state.sel.has(it.id), inCart=state.cart.some(l=>l.itemId===it.id), l=lockOf(it.id), a=age(it);
   let ops='';
   if(!M.multi){
-    if(st==='ok')ops+=inCart?'<span class="chip pri">已在清单</span>':`<button class="btn sm" data-act="addOne" data-id="${it.id}">${IC.plus}暂存</button>`;
+    if(st==='ok')ops+=inCart?'<span class="chip pri">已在清单</span>':`<button class="btn sm" data-act="addOne" data-id="${it.id}">${IC.plus}加入清单</button>`;
     if(canLock(it))ops+=`<button class="btn sm lock" data-act="lockOne" data-id="${it.id}">${IC.lock}锁卷</button>`;
     if(canCut(it))ops+=`<button class="btn sm lock" data-act="lockOne" data-id="${it.id}">${IC.lock}切割</button>`;
     if(l)ops+=`<button class="btn sm" data-act="goLock" data-id="${l.id}">${IC.layers}${phase(l)==='ordered'?'加工明细':'录明细'}</button>`;

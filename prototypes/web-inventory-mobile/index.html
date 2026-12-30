@@ -394,7 +394,7 @@ select.in{padding-right:26px;background:#fff url("data:image/svg+xml,%3Csvg xmln
 .td .r2>span:last-child{margin-left:auto;flex:none;font-size:12px;color:var(--tx3)}
 .td .r3{margin-top:5px;font-size:12.5px;color:var(--tx2);line-height:1.55}.td .r3 p{margin:0}
 .td .r4{display:flex;align-items:center;gap:8px;margin-top:9px}.td .r4 .mu{margin-right:auto;font-size:12.5px;color:var(--tx3);padding:6px 0}
-.sec.tds{margin-top:4px}.sec.tds span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sec.tds{margin-top:4px;flex-wrap:wrap;row-gap:2px}.sec.tds b{flex:none}.sec.tds span{min-width:0;line-height:1.45}
 .pill.z{color:var(--tx3);background:#f6f8fc}
 .tdm{font-size:12.5px;color:var(--tx3);text-align:center;margin:12px 0 2px}.tdm a{margin-left:8px}
 .tdn{font-size:12px;color:var(--tx3);margin:6px 2px 0;line-height:1.55}
@@ -466,7 +466,7 @@ const H=36e5, D=864e5;
 const dstr=t=>{const d=new Date(t+8*H);return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`};
 const dtstr=t=>{const d=new Date(t+8*H);return `${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`};
 const ymd=t=>dstr(t).replace(/-/g,'');
-function remainText(exp){const ms=exp-now();if(ms<=0)return '已到期';const h=Math.floor(ms/H),m=Math.floor(ms%H/6e4);return h>=24?`剩 ${Math.floor(h/24)}天${h%24}小时`:`剩 ${h}小时${pad(m)}分`}
+function remainText(exp){const ms=exp-now();if(ms<=0)return '已到期';const h=Math.floor(ms/H),m=Math.floor(ms%H/6e4);return h>=24?`剩 ${Math.floor(h/24)} 天${h%24?` ${h%24} 小时`:''}`:h?`剩 ${h} 小时${m?` ${m} 分`:''}`:`剩 ${Math.max(1,m)} 分钟`}
 function rmbUpper(n){
   const dg='零壹贰叁肆伍陆柒捌玖',u1=['','拾','佰','仟'],u2=['元','万','亿'];
   let c=Math.round(Math.abs(n)*100),jiao=Math.floor(c/10)%10,fen=c%10,int=Math.floor(c/100),s='';
@@ -669,6 +669,13 @@ function jobPhase(j){const ls=jobLocks(j);if(ls.every(l=>phase(l)==='ordered'))r
 const soon=l=>phase(l)!=='ordered'&&l.expireAt-now()<6*H;
 const jobSoon=j=>jobLocks(j).some(soon);
 const jobExpire=j=>{const a=jobLocks(j).filter(l=>phase(l)!=='ordered').map(l=>l.expireAt);return a.length?Math.min(...a):0};
+/* 延期：没到期的从原到期时间往后加 24 小时，已经到期的从点的那一刻起算 24 小时。
+   从锁定那一刻算起，累计超过 72 小时的延期业务员自己不能点，由主管延期（到期不自动释放，过期的由业务员或主管延期、解锁）。 */
+const LOCKMAXH=72;
+const jobLockedAt=j=>{const a=jobLocks(j).filter(l=>phase(l)!=='ordered').map(l=>l.lockedAt);return a.length?Math.min(...a):0};
+const extendTo=(ex,t=now())=>Math.max(ex,t)+24*H;
+const canExtend=(j,t=now())=>extendTo(jobExpire(j),t)-jobLockedAt(j)<=LOCKMAXH*H;
+function extendJob(j,t=now()){jobLocks(j).forEach(l=>{if(phase(l)!=='ordered')l.expireAt=extendTo(l.expireAt,t)})}
 function addJob(type,customer,o={}){
   const t=now()-(o.ago||0)*H;
   const j={id:uid('J'),no:'JG'+ymd(t).slice(2)+'-'+pad(++state.seqNo.加工,3),type,customer,settle:o.settle||'out',fee:o.fee??FEE[type],salesman:'王磊',note:o.note||'',ship:o.ship||'',createdAt:t,feeInCart:false,feeDoc:null};
@@ -1542,7 +1549,7 @@ const ldQty=(d,c)=>d.kind==='coil'?1:Math.max(1,Math.min(c.availPcs,Math.floor(n
 function ldSum(){
   const d=state.ld, cs=d.ids.map(item), w=cs.reduce((s,c)=>s+ldQty(d,c)*c.pieceWt,0), v=cs.reduce((s,c)=>s+ldQty(d,c)*c.pieceWt*num(d.prices[c.id]),0), u=d.kind==='coil'?'卷':'张';
   return `<span>锁定 <b>${cs.reduce((s,c)=>s+ldQty(d,c),0)}</b> ${u} / <b>${f3(w)}</b> 吨</span><span>锁定货值 <b>¥${fmt(v)}</b></span><span>到期时间 <b>${dtstr(now()+d.hours*H)}</b></span>
-    <span>${d.ids.length>1?`本次 ${d.ids.length} 个卡号合并为一张加工订货单，可跨${u}排产；`:''}到期未录明细或未转订单将自动释放</span>`;
+    <span>${d.ids.length>1?`本次 ${d.ids.length} 个卡号合并为一张加工订货单，可跨${u}排产；`:''}到期不自动释放：没转订单的要延期或解锁</span>`;
 }
 function renderLockModal(){
   const d=state.ld, coil=d.kind==='coil', aj=d.jobId&&jobById(d.jobId), on=(a,b)=>a===b?'on':'';
@@ -1563,7 +1570,7 @@ function renderLockModal(){
           <span class="muted" style="align-self:center;font-size:12px">${d.settle==='src'?`销售开单按原${coil?'卷':'板'}重量 × 锁定价结算，加工费单列；成品与余料全部交给客户`:'按加工出的成品计价，单价 = 锁定价 + 加工费，余料归我方'}</span></div></div>
         <label class="fld w2"><span>锁定客户 <i>*</i></span><select class="in" data-ld="customer" id="ldCust" ${aj?'disabled':''}>${custOpts(d.customer)}</select></label>
         <label class="fld"><span>${d.type==='激光'?'切割':d.type}加工费（${FEEU[d.type]}）</span><input class="in num" data-ld="fee" value="${d.fee}" ${aj?'disabled':''}></label>
-        <div class="fld w3"><span>锁定时长</span><div class="hrs">${[[2,'2 小时'],[8,'当日有效'],[24,'24 小时'],[48,'48 小时'],[72,'72 小时']].map(([h,t])=>`<button class="hr ${on(d.hours,h)}" data-act="ldHours" data-h="${h}">${t}</button>`).join('')}<span class="muted" style="align-self:center;font-size:12px">超过 72 小时需主管审批</span></div></div>
+        <div class="fld w3"><span>锁定时长</span><div class="hrs">${[[2,'2 小时'],[8,'当日有效'],[24,'24 小时'],[48,'48 小时'],[72,'72 小时']].map(([h,t])=>`<button class="hr ${on(d.hours,h)}" data-act="ldHours" data-h="${h}">${t}</button>`).join('')}<span class="muted" style="align-self:center;font-size:12px">累计超过 72 小时的延期由主管操作</span></div></div>
         <label class="fld"><span>定金（元，选填）</span><input class="in num" data-ld="deposit" value="${esc(d.deposit)}" placeholder="0.00"></label>
         <label class="fld" title="客户要一次送货选「整单齐套」。转订单时带到暂存清单"><span>发货要求</span><select class="in" data-ld="ship" ${aj?'disabled':''}>${shipOpts(d.ship)}</select></label>
         <label class="fld w3"><span>备注</span><input class="in" data-ld="note" value="${esc(d.note)}" placeholder="如：客户电话确认，先锁 3.0 的料，明天给加工尺寸"></label>
@@ -1972,7 +1979,7 @@ const A={
     state.ch.customer=j.customer;const c=cust(j.customer);if(c)state.ch.settle=c.settle;
     let sm='';if(j.ship&&!state.ch.ship){state.ch.ship=j.ship;sm=`、发货要求（${shipName(j.ship)}）`}else if(j.ship&&state.ch.ship!==j.ship)sm=`；清单上的发货要求是「${shipName(state.ch.ship)}」，这张加工单填的是「${shipName(j.ship)}」，按清单的，可在清单里改`;
     if(drafting())state.tab='docs';else state.cartOpen=true;render();toast(msg+'，客户'+(sm[0]==='、'?sm+'已带入':'已带入'+sm),sm[0]==='；'?'warn':'ok',sm[0]==='；'?6000:3200)},
-  lockExtend:()=>{const j=curJob();jobLocks(j).forEach(l=>{if(phase(l)!=='ordered')l.expireAt+=24*H});renderLock();renderTop();toast(`已延期 24 小时，新的到期时间 ${dtstr(jobExpire(j))}`)},
+  lockExtend:()=>{const j=curJob();if(!canExtend(j))return toast(`这张单从锁定算起，再延期就超过 ${LOCKMAXH} 小时了，要主管来延期`,'warn');extendJob(j);renderLock();renderTop();toast(`已延期 24 小时，新的到期时间 ${dtstr(jobExpire(j))}`)},
   lockRelease:()=>{const j=curJob(),ls=jobLocks(j);if(j.feeDoc||ls.some(l=>l.docNo||l.plates.some(p=>p.docNo)))return toast('该加工单已有明细转为订单，不能直接解锁','warn');
     confirmBox('解锁释放',`确定释放加工单 <b>${j.no}</b> 锁定的全部 ${ls.reduce((s,l)=>s+l.qty,0)} ${srcU(ls[0])}吗？释放后恢复可售，已录入的加工明细将一并删除。`,()=>{ls.forEach(releaseLock);state.cart=state.cart.filter(x=>x.jobId!==j.id);closeModal();render();toast(`加工单 ${j.no} 已释放，原料恢复可售`)},'确认释放','danger')},
   /* 需求配卷 */
@@ -2221,7 +2228,7 @@ function mStockCard(it){
   const st=statusOf(it), sel=state.sel.has(it.id), inCart=state.cart.some(l=>l.itemId===it.id), l=lockOf(it.id), a=age(it);
   let ops='';
   if(!M.multi){
-    if(st==='ok')ops+=inCart?'<span class="chip pri">已在清单</span>':`<button class="btn sm" data-act="addOne" data-id="${it.id}">${IC.plus}暂存</button>`;
+    if(st==='ok')ops+=inCart?'<span class="chip pri">已在清单</span>':`<button class="btn sm" data-act="addOne" data-id="${it.id}">${IC.plus}加入清单</button>`;
     if(canLock(it))ops+=`<button class="btn sm lock" data-act="lockOne" data-id="${it.id}">${IC.lock}锁卷</button>`;
     if(canCut(it))ops+=`<button class="btn sm lock" data-act="lockOne" data-id="${it.id}">${IC.lock}切割</button>`;
     if(l)ops+=`<button class="btn sm" data-act="goLock" data-id="${l.id}">${IC.layers}${phase(l)==='ordered'?'加工明细':'录明细'}</button>`;
@@ -2415,7 +2422,7 @@ function mScanGot(code,tg){
   if(ent.rej){sc.flash={ok:false,t:srcName(it)+' 没有选上'};render();return toast(`${srcName(it)}：${ent.rej}`,'warn',4000)}
   const base=aj?item(jobLocks(aj)[0].coilId):[...state.sel].map(item).find(x=>x&&x.isCoil);
   if(base&&base.isCoil&&it.isCoil&&(base.material!==it.material||base.spec!==it.spec))
-    ent.note=`和${aj?'这张加工单的卷':'前面扫的卷'}规格不一样（${base.material} ${base.spec.replace('*C','')}），${aj?'追加':'合并锁卷'}前确认一下`;
+    ent.note=`和${aj?'这张加工单的卷':'前面扫的卷'}规格不一样（${base.material} ${base.spec.replace('*C','')}），${aj?'追加':'一起锁卷'}前确认一下`;
   state.sel.add(it.id); render();
 }
 /* 离开扫码页：连续扫选上的带回库存页，保持勾选 */
@@ -2439,7 +2446,7 @@ function mScanBar(aj){
   const w=ids.reduce((s,x)=>s+(x.availPcs>0?availWt(x):x.pieceWt*x.transitPcs),0);
   return `<span class="st">已选 <b>${ids.length}</b> 条<small>${f3(w)} 吨</small></span>
     ${aj?'':`<button class="btn pri" data-act="addSel" ${forCart.length?'':'disabled'}>${IC.cart}加入清单${forCart.length?' '+forCart.length:''}</button>`}
-    ${forLock.length||!forCut.length?`<button class="btn lock" data-act="lockSel" data-k="coil" ${forLock.length?'':'disabled'}>${IC.lock}${aj?'追加锁卷':forLock.length>1?'合并锁卷':'快速锁卷'}${forLock.length?' '+forLock.length:''}</button>`:''}
+    ${forLock.length||!forCut.length?`<button class="btn lock" data-act="lockSel" data-k="coil" ${forLock.length?'':'disabled'}>${IC.lock}${aj?'追加锁卷':'快速锁卷'}${forLock.length?' '+forLock.length:''}</button>`:''}
     ${forCut.length&&!aj?`<button class="btn lock" data-act="lockSel" data-k="plate">${IC.lock}切割 ${forCut.length}</button>`:''}`;
 }
 function mScanPage(){
@@ -2513,17 +2520,18 @@ function mCartBody(){
   const ch=state.ch, n=state.cart.length, t=cartTotals();
   return `<span class="qchipw" data-r="qchip">${quoteChipHTML()}</span>
     <div class="card"><label class="fld"><span>客户 <i>*</i></span><select class="in" data-ch="customer">${custOpts(ch.customer)}</select></label>
-      <div class="hsum" data-act="mSheet" data-k="head"><span>${esc(ch.settle)} · ${esc(ch.delivery)} · 交货 ${ch.date}${ch.ship?' · '+shipName(ch.ship):''} · 业务员 ${esc(ch.salesman)}${ch.note?'<br>备注：'+esc(ch.note):''}</span><em>修改 ›</em></div>
+      <div class="hsum" data-act="mSheet" data-k="head"><span>${esc(ch.settle)} · ${esc(ch.delivery)} · 交货日 ${ch.date.slice(5)}${ch.ship?' · '+shipName(ch.ship):''} · 业务员 ${esc(ch.salesman)}${ch.note?'<br>备注：'+esc(ch.note):''}</span><em>修改 ›</em></div>
       <div data-r="credit">${creditHTML()}</div></div>
-    ${n?state.cart.map(mLineCard).join(''):`<div class="empty">${IC.box}还没有明细<br>现货在「库存」里点「暂存」或多选加入；订货规格点下面「非现货」；加工成品在「锁卷加工」里加入</div>`}
+    ${n?state.cart.map(mLineCard).join(''):`<div class="empty">${IC.box}还没有明细<br>现货在「库存」里点「加入清单」或多选加入；订货规格点下面「非现货」；加工成品在「锁卷加工」里加入</div>`}
     <div class="addrow"><button class="btn" data-act="goStockAdd">${IC.plus}现货</button><button class="btn ns" data-act="nsOpen">${IC.plus}非现货（期货 / 订货）</button></div>
+    ${n?'<div class="xs muted" style="text-align:center;margin:-4px 0 10px">清单里的货不占库存，保存订单后才占用</div>':''}
     ${n?`<div class="card sumc"><div>数量合计<b data-sum="qty">${f0(t.qty)}</b></div><div>重量合计（吨）<b data-sum="wt">${f3(t.wt)}</b></div><div>货款（折前）<b data-sum="gross">${fmt(t.gross)}</b></div><div>折扣合计<b data-sum="disc">${t.disc?'-'+fmt(t.disc):'0.00'}</b></div>
       <div>整单优惠<input class="in num" inputmode="decimal" data-ch="orderDisc" value="${esc(ch.orderDisc)}" placeholder="0.00"></div><div>运费<input class="in num" inputmode="decimal" data-ch="freight" value="${esc(ch.freight)}" placeholder="0.00"></div>
       <div class="tot">应收合计（元）<b data-sum="final">${fmt(t.final)}</b></div></div>`:''}`;
 }
 function mCartPage(){
   const n=state.cart.length, cnt=a=>state.cart.filter(l=>a.includes(l.type)).length, t=cartTotals();
-  return {key:'cart',root:true,html:mHd('暂存清单',{bell:1,sub:(n?`${n} 条（现货 ${cnt(['stock'])} · 非现货 ${cnt(['ns'])} · 加工 ${cnt(['out','src','fee'])}） · `:'')+'不占库存，保存订单后占用',
+  return {key:'cart',root:true,html:mHd('暂存清单',{bell:1,sub:n?`${n} 条：${[['现货',['stock']],['非现货',['ns']],['加工',['out','src','fee']]].map(([t,a])=>[t,cnt(a)]).filter(x=>x[1]).map(x=>x.join(' ')).join(' · ')}`:'不占库存，保存订单后占用',
       right:n?`<button class="hbtn" data-act="mSheet" data-k="batch">批量</button><button class="hbtn danger" data-act="cartClear">清空</button>`:''})
     +`<main class="bd" id="pgBody">${mCartBody()}</main>
     <footer class="ft cf"><div class="tt"><small>${n} 条 · <span data-sum="wt">${f3(t.wt)}</span> 吨</small><b>¥<span data-sum="final">${fmt(t.final)}</span></b></div>
@@ -2582,11 +2590,11 @@ MS.ns=()=>{
         <label class="fld"><span>数量</span><span class="duo"><input class="in num" inputmode="numeric" data-ns="qty" value="${esc(d.qty)}"><select class="in" data-ns="unit">${sel(['件','支','张','卷','捆'],d.unit)}</select></span></label>
         <label class="fld"><span>重量（吨）</span><input class="in num" inputmode="decimal" data-ns="weight" value="${esc(d.weight)}" placeholder="${ref?'按件重自动算':'选填'}"></label>
         <label class="fld"><span>单价（元/吨）</span><input class="in num" inputmode="decimal" data-ns="price" value="${esc(d.price)}" placeholder="${ref?ref.price:''}"></label>
-        <label class="fld"><span>交货期</span><input class="in" type="date" data-ns="due" value="${d.due}"></label>
+        <label class="fld"><span>交货日期</span><input class="in" type="date" data-ns="due" value="${d.due}"></label>
         <label class="fld w2"><span>货源</span><select class="in" data-ns="supply">${sel(['钢厂订货','市场调货','在途预售','自产排产'],d.supply)}</select></label>
       </div><div class="nsr tip" data-r="nsRef">${nsRefHTML()}</div>
       <datalist id="nsNames">${NS_NAMES().map(n=>`<option value="${n}">`).join('')}</datalist><datalist id="nsMats">${[...new Set(STOCK.map(s=>s.material))].map(n=>`<option value="${n}">`).join('')}</datalist><datalist id="nsOrigins">${NS_ORIGINS().map(n=>`<option value="${n}">`).join('')}</datalist></div>`,
-    foot:`<button class="btn" data-act="nsClose">关闭</button><button class="btn ns blk" data-act="nsAdd">${IC.plus}${d.editId?'保存修改':'添加到清单'}</button>`};
+    foot:`<button class="btn" data-act="nsClose">关闭</button><button class="btn ns blk" data-act="nsAdd">${IC.plus}${d.editId?'保存修改':'加入清单'}</button>`};
 };
 Object.assign(A,{
   mLine:el=>{M.sheet={k:'line',id:el.dataset.id};mRenderSheet();mDesk()},
@@ -2606,7 +2614,7 @@ function mDocNewPage(type){
     +`<main class="bd" id="pgBody">${stepsHTML(type,0)}${mCartBody()}
       <div class="chips">${nNs?`<span class="chip ns">含非现货 ${nNs} 条，保存后生成采购订货需求</span>`:''}${low?`<span class="chip warn">${low} 条低于底价，将进入价格审批</span>`:''}${over?'<span class="chip bad">超信用额度，将进入信用审批</span>':''}</div>
       ${type==='合同'?`<label class="ck card"><input type="checkbox" id="withOrder" data-act="mWO" ${M.withOrder?'checked':''}>同时生成销售订单并占用库存</label>`:'<div class="muted xs c">保存后立即占用现货库存</div>'}</main>
-    <footer class="ft"><button class="btn" data-act="docPreview">${IC.doc}预览</button><button class="btn pri blk lg" data-act="docSave">保存并提交审核</button></footer>`};
+    <footer class="ft"><button class="btn" data-act="docPreview">${IC.doc}打印预览</button><button class="btn pri blk lg" data-act="docSave">保存并提交审核</button></footer>`};
 }
 
 /* ---------- 发送报价 / 报价记录详情 ---------- */
@@ -2626,17 +2634,17 @@ function mQuotePage(){
       <label class="fld"><span>客户</span><select class="in" data-qt="customer">${custOpts(state.ch.customer,'未指定客户（可先报价）')}</select></label>
       <div class="muted xs" style="margin-top:4px">${c?`联系人 ${esc(c.contact)} · 默认结算 ${c.settle}`:'没建档的新客户可以先「复制文字」发出去，下单前再选客户'}</div>
       <div class="bt">报价有效期</div><div class="hrs">${QVALID.map(([k,n])=>`<button class="hr p ${s.o.valid===k?'on':''}" data-act="qtValid" data-k="${k}">${n}</button>`).join('')}</div>
-      <div class="muted xs" style="margin-top:4px">有效至 <b>${dtstr(q.validTo)}</b>；过期后转下单会提醒重新确认价格</div>
+      <div class="muted xs" style="margin-top:4px">有效到 <b>${dtstr(q.validTo)}</b>；过期后转下单会提醒重新确认价格</div>
       <div class="bt">报价内容</div>
       <label class="ck" style="margin:6px 0"><input type="checkbox" data-qt="amt" ${s.o.amt?'checked':''}>显示重量与金额（不勾只报单价）</label>
       <label class="ck" style="margin:6px 0"><input type="checkbox" data-qt="origin" ${s.o.origin?'checked':''}>显示产地 / 钢厂</label>
       <label class="ck" style="margin:6px 0"><input type="checkbox" data-qt="card" ${s.o.card?'checked':''}>显示卡号与仓库</label>
       <label class="fld" style="margin-top:8px"><span>附言</span><input class="in" data-qt="note" value="${esc(s.o.note)}" placeholder="选填，如：量大可议，当天提货"></label></div>
       <div class="chips">${low?`<span class="chip warn">${low} 条成交价低于内部底价，客户确认下单时需主管审批</span>`:''}${nNs?`<span class="chip ns">含非现货 ${nNs} 条，报价里已标注订货交期</span>`:''}<span class="chip">${q.lines.length} 条 · ${f3(t.wt)} 吨 · ¥${fmt(t.final)}</span></div>`
-    :`<div class="card"><div class="kvg">${mKv('客户',esc(q.customer)||'未指定客户','w2')}${mKv('报价时间',dtstr(q.t))}${mKv('有效期至',`${dtstr(q.validTo)} <span class="chip ${st[0]}">${st[1]}</span>`)}
+    :`<div class="card"><div class="kvg">${mKv('客户',esc(q.customer)||'未指定客户','w2')}${mKv('报价时间',dtstr(q.t))}${mKv('有效到',`${dtstr(q.validTo)} <span class="chip ${st[0]}">${st[1]}</span>`)}
         ${mKv('明细',`${q.lines.length} 条 · ${f3(t.wt)} 吨`)}${mKv('报价金额','¥'+fmt(t.final))}${mKv('业务员',esc(q.salesman))}${mKv('关联单据',q.link?`<a class="lnk" data-act="viewDoc" data-no="${q.link}">${q.link}</a>`:'<span class="muted">尚未下单</span>')}</div>
       <div class="bt">发送记录</div><div class="qt-log">${q.sends.map(x=>`<div><span class="muted">${dtstr(x.t)}</span>　${QCH[x.ch]}</div>`).join('')}</div>
-      <div class="tip">「转销售下单」按报价时的数量与价格带回暂存清单，库存按当前可用重新校验。</div></div>`;
+      <div class="tip">「转下单」按报价时的数量与价格带回暂存清单，库存按当前可用重新校验。</div></div>`;
   return {key:'quote'+(isNew?'':'v'),after:()=>quotePrev(q),
     html:mHd(isNew?'发送报价':'销售报价 '+q.no,{back:'mQtBack',sub:isNew?(rec?`已生成报价记录 ${rec.no}，再发会更新这条记录`:'不占库存；发出后清单原样保留，客户确认再下单'):`报价记录 · 内容是发送时的快照 · 已发 ${q.sends.length} 次`})
     +`<main class="bd" id="pgBody">${top}
@@ -2645,7 +2653,7 @@ function mQuotePage(){
     <footer class="ft"><button class="btn" data-act="quoteSend" data-ch="copy">复制文字</button><button class="btn" data-act="quoteSend" data-ch="img">导出图片</button>
       ${isNew?`<button class="btn pri blk" data-act="quoteSend" data-ch="wx">${IC.send}发给客户（微信）</button>`
         :q.link?`<button class="btn blk" data-act="quoteSend" data-ch="wx" ${q.customer?'':'disabled'}>再次发送</button>`
-        :`<button class="btn" data-act="quoteSend" data-ch="wx" ${q.customer?'':'disabled'}>再发</button><button class="btn pri blk" data-act="quoteOrder" data-no="${q.no}">${IC.cart}转销售下单</button>`}</footer>`};
+        :`<button class="btn" data-act="quoteSend" data-ch="wx" ${q.customer?'':'disabled'}>再发</button><button class="btn pri blk" data-act="quoteOrder" data-no="${q.no}">${IC.cart}转下单</button>`}</footer>`};
 }
 function mPaperPage(){
   const {d,preview}=M.paper;
@@ -2693,7 +2701,7 @@ function mJobSum(j){
     ${ls.map(l=>{const c=item(l.coilId);return `<div class="srow ${l.id===state.activeLock?'on':''}" data-act="pickSrc" data-id="${l.id}"><span class="rd"></span><div class="si"><b>${srcName(c)}</b>
         <span>${c.isCoil?`实厚 ${c.actThick.toFixed(2)} · ${f3(c.weight)} 吨`:`${c.sub} ${c.spec} × ${l.qty} 张 · ${f3(srcWt(l))} 吨`} · ${c.origin} · 锁定价 ${f0(l.lockPrice)}</span>
         ${allocBar(l)}<div class="sr"><span>${lockOver(l)?`<b class="badc">超 ${f3(-lockRemain(l))} 吨</b>`:`余 <b>${f3(lockRemain(l))}</b> 吨`}</span>
-          <span>${l.docNo?`<a class="lnk" data-act="viewDoc" data-no="${l.docNo}">${l.docNo}</a>`:l.inCart?'<span class="chip pri">已入暂存</span>':phChip(phase(l))}${ls.length>1&&phase(l)!=='ordered'&&!l.inCart?`　<a class="lnk" data-act="srcRemove" data-id="${l.id}">移出</a>`:''}</span></div></div></div>`}).join('')}
+          <span>${l.docNo?`<a class="lnk" data-act="viewDoc" data-no="${l.docNo}">${l.docNo}</a>`:l.inCart?'<span class="chip pri">已入清单</span>':phChip(phase(l))}${ls.length>1&&phase(l)!=='ordered'&&!l.inCart?`　<a class="lnk" data-act="srcRemove" data-id="${l.id}">移出</a>`:''}</span></div></div></div>`}).join('')}
     <div class="lg"><span><i class="dot"></i>${lossName(ls[0])}</span>${ls.length>1?`<span>${ls.length} ${u}合并加工：点一下选中，新加的明细排在选中的${u}上</span>`:''}</div>
     ${over.length?`<div class="errm">${over.map(l=>srcName(item(l.coilId))).join('、')} 已排明细超出可用${j.type==='纵剪'?'卷宽':'重量'}，请减少数量${ls.length>1?'、把部分明细的来源改到其他'+u:''}，或追加锁${u}</div>`:''}`;
 }
@@ -2701,7 +2709,7 @@ function mOutCard(j,l,p){
   const c=item(l.coilId), t=j.type, ok=outValid(l,p);
   return `<div class="oc" data-prow="${p.id}" data-act="mOut" data-id="${p.id}"><div class="oc-1"><i class="dot c${l.plates.indexOf(p)%6}"></i><b>${esc(outSpec(l,p))}</b><span class="sp"></span>${outState(l,p)}</div>
     <div class="oc-2">${ok?`<b>${p.qty}</b> ${OUTU[t]} · ${t==='纵剪'?'重量':'理重'} ${f3(outTheo(l,p))} 吨 · ${t==='纵剪'?`占宽 ${p.w*p.qty} mm`:t==='激光'?`切割 ${p.cutM} 米/件`:`耗卷 ${f3(outUse(l,p))} 吨`}`:'<span class="warnc">尺寸或数量还没填，点开补上</span>'}</div>
-    <div class="oc-2 muted">${jobLocks(j).length>1?`来源 ${srcName(c)} · `:''}交货 ${p.due}${p.note?' · '+esc(p.note):''}</div>
+    <div class="oc-2 muted">${jobLocks(j).length>1?`来源 ${srcName(c)} · `:''}交货日 ${(p.due||'').slice(5)}${p.note?' · '+esc(p.note):''}</div>
     <div class="oc-3">${j.settle==='out'?`<span>${p.mode} · ${fmt(p.price)} ${outPU(l,p)}</span><b>¥${fmt(outAmt(l,p))}</b>`:'<span class="muted">随原料结算，不单独计价</span>'}</div></div>`;
 }
 function mJobOuts(j){
@@ -2724,12 +2732,12 @@ function mJobFoot(j){
   const ls=jobLocks(j), over=ls.some(lockOver);
   if(j.settle==='src'){
     const pend=ls.filter(l=>!l.docNo&&!l.inCart).length, inC=ls.filter(l=>l.inCart).length, needFee=inC&&!j.feeInCart&&!j.feeDoc&&j.fee>0;
-    return `<span class="jt">按原料结算：待下单 <b>${pend}</b> ${srcU(ls[0])}${inC?` · 已入暂存 <b>${inC}</b> ${srcU(ls[0])}`:''} · 开单按原料重量 × 锁定价，${j.type}加工费单列一行</span>
+    return `<span class="jt">按原料结算：待下单 <b>${pend}</b> ${srcU(ls[0])}${inC?` · 已入清单 <b>${inC}</b> ${srcU(ls[0])}`:''} · 开单按原料重量 × 锁定价，${j.type}加工费单列一行</span>
       <button class="btn lg pri blk" data-act="jobToCart" ${(pend||needFee)&&!over?'':'disabled'}>${IC.cart}原料 + 加工费加入清单</button>`;
   }
   if(over)return `<span class="jt badc b">${ls.filter(lockOver).map(l=>srcName(item(l.coilId))).join('、')} 排超了，改好才能加入清单</span><button class="btn lg pri blk" disabled>${IC.cart}${OUTN[j.type]}加入清单</button>`;
   const all=ls.flatMap(l=>l.plates.map(p=>[l,p])), pend=all.filter(([l,p])=>!p.docNo&&!p.inCart&&outValid(l,p)).length, inC=all.filter(([l,p])=>p.inCart).length;
-  return `<span class="jt">待下单 <b>${pend}</b> 种${OUTN[j.type]}${inC?` · 已入暂存 <b>${inC}</b> 种`:''} · 加入清单后可和现货、非现货一起开合同 / 订单</span>
+  return `<span class="jt">待下单 <b>${pend}</b> 种${OUTN[j.type]}${inC?` · 已入清单 <b>${inC}</b> 种`:''} · 加入清单后可和现货、非现货一起开合同 / 订单</span>
     <button class="btn lg pri blk" data-act="jobToCart" ${pend&&!over?'':'disabled'}>${IC.cart}${OUTN[j.type]}加入清单</button>`;
 }
 function mJobPage(j){
@@ -2810,10 +2818,10 @@ MS.out=s=>{
     foot:`${p.docNo?'':`<button class="btn danger" data-act="outDel" data-id="${p.id}">删除</button>`}<button class="btn pri blk" data-act="mClose">完成</button>`};
 };
 MS.jobMore=()=>{
-  const j=curJob(); if(!j)return null; const ph=jobPhase(j), u=srcU(jobLocks(j)[0]), dis=ph==='ordered'?'disabled':'';
+  const j=curJob(); if(!j)return null; const ph=jobPhase(j), u=srcU(jobLocks(j)[0]), dis=ph==='ordered'?'disabled':'', ex=jobExpire(j), ce=ph==='ordered'||canExtend(j);
   return {title:j.no,body:`<button class="opt" data-act="mDo" data-do="jobAppend" ${dis}>${IC.plus}<span>追加锁${u}<small>回库存里再选，新锁的并进这张加工单</small></span></button>
     ${j.type==='开平'?`<button class="opt" data-act="mDo" data-do="openDemand" ${dis}>${IC.layers}<span>按开平板需求配卷<small>录客户要的板，新锁的卷追加到这张加工单</small></span></button>`:''}
-    <button class="opt" data-act="mDo" data-do="lockExtend" ${dis}>${IC.bolt}<span>延期 24 小时</span></button>
+    <button class="opt" data-act="mDo" data-do="lockExtend" ${ce?dis:'disabled'}>${IC.bolt}<span>延期 24 小时<small>${ph==='ordered'?'已转订单，锁定至发货':!ce?`从锁定算起，再延期就超过 ${LOCKMAXH} 小时了：自己延不了，要${MBOSS}来延`:`${ex<=now()?'已经到期，从现在起算 24 小时。':''}新的到期时间 ${dtstr(extendTo(ex))}`}</small></span></button>
     <button class="opt danger" data-act="mDo" data-do="lockRelease" ${dis}>${IC.x}<span>解锁释放<small>原料恢复可售，已录的加工明细一并删除</small></span></button>
     <button class="opt" data-act="mDo" data-do="mApsJob">${IC.layers}<span>生产进度<small>排程和进度跟踪在 PC 端「生产排程」里</small></span></button>`};
 };
@@ -2828,7 +2836,7 @@ function mLockFormPage(){
           <div class="sub xs">${coil?'':c.sub+' '}${c.spec} · ${c.material} · ${c.origin} · ${coil?`${f3(c.weight)} 吨 · 实厚 ${c.actThick.toFixed(2)}`:`可用 ${c.availPcs} ${c.unit} · 单张 ${f3(c.pieceWt)} 吨`} · 挂牌 ${f0(c.price)}</div>
           <div class="r">${coil?'':`<span>锁定张数</span><input class="in num" inputmode="numeric" data-ldq="${id}" value="${d.qtys[id]}">`}<span>锁定价</span><input class="in num" inputmode="decimal" data-ldp="${id}" value="${d.prices[id]}"></div></div>`}).join('')}
       <label class="fld"><span>锁定客户 <i>*</i></span><select class="in" data-ld="customer" id="ldCust" ${aj?'disabled':''}>${custOpts(d.customer)}</select></label>
-      <div class="bt">锁定时长<span class="muted">　超过 72 小时需主管审批</span></div><div class="hrs">${[[2,'2 小时'],[8,'当日有效'],[24,'24 小时'],[48,'48 小时'],[72,'72 小时']].map(([h,t])=>`<button class="hr ${on(d.hours,h)}" data-act="ldHours" data-h="${h}">${t}</button>`).join('')}</div>
+      <div class="bt">锁定时长<span class="muted">　累计超过 72 小时的延期要主管来延</span></div><div class="hrs">${[[2,'2 小时'],[8,'当日有效'],[24,'24 小时'],[48,'48 小时'],[72,'72 小时']].map(([h,t])=>`<button class="hr ${on(d.hours,h)}" data-act="ldHours" data-h="${h}">${t}</button>`).join('')}</div>
       <div class="bt">加工方式</div><div class="hrs">${types.map(([k,t])=>`<button class="hr ${on(d.type,k)}" data-act="ldType" data-k="${k}" ${aj?'disabled':''}>${t}</button>`).join('')}</div>
       ${M.ldMore?`<div class="bt">结算方式</div><div class="hrs"><button class="hr ${on(d.settle,'out')}" data-act="ldSettle" data-k="out" ${aj?'disabled':''}>按成品结算（卖${coil?(d.type==='纵剪'?'条':'板'):'件'}）</button><button class="hr ${on(d.settle,'src')}" data-act="ldSettle" data-k="src" ${aj?'disabled':''}>按原料结算（卖${coil?'卷':'板'}代${pn}）</button></div>
         <div class="muted xs" style="margin-top:6px">${d.settle==='src'?`开单按原${coil?'卷':'板'}重量 × 锁定价结算，加工费单列；成品和余料全部交给客户`:'按加工出的成品计价，单价 = 锁定价 + 加工费，余料归我方'}</div>
@@ -2908,7 +2916,7 @@ function renderMapBody(){
         ${allocBar(l,true)}
         <div class="r2">原料 <b>${f3(srcWt(l))}</b> 吨 · 成品理重 ${f3(l.plates.reduce((s,p)=>s+outTheo(l,p),0))} · 耗料 ${f3(lockUsed(l))} · 余 ${f3(Math.max(0,lockRemain(l)))} 吨</div>
         ${l.plates.length?ps.map(p=>`<div class="ch"><div class="t"><i class="dot c${l.plates.indexOf(p)%6}"></i><b>${esc(outSpec(l,p))}</b>${outState(l,p)}</div>
-            <div class="d">${p.qty} ${OUTU[j.type]} · 理重 ${f3(outTheo(l,p))} 吨 · 占料 ${(outUse(l,p)/srcWt(l)*100).toFixed(1)}% · ${j.settle==='out'?`${fmt(p.price)} ${outPU(l,p)}`:'随原料结算'} · 交期 ${p.due}</div></div>`).join('')
+            <div class="d">${p.qty} ${OUTU[j.type]} · 理重 ${f3(outTheo(l,p))} 吨 · 占料 ${(outUse(l,p)/srcWt(l)*100).toFixed(1)}% · ${j.settle==='out'?`${fmt(p.price)} ${outPU(l,p)}`:'随原料结算'} · 交货日 ${(p.due||'').slice(5)}</div></div>`).join('')
           :`<div class="ch muted">已锁定，还没录${j.type}明细${j.settle==='src'?'（按原料结算，可以先下单后补）':''}</div>`}
         <div class="go"><span class="${soon(l)?'badc b':'muted'}">${phase(l)==='ordered'?'锁定至发货':`<span data-exp="${l.expireAt}">${remainText(l.expireAt)}</span>`}</span><a class="lnk" data-act="goLock" data-id="${l.id}">加工明细 ›</a></div></div>`});
   }else{
@@ -2919,8 +2927,8 @@ function renderMapBody(){
     Object.entries(byC).forEach(([cn,arr])=>{n++;
       h+=`<div class="cuh">${esc(cn)}<small>${arr.length} 种成品 · ${f3(arr.reduce((s,x)=>s+x.theo,0))} 吨 · 来自 ${new Set(arr.flatMap(x=>x.src.map(s=>s.c.id))).size} 个卷 / 板</small></div>`;
       arr.sort((a,b)=>a.type.localeCompare(b.type)||a.spec.localeCompare(b.spec)).forEach(x=>{h+=`<div class="mc"><div class="r1"><b>${esc(x.spec)}</b><span class="tag ${TYC[x.type]}">${OUTN[x.type]}</span><span class="sp"></span>
-          ${x.docs.size?[...x.docs].map(no=>`<a class="lnk" data-act="viewDoc" data-no="${no}">${no}</a>`).join(' '):x.src.some(s=>s.p.inCart||s.l.inCart)?'<span class="chip pri">已入暂存</span>':'<span class="chip">待下单</span>'}</div>
-        <div class="r2">${x.mat} · <b>${x.qty}</b> ${OUTU[x.type]} · 理重 ${f3(x.theo)} 吨 · 最晚交期 ${x.due}</div>
+          ${x.docs.size?[...x.docs].map(no=>`<a class="lnk" data-act="viewDoc" data-no="${no}">${no}</a>`).join(' '):x.src.some(s=>s.p.inCart||s.l.inCart)?'<span class="chip pri">已入清单</span>':'<span class="chip">待下单</span>'}</div>
+        <div class="r2">${x.mat} · <b>${x.qty}</b> ${OUTU[x.type]} · 理重 ${f3(x.theo)} 吨 · 最晚交货日 ${(x.due||'').slice(5)}</div>
         <div class="srcs">${x.src.map(s=>`<span class="src" data-act="goLock" data-id="${s.l.id}">${IC.lock}${srcName(s.c)} × ${s.p.qty} ${OUTU[x.type]}</span>`).join('')}</div></div>`});
     });
   }
@@ -2931,7 +2939,7 @@ function renderMapBody(){
 function mDocCard(d){
   return `<div class="dc" data-act="viewDoc" data-no="${d.no}"><div class="r1"><b>${d.no}</b><span class="chip ${d.type==='合同'?'pri':'ok'}">销售${d.type}</span><span class="chip ${d.status==='已审核'?'ok':'warn'}">${d.status}</span></div>
     <div class="r2">${esc(d.customer)}</div>
-    <div class="r3">${d.date} · ${d.lines.length} 条 · ${f3(d.totals.wt)} 吨 · ${d.settle}${d.lines.some(l=>l.type==='out'||l.type==='src')?' <span class="tag pl">含加工</span>':''}${d.lines.some(l=>l.type==='ns')?' <span class="tag ns">含非现货</span>':''}${d.ship==='kit'?' <span class="tag">齐套</span>':''}
+    <div class="r3">${d.date.slice(5)} · ${d.lines.length} 条 · ${f3(d.totals.wt)} 吨 · ${d.settle}${d.lines.some(l=>l.type==='out'||l.type==='src')?' <span class="tag pl">含加工</span>':''}${d.lines.some(l=>l.type==='ns')?' <span class="tag ns">含非现货</span>':''}${d.ship==='kit'?' <span class="tag">齐套</span>':''}
       ${d.link?`<br>关联${d.type==='合同'?'订单':'合同'} <a class="lnk" data-act="viewDoc" data-no="${d.link}">${d.link}</a>`:''}</div>
     <div class="r4"><b class="amt">¥${fmt(d.totals.final)}</b><button class="btn sm" data-act="paperDoc" data-no="${d.no}">${IC.doc}打印预览</button>${d.type==='合同'&&!d.link?`<button class="btn sm pri" data-act="pushOrder" data-no="${d.no}">下推订单</button>`:''}</div></div>`;
 }
@@ -2940,8 +2948,8 @@ function mQuoteCard(q){
   return `<div class="dc" data-act="quoteView" data-no="${q.no}"><div class="r1"><b>${q.no}</b><span class="chip ${st[0]}">${st[1]}</span></div>
     <div class="r2">${esc(q.customer)||'<span class="muted">未指定客户</span>'}</div>
     <div class="r3">${dtstr(q.t)} 报价 · ${q.lines.length} 条 · ${f3(q.totals.wt)} 吨${q.lines.some(l=>l.type==='out'||l.type==='src')?' <span class="tag pl">含加工</span>':''}${q.lines.some(l=>l.type==='ns')?' <span class="tag ns">含非现货</span>':''}
-      <br>有效期至 ${dtstr(q.validTo)} · ${[...new Set(q.sends.map(x=>QCH[x.ch]))].join('、')} ${q.sends.length} 次${q.link?`<br>关联单据 <a class="lnk" data-act="viewDoc" data-no="${q.link}">${q.link}</a>`:''}</div>
-    <div class="r4"><b class="amt">¥${fmt(q.totals.final)}</b>${q.link?'':`<button class="btn sm ${st[0]==='pri'?'pri':''}" data-act="quoteOrder" data-no="${q.no}">转销售下单</button>`}</div></div>`;
+      <br>有效到 ${dtstr(q.validTo)} · ${[...new Set(q.sends.map(x=>QCH[x.ch]))].join('、')} ${q.sends.length} 次${q.link?`<br>关联单据 <a class="lnk" data-act="viewDoc" data-no="${q.link}">${q.link}</a>`:''}</div>
+    <div class="r4"><b class="amt">¥${fmt(q.totals.final)}</b>${q.link?'':`<button class="btn sm ${st[0]==='pri'?'pri':''}" data-act="quoteOrder" data-no="${q.no}">转下单</button>`}</div></div>`;
 }
 function mDocsPage(){
   const n=state.cart.length, qs=state.docSeg==='quotes';
@@ -2970,7 +2978,7 @@ function mDocActs(d){
 }
 function mDocViewPage(d){
   const c=cust(d.customer)||{}, t=d.totals, isO=d.type==='订单', cur=d.status==='已审核'?2:1, acts=mDocActs(d), a0=acts[0];
-  return {key:'docview',html:mHd(`销售${d.type} ${d.no}`,{back:'docBack',sub:`${esc(cshort(d.customer))} · ${d.status}`,right:`<span class="chip ${d.status==='已审核'?'ok':'warn'}">${d.status}</span>`})
+  return {key:'docview',html:mHd(`销售${d.type} ${d.no}`,{back:'docBack',sub:esc(cshort(d.customer)),right:`<span class="chip ${d.status==='已审核'?'ok':'warn'}">${d.status}</span>`})
     +`<main class="bd" id="pgBody">${stepsHTML(d.type,cur)}
       <div class="card"><h4>基本信息</h4><div class="kvg">${mKv('客户',esc(d.customer),'w2')}${mKv('单据日期',d.date)}${mKv('业务员',esc(d.salesman))}${mKv('结算方式',d.settle)}${mKv('交货方式',d.delivery)}${mKv('交货日期',d.dueDate)}${mKv('联系人',esc(c.contact))}
         ${mKv('收货地址',esc(c.addr),'w2')}${mKv('关联'+(isO?'合同':'订单'),d.link?`<a class="lnk" data-act="viewDoc" data-no="${d.link}">${d.link}</a>`:'')}${mKv('备注',esc(d.note))}</div>
@@ -3240,7 +3248,7 @@ function mChkPickPage(ck){
     return pk?[`${pk.no}|${outSpec(x.l,x.p)}|${pk.wt}|${pk.wo}`,cshort(d.customer)+'的一包',pk.no]:[sp.it.coilNo||sp.it.card,cshort(d.customer)+'的现货',sp.it.coilNo||'卡号 '+sp.it.card]});
   const row=d=>{const due=mChkDue(d.no), sp=mSpotDue(d), gap=mChkGap(d), wt=r3(mSumWt(due)+sp.reduce((t,x)=>t+x.rem*x.uw,0));
     return `<div class="sl" data-act="mChkPick" data-no="${d.no}"><div class="sl-1"><b>${esc(cshort(d.customer))}</b>${d.ship?`<span class="chip ${d.ship==='kit'?'warn':''}">${shipName(d.ship)}</span>`:''}${gap.length?'<span class="chip">部分可发</span>':'<span class="chip ok">已齐</span>'}</div>
-      <div class="sl-2">${d.no} · 交货 ${d.dueDate} · ${d.delivery}</div><div class="sl-2">可发：${[due.length&&`成品 ${due.length} 包`,sp.length&&`现货 ${sp.length} 条`].filter(Boolean).join(' · ')} / ${f3(wt)} 吨</div></div>`};
+      <div class="sl-2">${d.no} · 交货日 ${(d.dueDate||'').slice(5)} · ${d.delivery}</div><div class="sl-2">可发：${[due.length&&`成品 ${due.length} 包`,sp.length&&`现货 ${sp.length} 条`].filter(Boolean).join(' · ')} / ${f3(wt)} 吨</div></div>`};
   return {key:'chk',html:mHd('发货清点',{back:'mChkBack',sub:'先定清点哪张订单'})+`<main class="bd" id="pgBody">
     ${mChkView(ck,'扫这一车上任意一件，按它所在的订单清点')}
     ${ck.dcands?`<div class="sec"><b>这个卡号有 ${ck.dcands.length} 张订单要发</b><span>点一张</span></div>${ck.dcands.map(no=>state.docs.find(d=>d.no===no)).filter(Boolean).map(row).join('')}`:`
@@ -3583,6 +3591,9 @@ window.addEventListener('keydown',e=>{if(e.key!=='Enter'||!(e.target&&e.target.d
    · 细则：「快到点」是剩 2 小时；锁卷到期当时抄送主管（夜里到期的第二天早上），订单过了交货日还没发完、清点了到第二天还没过磅的第二天早上抄送，报价过期不抄送；
      周六、周日和法定节假日算休息日，调休上班的那天算工作日。
    · 「今天要办」的三条线（2026-12-30 确认）：锁卷和报价剩 6 小时以内、交货当天和已经超期、清点后 2 小时还没过磅；清点完成就开始提醒过磅。
+   · 2026-12-30 查前后不一致之后确认的：锁卷到期不自动释放，留着等业务员或主管处理；延期已经到期的从点的那一刻起算 24 小时（主管代为延期也一样）；
+     从锁定算起累计超过 72 小时的延期业务员自己点不了，只能主管延（规则在 PC 原型里：canExtend / extendJob）；过期还在跟的报价单独一段，排在最后。
+   · 一件事是几点发生的（锁卷、发报价），那之前的节点不补推：10:30 发的 30 分钟有效的报价，不会出来一条 9:00 的「还有 2 小时过期」。
    还是原型先定的：同一件事只抄送一次、设了今天不提醒的过期了照样抄送、汇总每段最多列 5 条。
    原型发不了企业微信消息：推送只做了「会收到什么」的示意页，消息内容是按同一套规则生成的。 */
 Object.assign(IC,{bell:'<svg viewBox="0 0 16 16"><path d="M8 1.5A4.5 4.5 0 003.5 6v2.6L2 11v1h12v-1l-1.5-2.4V6A4.5 4.5 0 008 1.5zM6.4 13a1.6 1.6 0 003.2 0z"/></svg>'});
@@ -3624,17 +3635,18 @@ function mTodoAll(t=now()){
   const a=[];
   actJobs().filter(j=>mMine(j)&&jobPhase(j)!=='ordered'&&(j.createdAt||0)<=t).forEach(j=>{
     const ex=jobExpire(j), left=ex-t; if(!ex||left>=MTD.lock*H)return;
-    const ph=jobPhase(j), ls=jobLocks(j).filter(l=>phase(l)!=='ordered'), w=ls.reduce((s,l)=>s+srcWt(l),0);
-    a.push({k:'lock',id:j.id,lv:left<MTDU*H?'bad':'warn',at:left,cust:j.customer,no:j.no,ex,
+    const ph=jobPhase(j), ls=jobLocks(j).filter(l=>phase(l)!=='ordered'), w=ls.reduce((s,l)=>s+srcWt(l),0), ce=canExtend(j,t);
+    a.push({k:'lock',id:j.id,lv:left<MTDU*H?'bad':'warn',at:left,cust:j.customer,no:j.no,ex,born:j.createdAt||jobLockedAt(j),
       pl:ref=>`锁卷${mDaySp(ex,ref)} ${ex<=ref?'已到期':'到期'}，${ph==='empty'?'还没录明细':'还没转订单'}`,
       why:left<=0?'锁卷已到期':`锁卷${remainText(ex).replace('剩 ','还剩 ')}`,when:`${dtstr(ex)} 到期`,
-      more:[`${j.type==='激光'?'激光切割':j.type} · ${ls.length} ${srcU(ls[0])} ${f3(w)} 吨 · ${ph==='empty'?'还没录加工明细':'明细录了，还没转订单'}`,'到期还没转订单，锁的货自动放回可用库存，别人就能卖'],
-      acts:[['延期 24 小时','ext'],[ph==='empty'?'录明细':'去下单','job']]});
+      more:[`${j.type==='激光'?'激光切割':j.type} · ${ls.length} ${srcU(ls[0])} ${f3(w)} 吨 · ${ph==='empty'?'还没录加工明细':'明细录了，还没转订单'}`,left<=0?'到期了货不会自动放回去，还占着，别人卖不了':'到期不会自动放回去，货一直占着；过期了抄送主管',
+        !ce&&`从锁定算起，再延期就超过 ${LOCKMAXH} 小时了：自己延不了，要${MBOSS}来延`].filter(Boolean),
+      acts:[ce&&['延期 24 小时','ext'],[ph==='empty'?'录明细':'转下单','job']].filter(Boolean)});
   });
   state.quotes.filter(q=>!q.link&&mMine(q)&&(q.t||0)<=t).forEach(q=>{
     const left=q.validTo-t; if(left>=MTD.quote*D||left<=-MTDQ*D)return;
     const exp=left<=0, last=q.sends&&q.sends[q.sends.length-1], sum=`${q.lines.length} 条明细 · ¥${fmt(q.totals.final)}${last?` · ${dtstr(last.t)} 发给客户`:' · 还没发给客户'}`;
-    a.push({k:'quote',id:q.no,lv:!exp&&left<MTDU*H?'bad':'warn',at:exp?MTD.quote*D-left:left,cust:q.customer,no:q.no,ex:q.validTo,
+    a.push({k:'quote',id:q.no,lv:!exp&&left<MTDU*H?'bad':'warn',old:exp,at:exp?MTD.quote*D-left:left,cust:q.customer,no:q.no,ex:q.validTo,born:q.t||0,
       pl:ref=>`报价有效到${mDaySp(q.validTo,ref)}，${q.validTo<=ref?'已过期，':''}客户还没下单`,
       why:exp?`报价已过期 ${mSpan(-left)}`:`报价${remainText(q.validTo).replace('剩 ','还剩 ')}`,when:`有效到 ${dtstr(q.validTo)}`,
       more:[sum,exp?'客户还没下单。还要接着谈，先和客户重新确认价格':'客户还没下单，过期后价格要重新确认'],
@@ -3663,7 +3675,7 @@ function mTodoAll(t=now()){
         more:[`订单 ${r.doc} · 整车磅重 ${f3(c.net)} 吨已录`,`按磅计价的货（${c.p.names.join('、')}）${f3(c.p.bW)} 吨和理计的货混装，还没单独过磅，结算金额定不了`]})}
   });
   a.forEach(x=>{x.key=x.k+':'+x.id;x.mute=!!MTD.mute[x.key]});
-  return a.sort((x,y)=>(y.lv==='bad')-(x.lv==='bad')||x.at-y.at);
+  return a.sort((x,y)=>(y.lv==='bad')-(x.lv==='bad')||!!x.old-!!y.old||x.at-y.at);
 }
 const mTodoList=()=>mTodoAll().filter(x=>!x.mute);
 function mBell(){
@@ -3678,21 +3690,23 @@ function mTodoCard(x){
     <div class="r3">${x.more.map(t=>`<p>${esc(t)}</p>`).join('')}${ng?`<p class="ng">${MBOSS}${mDaySp(ng[ng.length-1].t)} 催过${ng.length>1?`，一共催了 ${ng.length} 次`:''}</p>`:''}${hd?`<p class="ng">${MBOSS}先放着了：${esc(mBossWhy(hd))}，放到 ${hd.until.slice(5)}</p>`:''}</div>
     <div class="r4"><a class="mu" data-act="mTodoMute" data-key="${x.key}">今天不提醒</a>${x.acts.map(([t,go],i,ar)=>`<button class="btn sm ${i===ar.length-1?'pri':''}" data-act="mTodoDo" data-go="${go}" data-id="${x.id}">${t}</button>`).join('')}</div></div>`;
 }
-const mTodoRule=()=>`锁卷到期前 ${MTD.lock} 小时 · 报价到期前 ${MTD.quote} 天 · 交货日前${MTD.due?` ${MTD.due} 天`:'当天'}`;
+const mTodoRule=()=>`锁卷到期前 ${MTD.lock} 小时 · 报价到期前 ${MTD.quote} 天 · 交货日前${MTD.due?` ${MTD.due} 天`:'当天'} · 清点完还没过磅`;
+const MTDSEC={bad:['今天要办',()=>`锁卷到期了或剩 ${MTDU} 小时以内 · 报价剩 ${MTDU} 小时以内 · 今天交货或已超期 · 清点完超过 ${MTDW} 小时没过磅`],
+  warn:['快到了',mTodoRule],old:['过期了还在跟的',()=>`报价过期 ${MTDQ} 天以内，客户还没下单`]};
+const mTodoSec=x=>x.lv==='bad'?'bad':x.old?'old':'warn';
 function mTodoPage(){
   if(M.todo.boss)return mBossPage();
   mPushSync(); const raw=mTodoAll(), all=raw.filter(x=>!x.mute), nm=raw.length-all.length, f=M.todo.f, cnt=k=>all.filter(x=>k==='all'||x.k===k).length;
-  const list=all.filter(x=>f==='all'||x.k===f), bad=list.filter(x=>x.lv==='bad'), warn=list.filter(x=>x.lv!=='bad'), nb=all.filter(x=>x.lv==='bad').length;
+  const list=all.filter(x=>f==='all'||x.k===f), nb=all.filter(x=>x.lv==='bad').length;
   const pill=(k,t)=>`<button class="pill ${f===k?'on':''} ${k!=='all'&&!cnt(k)?'z':''}" data-act="mTodoF" data-k="${k}">${t} ${cnt(k)}</button>`;
   return {key:'todo',after:mTodoAfter,html:mHd('提醒',{back:'mTodoBack',sub:`${MME}的 · ${all.length?`${all.length} 条${nb?`，${nb} 条今天要办`:''}`:nm?'剩下的今天不提醒':'现在没有要催办的'}`,right:'<button class="hbtn" data-act="mSheet" data-k="todoRule">提醒规则</button>'})
     +`<main class="bd" id="pgBody">
       <div class="pills">${pill('all','全部')}${Object.keys(MTK).map(k=>pill(k,MTK[k][0])).join('')}</div>
-      ${bad.length?`<div class="sec tds"><b class="badc">今天要办</b><span>已经到期、今天到期，或者只剩几个小时</span></div>${bad.map(mTodoCard).join('')}`:''}
-      ${warn.length?`<div class="sec tds"><b>快到了</b><span>${mTodoRule()}</span></div>${warn.map(mTodoCard).join('')}`:''}
+      ${Object.keys(MTDSEC).map(k=>{const l=list.filter(x=>mTodoSec(x)===k);return l.length?`<div class="sec tds"><b class="${k==='bad'?'badc':''}">${MTDSEC[k][0]}</b><span>${MTDSEC[k][1]()}</span></div>${l.map(mTodoCard).join('')}`:''}).join('')}
       ${list.length?'':`<div class="empty">${IC.bell}${f==='all'?(nm?'剩下的都设了「今天不提醒」':'现在没有要催办的事'):`没有「${MTK[f][0]}」这一类的提醒`}<br><span class="xs">${mTodoRule()}</span></div>`}
       ${nm?`<div class="tdm">今天不再提醒的 ${nm} 条<a class="lnk" data-act="mTodoUnmute">恢复</a></div>`:''}
       <div class="tip">提醒是打开时现算的：延期了、下单了、货发完了、磅单录了，那一条自己消失。</div>
-      <div class="tip wxe" data-act="mWx">${IC.share}<span><b>企业微信也会收到</b>工作日 ${MPUSHT} 推汇总，变成「今天要办」的当时推；快到点没处理再推一次，过期了抄送主管。</span><a class="lnk">看收到的样子</a></div>
+      <div class="tip wxe" data-act="mWx">${IC.share}<span><b>企业微信也会收到</b>工作日 ${MPUSHT} 推汇总，变成「今天要办」的当时推；快到点没处理再推一次；锁卷、交货、过磅过期了抄送主管。</span><a class="lnk">看收到的样子</a></div>
     </main>`};
 }
 /* 规则是公司统一定的，业务员只能看：这里不能改 */
@@ -3701,8 +3715,8 @@ MS.todoRule=()=>{
   return {title:'提醒规则',
     body:`<div class="tip" style="margin-top:0">这些规则由公司统一定，每个业务员都一样，这里只能看，不能改。</div>
       <div class="bt">什么时候开始提醒</div>
-      ${row('锁卷',`到期前 ${MTD.lock} 小时`,ok,'还没转订单的加工订货')}
-      ${row('报价',`到期前 ${MTD.quote} 天，过期后再跟 ${MTDQ} 天`,ok,'还没转合同 / 订单的报价')}
+      ${row('锁卷',`到期前 ${MTD.lock} 小时`,ok,'还没转订单的加工订货。到期不自动释放，留着等本人或主管处理')}
+      ${row('报价',`到期前 ${MTD.quote} 天，过期后再跟 ${MTDQ} 天`,ok,'还没转合同 / 订单的报价。过期的单独一段「过期了还在跟的」，排在最后')}
       ${row('交货',`交货日前 ${MTD.due} 天`,ok,'还有货没发出去的订单')}
       ${row('过磅','清点完成就提醒',ok,'还没录磅单，或按磅计价的货没单独过磅')}
       <div class="bt">什么算「今天要办」</div>
@@ -3712,14 +3726,14 @@ MS.todoRule=()=>{
       <div class="bt">谁收到</div>
       ${row('本人','业务员本人，只有自己的单',ok)}
       ${row('抄送主管','过期了还没处理的，抄送销售主管',ok,'锁卷到期当时抄送，夜里到期的第二天早上抄送；订单过了交货日还没发完、清点了到第二天还没过磅，第二天早上抄送；报价过期不抄送')}
-      ${row('主管那边','看得到全部门过期了还没处理的，可以催办、代为延期或释放锁卷、先放着',ok,'订单发货和过磅主管不代办。主管代为延期，从他点的那一刻起算 24 小时。主管催了、代办了，本人在企业微信里收到一条。主管先放着的，最长 7 天，本人这边照常提醒')}
+      ${row('主管那边','看得到全部门过期了还没处理的，可以催办、代为延期或释放锁卷、先放着',ok,`订单发货和过磅主管不代办。延期已经到期的锁卷，本人和主管都是从点的那一刻起算 24 小时；从锁定算起累计超过 ${LOCKMAXH} 小时的延期，本人点不了，只能主管延。主管催了、代办了，本人在企业微信里收到一条。主管先放着的，最长 7 天，本人这边照常提醒`)}
       <div class="bt">企业微信什么时候推</div>
       ${row('早上',`工作日 ${MPUSHT} 推一条汇总`,ok,'没有要办的事那天不推')}
       ${row('白天','变成「今天要办」的，当时推一条',ok)}
       ${row('再推一次',`锁卷、报价剩 ${MTDR} 小时还没处理，再推本人一次`,ok)}
       ${row('晚上',`${MOFFT} 到第二天 ${MPUSHT} 不推`,ok,`${MOFFT} 把今晚到明早要到期的一次推出来。今天交货还没发完的、清点了还没过磅的也放在这一条里`)}
       ${row('休息日','不推汇总，只推今天要办的',ok,`周六、周日和法定节假日算休息日；调休上班的那天算工作日。法定节假日按国家每年公布的放假安排${nx[0]?`，下一个是${nx[0]}`:''}${nx[1]?`；下一个调休上班是 ${nx[1]}`:''}`)}
-      <div class="tip">这一页上的每一条都是 2026-12-29、12-30 问来的。还有两处小的没问过，不在这一页上：同一件事同一个节点只推一次、抄送主管也只抄送一次；汇总每段最多列 5 条。</div>`,
+      <div class="tip">这一页上的每一条都是 2026-12-29、12-30 问来的。一件事发生之前的节点不补推（刚锁的 2 小时锁卷，不会当时就推「还有 2 小时到期」）。还有两处小的没问过，不在这一页上：同一件事同一个节点只推一次、抄送主管也只抄送一次；汇总每段最多列 5 条。</div>`,
     foot:'<button class="btn" data-act="mWx">看企业微信收到的样子</button><button class="btn pri blk" data-act="mClose">知道了</button>'};
 };
 /* ---------- 企业微信推送：会收到什么（示意） ----------
@@ -3734,9 +3748,9 @@ const mPushGrp=(n,l,ln)=>[n,l.slice(0,5).map(ln),l.length>5?`还有 ${l.length-5
    主管一条：工作日是部门汇总（全部门还有几件过期了没处理、分别是谁的，新抄送的单独列出来，先放着的不算）；
    休息日只有新抄送的（夜里到期的锁卷、昨天该交没交完的订单、昨天清点了还没过磅的）。 */
 function mPushMorning(tm){
-  const ev=[], a=mTodoAll(tm), hol=mIsHol(tm), bad=a.filter(x=>x.lv==='bad'), warn=hol?[]:a.filter(x=>x.lv!=='bad'), n=bad.length+warn.length, day=dstr(tm);
+  const ev=[], a=mTodoAll(tm), hol=mIsHol(tm), bad=a.filter(x=>x.lv==='bad'), warn=hol?[]:a.filter(x=>x.lv!=='bad'&&!x.old), old=hol?[]:a.filter(x=>x.old), n=bad.length+warn.length+old.length, day=dstr(tm);
   if(n)ev.push({id:'sum@'+day,k:'sum',to:'me',t:tm,title:hol?`今天要办：${n} 条`:`今天的提醒：${n} 条${bad.length?`，${bad.length} 条今天要办`:''}`,
-    groups:[['今天要办',bad],['快到了',warn]].filter(g=>g[1].length).map(([nm,l])=>mPushGrp(hol?'':nm,l,x=>mPushLine(x,tm)))});
+    groups:[['今天要办',bad],['快到了',warn],['过期了还在跟的',old]].filter(g=>g[1].length).map(([nm,l])=>mPushGrp(hol?'':nm,l,x=>mPushLine(x,tm)))});
   const ba=mBossAll(tm), B=ba.filter(x=>!x.held), nw=B.filter(x=>x.cc===tm), hn=ba.length-B.length, bk=B.filter(x=>x.back&&x.back.until===day).length;
   if(hol){if(nw.length){const ws=[...new Set(nw.map(x=>x.who))];
     ev.push({id:'ccs@'+day,k:'ccs',to:'boss',t:tm,title:`${ws.length===1?ws[0]:MDEPT}有 ${nw.length} 件事过期了，还没处理`,groups:[mPushGrp('',nw,x=>mBossLine(x,tm))]})}}
@@ -3751,7 +3765,7 @@ function mPushDay(){
   const t=now(), d0=mDay0(t), am=d0+MPUSHH*H, pm=d0+MOFFH*H, am2=am+D, ev=mPushMorning(am), S=mTodoAll(pm), nm={lock:['锁卷','到期'],quote:['报价','过期']};
   S.forEach(x=>{
     /* 白天（8:30 到 17:30）到点的单独推一条；落在晚上的不单独推，由 17:30 那条或第二天早上的汇总带上。设了今天不提醒的不推本人 */
-    const one=(id,tt,to,title,ln)=>{if(tt>am&&tt<=pm&&!(to==='me'&&x.mute))ev.push({id:id+':'+x.key+'@'+(x.ex||x.ct),k:'now',to,t:tt,key:x.key,title,groups:[['',[ln(x,tt)],'']]})};
+    const one=(id,tt,to,title,ln)=>{if(tt>am&&tt<=pm&&tt>(x.born||0)&&!(to==='me'&&x.mute))ev.push({id:id+':'+x.key+'@'+(x.ex||x.ct),k:'now',to,t:tt,key:x.key,title,groups:[['',[ln(x,tt)],'']]})};
     if(nm[x.k]){const [a,b]=nm[x.k];
       one('f',x.ex-MTDU*H,'me',`${a}还有 ${MTDU} 小时${b}`,mPushLine);
       one('r',x.ex-MTDR*H,'me',`${a}还有 ${MTDR} 小时${b}，还没处理`,mPushLine);
@@ -3940,7 +3954,7 @@ function mBossPage(){
 MS.bossAct=s=>{
   const x=mBossAll().find(y=>y.key===s.id&&!y.held&&y.k==='lock'); if(!x)return null;
   return {title:'代为处理 · 锁卷',body:`<div class="bsm"><b>${x.who} · ${esc(cshort(x.cust))}<code>${x.no}</code></b><p>${x.why} · ${x.qty}</p></div>
-    <button class="opt" data-act="mBossExt" data-key="${x.key}"><span>延期 24 小时<small>客户还要。从现在算起再留 24 小时，新的到期时间 ${dtstr(now()+24*H)}</small></span></button>
+    <button class="opt" data-act="mBossExt" data-key="${x.key}"><span>延期 24 小时<small>客户还要。从现在算起再留 24 小时，新的到期时间 ${dtstr(now()+24*H)}${x.real&&!canExtend(jobById(x.id))?`。这张单从锁定算起已经超过 ${LOCKMAXH} 小时，${x.who}自己延不了，只有你能延`:''}</small></span></button>
     <button class="opt danger" data-act="mBossRel" data-key="${x.key}"><span>解锁释放<small>客户不要了，或者一直联系不上。锁的 ${x.qty} 放回可用库存，别人可以卖；已录的加工明细一并删除</small></span></button>
     <div class="tip">办完会在企业微信里告诉${x.who}，这一页底部也记一笔。订单发货和过磅不代办，只能催。</div>`};
 };
@@ -3991,7 +4005,7 @@ Object.assign(A,{
   mBossExt:el=>{
     const x=mBossAll().find(y=>y.key===el.dataset.key); if(!x)return render();
     const t=now(), ex=t+24*H;
-    if(x.real)jobLocks(jobById(x.id)).forEach(l=>{if(phase(l)!=='ordered')l.expireAt=Math.max(l.expireAt,t)+24*H});
+    if(x.real)extendJob(jobById(x.id),t);
     else MBX.find(y=>y.no===x.no).ex=ex;
     mBossDone(x,`替${x.who}把 ${x.no} 延期到 ${dtstr(ex)}`,`${MBOSS}替你把锁卷延期了`,`${cshort(x.cust)} ${x.no}：新的到期时间${mDaySp(ex,t)}`)},
   mBossRel:el=>{
@@ -4022,7 +4036,10 @@ function mBossDemo(){
   const d0=mDay0(now()), j=actJobs().filter(x=>mMine(x)&&jobPhase(x)!=='ordered'&&jobExpire(x)-now()>24*H).sort((a,b)=>jobExpire(a)-jobExpire(b))[0];
   if(j)jobLocks(j).forEach(l=>{if(phase(l)!=='ordered'){MPDEMO[l.id]=l.expireAt;l.expireAt=d0+9*H+20*6e4}});
   const d=state.docs.find(x=>x.no==='XSDD20261130-002'); if(d){const v=d.dueDate;d.dueDate=dstr(now()-D);MPUNDO.push(()=>{d.dueDate=v})}
-  const r=MCHKS.filter(x=>!x.void&&!x.w).pop(); if(r){const v=r.t;r.t=d0-D+15.5*H;MPUNDO.push(()=>{r.t=v})}
+  const r=MCHKS.filter(x=>!x.void&&!x.w).pop();
+  if(r){const t0=r.t, n0=r.no, t1=d0-D+15.5*H, n1=n0.replace(/^QD\d{8}/,'QD'+dstr(t1).replace(/-/g,'')), dc=state.docs.find(x=>x.no===r.doc);   /* 清点单号里带日期，跟着改成昨天的 */
+    const mv=(a,b,t)=>{r.no=b;r.t=t;mDocPacks(r.doc).forEach(k=>{if(k.outNo===a){k.outNo=b;k.outT=t}});dc&&dc.log.forEach(g=>{if(g.chk&&g.text.includes(a)){g.text=g.text.replace(a,b);g.t=t}})};
+    mv(n0,n1,t1);MPUNDO.push(()=>mv(n1,n0,t0))}
 }
 
 /* ---------- 每一页的设计说明：PC 上是什么样、手机上怎么排、哪些没搬 ---------- */
@@ -4033,14 +4050,14 @@ const MN={
     '品类树改成两排可以横滑的标签：第一排大类，选中后出第二排小类。',
     '筛选栏（仓库、材质、产地、厚度、宽度、库龄、是否含零库存和在途）收进「筛选」弹层，按钮上标出选了几项。',
     '表格的一行变成一张卡片：品名规格和挂牌价最大；下面依次是材质 · 产地 · 仓库，卡号 · 卷号 · 实厚 · 库龄，可用数量 / 重量和状态。',
-    '卡片上直接有「暂存」「锁卷」「切割」「录明细」，和 PC 行末的按钮一一对应。点卡片其他位置看货品详情。',
+    '卡片上直接有「加入清单」「锁卷」「切割」「录明细」，和 PC 行末的按钮一一对应。点卡片其他位置看货品详情。',
     '「多选」打开后卡片左边出勾选圈，底部导航换成多选条：加入清单、快速锁卷（多卷合并成一张加工单）、切割。',
     '行情快涨提示压成一行，带「只看可锁卷」。'],
     cut:['列设置：卡片只放最常看的字段，其余字段在货品详情里看全。','导出：换成「复制资源单文字」，把筛选出的可售现货整理成文字，粘贴到微信。','点表头排序：换成「排序」弹层，给了 7 种常用排法。']},
   scan:{t:'扫码',pc:'PC：没有对应的页面。这是手机才有的用法：人站在卷旁边，不用记卷号、不用回工位查。',how:[
     '入口在库存页搜索框的右边。扫到的卷不受当前筛选影响，直接打开。',
     '「扫一个看详情」：扫到就弹出这一卷的货品详情。可售的当场锁卷或加入清单；已锁的看到是谁锁的、锁定价、到期时间、排了什么，可以直接去录加工明细。',
-    '「连续扫多个」：扫到的自动选上，底部一起「合并锁卷」（多卷并成一张加工订货单）或「加入清单」。带客户在库里挑卷时用。',
+    '「连续扫多个」：扫到的自动选上，底部一起「快速锁卷」（多卷并成一张加工订货单）或「加入清单」。带客户在库里挑卷时用。',
     '连续扫会当场拦：已被别人锁定的、没有可用库存的选不上并说明原因；同一卷扫两次提示已经扫过；规格和前面扫的不一样给提醒，但不拦。',
     '从加工订货单点「追加锁卷」过来时，扫码默认是连续扫，扫完「追加锁卷」并进那张加工单。',
     '标签看不清可以手输卷号或卡号的后 4 位：只对上一条就直接打开，对上多条列出来挑。',
@@ -4101,8 +4118,8 @@ const MN={
   todo:{t:'提醒',pc:'PC：没有汇总的提醒。锁卷页有「即将到期」筛选和倒计时，报价、订单、清点各在各的页面里，要自己一页页去翻。',how:[
     '入口：五个主页面右上角的铃铛，数字是现在有几条。有「今天要办」的是红的，没有的是黄的。',
     '四类：锁卷快到期还没转订单；报价快过期，或者刚过期还没成交；订单快到交货日还没发完；清点了还没过磅。',
-    '分两段：「今天要办」（已经到期、今天到期、只剩 6 小时以内）排在前面，「快到了」按剩下的时间排。',
-    '每条写清楚是谁的、哪张单、还剩多久、差在哪。右下角是最该做的那一步：锁卷可以直接延期 24 小时，或者进去录明细、下单；报价可以看、可以转下单；订单可以看、复制进度发给客户，货都在库的直接去发货清点；清点单可以录磅单。',
+    '分三段：「今天要办」（锁卷到期了或剩 6 小时以内、报价剩 6 小时以内、今天交货或已超期、清点完 2 小时没过磅）排在前面；「快到了」按剩下的时间排；过期还在跟的报价单独一段「过期了还在跟的」，排在最后。每段的小标题写着这一段的规则。',
+    '每条写清楚是谁的、哪张单、还剩多久、差在哪。右下角是最该做的那一步：锁卷可以直接延期 24 小时，或者进去录明细、转下单（从锁定算起再延期就超过 72 小时的，没有延期按钮，写着要主管来延）；报价可以看、可以转下单；订单可以看、复制进度发给客户，货都在库的直接去发货清点；清点单可以录磅单。',
     '交货这一类分三种：还没齐（列出差什么）、待审核、货都在库但还没发。已经发完的订单不提醒。',
     '从提醒点进订单、加工单之后按返回，回到提醒页；报价、清点单是盖在上面的，关掉就回来。',
     '事情办了那一条自己消失，没有「已读」。暂时办不了的可以点「今天不提醒」，页面底部能恢复。',
@@ -4113,7 +4130,9 @@ const MN={
     '原型发不了企业微信消息，推送只做了示意页。',
     '只提醒业务员自己；过期了还没处理的抄送销售主管。仓库、司磅员、计划员都不收。',
     '非现货没有到货数据，带非现货的订单一律算「还没齐」。',
-    '锁卷到期自动释放，PC 原型只写了这句话没有做，这里也一样：到期的加工订货会一直留在提醒里。',
+    '锁卷到期不自动释放（2026-12-30 确认）：货留着，等业务员或主管延期、转订单、解锁；到期的加工订货一直留在提醒里。原来界面上写的「到期自动释放」已经改掉，PC 原型里那两句也一起改了。',
+    '延期的算法（2026-12-30 确认，规则在 PC 原型里，两端一样）：没到期的从原到期时间往后加 24 小时，已经到期的从点的那一刻起算 24 小时；从锁定算起累计超过 72 小时的延期，业务员自己点不了，只能主管延。还没到期就延不了的单，主管那边要等它到期抄送过去才看得到，中间这一段怎么办没有做。',
+    '一件事发生之前的节点不补推：10:30 发的 30 分钟有效的报价，不会出来一条 09:00 的「还有 2 小时过期」；刚锁的 2 小时锁卷也不会当时就推一条。',
     '原型的时间从 12-01 10:30 开始走，不会真的跨天；「今天不提醒」刷新页面就恢复。']},
   todoRule:{t:'提醒规则',pc:'PC：没有。',how:[
     '规则由公司统一定，每个业务员都一样。手机上只能看，不能改。',
@@ -4144,7 +4163,7 @@ const MN={
     '主管打开的单据和业务员看到的是同一页，能做的操作也一样，没有按主管的权限收窄。',
     '抄送之后一直没人处理要不要再往上报，没有做。改派给别的业务员，没有做。'],},
   bossAct:{t:'主管：代为处理锁卷',pc:'PC：加工单上的「延期 24 小时」「解锁释放」。',how:[
-    '延期 24 小时：从主管点的那一刻起再留 24 小时（已确认）。',
+    '延期 24 小时：从主管点的那一刻起再留 24 小时（已确认）。业务员自己延已经到期的锁卷也是这么算。主管延期不受 72 小时的限制；业务员自己延不了的单，这里会写一句「只有你能延」。',
     '解锁释放：锁的货放回可用库存，已录的加工明细一并删除。要再确认一次。加工单已有明细转成订单的不能释放，提示让业务员处理。',
     '办完在企业微信里告诉业务员（王磊的那条在示意页里能看到），主管页面底部「今天你处理过的」记一笔。'],cut:[
     '业务员自己延期还是 PC 那一套：在原到期时间上加 24 小时，过期超过一天的加了还是过期。主管代为延期不那样算，两边不一样。',
@@ -4206,24 +4225,24 @@ const MN={
   head:{t:'单据信息',pc:'PC：抽屉顶部 / 单据页的基本信息栏。',how:['客户以外的抬头字段放在这里，日常多数用默认值，不占清单首屏。']},
   batch:{t:'批量设置',pc:'PC：明细表上方的一条批量工具栏。',how:['四组操作和 PC 一样：全部改计价方式、吨价整体加减、统一折扣、恢复挂牌价。']},
   ns:{t:'添加非现货',pc:'PC：明细表下方展开的一条录入栏。',how:['把客户在微信里发的需求粘进来点「识别」，自动拆出品名、规格、材质、产地、数量、单价。','库存里有同规格的，重量按件重估、单价默认挂牌价。','添加后弹层不关，可以接着录下一条。']},
-  docnew:{t:'新建销售合同 / 订单',pc:'PC：单据页，上面基本信息，中间明细表，底部合计和保存。',how:['就是清单那一页换了头和底：顶上是单据进度，底部是「预览」和「保存并提交审核」。','含非现货、低于底价、超信用额度的提示在保存按钮上方。','合同可以勾「同时生成销售订单并占用库存」。']},
+  docnew:{t:'新建销售合同 / 订单',pc:'PC：单据页，上面基本信息，中间明细表，底部合计和保存。',how:['就是清单那一页换了头和底：顶上是单据进度，底部是「打印预览」和「保存并提交审核」。','含非现货、低于底价、超信用额度的提示在保存按钮上方。','合同可以勾「同时生成销售订单并占用库存」。']},
   quote:{t:'发送报价',pc:'PC：大弹窗，左边选项，右边预览。',how:['选项在上、预览在下：客户、有效期、显示哪些内容、附言。','预览可以切「微信文字」和「报价单」。底部三个按钮：复制文字、导出图片、发给客户（微信）。','手机上发报价是最顺手的：在客户的微信对话里切过来，复制文字再切回去粘贴。']},
-  quotev:{t:'报价记录详情',pc:'PC：同一个弹窗的查看状态。',how:['看当时发出去的内容和发送记录，可以再发一次，或者「转销售下单」按报价时的数量和价格带回清单。']},
+  quotev:{t:'报价记录详情',pc:'PC：同一个弹窗的查看状态。',how:['看当时发出去的内容和发送记录，可以再发一次，或者「转下单」按报价时的数量和价格带回清单。']},
   paper:{t:'打印预览',pc:'PC：弹窗里的 A4 纸面。',how:['纸面和 PC 是同一份，默认缩到屏幕宽度看全貌，点「原始大小」后左右滑着看。','底部多了「发微信」：手机上主要是把 PDF 转给客户，不是打印。']},
   lock:{t:'锁卷 · 加工订货',pc:'PC：上面 5 个统计，左边加工订货单列表，右边当前单的详情。',how:['左右两栏拆成两页：这一页是列表，点一张进详情。','筛选标签把「即将到期」「待录明细」排在前面，手机上最常做的是看哪张快到期、哪张还没给尺寸。','底部导航的角标 = 待录明细或 6 小时内到期的单数。','右上角「快速锁卷」跳到库存并筛出可锁的卷，直接进多选。']},
   job:{t:'加工订货单',pc:'PC：右栏详情，中间是十几列的加工明细表。',how:['从上到下：基本信息 → 来源卷和排产占用 → 加工明细 → 加一种成品 → 结算与发货 → 底部「加入清单」。手机上进这一页多半是来录尺寸的，所以明细排在前面；结算方式、加工费、发货要求锁卷时已经定了，放到后面。','多卷合并时点一下来源卷选中它，新加的明细排在这个卷上；「跨卷排板」填长度和张数自动分到各卷。','加成品：点定尺长度（上面标着这个卷还能开多少张），马上弹出这一条让你改张数。','追加锁卷、延期 24 小时、解锁释放收在右上角「更多」里。']},
   out:{t:'改一条加工明细',pc:'PC：加工明细表的一行。',how:['开平填长度和张数，纵剪填条宽和条数，激光填零件名、长、宽、件数、切割长度。','常用长度 / 条宽给了快捷按钮；「排满」按这个卷的余量算出最多能排多少。','单张理重、理重、耗卷、金额边填边算。']},
-  jobMore:{t:'加工订货单 · 更多',pc:'PC：详情头部右边的一排按钮。',how:['追加锁卷、延期、解锁释放、配卷。生产进度在 PC 端的生产排程里，这里只给提示。']},
-  lockform:{t:'快速锁卷',pc:'PC：弹窗，一张卷的表加一组表单。',how:['客户来电话要锁价时用，所以必填的排在最上面：锁定价、客户、锁定时长、加工方式。','结算方式、加工费、定金、发货要求、备注都有默认值，收在一行里，要改再展开。','多选几卷一起锁，合并成一张加工订货单。']},
+  jobMore:{t:'加工订货单 · 更多',pc:'PC：详情头部右边的一排按钮。',how:['追加锁卷、延期、解锁释放、配卷。生产进度在 PC 端的生产排程里，这里只给提示。','「延期 24 小时」下面写着延到什么时候；已经到期的从现在起算。从锁定算起再延期就超过 72 小时的，这一项是灰的，写着要主管来延。']},
+  lockform:{t:'快速锁卷',pc:'PC：弹窗，一张卷的表加一组表单。',how:['客户来电话要锁价时用，所以必填的排在最上面：锁定价、客户、锁定时长、加工方式。','结算方式、加工费、定金、发货要求、备注都有默认值，收在一行里，要改再展开。','多选几卷一起锁，合并成一张加工订货单。','到期不自动释放：汇总里写着「没转订单的要延期或解锁」。时长旁边写着累计超过 72 小时的延期要主管来延。']},
   demand:{t:'按开平板需求配卷',pc:'PC：弹窗，上面需求表，下面配卷结果表。',how:['一种板一张小卡：材质、厚度、宽度只能选库存里有的，长度和张数自己填。','点「智能配卷」出结果：每种板由哪几卷开、各开多少张、哪些是新锁的，有缺口的标红。','规则和 PC 一样：先用这个客户已锁还有余量的卷，再用现货卷，库龄长的先出。']},
   map:{t:'卷板对照',pc:'PC：一张大表，按原料看 / 按成品看两种。',how:['按原料看：一个卷（板）一张卡，下面挂它加工出的成品。','按成品看：按客户分组，一种成品一张卡，下面列出来自哪几卷，点卷号跳到加工明细。','搜索和 PC 一样：卷号、卡号、客户、成品规格、加工单号、单据号。']},
-  docs:{t:'销售单据',pc:'PC：一张表，上面切「合同 / 订单」和「报价记录」。',how:['一张单一张卡：单号、类型、状态、客户、日期、条数、重量、金额，带「含加工」「含非现货」「齐套」标记。','报价记录有效的那条「转销售下单」是主按钮。','清单里还有没开单的明细时，顶上有一条提示可以直接过去。']},
+  docs:{t:'销售单据',pc:'PC：一张表，上面切「合同 / 订单」和「报价记录」。',how:['一张单一张卡：单号、类型、状态、客户、日期、条数、重量、金额，带「含加工」「含非现货」「齐套」标记。','报价记录有效的那条「转下单」是主按钮。','清单里还有没开单的明细时，顶上有一条提示可以直接过去。']},
   docview:{t:'单据详情',pc:'PC：单据页，16 列的明细表。',how:['基本信息、发货要求、明细、合计、操作记录从上到下排。','明细一行压成三行：品名规格和金额；数量、重量、计价数量 × 成交价；来源和加工说明。','底部最多一个主按钮（审核 / 下推订单 / 下推出库通知单），其余在「更多」里。'],cut:['进排程后发货要求的锁定：排程在 PC 端，手机原型里读不到排程状态，只给了文字提醒。正式版两端读同一份。','订单有加工成品或现货明细时，明细下面多一张「发货进度」卡片：每种成品已发货、已入库、待入库、还没做各多少，现货发了多少，非现货到没到，一句能不能发的结论，以及「发货清点」按钮。成品的数字按演示用的成品包统计。','清点过的订单，卡片下面列出「清点记录」：每一车的清点单、重量、过没过磅，点开是那张清点单，可以录磅单。','订单已审核、加工成品还没有成品包时，卡片上有一个虚线按钮「原型演示：模拟车间已生产、仓库已入库」，点了给这张订单编出成品包，之后就能扫码、清点。正式版没有这个按钮，成品包来自车间报工和仓库入库。']},
   docMore:{t:'单据 · 更多',pc:'PC：单据页头部的一排按钮。',how:['这张单当前能做的下推动作都在这里。']},
   notes:{t:'原型说明',pc:'',how:[]},
 };
 const MJG=[
-  ['可用库存',[['stock','库存列表'],['filter','筛选'],['item','货品详情（已锁的卷）'],['multi','多选 · 快速锁卷'],['scan','扫码'],['scanhit','扫到一卷'],['scanmulti','连续扫 · 合并锁卷'],['scanmiss','扫到对不上的码'],['scanpack','扫到成品 · 开平板'],['scanpack2','扫到成品 · 纵剪条'],['scanpackbad','扫到成品 · 次品']]],
+  ['可用库存',[['stock','库存列表'],['filter','筛选'],['item','货品详情（已锁的卷）'],['multi','多选 · 快速锁卷'],['scan','扫码'],['scanhit','扫到一卷'],['scanmulti','连续扫 · 一起锁卷'],['scanmiss','扫到对不上的码'],['scanpack','扫到成品 · 开平板'],['scanpack2','扫到成品 · 纵剪条'],['scanpackbad','扫到成品 · 次品']]],
   ['发货清点',[['chk','先定订单'],['chkrun','清点中'],['chkstop','拦下别家的、次品、没入库的'],['chkkit','整单齐套但没齐'],['chkfull','整张订单：成品 + 现货'],['chkqty','现货：填这一车的数量'],['chkcard','现货：同规格不同卡号'],['chkdone','完成前确认'],['chkres','清点完成'],['chkwt','过磅：录磅单'],['chkwtover','过磅：磅重对不上'],['chkwtres','过磅：录完之后'],['docpack','订单详情里的入口']]],
   ['提醒',[['todo','提醒列表'],['todorule','提醒规则'],['todowx','企业微信里收到的样子'],['todowxhol','企业微信：休息日'],['todowxgo','从推送点进来'],['todonone','全部设了「今天不提醒」'],]],
   ['销售主管的提醒',[['boss','部门：过期了还没处理的'],['bossmine','我的'],['bossgo','从抄送点进来'],['bossnudge','催一下之后'],['bossme','被催了：业务员这边'],['bossact','代为处理锁卷'],['bossacted','代为延期之后'],['bosshold','先放着：选原因和日期'],['bossheld','先放着之后'],['bossrehold','到日子还没办：再放一次']]],
@@ -4265,7 +4284,9 @@ function mDemoMixOrder(){
   addToCart([coil,hb].filter(Boolean).map(s=>s.id));
   const hl=hb&&state.cart.find(x=>x.itemId===hb.id); if(hl){hl.qty=6;calcLine(hl)}
   state.ns=nsBlank({raw:'H型钢 400*200*8*13 Q355B 莱钢 20支 15.84吨 4150'}); nsParse(); nsAutoWt(); nsAdd(); state.ns=null;
-  d=commitDoc(draftDoc('订单')); d.demoMix=true; d.status='已审核'; d.log.push({t:now(),who:'李主管',text:'审核通过'});
+  /* 这张订单算昨天上午开的、昨天审核的：主管页面的演示里它有一车是「昨天下午清点、到今天还没过磅」，单号和日期要对得上 */
+  const t0=mDay0(now())-D+9*H; d=commitDoc(Object.assign(draftDoc('订单'),{no:nextNo('订单',t0),date:dstr(t0),createdAt:t0}));
+  d.demoMix=true; d.status='已审核'; d.log.push({t:t0+H,who:'李主管',text:'审核通过'});
   state.cart=sv.cart; Object.assign(state.ch,sv.ch); state.ns=sv.ns; $('#toasts').innerHTML='';
   mPackMake(d); return d;
 }
@@ -4295,7 +4316,7 @@ const MJ={
   chkwt:()=>{MJ.chkres();const r=M.chk.done;mWtOpen(r,{g:(r.wt+16.305).toFixed(2),t:'16.12',no:'BD20261201-018'})},
   chkwtover:()=>{MJ.chkres();const r=M.chk.done;mWtOpen(r,{g:(r.wt+12.42).toFixed(2),t:'16.12',no:'BD20261201-018'})},
   chkwtres:()=>{MJ.chkres();const r=M.chk.done;mWtOpen(r,{g:(r.wt+16.305).toFixed(2),t:'16.12',b:(mWtParts(r).bW+.125).toFixed(2),no:'BD20261201-018'});A.mWtOk();$('#toasts').innerHTML=''},
-  todo:()=>{Object.assign(MTD,MTD0,{mute:{}});MJ.chkres();M.chk=null;state.tab='stock';state.docView=null;A.mTodo()},
+  todo:()=>{Object.assign(MTD,MTD0,{mute:{}});MJ.chkres();M.chk=null;state.tab='stock';state.docView=null;A.mTodo();$('#toasts').innerHTML=''},
   todorule:()=>{MJ.todo();M.sheet={k:'todoRule'}},
   todowx:()=>{MJ.todo();mPushDemo();M.wx={}},
   todowxhol:()=>{MJ.todowx();MWXH=true},
@@ -4336,7 +4357,7 @@ const MJ={
 const mJumpHTML=()=>MJG.map(([g,a])=>`<h5>${g}</h5><div class="dj">${a.map(([k,t])=>`<button data-act="mJump" data-k="${k}">${t}</button>`).join('')}</div>`).join('');
 const mNoteHTML=k=>{const n=MN[k];if(!n||!n.how.length)return '';
   return `<div class="dn"><h4>${n.t}</h4>${n.pc?`<div class="pc">${n.pc}</div>`:''}<ul>${n.how.map(x=>`<li>${x}</li>`).join('')}</ul>${n.cut?`<h5>没有照搬的</h5><ul class="cut">${n.cut.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>`};
-const MINTRO='规则和 PC 原型是同一份：可售判断、锁卷、配卷、计价方式、底价和信用提示、报价、合同 / 订单，都是 PC 那段代码在算，这里只换了界面。示例数据也和 PC 一样，刷新页面重置。';
+const MINTRO='和 PC 原型对应的五块（库存、清单开单、锁卷加工订货、卷板对照、销售单据）规则是同一份：可售判断、锁卷和延期、配卷、计价方式、底价和信用提示、报价、合同 / 订单，都是 PC 那段代码在算，这里只换了界面。扫码、发货清点、过磅、提醒、销售主管的提醒是手机上才有的，PC 原型里没有。示例数据和 PC 一样，刷新页面重置。';
 function mDesk(){
   const el=$('#dright'); if(!el)return;
   const sk=state.ns?'ns':M.sheet&&M.sheet.k;
@@ -4352,7 +4373,7 @@ Object.assign(A,{
 function mJumpGo(k){mResetView();if(MJ[k]()!==true)mPushInit()}
 /* ---------- 启动 ---------- */
 mSeed(); mPackSeed();
-$('#dleft').innerHTML=`<h1>销售工作台 · 移动端原型<small>可用库存 / 暂存清单开单 / 锁卷加工订货 / 卷板对照 / 销售单据</small></h1>
+$('#dleft').innerHTML=`<h1>销售工作台 · 移动端原型<small>可用库存 / 暂存清单开单 / 锁卷加工订货 / 卷板对照 / 销售单据，加上手机才有的扫码 / 发货清点 / 过磅 / 提醒</small></h1>
   <p>中间是手机界面，可以直接点。用手机打开这个页面就是全屏的。</p><p>${MINTRO}</p>
   <h5 style="margin-top:18px;color:var(--tx)">页面目录（点了直接跳到那一页）</h5>${mJumpHTML()}
   <div class="dlk"><a href="../web-inventory/index.html">打开 PC 原型</a><button data-act="mReload">重置数据</button></div>`;

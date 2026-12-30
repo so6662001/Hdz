@@ -22,17 +22,18 @@ function mCartBody(){
   const ch=state.ch, n=state.cart.length, t=cartTotals();
   return `<span class="qchipw" data-r="qchip">${quoteChipHTML()}</span>
     <div class="card"><label class="fld"><span>客户 <i>*</i></span><select class="in" data-ch="customer">${custOpts(ch.customer)}</select></label>
-      <div class="hsum" data-act="mSheet" data-k="head"><span>${esc(ch.settle)} · ${esc(ch.delivery)} · 交货 ${ch.date}${ch.ship?' · '+shipName(ch.ship):''} · 业务员 ${esc(ch.salesman)}${ch.note?'<br>备注：'+esc(ch.note):''}</span><em>修改 ›</em></div>
+      <div class="hsum" data-act="mSheet" data-k="head"><span>${esc(ch.settle)} · ${esc(ch.delivery)} · 交货日 ${ch.date.slice(5)}${ch.ship?' · '+shipName(ch.ship):''} · 业务员 ${esc(ch.salesman)}${ch.note?'<br>备注：'+esc(ch.note):''}</span><em>修改 ›</em></div>
       <div data-r="credit">${creditHTML()}</div></div>
-    ${n?state.cart.map(mLineCard).join(''):`<div class="empty">${IC.box}还没有明细<br>现货在「库存」里点「暂存」或多选加入；订货规格点下面「非现货」；加工成品在「锁卷加工」里加入</div>`}
+    ${n?state.cart.map(mLineCard).join(''):`<div class="empty">${IC.box}还没有明细<br>现货在「库存」里点「加入清单」或多选加入；订货规格点下面「非现货」；加工成品在「锁卷加工」里加入</div>`}
     <div class="addrow"><button class="btn" data-act="goStockAdd">${IC.plus}现货</button><button class="btn ns" data-act="nsOpen">${IC.plus}非现货（期货 / 订货）</button></div>
+    ${n?'<div class="xs muted" style="text-align:center;margin:-4px 0 10px">清单里的货不占库存，保存订单后才占用</div>':''}
     ${n?`<div class="card sumc"><div>数量合计<b data-sum="qty">${f0(t.qty)}</b></div><div>重量合计（吨）<b data-sum="wt">${f3(t.wt)}</b></div><div>货款（折前）<b data-sum="gross">${fmt(t.gross)}</b></div><div>折扣合计<b data-sum="disc">${t.disc?'-'+fmt(t.disc):'0.00'}</b></div>
       <div>整单优惠<input class="in num" inputmode="decimal" data-ch="orderDisc" value="${esc(ch.orderDisc)}" placeholder="0.00"></div><div>运费<input class="in num" inputmode="decimal" data-ch="freight" value="${esc(ch.freight)}" placeholder="0.00"></div>
       <div class="tot">应收合计（元）<b data-sum="final">${fmt(t.final)}</b></div></div>`:''}`;
 }
 function mCartPage(){
   const n=state.cart.length, cnt=a=>state.cart.filter(l=>a.includes(l.type)).length, t=cartTotals();
-  return {key:'cart',root:true,html:mHd('暂存清单',{bell:1,sub:(n?`${n} 条（现货 ${cnt(['stock'])} · 非现货 ${cnt(['ns'])} · 加工 ${cnt(['out','src','fee'])}） · `:'')+'不占库存，保存订单后占用',
+  return {key:'cart',root:true,html:mHd('暂存清单',{bell:1,sub:n?`${n} 条：${[['现货',['stock']],['非现货',['ns']],['加工',['out','src','fee']]].map(([t,a])=>[t,cnt(a)]).filter(x=>x[1]).map(x=>x.join(' ')).join(' · ')}`:'不占库存，保存订单后占用',
       right:n?`<button class="hbtn" data-act="mSheet" data-k="batch">批量</button><button class="hbtn danger" data-act="cartClear">清空</button>`:''})
     +`<main class="bd" id="pgBody">${mCartBody()}</main>
     <footer class="ft cf"><div class="tt"><small>${n} 条 · <span data-sum="wt">${f3(t.wt)}</span> 吨</small><b>¥<span data-sum="final">${fmt(t.final)}</span></b></div>
@@ -91,11 +92,11 @@ MS.ns=()=>{
         <label class="fld"><span>数量</span><span class="duo"><input class="in num" inputmode="numeric" data-ns="qty" value="${esc(d.qty)}"><select class="in" data-ns="unit">${sel(['件','支','张','卷','捆'],d.unit)}</select></span></label>
         <label class="fld"><span>重量（吨）</span><input class="in num" inputmode="decimal" data-ns="weight" value="${esc(d.weight)}" placeholder="${ref?'按件重自动算':'选填'}"></label>
         <label class="fld"><span>单价（元/吨）</span><input class="in num" inputmode="decimal" data-ns="price" value="${esc(d.price)}" placeholder="${ref?ref.price:''}"></label>
-        <label class="fld"><span>交货期</span><input class="in" type="date" data-ns="due" value="${d.due}"></label>
+        <label class="fld"><span>交货日期</span><input class="in" type="date" data-ns="due" value="${d.due}"></label>
         <label class="fld w2"><span>货源</span><select class="in" data-ns="supply">${sel(['钢厂订货','市场调货','在途预售','自产排产'],d.supply)}</select></label>
       </div><div class="nsr tip" data-r="nsRef">${nsRefHTML()}</div>
       <datalist id="nsNames">${NS_NAMES().map(n=>`<option value="${n}">`).join('')}</datalist><datalist id="nsMats">${[...new Set(STOCK.map(s=>s.material))].map(n=>`<option value="${n}">`).join('')}</datalist><datalist id="nsOrigins">${NS_ORIGINS().map(n=>`<option value="${n}">`).join('')}</datalist></div>`,
-    foot:`<button class="btn" data-act="nsClose">关闭</button><button class="btn ns blk" data-act="nsAdd">${IC.plus}${d.editId?'保存修改':'添加到清单'}</button>`};
+    foot:`<button class="btn" data-act="nsClose">关闭</button><button class="btn ns blk" data-act="nsAdd">${IC.plus}${d.editId?'保存修改':'加入清单'}</button>`};
 };
 Object.assign(A,{
   mLine:el=>{M.sheet={k:'line',id:el.dataset.id};mRenderSheet();mDesk()},
@@ -115,7 +116,7 @@ function mDocNewPage(type){
     +`<main class="bd" id="pgBody">${stepsHTML(type,0)}${mCartBody()}
       <div class="chips">${nNs?`<span class="chip ns">含非现货 ${nNs} 条，保存后生成采购订货需求</span>`:''}${low?`<span class="chip warn">${low} 条低于底价，将进入价格审批</span>`:''}${over?'<span class="chip bad">超信用额度，将进入信用审批</span>':''}</div>
       ${type==='合同'?`<label class="ck card"><input type="checkbox" id="withOrder" data-act="mWO" ${M.withOrder?'checked':''}>同时生成销售订单并占用库存</label>`:'<div class="muted xs c">保存后立即占用现货库存</div>'}</main>
-    <footer class="ft"><button class="btn" data-act="docPreview">${IC.doc}预览</button><button class="btn pri blk lg" data-act="docSave">保存并提交审核</button></footer>`};
+    <footer class="ft"><button class="btn" data-act="docPreview">${IC.doc}打印预览</button><button class="btn pri blk lg" data-act="docSave">保存并提交审核</button></footer>`};
 }
 
 /* ---------- 发送报价 / 报价记录详情 ---------- */
@@ -135,17 +136,17 @@ function mQuotePage(){
       <label class="fld"><span>客户</span><select class="in" data-qt="customer">${custOpts(state.ch.customer,'未指定客户（可先报价）')}</select></label>
       <div class="muted xs" style="margin-top:4px">${c?`联系人 ${esc(c.contact)} · 默认结算 ${c.settle}`:'没建档的新客户可以先「复制文字」发出去，下单前再选客户'}</div>
       <div class="bt">报价有效期</div><div class="hrs">${QVALID.map(([k,n])=>`<button class="hr p ${s.o.valid===k?'on':''}" data-act="qtValid" data-k="${k}">${n}</button>`).join('')}</div>
-      <div class="muted xs" style="margin-top:4px">有效至 <b>${dtstr(q.validTo)}</b>；过期后转下单会提醒重新确认价格</div>
+      <div class="muted xs" style="margin-top:4px">有效到 <b>${dtstr(q.validTo)}</b>；过期后转下单会提醒重新确认价格</div>
       <div class="bt">报价内容</div>
       <label class="ck" style="margin:6px 0"><input type="checkbox" data-qt="amt" ${s.o.amt?'checked':''}>显示重量与金额（不勾只报单价）</label>
       <label class="ck" style="margin:6px 0"><input type="checkbox" data-qt="origin" ${s.o.origin?'checked':''}>显示产地 / 钢厂</label>
       <label class="ck" style="margin:6px 0"><input type="checkbox" data-qt="card" ${s.o.card?'checked':''}>显示卡号与仓库</label>
       <label class="fld" style="margin-top:8px"><span>附言</span><input class="in" data-qt="note" value="${esc(s.o.note)}" placeholder="选填，如：量大可议，当天提货"></label></div>
       <div class="chips">${low?`<span class="chip warn">${low} 条成交价低于内部底价，客户确认下单时需主管审批</span>`:''}${nNs?`<span class="chip ns">含非现货 ${nNs} 条，报价里已标注订货交期</span>`:''}<span class="chip">${q.lines.length} 条 · ${f3(t.wt)} 吨 · ¥${fmt(t.final)}</span></div>`
-    :`<div class="card"><div class="kvg">${mKv('客户',esc(q.customer)||'未指定客户','w2')}${mKv('报价时间',dtstr(q.t))}${mKv('有效期至',`${dtstr(q.validTo)} <span class="chip ${st[0]}">${st[1]}</span>`)}
+    :`<div class="card"><div class="kvg">${mKv('客户',esc(q.customer)||'未指定客户','w2')}${mKv('报价时间',dtstr(q.t))}${mKv('有效到',`${dtstr(q.validTo)} <span class="chip ${st[0]}">${st[1]}</span>`)}
         ${mKv('明细',`${q.lines.length} 条 · ${f3(t.wt)} 吨`)}${mKv('报价金额','¥'+fmt(t.final))}${mKv('业务员',esc(q.salesman))}${mKv('关联单据',q.link?`<a class="lnk" data-act="viewDoc" data-no="${q.link}">${q.link}</a>`:'<span class="muted">尚未下单</span>')}</div>
       <div class="bt">发送记录</div><div class="qt-log">${q.sends.map(x=>`<div><span class="muted">${dtstr(x.t)}</span>　${QCH[x.ch]}</div>`).join('')}</div>
-      <div class="tip">「转销售下单」按报价时的数量与价格带回暂存清单，库存按当前可用重新校验。</div></div>`;
+      <div class="tip">「转下单」按报价时的数量与价格带回暂存清单，库存按当前可用重新校验。</div></div>`;
   return {key:'quote'+(isNew?'':'v'),after:()=>quotePrev(q),
     html:mHd(isNew?'发送报价':'销售报价 '+q.no,{back:'mQtBack',sub:isNew?(rec?`已生成报价记录 ${rec.no}，再发会更新这条记录`:'不占库存；发出后清单原样保留，客户确认再下单'):`报价记录 · 内容是发送时的快照 · 已发 ${q.sends.length} 次`})
     +`<main class="bd" id="pgBody">${top}
@@ -154,7 +155,7 @@ function mQuotePage(){
     <footer class="ft"><button class="btn" data-act="quoteSend" data-ch="copy">复制文字</button><button class="btn" data-act="quoteSend" data-ch="img">导出图片</button>
       ${isNew?`<button class="btn pri blk" data-act="quoteSend" data-ch="wx">${IC.send}发给客户（微信）</button>`
         :q.link?`<button class="btn blk" data-act="quoteSend" data-ch="wx" ${q.customer?'':'disabled'}>再次发送</button>`
-        :`<button class="btn" data-act="quoteSend" data-ch="wx" ${q.customer?'':'disabled'}>再发</button><button class="btn pri blk" data-act="quoteOrder" data-no="${q.no}">${IC.cart}转销售下单</button>`}</footer>`};
+        :`<button class="btn" data-act="quoteSend" data-ch="wx" ${q.customer?'':'disabled'}>再发</button><button class="btn pri blk" data-act="quoteOrder" data-no="${q.no}">${IC.cart}转下单</button>`}</footer>`};
 }
 function mPaperPage(){
   const {d,preview}=M.paper;

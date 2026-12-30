@@ -92,7 +92,7 @@ function mBossPage(){
 MS.bossAct=s=>{
   const x=mBossAll().find(y=>y.key===s.id&&!y.held&&y.k==='lock'); if(!x)return null;
   return {title:'代为处理 · 锁卷',body:`<div class="bsm"><b>${x.who} · ${esc(cshort(x.cust))}<code>${x.no}</code></b><p>${x.why} · ${x.qty}</p></div>
-    <button class="opt" data-act="mBossExt" data-key="${x.key}"><span>延期 24 小时<small>客户还要。从现在算起再留 24 小时，新的到期时间 ${dtstr(now()+24*H)}</small></span></button>
+    <button class="opt" data-act="mBossExt" data-key="${x.key}"><span>延期 24 小时<small>客户还要。从现在算起再留 24 小时，新的到期时间 ${dtstr(now()+24*H)}${x.real&&!canExtend(jobById(x.id))?`。这张单从锁定算起已经超过 ${LOCKMAXH} 小时，${x.who}自己延不了，只有你能延`:''}</small></span></button>
     <button class="opt danger" data-act="mBossRel" data-key="${x.key}"><span>解锁释放<small>客户不要了，或者一直联系不上。锁的 ${x.qty} 放回可用库存，别人可以卖；已录的加工明细一并删除</small></span></button>
     <div class="tip">办完会在企业微信里告诉${x.who}，这一页底部也记一笔。订单发货和过磅不代办，只能催。</div>`};
 };
@@ -143,7 +143,7 @@ Object.assign(A,{
   mBossExt:el=>{
     const x=mBossAll().find(y=>y.key===el.dataset.key); if(!x)return render();
     const t=now(), ex=t+24*H;
-    if(x.real)jobLocks(jobById(x.id)).forEach(l=>{if(phase(l)!=='ordered')l.expireAt=Math.max(l.expireAt,t)+24*H});
+    if(x.real)extendJob(jobById(x.id),t);
     else MBX.find(y=>y.no===x.no).ex=ex;
     mBossDone(x,`替${x.who}把 ${x.no} 延期到 ${dtstr(ex)}`,`${MBOSS}替你把锁卷延期了`,`${cshort(x.cust)} ${x.no}：新的到期时间${mDaySp(ex,t)}`)},
   mBossRel:el=>{
@@ -174,5 +174,8 @@ function mBossDemo(){
   const d0=mDay0(now()), j=actJobs().filter(x=>mMine(x)&&jobPhase(x)!=='ordered'&&jobExpire(x)-now()>24*H).sort((a,b)=>jobExpire(a)-jobExpire(b))[0];
   if(j)jobLocks(j).forEach(l=>{if(phase(l)!=='ordered'){MPDEMO[l.id]=l.expireAt;l.expireAt=d0+9*H+20*6e4}});
   const d=state.docs.find(x=>x.no==='XSDD20261130-002'); if(d){const v=d.dueDate;d.dueDate=dstr(now()-D);MPUNDO.push(()=>{d.dueDate=v})}
-  const r=MCHKS.filter(x=>!x.void&&!x.w).pop(); if(r){const v=r.t;r.t=d0-D+15.5*H;MPUNDO.push(()=>{r.t=v})}
+  const r=MCHKS.filter(x=>!x.void&&!x.w).pop();
+  if(r){const t0=r.t, n0=r.no, t1=d0-D+15.5*H, n1=n0.replace(/^QD\d{8}/,'QD'+dstr(t1).replace(/-/g,'')), dc=state.docs.find(x=>x.no===r.doc);   /* 清点单号里带日期，跟着改成昨天的 */
+    const mv=(a,b,t)=>{r.no=b;r.t=t;mDocPacks(r.doc).forEach(k=>{if(k.outNo===a){k.outNo=b;k.outT=t}});dc&&dc.log.forEach(g=>{if(g.chk&&g.text.includes(a)){g.text=g.text.replace(a,b);g.t=t}})};
+    mv(n0,n1,t1);MPUNDO.push(()=>mv(n1,n0,t0))}
 }

@@ -37,7 +37,7 @@ function mJobSum(j){
     ${ls.map(l=>{const c=item(l.coilId);return `<div class="srow ${l.id===state.activeLock?'on':''}" data-act="pickSrc" data-id="${l.id}"><span class="rd"></span><div class="si"><b>${srcName(c)}</b>
         <span>${c.isCoil?`实厚 ${c.actThick.toFixed(2)} · ${f3(c.weight)} 吨`:`${c.sub} ${c.spec} × ${l.qty} 张 · ${f3(srcWt(l))} 吨`} · ${c.origin} · 锁定价 ${f0(l.lockPrice)}</span>
         ${allocBar(l)}<div class="sr"><span>${lockOver(l)?`<b class="badc">超 ${f3(-lockRemain(l))} 吨</b>`:`余 <b>${f3(lockRemain(l))}</b> 吨`}</span>
-          <span>${l.docNo?`<a class="lnk" data-act="viewDoc" data-no="${l.docNo}">${l.docNo}</a>`:l.inCart?'<span class="chip pri">已入暂存</span>':phChip(phase(l))}${ls.length>1&&phase(l)!=='ordered'&&!l.inCart?`　<a class="lnk" data-act="srcRemove" data-id="${l.id}">移出</a>`:''}</span></div></div></div>`}).join('')}
+          <span>${l.docNo?`<a class="lnk" data-act="viewDoc" data-no="${l.docNo}">${l.docNo}</a>`:l.inCart?'<span class="chip pri">已入清单</span>':phChip(phase(l))}${ls.length>1&&phase(l)!=='ordered'&&!l.inCart?`　<a class="lnk" data-act="srcRemove" data-id="${l.id}">移出</a>`:''}</span></div></div></div>`}).join('')}
     <div class="lg"><span><i class="dot"></i>${lossName(ls[0])}</span>${ls.length>1?`<span>${ls.length} ${u}合并加工：点一下选中，新加的明细排在选中的${u}上</span>`:''}</div>
     ${over.length?`<div class="errm">${over.map(l=>srcName(item(l.coilId))).join('、')} 已排明细超出可用${j.type==='纵剪'?'卷宽':'重量'}，请减少数量${ls.length>1?'、把部分明细的来源改到其他'+u:''}，或追加锁${u}</div>`:''}`;
 }
@@ -45,7 +45,7 @@ function mOutCard(j,l,p){
   const c=item(l.coilId), t=j.type, ok=outValid(l,p);
   return `<div class="oc" data-prow="${p.id}" data-act="mOut" data-id="${p.id}"><div class="oc-1"><i class="dot c${l.plates.indexOf(p)%6}"></i><b>${esc(outSpec(l,p))}</b><span class="sp"></span>${outState(l,p)}</div>
     <div class="oc-2">${ok?`<b>${p.qty}</b> ${OUTU[t]} · ${t==='纵剪'?'重量':'理重'} ${f3(outTheo(l,p))} 吨 · ${t==='纵剪'?`占宽 ${p.w*p.qty} mm`:t==='激光'?`切割 ${p.cutM} 米/件`:`耗卷 ${f3(outUse(l,p))} 吨`}`:'<span class="warnc">尺寸或数量还没填，点开补上</span>'}</div>
-    <div class="oc-2 muted">${jobLocks(j).length>1?`来源 ${srcName(c)} · `:''}交货 ${p.due}${p.note?' · '+esc(p.note):''}</div>
+    <div class="oc-2 muted">${jobLocks(j).length>1?`来源 ${srcName(c)} · `:''}交货日 ${(p.due||'').slice(5)}${p.note?' · '+esc(p.note):''}</div>
     <div class="oc-3">${j.settle==='out'?`<span>${p.mode} · ${fmt(p.price)} ${outPU(l,p)}</span><b>¥${fmt(outAmt(l,p))}</b>`:'<span class="muted">随原料结算，不单独计价</span>'}</div></div>`;
 }
 function mJobOuts(j){
@@ -68,12 +68,12 @@ function mJobFoot(j){
   const ls=jobLocks(j), over=ls.some(lockOver);
   if(j.settle==='src'){
     const pend=ls.filter(l=>!l.docNo&&!l.inCart).length, inC=ls.filter(l=>l.inCart).length, needFee=inC&&!j.feeInCart&&!j.feeDoc&&j.fee>0;
-    return `<span class="jt">按原料结算：待下单 <b>${pend}</b> ${srcU(ls[0])}${inC?` · 已入暂存 <b>${inC}</b> ${srcU(ls[0])}`:''} · 开单按原料重量 × 锁定价，${j.type}加工费单列一行</span>
+    return `<span class="jt">按原料结算：待下单 <b>${pend}</b> ${srcU(ls[0])}${inC?` · 已入清单 <b>${inC}</b> ${srcU(ls[0])}`:''} · 开单按原料重量 × 锁定价，${j.type}加工费单列一行</span>
       <button class="btn lg pri blk" data-act="jobToCart" ${(pend||needFee)&&!over?'':'disabled'}>${IC.cart}原料 + 加工费加入清单</button>`;
   }
   if(over)return `<span class="jt badc b">${ls.filter(lockOver).map(l=>srcName(item(l.coilId))).join('、')} 排超了，改好才能加入清单</span><button class="btn lg pri blk" disabled>${IC.cart}${OUTN[j.type]}加入清单</button>`;
   const all=ls.flatMap(l=>l.plates.map(p=>[l,p])), pend=all.filter(([l,p])=>!p.docNo&&!p.inCart&&outValid(l,p)).length, inC=all.filter(([l,p])=>p.inCart).length;
-  return `<span class="jt">待下单 <b>${pend}</b> 种${OUTN[j.type]}${inC?` · 已入暂存 <b>${inC}</b> 种`:''} · 加入清单后可和现货、非现货一起开合同 / 订单</span>
+  return `<span class="jt">待下单 <b>${pend}</b> 种${OUTN[j.type]}${inC?` · 已入清单 <b>${inC}</b> 种`:''} · 加入清单后可和现货、非现货一起开合同 / 订单</span>
     <button class="btn lg pri blk" data-act="jobToCart" ${pend&&!over?'':'disabled'}>${IC.cart}${OUTN[j.type]}加入清单</button>`;
 }
 function mJobPage(j){
@@ -154,10 +154,10 @@ MS.out=s=>{
     foot:`${p.docNo?'':`<button class="btn danger" data-act="outDel" data-id="${p.id}">删除</button>`}<button class="btn pri blk" data-act="mClose">完成</button>`};
 };
 MS.jobMore=()=>{
-  const j=curJob(); if(!j)return null; const ph=jobPhase(j), u=srcU(jobLocks(j)[0]), dis=ph==='ordered'?'disabled':'';
+  const j=curJob(); if(!j)return null; const ph=jobPhase(j), u=srcU(jobLocks(j)[0]), dis=ph==='ordered'?'disabled':'', ex=jobExpire(j), ce=ph==='ordered'||canExtend(j);
   return {title:j.no,body:`<button class="opt" data-act="mDo" data-do="jobAppend" ${dis}>${IC.plus}<span>追加锁${u}<small>回库存里再选，新锁的并进这张加工单</small></span></button>
     ${j.type==='开平'?`<button class="opt" data-act="mDo" data-do="openDemand" ${dis}>${IC.layers}<span>按开平板需求配卷<small>录客户要的板，新锁的卷追加到这张加工单</small></span></button>`:''}
-    <button class="opt" data-act="mDo" data-do="lockExtend" ${dis}>${IC.bolt}<span>延期 24 小时</span></button>
+    <button class="opt" data-act="mDo" data-do="lockExtend" ${ce?dis:'disabled'}>${IC.bolt}<span>延期 24 小时<small>${ph==='ordered'?'已转订单，锁定至发货':!ce?`从锁定算起，再延期就超过 ${LOCKMAXH} 小时了：自己延不了，要${MBOSS}来延`:`${ex<=now()?'已经到期，从现在起算 24 小时。':''}新的到期时间 ${dtstr(extendTo(ex))}`}</small></span></button>
     <button class="opt danger" data-act="mDo" data-do="lockRelease" ${dis}>${IC.x}<span>解锁释放<small>原料恢复可售，已录的加工明细一并删除</small></span></button>
     <button class="opt" data-act="mDo" data-do="mApsJob">${IC.layers}<span>生产进度<small>排程和进度跟踪在 PC 端「生产排程」里</small></span></button>`};
 };
@@ -172,7 +172,7 @@ function mLockFormPage(){
           <div class="sub xs">${coil?'':c.sub+' '}${c.spec} · ${c.material} · ${c.origin} · ${coil?`${f3(c.weight)} 吨 · 实厚 ${c.actThick.toFixed(2)}`:`可用 ${c.availPcs} ${c.unit} · 单张 ${f3(c.pieceWt)} 吨`} · 挂牌 ${f0(c.price)}</div>
           <div class="r">${coil?'':`<span>锁定张数</span><input class="in num" inputmode="numeric" data-ldq="${id}" value="${d.qtys[id]}">`}<span>锁定价</span><input class="in num" inputmode="decimal" data-ldp="${id}" value="${d.prices[id]}"></div></div>`}).join('')}
       <label class="fld"><span>锁定客户 <i>*</i></span><select class="in" data-ld="customer" id="ldCust" ${aj?'disabled':''}>${custOpts(d.customer)}</select></label>
-      <div class="bt">锁定时长<span class="muted">　超过 72 小时需主管审批</span></div><div class="hrs">${[[2,'2 小时'],[8,'当日有效'],[24,'24 小时'],[48,'48 小时'],[72,'72 小时']].map(([h,t])=>`<button class="hr ${on(d.hours,h)}" data-act="ldHours" data-h="${h}">${t}</button>`).join('')}</div>
+      <div class="bt">锁定时长<span class="muted">　累计超过 72 小时的延期要主管来延</span></div><div class="hrs">${[[2,'2 小时'],[8,'当日有效'],[24,'24 小时'],[48,'48 小时'],[72,'72 小时']].map(([h,t])=>`<button class="hr ${on(d.hours,h)}" data-act="ldHours" data-h="${h}">${t}</button>`).join('')}</div>
       <div class="bt">加工方式</div><div class="hrs">${types.map(([k,t])=>`<button class="hr ${on(d.type,k)}" data-act="ldType" data-k="${k}" ${aj?'disabled':''}>${t}</button>`).join('')}</div>
       ${M.ldMore?`<div class="bt">结算方式</div><div class="hrs"><button class="hr ${on(d.settle,'out')}" data-act="ldSettle" data-k="out" ${aj?'disabled':''}>按成品结算（卖${coil?(d.type==='纵剪'?'条':'板'):'件'}）</button><button class="hr ${on(d.settle,'src')}" data-act="ldSettle" data-k="src" ${aj?'disabled':''}>按原料结算（卖${coil?'卷':'板'}代${pn}）</button></div>
         <div class="muted xs" style="margin-top:6px">${d.settle==='src'?`开单按原${coil?'卷':'板'}重量 × 锁定价结算，加工费单列；成品和余料全部交给客户`:'按加工出的成品计价，单价 = 锁定价 + 加工费，余料归我方'}</div>

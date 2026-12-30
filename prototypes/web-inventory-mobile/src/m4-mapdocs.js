@@ -17,7 +17,7 @@ function renderMapBody(){
         ${allocBar(l,true)}
         <div class="r2">原料 <b>${f3(srcWt(l))}</b> 吨 · 成品理重 ${f3(l.plates.reduce((s,p)=>s+outTheo(l,p),0))} · 耗料 ${f3(lockUsed(l))} · 余 ${f3(Math.max(0,lockRemain(l)))} 吨</div>
         ${l.plates.length?ps.map(p=>`<div class="ch"><div class="t"><i class="dot c${l.plates.indexOf(p)%6}"></i><b>${esc(outSpec(l,p))}</b>${outState(l,p)}</div>
-            <div class="d">${p.qty} ${OUTU[j.type]} · 理重 ${f3(outTheo(l,p))} 吨 · 占料 ${(outUse(l,p)/srcWt(l)*100).toFixed(1)}% · ${j.settle==='out'?`${fmt(p.price)} ${outPU(l,p)}`:'随原料结算'} · 交期 ${p.due}</div></div>`).join('')
+            <div class="d">${p.qty} ${OUTU[j.type]} · 理重 ${f3(outTheo(l,p))} 吨 · 占料 ${(outUse(l,p)/srcWt(l)*100).toFixed(1)}% · ${j.settle==='out'?`${fmt(p.price)} ${outPU(l,p)}`:'随原料结算'} · 交货日 ${(p.due||'').slice(5)}</div></div>`).join('')
           :`<div class="ch muted">已锁定，还没录${j.type}明细${j.settle==='src'?'（按原料结算，可以先下单后补）':''}</div>`}
         <div class="go"><span class="${soon(l)?'badc b':'muted'}">${phase(l)==='ordered'?'锁定至发货':`<span data-exp="${l.expireAt}">${remainText(l.expireAt)}</span>`}</span><a class="lnk" data-act="goLock" data-id="${l.id}">加工明细 ›</a></div></div>`});
   }else{
@@ -28,8 +28,8 @@ function renderMapBody(){
     Object.entries(byC).forEach(([cn,arr])=>{n++;
       h+=`<div class="cuh">${esc(cn)}<small>${arr.length} 种成品 · ${f3(arr.reduce((s,x)=>s+x.theo,0))} 吨 · 来自 ${new Set(arr.flatMap(x=>x.src.map(s=>s.c.id))).size} 个卷 / 板</small></div>`;
       arr.sort((a,b)=>a.type.localeCompare(b.type)||a.spec.localeCompare(b.spec)).forEach(x=>{h+=`<div class="mc"><div class="r1"><b>${esc(x.spec)}</b><span class="tag ${TYC[x.type]}">${OUTN[x.type]}</span><span class="sp"></span>
-          ${x.docs.size?[...x.docs].map(no=>`<a class="lnk" data-act="viewDoc" data-no="${no}">${no}</a>`).join(' '):x.src.some(s=>s.p.inCart||s.l.inCart)?'<span class="chip pri">已入暂存</span>':'<span class="chip">待下单</span>'}</div>
-        <div class="r2">${x.mat} · <b>${x.qty}</b> ${OUTU[x.type]} · 理重 ${f3(x.theo)} 吨 · 最晚交期 ${x.due}</div>
+          ${x.docs.size?[...x.docs].map(no=>`<a class="lnk" data-act="viewDoc" data-no="${no}">${no}</a>`).join(' '):x.src.some(s=>s.p.inCart||s.l.inCart)?'<span class="chip pri">已入清单</span>':'<span class="chip">待下单</span>'}</div>
+        <div class="r2">${x.mat} · <b>${x.qty}</b> ${OUTU[x.type]} · 理重 ${f3(x.theo)} 吨 · 最晚交货日 ${(x.due||'').slice(5)}</div>
         <div class="srcs">${x.src.map(s=>`<span class="src" data-act="goLock" data-id="${s.l.id}">${IC.lock}${srcName(s.c)} × ${s.p.qty} ${OUTU[x.type]}</span>`).join('')}</div></div>`});
     });
   }
@@ -40,7 +40,7 @@ function renderMapBody(){
 function mDocCard(d){
   return `<div class="dc" data-act="viewDoc" data-no="${d.no}"><div class="r1"><b>${d.no}</b><span class="chip ${d.type==='合同'?'pri':'ok'}">销售${d.type}</span><span class="chip ${d.status==='已审核'?'ok':'warn'}">${d.status}</span></div>
     <div class="r2">${esc(d.customer)}</div>
-    <div class="r3">${d.date} · ${d.lines.length} 条 · ${f3(d.totals.wt)} 吨 · ${d.settle}${d.lines.some(l=>l.type==='out'||l.type==='src')?' <span class="tag pl">含加工</span>':''}${d.lines.some(l=>l.type==='ns')?' <span class="tag ns">含非现货</span>':''}${d.ship==='kit'?' <span class="tag">齐套</span>':''}
+    <div class="r3">${d.date.slice(5)} · ${d.lines.length} 条 · ${f3(d.totals.wt)} 吨 · ${d.settle}${d.lines.some(l=>l.type==='out'||l.type==='src')?' <span class="tag pl">含加工</span>':''}${d.lines.some(l=>l.type==='ns')?' <span class="tag ns">含非现货</span>':''}${d.ship==='kit'?' <span class="tag">齐套</span>':''}
       ${d.link?`<br>关联${d.type==='合同'?'订单':'合同'} <a class="lnk" data-act="viewDoc" data-no="${d.link}">${d.link}</a>`:''}</div>
     <div class="r4"><b class="amt">¥${fmt(d.totals.final)}</b><button class="btn sm" data-act="paperDoc" data-no="${d.no}">${IC.doc}打印预览</button>${d.type==='合同'&&!d.link?`<button class="btn sm pri" data-act="pushOrder" data-no="${d.no}">下推订单</button>`:''}</div></div>`;
 }
@@ -49,8 +49,8 @@ function mQuoteCard(q){
   return `<div class="dc" data-act="quoteView" data-no="${q.no}"><div class="r1"><b>${q.no}</b><span class="chip ${st[0]}">${st[1]}</span></div>
     <div class="r2">${esc(q.customer)||'<span class="muted">未指定客户</span>'}</div>
     <div class="r3">${dtstr(q.t)} 报价 · ${q.lines.length} 条 · ${f3(q.totals.wt)} 吨${q.lines.some(l=>l.type==='out'||l.type==='src')?' <span class="tag pl">含加工</span>':''}${q.lines.some(l=>l.type==='ns')?' <span class="tag ns">含非现货</span>':''}
-      <br>有效期至 ${dtstr(q.validTo)} · ${[...new Set(q.sends.map(x=>QCH[x.ch]))].join('、')} ${q.sends.length} 次${q.link?`<br>关联单据 <a class="lnk" data-act="viewDoc" data-no="${q.link}">${q.link}</a>`:''}</div>
-    <div class="r4"><b class="amt">¥${fmt(q.totals.final)}</b>${q.link?'':`<button class="btn sm ${st[0]==='pri'?'pri':''}" data-act="quoteOrder" data-no="${q.no}">转销售下单</button>`}</div></div>`;
+      <br>有效到 ${dtstr(q.validTo)} · ${[...new Set(q.sends.map(x=>QCH[x.ch]))].join('、')} ${q.sends.length} 次${q.link?`<br>关联单据 <a class="lnk" data-act="viewDoc" data-no="${q.link}">${q.link}</a>`:''}</div>
+    <div class="r4"><b class="amt">¥${fmt(q.totals.final)}</b>${q.link?'':`<button class="btn sm ${st[0]==='pri'?'pri':''}" data-act="quoteOrder" data-no="${q.no}">转下单</button>`}</div></div>`;
 }
 function mDocsPage(){
   const n=state.cart.length, qs=state.docSeg==='quotes';
@@ -79,7 +79,7 @@ function mDocActs(d){
 }
 function mDocViewPage(d){
   const c=cust(d.customer)||{}, t=d.totals, isO=d.type==='订单', cur=d.status==='已审核'?2:1, acts=mDocActs(d), a0=acts[0];
-  return {key:'docview',html:mHd(`销售${d.type} ${d.no}`,{back:'docBack',sub:`${esc(cshort(d.customer))} · ${d.status}`,right:`<span class="chip ${d.status==='已审核'?'ok':'warn'}">${d.status}</span>`})
+  return {key:'docview',html:mHd(`销售${d.type} ${d.no}`,{back:'docBack',sub:esc(cshort(d.customer)),right:`<span class="chip ${d.status==='已审核'?'ok':'warn'}">${d.status}</span>`})
     +`<main class="bd" id="pgBody">${stepsHTML(d.type,cur)}
       <div class="card"><h4>基本信息</h4><div class="kvg">${mKv('客户',esc(d.customer),'w2')}${mKv('单据日期',d.date)}${mKv('业务员',esc(d.salesman))}${mKv('结算方式',d.settle)}${mKv('交货方式',d.delivery)}${mKv('交货日期',d.dueDate)}${mKv('联系人',esc(c.contact))}
         ${mKv('收货地址',esc(c.addr),'w2')}${mKv('关联'+(isO?'合同':'订单'),d.link?`<a class="lnk" data-act="viewDoc" data-no="${d.link}">${d.link}</a>`:'')}${mKv('备注',esc(d.note))}</div>

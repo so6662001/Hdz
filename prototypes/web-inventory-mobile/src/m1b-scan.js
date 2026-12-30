@@ -55,7 +55,7 @@ function mScanGot(code,tg){
   if(ent.rej){sc.flash={ok:false,t:srcName(it)+' 没有选上'};render();return toast(`${srcName(it)}：${ent.rej}`,'warn',4000)}
   const base=aj?item(jobLocks(aj)[0].coilId):[...state.sel].map(item).find(x=>x&&x.isCoil);
   if(base&&base.isCoil&&it.isCoil&&(base.material!==it.material||base.spec!==it.spec))
-    ent.note=`和${aj?'这张加工单的卷':'前面扫的卷'}规格不一样（${base.material} ${base.spec.replace('*C','')}），${aj?'追加':'合并锁卷'}前确认一下`;
+    ent.note=`和${aj?'这张加工单的卷':'前面扫的卷'}规格不一样（${base.material} ${base.spec.replace('*C','')}），${aj?'追加':'一起锁卷'}前确认一下`;
   state.sel.add(it.id); render();
 }
 /* 离开扫码页：连续扫选上的带回库存页，保持勾选 */
@@ -79,7 +79,7 @@ function mScanBar(aj){
   const w=ids.reduce((s,x)=>s+(x.availPcs>0?availWt(x):x.pieceWt*x.transitPcs),0);
   return `<span class="st">已选 <b>${ids.length}</b> 条<small>${f3(w)} 吨</small></span>
     ${aj?'':`<button class="btn pri" data-act="addSel" ${forCart.length?'':'disabled'}>${IC.cart}加入清单${forCart.length?' '+forCart.length:''}</button>`}
-    ${forLock.length||!forCut.length?`<button class="btn lock" data-act="lockSel" data-k="coil" ${forLock.length?'':'disabled'}>${IC.lock}${aj?'追加锁卷':forLock.length>1?'合并锁卷':'快速锁卷'}${forLock.length?' '+forLock.length:''}</button>`:''}
+    ${forLock.length||!forCut.length?`<button class="btn lock" data-act="lockSel" data-k="coil" ${forLock.length?'':'disabled'}>${IC.lock}${aj?'追加锁卷':'快速锁卷'}${forLock.length?' '+forLock.length:''}</button>`:''}
     ${forCut.length&&!aj?`<button class="btn lock" data-act="lockSel" data-k="plate">${IC.lock}切割 ${forCut.length}</button>`:''}`;
 }
 function mScanPage(){
