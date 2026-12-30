@@ -1117,7 +1117,7 @@ const H=36e5, D=864e5;
 const dstr=t=>{const d=new Date(t+8*H);return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`};
 const dtstr=t=>{const d=new Date(t+8*H);return `${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`};
 const ymd=t=>dstr(t).replace(/-/g,'');
-function remainText(exp){const ms=exp-now();if(ms<=0)return '已到期';const h=Math.floor(ms/H),m=Math.floor(ms%H/6e4);return h>=24?`剩 ${Math.floor(h/24)}天${h%24}小时`:`剩 ${h}小时${pad(m)}分`}
+function remainText(exp){const ms=exp-now();if(ms<=0)return '已到期';const h=Math.floor(ms/H),m=Math.floor(ms%H/6e4);return h>=24?`剩 ${Math.floor(h/24)} 天${h%24?` ${h%24} 小时`:''}`:h?`剩 ${h} 小时${m?` ${m} 分`:''}`:`剩 ${Math.max(1,m)} 分钟`}
 function rmbUpper(n){
   const dg='零壹贰叁肆伍陆柒捌玖',u1=['','拾','佰','仟'],u2=['元','万','亿'];
   let c=Math.round(Math.abs(n)*100),jiao=Math.floor(c/10)%10,fen=c%10,int=Math.floor(c/100),s='';
@@ -1320,6 +1320,13 @@ function jobPhase(j){const ls=jobLocks(j);if(ls.every(l=>phase(l)==='ordered'))r
 const soon=l=>phase(l)!=='ordered'&&l.expireAt-now()<6*H;
 const jobSoon=j=>jobLocks(j).some(soon);
 const jobExpire=j=>{const a=jobLocks(j).filter(l=>phase(l)!=='ordered').map(l=>l.expireAt);return a.length?Math.min(...a):0};
+/* 延期：没到期的从原到期时间往后加 24 小时，已经到期的从点的那一刻起算 24 小时。
+   从锁定那一刻算起，累计超过 72 小时的延期业务员自己不能点，由主管延期（到期不自动释放，过期的由业务员或主管延期、解锁）。 */
+const LOCKMAXH=72;
+const jobLockedAt=j=>{const a=jobLocks(j).filter(l=>phase(l)!=='ordered').map(l=>l.lockedAt);return a.length?Math.min(...a):0};
+const extendTo=(ex,t=now())=>Math.max(ex,t)+24*H;
+const canExtend=(j,t=now())=>extendTo(jobExpire(j),t)-jobLockedAt(j)<=LOCKMAXH*H;
+function extendJob(j,t=now()){jobLocks(j).forEach(l=>{if(phase(l)!=='ordered')l.expireAt=extendTo(l.expireAt,t)})}
 function addJob(type,customer,o={}){
   const t=now()-(o.ago||0)*H;
   const j={id:uid('J'),no:'JG'+ymd(t).slice(2)+'-'+pad(++state.seqNo.加工,3),type,customer,settle:o.settle||'out',fee:o.fee??FEE[type],salesman:'王磊',note:o.note||'',ship:o.ship||'',createdAt:t,feeInCart:false,feeDoc:null};
@@ -2193,7 +2200,7 @@ const ldQty=(d,c)=>d.kind==='coil'?1:Math.max(1,Math.min(c.availPcs,Math.floor(n
 function ldSum(){
   const d=state.ld, cs=d.ids.map(item), w=cs.reduce((s,c)=>s+ldQty(d,c)*c.pieceWt,0), v=cs.reduce((s,c)=>s+ldQty(d,c)*c.pieceWt*num(d.prices[c.id]),0), u=d.kind==='coil'?'卷':'张';
   return `<span>锁定 <b>${cs.reduce((s,c)=>s+ldQty(d,c),0)}</b> ${u} / <b>${f3(w)}</b> 吨</span><span>锁定货值 <b>¥${fmt(v)}</b></span><span>到期时间 <b>${dtstr(now()+d.hours*H)}</b></span>
-    <span>${d.ids.length>1?`本次 ${d.ids.length} 个卡号合并为一张加工订货单，可跨${u}排产；`:''}到期未录明细或未转订单将自动释放</span>`;
+    <span>${d.ids.length>1?`本次 ${d.ids.length} 个卡号合并为一张加工订货单，可跨${u}排产；`:''}到期不自动释放：没转订单的要延期或解锁</span>`;
 }
 function renderLockModal(){
   const d=state.ld, coil=d.kind==='coil', aj=d.jobId&&jobById(d.jobId), on=(a,b)=>a===b?'on':'';
@@ -2214,7 +2221,7 @@ function renderLockModal(){
           <span class="muted" style="align-self:center;font-size:12px">${d.settle==='src'?`销售开单按原${coil?'卷':'板'}重量 × 锁定价结算，加工费单列；成品与余料全部交给客户`:'按加工出的成品计价，单价 = 锁定价 + 加工费，余料归我方'}</span></div></div>
         <label class="fld w2"><span>锁定客户 <i>*</i></span><select class="in" data-ld="customer" id="ldCust" ${aj?'disabled':''}>${custOpts(d.customer)}</select></label>
         <label class="fld"><span>${d.type==='激光'?'切割':d.type}加工费（${FEEU[d.type]}）</span><input class="in num" data-ld="fee" value="${d.fee}" ${aj?'disabled':''}></label>
-        <div class="fld w3"><span>锁定时长</span><div class="hrs">${[[2,'2 小时'],[8,'当日有效'],[24,'24 小时'],[48,'48 小时'],[72,'72 小时']].map(([h,t])=>`<button class="hr ${on(d.hours,h)}" data-act="ldHours" data-h="${h}">${t}</button>`).join('')}<span class="muted" style="align-self:center;font-size:12px">超过 72 小时需主管审批</span></div></div>
+        <div class="fld w3"><span>锁定时长</span><div class="hrs">${[[2,'2 小时'],[8,'当日有效'],[24,'24 小时'],[48,'48 小时'],[72,'72 小时']].map(([h,t])=>`<button class="hr ${on(d.hours,h)}" data-act="ldHours" data-h="${h}">${t}</button>`).join('')}<span class="muted" style="align-self:center;font-size:12px">累计超过 72 小时的延期由主管操作</span></div></div>
         <label class="fld"><span>定金（元，选填）</span><input class="in num" data-ld="deposit" value="${esc(d.deposit)}" placeholder="0.00"></label>
         <label class="fld" title="客户要一次送货选「整单齐套」。转订单时带到暂存清单"><span>发货要求</span><select class="in" data-ld="ship" ${aj?'disabled':''}>${shipOpts(d.ship)}</select></label>
         <label class="fld w3"><span>备注</span><input class="in" data-ld="note" value="${esc(d.note)}" placeholder="如：客户电话确认，先锁 3.0 的料，明天给加工尺寸"></label>
@@ -2498,7 +2505,7 @@ function renderNotes(){
   <h4>5. 锁卷 · 加工订货</h4><ul><li>一张<b>加工订货单</b>可包含<b>多个卷</b>（多卷合并开平）：一次勾选多卷锁定，或在加工单内「追加锁卷」；一种板可跨卷分配（「跨卷排板」），明细行可改来源卷。</li>
     <li><b>结算方式</b>：按成品结算（卖板，单价 = 锁定价 + 加工费，余料归我方）；按原料结算（<b>卖卷代开平</b>：销售开单按原卷重量 × 锁定价，加工费单列，成品与余料全部交客户，可先下单后补加工明细）。</li>
     <li><b>开平</b>：按实厚算可开张数，预留 ${(LOSS*100).toFixed(1)}% 头尾料。<b>纵剪</b>：整卷分条，条重 = 卷重 × 条宽 ÷ 卷宽，切边合计 ${TRIM}mm，按过磅结算。<b>激光切割</b>：锁板材若干张，录零件外形与件数，套料损耗预留 ${NEST*100}%，按件计价（料价 + 切割米数 × 加工费）。</li>
-    <li>行情快涨时仍是两步锁定：客户 + 时长；到期未录明细或未转订单自动释放。</li>
+    <li>行情快涨时仍是两步锁定：客户 + 时长；到期不自动释放，没转订单的由业务员延期或解锁；累计超过 72 小时的延期由主管操作。</li>
     <li><b>发货要求</b>：锁卷弹窗和加工单详情里都能填，客户电话里说「和另一张一起送」的当时就记下。它跟着加工单到暂存清单；转成订单以后以订单上的为准，加工单上不能再改。</li></ul>
   <h4>6. 卷板对照</h4><ul><li>「按原料看」：每个卷 / 板加工出哪些成品、占料比例、余量、单据。</li><li>「按成品看」：按客户 + 成品规格汇总，显示来自哪些卷 / 板。</li><li>库存表中已锁定的卷可直接展开查看。</li></ul>
   <h4>7. 生产排程 · 智能排产（APS）</h4><ul>
@@ -2800,7 +2807,7 @@ const A={
     state.ch.customer=j.customer;const c=cust(j.customer);if(c)state.ch.settle=c.settle;
     let sm='';if(j.ship&&!state.ch.ship){state.ch.ship=j.ship;sm=`、发货要求（${shipName(j.ship)}）`}else if(j.ship&&state.ch.ship!==j.ship)sm=`；清单上的发货要求是「${shipName(state.ch.ship)}」，这张加工单填的是「${shipName(j.ship)}」，按清单的，可在清单里改`;
     if(drafting())state.tab='docs';else state.cartOpen=true;render();toast(msg+'，客户'+(sm[0]==='、'?sm+'已带入':'已带入'+sm),sm[0]==='；'?'warn':'ok',sm[0]==='；'?6000:3200)},
-  lockExtend:()=>{const j=curJob();jobLocks(j).forEach(l=>{if(phase(l)!=='ordered')l.expireAt+=24*H});renderLock();renderTop();toast(`已延期 24 小时，新的到期时间 ${dtstr(jobExpire(j))}`)},
+  lockExtend:()=>{const j=curJob();if(!canExtend(j))return toast(`这张单从锁定算起，再延期就超过 ${LOCKMAXH} 小时了，要主管来延期`,'warn');extendJob(j);renderLock();renderTop();toast(`已延期 24 小时，新的到期时间 ${dtstr(jobExpire(j))}`)},
   lockRelease:()=>{const j=curJob(),ls=jobLocks(j);if(j.feeDoc||ls.some(l=>l.docNo||l.plates.some(p=>p.docNo)))return toast('该加工单已有明细转为订单，不能直接解锁','warn');
     confirmBox('解锁释放',`确定释放加工单 <b>${j.no}</b> 锁定的全部 ${ls.reduce((s,l)=>s+l.qty,0)} ${srcU(ls[0])}吗？释放后恢复可售，已录入的加工明细将一并删除。`,()=>{ls.forEach(releaseLock);state.cart=state.cart.filter(x=>x.jobId!==j.id);closeModal();render();toast(`加工单 ${j.no} 已释放，原料恢复可售`)},'确认释放','danger')},
   /* 需求配卷 */
