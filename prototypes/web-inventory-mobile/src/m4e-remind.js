@@ -228,9 +228,11 @@ function mWxPage(){
       <div class="wxn">消息里的时间写「今天 14:00」，不写「还剩几小时」，因为可能过一阵才看到。<br>消息发出去就不变；点开时事情已经办了的，提醒页里不会再有那一条。<br>${MOFFT} 到第二天 ${MPUSHT} 之间不推。</div>
     </main>`};
 }
+/* 定位到那一条：滚到页面中间。render 在这之后还会把新页面的滚动位置归零，所以等它做完再滚 */
 function mTodoAfter(){
-  const t=M.todo, el=t&&t.hl&&$(`.td[data-key="${t.hl}"]`); if(!el)return;
-  if(!t.hlDone){t.hlDone=true;el.scrollIntoView({block:'center'})}
+  const t=M.todo, sel=t&&t.hl&&`.td[data-key="${t.hl}"]`; if(!sel||t.hlDone||!$(sel))return;
+  t.hlDone=true;
+  Promise.resolve().then(()=>{const el=$(sel), b=$('#pgBody'); if(el&&b)b.scrollTop+=el.getBoundingClientRect().top-b.getBoundingClientRect().top-Math.max(8,(b.clientHeight-el.offsetHeight)/2)});
 }
 /* 从提醒点进订单、加工单之后按返回，回到提醒页；走到别的主页面去了，提醒页不再留 */
 const mTodoSig=()=>`${state.tab}|${M.jobOpen}|${JSON.stringify(state.docView)}`;

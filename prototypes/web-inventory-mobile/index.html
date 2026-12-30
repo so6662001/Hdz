@@ -3811,9 +3811,11 @@ function mWxPage(){
       <div class="wxn">消息里的时间写「今天 14:00」，不写「还剩几小时」，因为可能过一阵才看到。<br>消息发出去就不变；点开时事情已经办了的，提醒页里不会再有那一条。<br>${MOFFT} 到第二天 ${MPUSHT} 之间不推。</div>
     </main>`};
 }
+/* 定位到那一条：滚到页面中间。render 在这之后还会把新页面的滚动位置归零，所以等它做完再滚 */
 function mTodoAfter(){
-  const t=M.todo, el=t&&t.hl&&$(`.td[data-key="${t.hl}"]`); if(!el)return;
-  if(!t.hlDone){t.hlDone=true;el.scrollIntoView({block:'center'})}
+  const t=M.todo, sel=t&&t.hl&&`.td[data-key="${t.hl}"]`; if(!sel||t.hlDone||!$(sel))return;
+  t.hlDone=true;
+  Promise.resolve().then(()=>{const el=$(sel), b=$('#pgBody'); if(el&&b)b.scrollTop+=el.getBoundingClientRect().top-b.getBoundingClientRect().top-Math.max(8,(b.clientHeight-el.offsetHeight)/2)});
 }
 /* 从提醒点进订单、加工单之后按返回，回到提醒页；走到别的主页面去了，提醒页不再留 */
 const mTodoSig=()=>`${state.tab}|${M.jobOpen}|${JSON.stringify(state.docView)}`;
@@ -3869,7 +3871,7 @@ mWrap('mJobBack',(o,el)=>{if(!mTodoRet())o(el)});
    · 主管能看单据、催办，能代为延期或解锁释放锁卷；订单发货和过磅不代办。
    · 主管能把一条「先放着」：选一个原因、定一个日期，到那天还没办再回到列表里。
    · 工作日早上 8:30 给主管推一条汇总：全部门还有几件没处理、分别是谁的（在 m4e-remind.js 的 mPushMorning 里）。休息日不推汇总，只推新抄送的。
-   · 代为延期从主管点的那一刻起算 24 小时（业务员自己延期还是在原到期时间上加 24 小时）。
+   · 代为延期从主管点的那一刻起算 24 小时（过期的锁卷，业务员自己延也是这么算；规则在 PC 原型的 extendJob 里）。主管延期不受 72 小时的限制。
    · 先放着的原因：固定的几个加「其他」。一次最长放 7 天，到日子还没办可以再放，不限次数，记着放过几次。
    · 主管的铃铛：「我的」加「部门」，先放着的不算。
    数据：王磊的几条从现有数据现算，和他自己提醒页里的是同一件事，办了这里也跟着消失。
@@ -4001,7 +4003,7 @@ Object.assign(A,{
     const t=now(); (MBN[x.key]=MBN[x.key]||[]).push({t,to:x.who}); MBP.push({t,to:x.who,key:x.key,title:`${MBOSS}催你处理`,line:x.real?mPushLine(x,t):''});
     if(x.real)delete MTD.mute[x.key];
     mPushSync();render();toast(`已在企业微信里催${x.who}${x.real?'，他点开消息会定位到这件事':''}`,'ok',4000)},
-  /* 代为延期：从主管点的那一刻起再留 24 小时（已确认）。业务员自己延期是在原到期时间上加 24 小时，过期超过一天的加了还是过期，主管这里不那样算 */
+  /* 代为延期：到这一页的锁卷都是已经到期的，从主管点的那一刻起再留 24 小时（已确认，业务员自己延已经到期的也一样）。主管延期不受 72 小时的限制 */
   mBossExt:el=>{
     const x=mBossAll().find(y=>y.key===el.dataset.key); if(!x)return render();
     const t=now(), ex=t+24*H;
@@ -4166,7 +4168,6 @@ const MN={
     '延期 24 小时：从主管点的那一刻起再留 24 小时（已确认）。业务员自己延已经到期的锁卷也是这么算。主管延期不受 72 小时的限制；业务员自己延不了的单，这里会写一句「只有你能延」。',
     '解锁释放：锁的货放回可用库存，已录的加工明细一并删除。要再确认一次。加工单已有明细转成订单的不能释放，提示让业务员处理。',
     '办完在企业微信里告诉业务员（王磊的那条在示意页里能看到），主管页面底部「今天你处理过的」记一笔。'],cut:[
-    '业务员自己延期还是 PC 那一套：在原到期时间上加 24 小时，过期超过一天的加了还是过期。主管代为延期不那样算，两边不一样。',
     '别的业务员（演示数据）的锁卷也能延期、释放，只是把那一条从列表里拿掉，没有真的库存变化。']},
   bossHold:{t:'主管：先放着',pc:'PC：没有。',how:[
     '必须选一个原因：每一类给了两三个常见的，也可以选「其他」自己写。',
