@@ -11,7 +11,7 @@
    原型发不了企业微信消息：推送只做了「会收到什么」的示意页，消息内容是按同一套规则生成的。 */
 Object.assign(IC,{bell:'<svg viewBox="0 0 16 16"><path d="M8 1.5A4.5 4.5 0 003.5 6v2.6L2 11v1h12v-1l-1.5-2.4V6A4.5 4.5 0 008 1.5zM6.4 13a1.6 1.6 0 003.2 0z"/></svg>'});
 const MBOSS='李主管', MDEPT='销售一部';                  /* 销售主管和部门：PC 原型里审核单据的是李主管，右上角写的是销售一部 */
-const MBN={};                                            /* 主管催办的记录（m4f-boss.js）：提醒的 key -> [{t,to,title,line}] */
+const MBN={}, MBH={}, MBP=[];                            /* 主管那一侧（m4f-boss.js）。MBN 催办记录：key -> [{t,to}]；MBH 先放着：key -> {t,reason,note,until}；MBP 主管催办、代为处理后推给业务员的消息 */
 const MME='王磊';                                        /* 当前登录的业务员：PC 原型右上角写死的就是他 */
 const MTD0={lock:24,quote:1,due:2};                      /* 锁卷到期前（小时）、报价到期前（天）、交货日前（天） */
 const MTD={...MTD0,mute:{}};                             /* mute：今天不再提醒的 */
@@ -95,11 +95,11 @@ function mBell(){
   return `<button class="hbtn q bell" data-act="mTodo" aria-label="提醒">${IC.bell}${a.length?`<i class="bdg ${bad?'':'am'}">${a.length}</i>`:''}</button>`;
 }
 function mTodoCard(x){
-  const [tn,tc]=MTK[x.k], ng=MBN[x.key];
+  const [tn,tc]=MTK[x.k], ng=MBN[x.key], hd=MBH[x.key]&&dstr(now())<MBH[x.key].until&&MBH[x.key];
   return `<div class="td ${x.lv} ${M.todo&&M.todo.hl===x.key?'hl':''}" data-key="${x.key}">
     <div class="r1"><span class="chip ${tc}">${tn}</span><b>${esc(cshort(x.cust))||'未指定客户'}</b><code>${x.no}</code></div>
     <div class="r2"><b>${x.why}</b>${x.st?`<span class="chip ${x.st==='待发货'?'ok':'warn'}">${x.st}</span>`:''}<span>${x.when}</span></div>
-    <div class="r3">${x.more.map(t=>`<p>${esc(t)}</p>`).join('')}${ng?`<p class="ng">${MBOSS}${mDaySp(ng[ng.length-1].t)} 催过${ng.length>1?`，一共催了 ${ng.length} 次`:''}</p>`:''}</div>
+    <div class="r3">${x.more.map(t=>`<p>${esc(t)}</p>`).join('')}${ng?`<p class="ng">${MBOSS}${mDaySp(ng[ng.length-1].t)} 催过${ng.length>1?`，一共催了 ${ng.length} 次`:''}</p>`:''}${hd?`<p class="ng">${MBOSS}先放着了：${esc(mBossWhy(hd))}，放到 ${hd.until.slice(5)}</p>`:''}</div>
     <div class="r4"><a class="mu" data-act="mTodoMute" data-key="${x.key}">今天不提醒</a>${x.acts.map(([t,go],i,ar)=>`<button class="btn sm ${i===ar.length-1?'pri':''}" data-act="mTodoDo" data-go="${go}" data-id="${x.id}">${t}</button>`).join('')}</div></div>`;
 }
 const mTodoRule=()=>`锁卷到期前 ${MTD.lock} 小时 · 报价到期前 ${MTD.quote} 天 · 交货日前${MTD.due?` ${MTD.due} 天`:'当天'}`;
@@ -136,7 +136,7 @@ MS.todoRule=()=>{
       <div class="bt">谁收到</div>
       ${row('本人','业务员本人，只有自己的单',ok)}
       ${row('抄送主管','过期了还没处理的，抄送销售主管',ok,'锁卷到期当时抄送，夜里到期的第二天早上抄送；订单过了交货日还没发完、清点了到第二天还没过磅，第二天早上抄送；报价过期不抄送')}
-      ${row('主管那边','看得到全部门抄送过还没处理的，可以催办',as,'主管催了，本人在企业微信里收到一条，提醒页那一条上写着主管什么时候催过')}
+      ${row('主管那边','看得到全部门过期了还没处理的，可以催办、代为延期或释放锁卷、先放着',ok,'订单发货和过磅主管不代办。主管催了、代办了，本人在企业微信里收到一条。工作日早上 8:30 主管收到一条部门汇总')}
       <div class="bt">企业微信什么时候推</div>
       ${row('早上',`工作日 ${MPUSHT} 推一条汇总`,ok,'没有要办的事那天不推')}
       ${row('白天','变成「今天要办」的，当时推一条',ok)}
@@ -152,15 +152,23 @@ MS.todoRule=()=>{
    还没到时间的不记，示意页上列在「接下来会推的」里；事情办了，它就不会推。 */
 const MWX=[], MWXS={}, MPDEMO={}, MPUNDO=[];
 const mPushLine=(x,ref)=>`${cshort(x.cust)||'未指定客户'} ${x.no}：${x.pl(ref)}`;
-const mBossLine=(x,ref)=>`${MME} · ${cshort(x.cust)||'未指定客户'} ${x.no}：${x.k==='lock'?`锁卷${mDaySp(x.ex,ref)} 到期，没延期也没转订单`:x.k==='due'?`交货日 ${x.due.slice(5)} 已过，还没发完`:`${mDayT(x.ct,ref)} 清点，到现在还没过磅`}`;
+const mBossLine=(x,ref)=>`${x.who||MME} · ${cshort(x.cust)||'未指定客户'} ${x.no}：${x.k==='lock'?`锁卷${mDaySp(x.ex,ref)} 到期，没延期也没转订单`:x.k==='due'?`交货日 ${x.due.slice(5)} 已过，还没发完`:`${mDayT(x.ct,ref)} 清点，到现在还没过磅`}`;
 const mPushGrp=(n,l,ln)=>[n,l.slice(0,5).map(ln),l.length>5?`还有 ${l.length-5} 条`:''];
-/* 早上 8:30：业务员一条（工作日是汇总，休息日只有今天要办的）；主管一条（夜里到期的锁卷、昨天该交没交完的订单、昨天清点了还没过磅的） */
+/* 早上 8:30：业务员一条（工作日是汇总，休息日只有今天要办的）。
+   主管一条：工作日是部门汇总（全部门还有几件过期了没处理、分别是谁的，新抄送的单独列出来，先放着的不算）；
+   休息日只有新抄送的（夜里到期的锁卷、昨天该交没交完的订单、昨天清点了还没过磅的）。 */
 function mPushMorning(tm){
-  const ev=[], a=mTodoAll(tm), hol=mIsHol(tm), bad=a.filter(x=>x.lv==='bad'), warn=hol?[]:a.filter(x=>x.lv!=='bad'), n=bad.length+warn.length, day=dstr(tm), d0=mDay0(tm), pm0=d0-D+MOFFH*H;
+  const ev=[], a=mTodoAll(tm), hol=mIsHol(tm), bad=a.filter(x=>x.lv==='bad'), warn=hol?[]:a.filter(x=>x.lv!=='bad'), n=bad.length+warn.length, day=dstr(tm);
   if(n)ev.push({id:'sum@'+day,k:'sum',to:'me',t:tm,title:hol?`今天要办：${n} 条`:`今天的提醒：${n} 条${bad.length?`，${bad.length} 条今天要办`:''}`,
     groups:[['今天要办',bad],['快到了',warn]].filter(g=>g[1].length).map(([nm,l])=>mPushGrp(hol?'':nm,l,x=>mPushLine(x,tm)))});
-  const cc=[...a.filter(x=>x.k==='lock'&&x.ex>pm0&&x.ex<=tm),...a.filter(x=>x.k==='due'&&x.n===-1),...a.filter(x=>x.k==='wt'&&!x.hasW&&x.ct<d0&&x.ct>=d0-D)];
-  if(cc.length)ev.push({id:'ccs@'+day,k:'ccs',to:'boss',t:tm,title:`${MME}有 ${cc.length} 件事过期了，还没处理`,groups:[mPushGrp('',cc,x=>mBossLine(x,tm))]});
+  const ba=mBossAll(tm), B=ba.filter(x=>!x.held), nw=B.filter(x=>x.cc===tm), hn=ba.length-B.length, bk=B.filter(x=>x.back&&x.back.until===day).length;
+  if(hol){if(nw.length){const ws=[...new Set(nw.map(x=>x.who))];
+    ev.push({id:'ccs@'+day,k:'ccs',to:'boss',t:tm,title:`${ws.length===1?ws[0]:MDEPT}有 ${nw.length} 件事过期了，还没处理`,groups:[mPushGrp('',nw,x=>mBossLine(x,tm))]})}}
+  else if(B.length){
+    const kn=l=>['lock','due','wt'].map(k=>[MTK[k][0],l.filter(x=>x.k===k).length]).filter(x=>x[1]).map(x=>x.join(' ')).join('、');
+    const ws=[...new Set(B.map(x=>x.who))].map(w=>[w,B.filter(x=>x.who===w)]).sort((p,q)=>q[1].length-p[1].length);
+    ev.push({id:'bsum@'+day,k:'bsum',to:'boss',t:tm,title:`${MDEPT}：还有 ${B.length} 件过期了没处理${nw.length?`，${nw.length} 件是新的`:''}`,
+      groups:[nw.length?mPushGrp('新抄送的',nw,x=>mBossLine(x,tm)):null,['一共',ws.map(([w,l])=>`${w} ${l.length} 件：${kn(l)}`),[bk&&`${bk} 件是之前先放着、今天到日子的`,hn&&`另有 ${hn} 件先放着`].filter(Boolean).join('；')]].filter(Boolean)})}
   return ev;
 }
 function mPushDay(){
@@ -177,8 +185,8 @@ function mPushDay(){
   const g=[['今晚到明早到期',S.filter(x=>nm[x.k]&&x.ex>pm&&x.ex<=am2)],['今天交货，还没发完',S.filter(x=>x.k==='due'&&x.n===0)],['清点了，还没过磅',S.filter(x=>x.k==='wt'&&!x.hasW)]]
     .map(([n,l])=>[n,l.filter(x=>!x.mute)]).filter(x=>x[1].length), cnt=g.reduce((s,x)=>s+x[1].length,0);
   if(cnt)ev.push({id:'off@'+dstr(t),k:'off',to:'me',t:pm,title:`下班前：还有 ${cnt} 件事没办`,groups:g.map(([n,l])=>mPushGrp(n,l,x=>mPushLine(x,pm)))});
-  /* 主管今天催办的：当时推给本人一条。内容是催的那一刻记下的，事情后来办了也不变 */
-  Object.keys(MBN).forEach(k=>MBN[k].forEach(n=>{if(n.to===MME&&n.line&&n.t>=d0)ev.push({id:'n:'+k+'@'+n.t,k:'now',to:'me',t:n.t,key:k,title:n.title,groups:[['',[n.line],'']]})}));
+  /* 主管今天催办、代为处理的：当时推给本人一条。内容是那一刻记下的，事情后来办了也不变 */
+  MBP.forEach(n=>{if(n.to===MME&&n.line&&n.t>=d0)ev.push({id:'b:'+n.key+'@'+n.t,k:'now',to:'me',t:n.t,key:n.key,title:n.title,groups:[['',[n.line],'']]})});
   return ev.concat(mPushMorning(am2)).sort((a,b)=>a.t-b.t||(a.to==='boss')-(b.to==='boss'));
 }
 function mPushSync(){
