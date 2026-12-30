@@ -430,6 +430,7 @@ select.in{padding-right:26px;background:#fff url("data:image/svg+xml,%3Csvg xmln
 .bbl span{position:relative;flex:none;width:30px;height:30px;border-radius:8px;border:1px solid var(--line,#dfe4ee);display:grid;place-items:center}.bbl svg{width:17px;height:17px}.bbl .bdg{position:absolute;top:-5px;right:-5px}
 .bsm p.mu{color:var(--tx2)}
 .askst{font-size:12px;color:#8a4a04}.td .r3 p.ng.wt{color:var(--pri)}
+.wxt em.dep{background:#e8e2fb;color:#4b3a9a}.wxm.dep>i{background:#6b55c9}
 </style>
 </head>
 <body>
@@ -2749,7 +2750,7 @@ function mJobPage(j){
     +`<main class="bd" id="pgBody">
       <div class="card"><h4>${typeChip(j)}${phChip(ph)}${ls.some(l=>item(l.coilId).availPcs<=0&&item(l.coilId).transitPcs)?'<span class="chip warn">含在途预锁</span>':''}${jobSoon(j)?'<span class="chip bad">即将到期</span>':''}</h4>
         <div class="kvg">${mKv('客户',esc(j.customer),'w2')}${mKv('来源',`${ls.reduce((s,l)=>s+l.qty,0)} ${u} / ${f3(W)} 吨`)}${mKv('材质规格',`${c0.material} ${tf(c0)}×${c0.width}${c0.isCoil?'':'×'+c0.lenM*1000}`)}
-          ${mKv('锁定时间',dtstr(ls[0].lockedAt))}${mKv('到期',ph==='ordered'?'已转订单，锁定至发货':`${dtstr(ex)}<br><span class="${jobSoon(j)?'badc b':'muted'}" style="font-size:12px" data-exp="${ex}">${remainText(ex)}</span>${(q=>q?`<br><span class="askst">${q.no?`${MBOSS}没同意延期`:`已请${MBOSS}延期，等他处理`}</span>`:'')(!canExtend(j)&&mAsk(j))}`)}
+          ${mKv('锁定时间',dtstr(ls[0].lockedAt))}${mKv('到期',ph==='ordered'?'已转订单，锁定至发货':`${dtstr(ex)}<br><span class="${jobSoon(j)?'badc b':'muted'}" style="font-size:12px" data-exp="${ex}">${remainText(ex)}</span>${(q=>q?`<br><span class="askst">${q.no?`${mByN(q.no.by)}没同意延期`:mAskDep(q)?`已请${MBOSS}延期，转给${MDEP}了，等处理`:`已请${MBOSS}延期，等他处理`}</span>`:'')(!canExtend(j)&&mAsk(j))}`)}
           ${mKv('结算',`${j.settle==='src'?'按原料':'按成品'} · ${pn}费 ${j.fee} ${FEEU[j.type]}`)}${dep?mKv('定金','¥'+fmt(dep)):''}${mKv('业务员',j.salesman)}${j.note?mKv('备注',esc(j.note),'w2'):''}</div></div>
       <div class="sec"><b>来源${u==='卷'?'卷':'板'}与排产占用</b></div><div class="card" id="lkSum">${mJobSum(j)}</div>
       <div class="sec"><b>${j.type==='激光'?'切割':j.type}明细</b><span>点一条可以改</span></div><div id="lkOuts">${mJobOuts(j)}</div>
@@ -2823,8 +2824,8 @@ MS.jobMore=()=>{
   return {title:j.no,body:`<button class="opt" data-act="mDo" data-do="jobAppend" ${dis}>${IC.plus}<span>追加锁${u}<small>回库存里再选，新锁的并进这张加工单</small></span></button>
     ${j.type==='开平'?`<button class="opt" data-act="mDo" data-do="openDemand" ${dis}>${IC.layers}<span>按开平板需求配卷<small>录客户要的板，新锁的卷追加到这张加工单</small></span></button>`:''}
     ${ce?`<button class="opt" data-act="mDo" data-do="lockExtend" ${dis}>${IC.bolt}<span>延期 24 小时<small>${ph==='ordered'?'已转订单，锁定至发货':`${ex<=now()?'已经到期，从现在起算 24 小时。':''}新的到期时间 ${dtstr(extendTo(ex))}`}</small></span></button>`
-      :q&&!q.no?`<button class="opt" data-act="mAskOff" data-id="${j.id}">${IC.bolt}<span>撤回延期申请<small>${mDayT(q.t)} 请${MBOSS}延期了（${esc(mAskWhy(q))}），等他处理</small></span></button>`
-      :`<button class="opt" data-act="mSheet" data-k="askExt" data-id="${j.id}">${IC.bolt}<span>请主管延期<small>从锁定算起，再延期就超过 ${LOCKMAXH} 小时了：自己延不了，选个原因请${MBOSS}延${q?`。上一次他没同意：${esc(mAskWhy(q.no))}`:''}</small></span></button>`}
+      :q&&!q.no?`<button class="opt" data-act="mAskOff" data-id="${j.id}">${IC.bolt}<span>撤回延期申请<small>${esc(mAskSt(q))}</small></span></button>`
+      :`<button class="opt" data-act="mSheet" data-k="askExt" data-id="${j.id}">${IC.bolt}<span>请主管延期<small>从锁定算起，再延期就超过 ${LOCKMAXH} 小时了：自己延不了，选个原因请${MBOSS}延${q?`。上一次${mByN(q.no.by)}没同意：${esc(mAskWhy(q.no))}`:''}</small></span></button>`}
     <button class="opt danger" data-act="mDo" data-do="lockRelease" ${dis}>${IC.x}<span>解锁释放<small>原料恢复可售，已录的加工明细一并删除</small></span></button>
     <button class="opt" data-act="mDo" data-do="mApsJob">${IC.layers}<span>生产进度<small>排程和进度跟踪在 PC 端「生产排程」里</small></span></button>`};
 };
@@ -3602,6 +3603,9 @@ window.addEventListener('keydown',e=>{if(e.key!=='Enter'||!(e.target&&e.target.d
      主管还没处理锁卷就到期了的，照常抄送，申请并到过期的那一条里。
      已确认的四条（2026-12-30）：只要自己延不了就能请，不用等到快到期；主管同意固定延 24 小时，下一次还要再请；主管不延之后可以再请，不限次数；
      主管不延的时候不能顺手释放，等到期后再催或释放。原因用哪几个、能不能撤回、申请晚上也推、算进主管的铃铛，还是原型先定的。
+   · 代批人（2026-12-30 定做，细则都是原型先定的）：主管 2 小时没处理，或者离到期不到 1 小时（先到的那个），申请同时转给代批人（原型里是赵总监）。
+     转过去之后主管和代批人谁批都行，代批人能做的和主管一样（延期 24 小时，或者不延并给原因）；结果推给业务员，代批人批的另外告诉主管一声。
+     锁卷到期之后不再归代批人：和原来一样并到主管那边过期的那一条里。已经到期才请的不转。
    还是原型先定的：同一件事只抄送一次、设了今天不提醒的过期了照样抄送、汇总每段最多列 5 条。
    原型发不了企业微信消息：推送只做了「会收到什么」的示意页，消息内容是按同一套规则生成的。 */
 Object.assign(IC,{bell:'<svg viewBox="0 0 16 16"><path d="M8 1.5A4.5 4.5 0 003.5 6v2.6L2 11v1h12v-1l-1.5-2.4V6A4.5 4.5 0 008 1.5zM6.4 13a1.6 1.6 0 003.2 0z"/></svg>'});
@@ -3609,7 +3613,8 @@ const MBOSS='李主管', MDEPT='销售一部';                  /* 销售主管�
 const MBQ={};                                            /* 请主管延期：锁卷的 key -> {t,reason,note,ex,no}。ex 是申请那一刻的到期时间；no 是主管不延时记的 {t,reason,note} */
 const MBQR=['客户确认还要，等他下单','客户在走付款流程','等客户确认加工尺寸'];      /* 请主管延期的原因 */
 const MBQN=['锁得太久了，让客户先下单','这批货别的客户要','客户欠款还没结清'];       /* 主管不延的原因 */
-const MBN={}, MBH={}, MBP=[];                            /* 主管那一侧（m4f-boss.js）。MBN 催办记录：key -> [{t,to}]；MBH 先放着：key -> {t,reason,note,until}；MBP 主管催办、代为处理后推给业务员的消息 */
+const MDEP='赵总监', MDEPH=2, MDEPL=1;                   /* 代批人；主管 2 小时没处理，或者离到期不到 1 小时，申请转给代批人 */
+const MBN={}, MBH={}, MBP=[];                            /* 主管那一侧（m4f-boss.js）。MBN 催办记录：key -> [{t,to}]；MBH 先放着：key -> {t,reason,note,until}；MBP 人发起的消息：主管催办、代为处理后推给业务员的，业务员请延期推给主管的，转给代批人的，代批人批完告诉主管的（fyi） */
 const MME='王磊';                                        /* 当前登录的业务员：PC 原型右上角写死的就是他 */
 const MTD0={lock:24,quote:1,due:2};                      /* 锁卷到期前（小时）、报价到期前（天）、交货日前（天） */
 const MTD={...MTD0,mute:{}};                             /* mute：今天不再提醒的 */
@@ -3698,7 +3703,7 @@ function mTodoCard(x){
   return `<div class="td ${x.lv} ${M.todo&&M.todo.hl===x.key?'hl':''}" data-key="${x.key}">
     <div class="r1"><span class="chip ${tc}">${tn}</span><b>${esc(cshort(x.cust))||'未指定客户'}</b><code>${x.no}</code></div>
     <div class="r2"><b>${x.why}</b>${x.st?`<span class="chip ${x.st==='待发货'?'ok':'warn'}">${x.st}</span>`:''}<span>${x.when}</span></div>
-    <div class="r3">${x.more.map(t=>`<p>${esc(t)}</p>`).join('')}${ng?`<p class="ng">${MBOSS}${mDaySp(ng[ng.length-1].t)} 催过${ng.length>1?`，一共催了 ${ng.length} 次`:''}</p>`:''}${hd?`<p class="ng">${MBOSS}先放着了：${esc(mBossWhy(hd))}，放到 ${hd.until.slice(5)}</p>`:''}${q?`<p class="ng ${q.no?'':'wt'}">${q.no?`${MBOSS}${mDaySp(q.no.t)} 没同意延期：${esc(mAskWhy(q.no))}`:`${mDayT(q.t)} 请${MBOSS}延期了（${esc(mAskWhy(q))}），等他处理`}</p>`:''}</div>
+    <div class="r3">${x.more.map(t=>`<p>${esc(t)}</p>`).join('')}${ng?`<p class="ng">${MBOSS}${mDaySp(ng[ng.length-1].t)} 催过${ng.length>1?`，一共催了 ${ng.length} 次`:''}</p>`:''}${hd?`<p class="ng">${MBOSS}先放着了：${esc(mBossWhy(hd))}，放到 ${hd.until.slice(5)}</p>`:''}${q?`<p class="ng ${q.no?'':'wt'}">${q.no?`${mByN(q.no.by)}${mDaySp(q.no.t)} 没同意延期：${esc(mAskWhy(q.no))}`:esc(mAskSt(q))}</p>`:''}</div>
     <div class="r4"><a class="mu" data-act="mTodoMute" data-key="${x.key}">今天不提醒</a>${x.acts.map(([t,go],i,ar)=>`<button class="btn sm ${i===ar.length-1?'pri':''}" data-act="mTodoDo" data-go="${go}" data-id="${x.id}">${t}</button>`).join('')}</div></div>`;
 }
 const mTodoRule=()=>`锁卷到期前 ${MTD.lock} 小时 · 报价到期前 ${MTD.quote} 天 · 交货日前${MTD.due?` ${MTD.due} 天`:'当天'} · 清点完还没过磅`;
@@ -3738,13 +3743,14 @@ MS.todoRule=()=>{
       ${row('本人','业务员本人，只有自己的单',ok)}
       ${row('抄送主管','过期了还没处理的，抄送销售主管',ok,'锁卷到期当时抄送，夜里到期的第二天早上抄送；订单过了交货日还没发完、清点了到第二天还没过磅，第二天早上抄送；报价过期不抄送')}
       ${row('主管那边','看得到全部门过期了还没处理的，可以催办、代为延期或释放锁卷、先放着',ok,`订单发货和过磅主管不代办。延期已经到期的锁卷，本人和主管都是从点的那一刻起算 24 小时；从锁定算起累计超过 ${LOCKMAXH} 小时的延期，本人点不了，只能主管延，本人可以点「请主管延期」。主管催了、代办了，本人在企业微信里收到一条。主管先放着的，最长 7 天，本人这边照常提醒`)}
+      ${row('代批人',`主管 ${MDEPH} 小时没处理的延期申请，转给代批人`,'<i class="chip warn">待确认</i>',`只管「请主管延期」的申请：发出 ${MDEPH} 小时主管还没处理，或者离到期不到 ${MDEPL} 小时，同时转给代批人（原型里是${MDEP}）。之后主管和代批人谁批都行，批完告诉本人；代批人批的另外告诉主管。锁卷到期之后不再归代批人`)}
       <div class="bt">企业微信什么时候推</div>
       ${row('早上',`工作日 ${MPUSHT} 推一条汇总`,ok,'没有要办的事那天不推')}
       ${row('白天','变成「今天要办」的，当时推一条',ok)}
       ${row('再推一次',`锁卷、报价剩 ${MTDR} 小时还没处理，再推本人一次`,ok)}
       ${row('晚上',`${MOFFT} 到第二天 ${MPUSHT} 不推`,ok,`${MOFFT} 把今晚到明早要到期的一次推出来。今天交货还没发完的、清点了还没过磅的也放在这一条里`)}
       ${row('休息日','不推汇总，只推今天要办的',ok,`周六、周日和法定节假日算休息日；调休上班的那天算工作日。法定节假日按国家每年公布的放假安排${nx[0]?`，下一个是${nx[0]}`:''}${nx[1]?`；下一个调休上班是 ${nx[1]}`:''}`)}
-      <div class="tip">这一页上的每一条都是 2026-12-29、12-30 问来的。一件事发生之前的节点不补推（刚锁的 2 小时锁卷，不会当时就推「还有 2 小时到期」）。还有两处小的没问过，不在这一页上：同一件事同一个节点只推一次、抄送主管也只抄送一次；汇总每段最多列 5 条。</div>`,
+      <div class="tip">这一页上标着「已确认」的每一条都是 2026-12-29、12-30 问来的；「代批人」那一条是原型先定的，还没问过。一件事发生之前的节点不补推（刚锁的 2 小时锁卷，不会当时就推「还有 2 小时到期」）。还有两处小的没问过，不在这一页上：同一件事同一个节点只推一次、抄送主管也只抄送一次；汇总每段最多列 5 条。</div>`,
     foot:'<button class="btn" data-act="mWx">看企业微信收到的样子</button><button class="btn pri blk" data-act="mClose">知道了</button>'};
 };
 /* ---------- 企业微信推送：会收到什么（示意） ----------
@@ -3752,8 +3758,15 @@ MS.todoRule=()=>{
    到了时间的记进 MWX，算「发出去」了，发出去就不变：事情后来办了，消息还在，点开时提醒页里已经没有那一条。
    还没到时间的不记，示意页上列在「接下来会推的」里；事情办了，它就不会推。 */
 const MWX=[], MWXS={}, MPDEMO={}, MPUNDO=[];
+const MWXO={me:0,boss:1,dep:2}, MWXW={me:MME+'收到',boss:'销售主管收到',dep:'代批人收到'}, mWxSort=(a,b)=>a.t-b.t||MWXO[a.to]-MWXO[b.to];
 const mPushLine=(x,ref)=>`${cshort(x.cust)||'未指定客户'} ${x.no}：${x.pl(ref)}`;
 const mBossLine=(x,ref)=>`${x.who||MME} · ${cshort(x.cust)||'未指定客户'} ${x.no}：${x.k==='lock'?`锁卷${mDaySp(x.ex,ref)} 到期，没延期也没转订单`:x.k==='due'?`交货日 ${x.due.slice(5)} 已过，还没发完`:`${mDayT(x.ct,ref)} 清点，到现在还没过磅`}`;
+const mAskDepMsg=(j,q)=>{const t=mAskDepAt(q);return {t,to:MDEP,key:'lock:'+j.id,qt:q.t,title:`${j.salesman||MME}的延期申请转给你了`,line:`${mAskLine({cust:j.customer,no:j.no,ex:q.ex,hrs:mLockedH(j,t),q},t)}。${mAskDepWhy(q)}`}};
+/* 一条申请了结（批了、不延、撤回）：之前转给过代批人的，把那条消息记下来，不然申请没了，已经推出去的那一条也跟着没了 */
+function mAskEnd(key,t=now()){
+  const q=MBQ[key], j=jobById(key.slice(5)), da=q&&mAskDepAt(q);
+  if(q&&!q.no&&j&&da<q.ex&&da<=t&&!MBP.some(n=>n.to===MDEP&&n.key===key&&n.qt===q.t))MBP.push(mAskDepMsg(j,q));
+}
 const mAskLine=(x,ref)=>`${x.who||MME} · ${cshort(x.cust)||'未指定客户'} ${x.no}：锁卷${mDaySp(x.ex,ref)} 到期，从锁定算起已经 ${x.hrs} 小时。原因：${mAskWhy(x.q)}`;
 const mPushGrp=(n,l,ln)=>[n,l.slice(0,5).map(ln),l.length>5?`还有 ${l.length-5} 条`:''];
 /* 早上 8:30：业务员一条（工作日是汇总，休息日只有今天要办的）。
@@ -3790,13 +3803,16 @@ function mPushDay(){
   /* 主管今天催办、代为处理的：当时推给本人一条。内容是那一刻记下的，事情后来办了也不变 */
   MBP.forEach(n=>{if(n.to===MME&&n.line&&n.t>=d0)ev.push({id:'b:'+n.key+'@'+n.t,k:'now',to:'me',t:n.t,key:n.key,title:n.title,groups:[['',[n.line],'']]})});
   /* 业务员请主管延期的：当时推给主管一条。和主管催办一样是人发起的，不受晚上不推的限制 */
-  MBP.forEach(n=>{if(n.to===MBOSS&&n.t>=d0)ev.push({id:'q:'+n.key+'@'+n.t,k:'now',ask:true,to:'boss',t:n.t,key:n.key,title:n.title,groups:[['',[n.line],'']]})});
-  return ev.concat(mPushMorning(am2)).sort((a,b)=>a.t-b.t||(a.to==='boss')-(b.to==='boss'));
+  MBP.forEach(n=>{if(n.to===MBOSS&&n.t>=d0)ev.push({id:(n.fyi?'qf:':'q:')+n.key+'@'+n.t,k:'now',ask:!n.fyi,fyi:!!n.fyi,to:'boss',t:n.t,key:n.key,title:n.title,groups:[['',[n.line],'']]})});
+  /* 转给代批人的：到点主管还没处理的申请，推给代批人一条。已经了结的（批了、撤回了）在了结时记进了 MBP，还没了结的在这里现算 */
+  const dq=actJobs().filter(mMine).map(j=>[j,MBQ['lock:'+j.id]]).filter(([j,q])=>q&&!q.no&&jobPhase(j)!=='ordered'&&jobExpire(j)===q.ex&&mAskDepAt(q)<q.ex).map(([j,q])=>mAskDepMsg(j,q));
+  [...MBP.filter(n=>n.to===MDEP),...dq].forEach(n=>{if(n.t>=d0)ev.push({id:'qd:'+n.key+'@'+n.qt,k:'now',ask:true,to:'dep',t:n.t,key:n.key,title:n.title,groups:[['',[n.line],'']]})});
+  return ev.concat(mPushMorning(am2)).sort(mWxSort);
 }
 function mPushSync(){
   const t=now(); let n=0;
   mPushDay().forEach(e=>{if(e.t>t||MWXS[e.id])return;MWXS[e.id]=1;MWX.push(e);n++});
-  if(n)MWX.sort((a,b)=>a.t-b.t||(a.to==='boss')-(b.to==='boss'));
+  if(n)MWX.sort(mWxSort);
 }
 function mPushInit(){MWX.length=0;Object.keys(MWXS).forEach(k=>delete MWXS[k]);mPushSync()}
 /* 目录里看推送用的演示数据：把两张还没到期的加工订货改成今天中午到期、今晚到期，白天再推、下班前那一条、抄送主管才都有内容。离开时改回去 */
@@ -3809,10 +3825,10 @@ function mPushUndemo(){Object.keys(MPDEMO).forEach(id=>{const l=state.locks.find
 function mWxPage(){
   mPushSync();
   const t=now(), fut=mPushDay().filter(e=>e.t>t&&!MWXS[e.id]), hol=mIsHol(t), dk=mDayKind(t);
-  const msg=(m,f)=>`<div class="wxt">${mDayT(m.t)}<em class="${m.to}">${m.to==='boss'?'销售主管收到':MME+'收到'}</em></div>
+  const msg=(m,f)=>`<div class="wxt">${mDayT(m.t)}<em class="${m.to}">${MWXW[m.to]}</em></div>
     <div class="wxm ${m.to} ${f?'fut':''}" data-act="mWxOpen" data-key="${m.key||''}" data-to="${m.to}" ${f?'data-fut="1"':''}><i>${IC.bell}</i><div class="wxc">
       <b>${esc(m.title)}</b>${m.groups.map(([n,ls,more])=>`${n?`<h6>${n}</h6>`:''}${ls.map(l=>`<p>${esc(l)}</p>`).join('')}${more?`<p class="muted">${more}</p>`:''}`).join('')}
-      ${f?'<div class="wxe0"></div>':`<div class="wxf"><span>${m.ask?'打开处理':m.to==='boss'?'打开看过期了还没处理的':m.k==='now'?'打开处理':'打开提醒'}</span>${IC.back}</div>`}</div></div>`;
+      ${f?'<div class="wxe0"></div>':`<div class="wxf"><span>${m.ask?'打开处理':m.fyi?'打开部门的提醒':m.to==='boss'?'打开看过期了还没处理的':m.k==='now'?'打开处理':'打开提醒'}</span>${IC.back}</div>`}</div></div>`;
   return {key:'wx',html:mHd('销售工作台',{back:'mWxBack',sub:'企业微信 · 应用消息（示意）'})
     +`<main class="bd wxp" id="pgBody">
       <div class="tip" style="margin-top:0">这一页不是应用里的页面，是示意在企业微信里会收到什么。原型发不了真的消息，内容是按同一套规则生成的。应用叫什么名字、消息用哪种卡片，是原型先定的。</div>
@@ -3822,6 +3838,7 @@ function mWxPage(){
       <div class="wxd"><b>现在 ${dtstr(t).slice(6)}</b><span>从现在起一直不处理的话，接下来会推这些</span></div>
       ${fut.length?fut.map(m=>msg(m,1)).join(''):'<div class="wxz">到明天早上之前没有要推的</div>'}
       <div class="tip wxe wxb" data-act="mBoss">${IC.share}<span><b>销售主管点开抄送看到什么</b>全部门抄送过、到现在还没处理的事，可以催办。</span><a class="lnk">看主管的页面</a></div>
+      <div class="tip wxe wxb" data-act="mBoss" data-to="dep">${IC.share}<span><b>代批人看到什么</b>${MBOSS}没处理、转给他的延期申请。</span><a class="lnk">看代批人的页面</a></div>
       <div class="wxn">消息里的时间写「今天 14:00」，不写「还剩几小时」，因为可能过一阵才看到。<br>消息发出去就不变；点开时事情已经办了的，提醒页里不会再有那一条。<br>${MOFFT} 到第二天 ${MPUSHT} 之间不推。</div>
     </main>`};
 }
@@ -3835,6 +3852,15 @@ function mTodoAfter(){
 /* 这张加工单现在算数的延期申请：到期时间变了（主管延了）、转了订单、释放了，之前的申请就不算了 */
 const mAsk=(j,t=now())=>{const q=j&&MBQ['lock:'+j.id];return q&&q.t<=t&&jobPhase(j)!=='ordered'&&jobExpire(j)===q.ex?q:null};
 const mAskWhy=h=>h.reason==='其他'?h.note:h.reason+(h.note?`（${h.note}）`:'');
+/* 申请什么时候转给代批人：发出 2 小时，或者离到期只剩 1 小时，先到的那个（不到 1 小时才请的，发出时就同时给两个人）。结果不早于到期的，就是不转 */
+const mAskDepAt=q=>Math.max(q.t,Math.min(q.t+MDEPH*H,q.ex-MDEPL*H));
+const mAskDep=(q,t=now())=>!!q&&!q.no&&t>=mAskDepAt(q)&&t<q.ex;             /* 现在是不是代批人也能批：转过去了、还没到期 */
+const mAskDepWhy=q=>mAskDepAt(q)===q.t+MDEPH*H?`${MBOSS} ${MDEPH} 小时没处理`:mAskDepAt(q)===q.t?`离到期不到 ${MDEPL} 小时`:`离到期只剩 ${MDEPL} 小时，${MBOSS}还没处理`;
+const mByN=by=>by===MDEP?`${MDEP}（代批）`:MBOSS;
+/* 业务员这边看到的申请状态 */
+const mAskSt=(q,t=now())=>{const da=mAskDepAt(q), hd=`${mDayT(q.t)} 请${MBOSS}延期了（${mAskWhy(q)}）`;
+  return t>=q.ex||da>=q.ex?`${hd}，等他处理`:t<da?`${hd}，等他处理。${mDayT(da)} 还没处理，转给${MDEP}代批`
+    :`${hd}。${da>q.t?`他还没处理，${mDayT(da)} 转给${MDEP}了`:`离到期不到 ${MDEPL} 小时，同时发给了${MDEP}`}，两个人谁批都行`};
 const mLockedH=(j,t=now())=>Math.floor((t-jobLockedAt(j))/H);
 const mTodoSig=()=>`${state.tab}|${M.jobOpen}|${JSON.stringify(state.docView)}`;
 function mTodoShow(){
@@ -3856,7 +3882,7 @@ Object.assign(A,{
   mWxHol:el=>{MWXH=el.dataset.v==='1';mPushInit();render()},
   mWxOpen:el=>{
     if(el.dataset.fut)return toast('这一条还没推。到时间还没处理才会推','',3000);
-    if(el.dataset.to==='boss')return A.mBoss(el);
+    if(el.dataset.to!=='me')return A.mBoss(el);
     const key=el.dataset.key; M.wx=null; if(!M.todo)A.mTodo(); Object.assign(M.todo,{f:'all',hl:'',hlDone:false});
     if(key){const x=mTodoAll().find(y=>y.key===key);
       if(x&&!x.mute)M.todo.hl=key;
@@ -3884,17 +3910,24 @@ mWrap('mJobBack',(o,el)=>{if(!mTodoRet())o(el)});
 /* ---------- 请主管延期（业务员这一侧；主管那一侧在 m4f-boss.js） ---------- */
 MS.askExt=s=>{
   const j=jobById(s.id); if(!j||jobPhase(j)==='ordered'||canExtend(j))return null;
-  const ex=jobExpire(j), q=mAsk(j), ls=jobLocks(j).filter(l=>phase(l)!=='ordered'), w=ls.reduce((a,l)=>a+srcWt(l),0), rs=[...MBQR,'其他'];
+  const ex=jobExpire(j), q=mAsk(j), ls=jobLocks(j).filter(l=>phase(l)!=='ordered'), w=ls.reduce((a,l)=>a+srcWt(l),0), rs=[...MBQR,'其他'], t=now(), da=mAskDepAt({t,ex});
   return {title:'请主管延期',body:`<div class="bsm"><b>${esc(cshort(j.customer))||'未指定客户'}<code>${j.no}</code></b>
       <p class="mu">${j.type==='激光'?'激光切割':j.type} · ${ls.length} ${srcU(ls[0])} ${f3(w)} 吨 · ${dtstr(ex)} 到期${ex<=now()?'（已到期）':`（${remainText(ex)}）`}</p>
       <p class="mu">${dtstr(jobLockedAt(j))} 锁的，到现在 ${mLockedH(j)} 小时。再延期就超过 ${LOCKMAXH} 小时，自己延不了。</p>
-      ${q&&q.no?`<p>上一次${MBOSS}没同意：${esc(mAskWhy(q.no))}</p>`:''}</div>
+      ${q&&q.no?`<p>上一次${mByN(q.no.by)}没同意：${esc(mAskWhy(q.no))}</p>`:''}</div>
     <div class="sec"><b>为什么还要留着</b><span>必选</span></div>
     <div class="cwr">${rs.map(r=>`<button class="${s.reason===r?'on':''}" data-act="mAskR" data-v="${r}">${r}</button>`).join('')}</div>
     <input class="in" id="aqNote" autocomplete="off" placeholder="${s.reason==='其他'?'写一下原因':'备注（选填）'}" value="${esc(s.note||'')}">
-    <div class="tip">发给${MBOSS}，他当时会收到一条企业微信。他同意了就延期 24 小时，不同意会告诉你原因。他还没处理之前可以撤回。<br>他没处理锁卷就到期了的，货照样占着，并照常抄送给他。</div>`,
+    <div class="tip">发给${MBOSS}，他当时会收到一条企业微信。他同意了就延期 24 小时，不同意会告诉你原因。他还没处理之前可以撤回。<br>${ex<=t?`锁卷已经到期，申请写在他那边过期的那一条上；已经到期的不转给代批人。`:(da<=t?`离到期不到 ${MDEPL} 小时了：同时发给代批人${MDEP}，两个人谁批都行。<br>`:`他一直没处理的话，${mDayT(da)}（${da===t+MDEPH*H?`发出 ${MDEPH} 小时`:`离到期剩 ${MDEPL} 小时`}）转给代批人${MDEP}，两个人谁批都行。<br>`)+`没人处理锁卷就到期了的，货照样占着，并照常抄送给${MBOSS}。`}</div>`,
     foot:`<button class="btn" data-act="mClose">取消</button><button class="btn pri blk" data-act="mAskOk">发给${MBOSS}</button>`};
 };
+/* 发出一条申请：记下来，当时推给主管一条。t 只有目录里的演示会传（摆出「两小时前发的」） */
+function mAskSend(j,reason,note,t=now()){
+  const key='lock:'+j.id; mAskEnd(key,t);
+  const q=MBQ[key]={t,reason,note,ex:jobExpire(j),no:null};
+  MBP.push({t,to:MBOSS,key,title:`${j.salesman||MME}请你延期锁卷`,line:mAskLine({cust:j.customer,no:j.no,ex:q.ex,hrs:mLockedH(j,t),q},t)});
+  return q;
+}
 window.addEventListener('input',e=>{const s=M.sheet;if(s&&(s.k==='askExt'&&e.target.id==='aqNote'||s.k==='bossAskNo'&&e.target.id==='bqNote'))s.note=e.target.value},true);
 Object.assign(A,{
   mAskR:el=>{M.sheet.reason=el.dataset.v;mRenderSheet()},
@@ -3902,11 +3935,10 @@ Object.assign(A,{
     const s=M.sheet, j=jobById(s.id); if(!j)return A.mClose();
     if(!s.reason)return toast('选一个原因','warn');
     const note=(s.note||'').trim(); if(s.reason==='其他'&&!note)return toast('选了「其他」，写一下原因','warn');
-    const t=now(), key='lock:'+j.id, q=MBQ[key]={t,reason:s.reason,note,ex:jobExpire(j),no:null};
-    MBP.push({t,to:MBOSS,key,title:`${MME}请你延期锁卷`,line:mAskLine({cust:j.customer,no:j.no,ex:q.ex,hrs:mLockedH(j,t),q},t)});
-    M.sheet=null;mPushSync();render();toast(`已发给${MBOSS}。他处理了会在企业微信里告诉你`,'ok',4000)},
+    const q=mAskSend(j,s.reason,note), both=mAskDep(q,q.t);
+    M.sheet=null;mPushSync();render();toast(both?`已发给${MBOSS}。离到期不到 ${MDEPL} 小时，同时发给了代批人${MDEP}，处理了会在企业微信里告诉你`:`已发给${MBOSS}。他处理了会在企业微信里告诉你`,'ok',4000)},
   /* 撤回：主管那边不再显示。已经发出去的那条企业微信消息不变，他点开会看到「这件事已经办了」 */
-  mAskOff:el=>{delete MBQ['lock:'+el.dataset.id];M.sheet=null;render();toast(`已撤回，${MBOSS}那边不再显示这一条`,'',3500)},
+  mAskOff:el=>{const key='lock:'+el.dataset.id, dp=mAskDep(MBQ[key]);mAskEnd(key);delete MBQ[key];M.sheet=null;render();toast(`已撤回，${MBOSS}${dp?`和${MDEP}`:''}那边不再显示这一条`,'',3500)},
 });
 
 /* ============ 销售主管：过期了还没处理的 ============ */
@@ -3924,6 +3956,9 @@ Object.assign(A,{
    · 请你延期的（2026-12-30 定做；固定延 24 小时、不延之后可以再请、不延时不能顺手释放已确认，其余细则是原型先定的）：业务员自己延不了的锁卷（从锁定算起再延就超过 72 小时）可以请主管延期。
      还没到期的列在「部门」页签最上面，算进「部门」的数和铃铛；主管可以延期 24 小时（不受 72 小时限制）或者不延（要给原因），结果推给业务员。
      主管还没处理就到期了的，不再单列，申请写在过期的那一条上，在「代为处理」里办。
+   · 代批人（2026-12-30 定做，细则是原型先定的）：主管 2 小时没处理，或者离到期不到 1 小时，申请同时转给代批人（赵总监）。代批人的页面是这一页的另一种样子（M.todo.dep），
+     只有「转给你的延期申请」一段，能做的和主管一样：延期 24 小时，或者不延并给原因。谁先批算谁的；代批人批的，除了告诉业务员，另外告诉主管一声。
+     锁卷到期之后不再归代批人，并到主管这边过期的那一条里。
    数据：王磊的几条从现有数据现算，和他自己提醒页里的是同一件事，办了这里也跟着消失。
    其他业务员（张敏、陈浩）的几条和「我的」里的两条是为了演示编的，不在数据里，点不进单据。 */
 const mAt=s=>Date.parse(s+':00+08:00');
@@ -3938,7 +3973,8 @@ const MBN0={'x:JG261128-004':[{t:mAt('2026-11-30T16:40'),to:'张敏'}]};        
 const MBH0={'x:XSDD20261126-002':{t:mAt('2026-11-30T09:05'),reason:'等车间做完',note:'',until:'2026-12-04'},          /* 演示：一条还放着 */
   'x:XSDD20261124-006':{t:mAt('2026-11-28T09:10'),reason:'等非现货到货',note:'',until:'2026-12-01'}};                   /* 演示：一条放到今天，到日子了还没办 */
 const MBHN0={'x:XSDD20261126-002':1,'x:XSDD20261124-006':1}, MBHMAX=7;       /* 每一条放过几次；一次最长放几天 */
-const MBX=[], MBLOG=[], MBHN={};      /* MBLOG：主管今天代为处理、先放着的记录 */
+const MBX=[], MBLOG=[], MBHN={};      /* MBLOG：主管今天代为处理、先放着的记录；代批人批的也记在这里（by:'dep'） */
+const mIsDep=()=>!!(M.todo&&M.todo.dep);
 const MBHR={lock:['客户确认还要，等他下单','业务员请假，回来再办'],due:['客户同意晚几天交货','等车间做完','等非现货到货'],wt:['磅单还没拿回来','地磅在修']};
 function mBossReset(){
   const cp=(dst,src)=>{Object.keys(dst).forEach(k=>delete dst[k]);Object.keys(src).forEach(k=>{dst[k]=Array.isArray(src[k])?src[k].slice():typeof src[k]==='object'?{...src[k]}:src[k]})};
@@ -3966,16 +4002,17 @@ function mBossAll(t=now()){
 function mBossAsks(t=now()){
   return actJobs().filter(j=>mMine(j)&&jobExpire(j)>t&&(q=>q&&!q.no)(mAsk(j,t))).map(j=>{
     const ls=jobLocks(j).filter(l=>phase(l)!=='ordered'), w=ls.reduce((s,l)=>s+srcWt(l),0), ex=jobExpire(j), ph=jobPhase(j);
-    return {k:'lock',id:j.id,key:'lock:'+j.id,who:j.salesman||MME,real:true,cust:j.customer,no:j.no,ex,q:mAsk(j,t),hrs:mLockedH(j,t),locked:jobLockedAt(j),qty:`${ls.length} ${srcU(ls[0])} ${f3(w)} 吨`,
+    const q=mAsk(j,t);
+    return {k:'lock',id:j.id,key:'lock:'+j.id,who:j.salesman||MME,real:true,cust:j.customer,no:j.no,ex,q,da:mAskDepAt(q),dep:mAskDep(q,t),hrs:mLockedH(j,t),locked:jobLockedAt(j),qty:`${ls.length} ${srcU(ls[0])} ${f3(w)} 吨`,
       more:`${j.type==='激光'?'激光切割':j.type} · ${ls.length} ${srcU(ls[0])} ${f3(w)} 吨 · ${ph==='empty'?'还没录加工明细':'明细录了，还没转订单'}`}}).sort((a,b)=>a.ex-b.ex);
 }
 function mBossAskCard(x){
-  const t=now();
+  const t=now(), dp=mIsDep();
   return `<div class="td ${x.ex-t<MTDU*H?'bad':'warn'} ${M.todo.hl===x.key?'hl':''}" data-key="${x.key}">
     <div class="r1"><span class="chip lock">锁卷</span><b>${esc(cshort(x.cust))||'未指定客户'}</b><code>${x.no}</code></div>
-    <div class="r2"><b>${x.who}请你延期</b><span>${dtstr(x.ex)} 到期 · <span data-exp="${x.ex}">${remainText(x.ex)}</span></span></div>
+    <div class="r2"><b>${x.who}请${dp?MBOSS:'你'}延期</b><span>${dtstr(x.ex)} 到期 · <span data-exp="${x.ex}">${remainText(x.ex)}</span></span></div>
     <div class="r3"><p>${esc(x.more)}</p><p>${dtstr(x.locked)} 锁的，到现在 ${x.hrs} 小时。再延就超过 ${LOCKMAXH} 小时，${x.who}自己延不了</p>
-      <p class="ng">原因：${esc(mAskWhy(x.q))}</p><p class="cc">${mDayT(x.q.t)} 请你延期</p></div>
+      <p class="ng">原因：${esc(mAskWhy(x.q))}</p><p class="cc">${dp?`${mDayT(x.q.t)} 请${MBOSS}延期 · ${mDayT(x.da)} 转给你（${mAskDepWhy(x.q)}）`:`${mDayT(x.q.t)} 请你延期${x.dep?` · ${mDayT(x.da)} 已转给${MDEP}，你们谁批都行`:x.da<x.ex?` · ${mDayT(x.da)} 还没处理，转给${MDEP}代批`:''}`}</p></div>
     <div class="r4"><a class="mu" data-act="mSheet" data-k="bossAskNo" data-id="${x.key}">不延</a><button class="btn sm" data-act="mBossSee" data-go="job" data-id="${x.id}" data-real="1">看加工单</button><button class="btn sm pri" data-act="mBossAskOk" data-key="${x.key}">延期 24 小时</button></div></div>`;
 }
 /* 「我的」：主管自己的单。原型里李主管名下没有单据，这两条是编的，只为了看页签 */
@@ -3988,7 +4025,7 @@ function mBossCard(x){
   return `<div class="td bad ${M.todo.hl===x.key?'hl':''}" data-key="${x.key}">
     <div class="r1"><span class="chip ${tc}">${tn}</span><b>${esc(cshort(x.cust))}</b><code>${x.no}</code></div>
     <div class="r2"><b>${x.why}</b><span>${x.when}</span></div>
-    <div class="r3">${x.more.map(t=>`<p>${esc(t)}</p>`).join('')}${x.back?`<p class="ng">之前先放着（${esc(mBossWhy(x.back))}），放到 ${x.back.until.slice(5)}，到日子了还没办${x.hn>1?`（放过 ${x.hn} 次）`:''}</p>`:''}${x.ask&&!x.ask.no?`<p class="ng">${x.who}${mDaySp(x.ask.t)} 请你延期：${esc(mAskWhy(x.ask))}</p>`:''}
+    <div class="r3">${x.more.map(t=>`<p>${esc(t)}</p>`).join('')}${x.back?`<p class="ng">之前先放着（${esc(mBossWhy(x.back))}），放到 ${x.back.until.slice(5)}，到日子了还没办${x.hn>1?`（放过 ${x.hn} 次）`:''}</p>`:''}${x.ask&&!x.ask.no?`<p class="ng">${x.who}${mDaySp(x.ask.t)} 请你延期：${esc(mAskWhy(x.ask))}${mAskDepAt(x.ask)<x.ex?`。${mDayT(mAskDepAt(x.ask))} 转给过${MDEP}，也没处理`:''}</p>`:''}
       <p class="cc">${mDayT(x.cc)} 抄送给你${n?` · 催过 ${n} 次，最近一次${mDaySp(x.ng[n-1].t)}`:''}</p></div>
     <div class="r4"><a class="mu" data-act="mSheet" data-k="bossHold" data-id="${x.key}">${x.back?'再放一次':'先放着'}</a>${x.k==='lock'?`<button class="btn sm" data-act="mSheet" data-k="bossAct" data-id="${x.key}">代为处理</button>`:''}<button class="btn sm" data-act="mBossSee" data-go="${see[1]}" data-id="${x.id}" data-real="${x.real?1:''}">${see[0]}</button><button class="btn sm pri" data-act="mBossNudge" data-key="${x.key}">${n?'再催一下':'催一下'}</button></div></div>`;
 }
@@ -3996,7 +4033,8 @@ const mBossMineCard=x=>{const [tn,tc]=MTK[x.k];return `<div class="td warn"><div
   <div class="r2"><b>${x.why}</b>${x.st?`<span class="chip warn">${x.st}</span>`:''}<span>${x.when}</span></div><div class="r3">${x.more.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
   <div class="r4"><a class="mu" data-act="mBossDemoTip">今天不提醒</a>${x.acts.map((t,i,a)=>`<button class="btn sm ${i===a.length-1?'pri':''}" data-act="mBossDemoTip">${t}</button>`).join('')}</div></div>`};
 function mBossPage(){
-  mPushSync(); const all=mBossAll(), open=all.filter(x=>!x.held), held=all.filter(x=>x.held), mine=mBossMine(), tab=M.todo.bt||'dept', asks=mBossAsks(), nd=open.length+asks.length, nb=mine.length+nd;
+  if(mIsDep())return mDepPage();
+  mPushSync(); const log=MBLOG.filter(l=>!l.by), dlog=MBLOG.filter(l=>l.by), all=mBossAll(), open=all.filter(x=>!x.held), held=all.filter(x=>x.held), mine=mBossMine(), tab=M.todo.bt||'dept', asks=mBossAsks(), nd=open.length+asks.length, nb=mine.length+nd;
   const f=M.todo.f, cnt=k=>open.filter(x=>k==='all'||x.k===k).length, list=open.filter(x=>f==='all'||x.k===f);
   const who=[...new Set(list.map(x=>x.who))].map(w=>[w,list.filter(x=>x.who===w)]).sort((a,b)=>b[1].length-a[1].length), np=new Set(open.map(x=>x.who)).size;
   const pill=(k,t)=>`<button class="pill ${f===k?'on':''} ${k!=='all'&&!cnt(k)?'z':''}" data-act="mTodoF" data-k="${k}">${t} ${cnt(k)}</button>`;
@@ -4007,8 +4045,8 @@ function mBossPage(){
       ${list.length?'':`<div class="empty">${IC.bell}${f==='all'?'现在没有过期了还没处理的事':`没有「${MTK[f][0]}」这一类`}</div>`}
       ${held.length?`<div class="sec tds"><b>先放着的</b><span>${held.length} 件 · 到日子还没办，回到上面</span></div>${held.map(x=>`<div class="bh" data-key="${x.key}"><div><b>${x.who} · ${esc(cshort(x.cust))}<code>${x.no}</code></b>
         <p>${x.why} · ${esc(mBossWhy(x.held))} · 放到 ${mDateW(x.held.until)}${x.hn>1?` · 第 ${x.hn} 次`:''}</p></div><a class="lnk" data-act="mBossUnhold" data-key="${x.key}">不放了</a></div>`).join('')}`:''}
-      ${MBLOG.length?`<div class="sec tds"><b>今天你处理过的</b><span>${MBLOG.length} 条</span></div><div class="blg">${MBLOG.map(l=>`<p><code>${dtstr(l.t).slice(6)}</code>${esc(l.text)}</p>`).join('')}</div>`:''}
-      <div class="tip">这里列的是抄送过、到现在还没处理的：锁卷到期了没延期也没转订单、订单过了交货日还没发完、清点了到第二天还没过磅。业务员办了，那一条自己消失。报价过期不抄送，不在这里。<br>请你延期的：锁卷从锁定算起再延期就超过 ${LOCKMAXH} 小时，业务员自己延不了，才会来请你。你还没处理就到期了的，并到过期的那一条里。</div>`;
+      ${mBossLog('今天你处理过的',log)}${mBossLog(`${MDEP}替你批的`,dlog)}
+      <div class="tip">这里列的是抄送过、到现在还没处理的：锁卷到期了没延期也没转订单、订单过了交货日还没发完、清点了到第二天还没过磅。业务员办了，那一条自己消失。报价过期不抄送，不在这里。<br>请你延期的：锁卷从锁定算起再延期就超过 ${LOCKMAXH} 小时，业务员自己延不了，才会来请你。你还没处理就到期了的，并到过期的那一条里。<br>你 ${MDEPH} 小时没处理，或者离到期不到 ${MDEPL} 小时，申请同时转给代批人${MDEP}，你们谁批都行；他批了会在企业微信里告诉你。</div>`;
   const my=`<div class="tip" style="margin-top:10px">主管自己也带客户，这里是他自己的单，和业务员的提醒页一样。原型里${MBOSS}名下没有单据，下面两条是为了演示编的，点不进去。</div>
       <div class="sec tds"><b>快到了</b><span>${mTodoRule()}</span></div>${mine.map(mBossMineCard).join('')}`;
   return {key:'boss',after:mTodoAfter,html:mHd('提醒',{back:'mTodoBack',sub:`${MBOSS} · ${MDEPT}主管`})
@@ -4017,6 +4055,20 @@ function mBossPage(){
       <div class="bbl"><span>${IC.bell}${nb?`<i class="bdg ${open.length?'':'am'}">${nb}</i>`:''}</span><p>主管的铃铛上是 <b>${nb}</b>：我的 ${mine.length} + 部门 ${nd}${asks.length?`（过期的 ${open.length} + 请你延期的 ${asks.length}）`:''}${held.length?`。先放着的 ${held.length} 件不算`:''}</p></div>
       <div class="seg2 bseg"><button class="${tab==='mine'?'on':''}" data-act="mBossTab" data-v="mine">我的 ${mine.length}</button><button class="${tab==='dept'?'on':''}" data-act="mBossTab" data-v="dept">部门 ${nd}</button></div>
       ${tab==='mine'?my:dept}
+    </main>`};
+}
+const mBossLog=(t,l)=>l.length?`<div class="sec tds"><b>${t}</b><span>${l.length} 条</span></div><div class="blg">${l.map(x=>`<p><code>${dtstr(x.t).slice(6)}</code>${esc(x.text)}</p>`).join('')}</div>`:'';
+/* 代批人的页面：只有转给他的延期申请。主管没处理、还没到期的才在这里 */
+function mDepPage(){
+  mPushSync(); const asks=mBossAsks().filter(x=>x.dep);
+  return {key:'dep',after:mTodoAfter,html:mHd('提醒',{back:'mTodoBack',sub:`${MDEP} · 代批人`})
+    +`<main class="bd" id="pgBody">
+      <div class="tip role" style="margin-top:0">这一页是代批人（${MDEP}）看到的。原型登录的是业务员${MME}，这里换成代批人的视角。只画了转给他的延期申请，他自己别的提醒没有画。</div>
+      <div class="bbl"><span>${IC.bell}${asks.length?`<i class="bdg">${asks.length}</i>`:''}</span><p>转给你的延期申请 <b>${asks.length}</b> 件，算进代批人的铃铛</p></div>
+      <div class="sec tds"><b>转给你的延期申请</b><span>${asks.length?`${asks.length} 件 · ${MBOSS}还没处理，你们谁批都行`:'现在没有'}</span></div>
+      ${asks.map(mBossAskCard).join('')||`<div class="empty">${IC.bell}现在没有转给你的延期申请</div>`}
+      ${mBossLog('今天你处理过的',MBLOG.filter(l=>l.by))}
+      <div class="tip">什么时候转给你：业务员请${MBOSS}延期锁卷，发出 ${MDEPH} 小时他还没处理，或者离到期不到 ${MDEPL} 小时。转过来之后你和${MBOSS}谁批都行，先批的算数。<br>你能做的和他一样：延期 24 小时（在原到期时间上加，不受 ${LOCKMAXH} 小时限制），或者不延（要给原因）。批完在企业微信里告诉业务员，也告诉${MBOSS}。<br>锁卷到期了还没人处理的，不再归你：照常抄送给${MBOSS}，由他催办、代为延期或释放。</div>
     </main>`};
 }
 /* 代为处理：只有锁卷。订单发货和过磅不代办 */
@@ -4045,31 +4097,33 @@ MS.bossHold=s=>{
     foot:`<button class="btn" data-act="mClose">取消</button><button class="btn pri blk" data-act="mBossHoldOk">${x.back?'再放一次':'先放着'}</button>`};
 };
 /* 不延：要给原因，告诉业务员。锁卷照旧：没到期的到期了照常抄送，已经过期的留在列表里 */
-const mBossAskX=key=>mBossAsks().find(y=>y.key===key)||mBossAll().find(y=>y.key===key&&y.ask&&!y.ask.no&&(y.q=y.ask));
+const mBossAskX=key=>mIsDep()?mBossAsks().find(y=>y.key===key&&y.dep):mBossAsks().find(y=>y.key===key)||mBossAll().find(y=>y.key===key&&y.ask&&!y.ask.no&&(y.q=y.ask));
 MS.bossAskNo=s=>{
   const x=mBossAskX(s.id); if(!x)return null; const rs=[...MBQN,'其他'], exp=x.ex<=now();
   return {title:'不延',body:`<div class="bsm"><b>${x.who} · ${esc(cshort(x.cust))}<code>${x.no}</code></b><p class="mu">${dtstr(x.ex)} 到期${exp?'（已到期）':`（${remainText(x.ex)}）`} · ${x.qty}</p><p class="mu">${x.who}的原因：${esc(mAskWhy(x.q))}</p></div>
     <div class="sec"><b>为什么不延</b><span>必选，会告诉${x.who}</span></div>
     <div class="cwr">${rs.map(r=>`<button class="${s.reason===r?'on':''}" data-act="mAskR" data-v="${r}">${r}</button>`).join('')}</div>
     <input class="in" id="bqNote" autocomplete="off" placeholder="${s.reason==='其他'?'写一下原因':'备注（选填）'}" value="${esc(s.note||'')}">
-    <div class="tip">${exp?`锁卷已经到期，货还占着。不延的话它留在「过期了还没处理的」里，可以催${x.who}，也可以代为解锁释放。`:`不延的话，锁卷到 ${dtstr(x.ex)} 到期。到期了货不会自动放回去，会照常抄送给你，那时可以催${x.who}，也可以代为解锁释放。`}${x.who}可以再请一次。</div>`,
+    <div class="tip">${exp?`锁卷已经到期，货还占着。不延的话它留在「过期了还没处理的」里，可以催${x.who}，也可以代为解锁释放。`:mIsDep()?`不延的话，锁卷到 ${dtstr(x.ex)} 到期。到期了货不会自动放回去，会照常抄送给${MBOSS}，由他催办或代为解锁释放。你不延，${MBOSS}那边这一条也跟着了结，企业微信里会告诉他。`:`不延的话，锁卷到 ${dtstr(x.ex)} 到期。到期了货不会自动放回去，会照常抄送给你，那时可以催${x.who}，也可以代为解锁释放。`}${x.who}可以再请一次。</div>`,
     foot:`<button class="btn" data-act="mClose">取消</button><button class="btn pri blk" data-act="mBossAskNo">不延，告诉${x.who}</button>`};
 };
 window.addEventListener('input',e=>{const s=M.sheet;if(s&&s.k==='bossHold'&&e.target.id==='bhNote')s.note=e.target.value},true);
 window.addEventListener('change',e=>{const s=M.sheet;if(s&&s.k==='bossHold'&&e.target.id==='bhDate'){s.until=e.target.value;mRenderSheet()}},true);
 /* 主管办完一件事：记一笔，告诉业务员 */
-function mBossDone(x,text,title,line){
-  const t=now(); MBLOG.push({t,text}); MBP.push({t,to:x.who,key:x.key,title,line}); delete MBH[x.key];
-  M.sheet=null; mPushSync(); render(); toast(`${text}。已在企业微信里告诉${x.who}`,'ok',4500);
+/* 代批人办完：除了告诉业务员，另外告诉主管一声（fyi：[标题, 内容]） */
+function mBossDone(x,text,title,line,fyi){
+  const t=now(), dp=mIsDep(); MBLOG.push({t,text,by:dp?'dep':''}); MBP.push({t,to:x.who,key:x.key,title,line}); delete MBH[x.key];
+  if(dp&&fyi)MBP.push({t,to:MBOSS,fyi:true,key:x.key,title:fyi[0],line:fyi[1]});
+  M.sheet=null; mPushSync(); render(); toast(`${text}。已在企业微信里告诉${x.who}${dp&&fyi?`和${MBOSS}`:''}`,'ok',4500);
 }
 Object.assign(A,{
   /* 进主管的页面。从企业微信示意页进来的，返回时回到示意页；业务员自己的提醒页先收着，返回时还在 */
   mBoss:el=>{
-    const key=el&&el.dataset&&el.dataset.key||'', cur=M.todo, prev=cur&&cur.boss?cur.prev:cur, wx=!!M.wx||!!(cur&&cur.boss&&cur.wx);
-    M.todo={boss:true,bt:'dept',f:'all',hl:'',hlDone:false,sig:null,away:false,back:{tab:state.tab,docView:state.docView,jobOpen:M.jobOpen,activeJob:state.activeJob},prev:prev||null,wx};
-    M.wx=null;M.sheet=null;M.scroll.boss=0;
-    if(key){const x=mBossAll().find(y=>y.key===key)||mBossAsks().find(y=>y.key===key);
-      if(x&&!x.held)M.todo.hl=key;else toast(x?'这一条你先放着了，在页面底部':'这件事已经办了，这里没有这一条了','',4000)}
+    const ds=el&&el.dataset||{}, key=ds.key||'', dep=ds.to==='dep', cur=M.todo, prev=cur&&cur.boss?cur.prev:cur, wx=!!M.wx||!!(cur&&cur.boss&&cur.wx);
+    M.todo={boss:true,dep,bt:'dept',f:'all',hl:'',hlDone:false,sig:null,away:false,back:{tab:state.tab,docView:state.docView,jobOpen:M.jobOpen,activeJob:state.activeJob},prev:prev||null,wx};
+    M.wx=null;M.sheet=null;M.scroll.boss=0;M.scroll.dep=0;
+    if(key){const x=dep?mBossAsks().find(y=>y.key===key&&y.dep):mBossAll().find(y=>y.key===key)||mBossAsks().find(y=>y.key===key);
+      if(x&&!x.held)M.todo.hl=key;else toast(x?'这一条你先放着了，在页面底部':dep?'这件事已经办了，或者锁卷已经到期，这里没有这一条了':'这件事已经办了，这里没有这一条了','',4000)}
     render()},
   mBossTab:el=>{M.todo.bt=el.dataset.v;M.todo.hl='';M.scroll.boss=0;render()},
   mBossDemoTip:()=>toast(`「我的」里这两条是为了演示编的，点不进去。${MBOSS}自己的单和业务员的提醒页是一样的`,'',4000),
@@ -4091,17 +4145,19 @@ Object.assign(A,{
     mBossDone(x,`替${x.who}把 ${x.no} 延期到 ${dtstr(ex)}`,`${MBOSS}替你把锁卷延期了`,`${cshort(x.cust)} ${x.no}：新的到期时间${mDaySp(ex,t)}`)},
   /* 同意延期：没到期的在原到期时间上加 24 小时，不受 72 小时的限制 */
   mBossAskOk:el=>{
-    const x=mBossAsks().find(y=>y.key===el.dataset.key); if(!x)return render();
-    const j=jobById(x.id), ex=extendTo(x.ex);
+    const dp=mIsDep(), x=mBossAsks().find(y=>y.key===el.dataset.key&&(!dp||y.dep)); if(!x)return render();
+    const j=jobById(x.id), ex=extendTo(x.ex), by=dp?MDEP:MBOSS;
     confirmBox('延期 24 小时',`同意${x.who}的申请，把加工单 <b>${x.no}</b>（${x.qty}）延期到 <b>${dtstr(ex)}</b> 吗？<br>延完从锁定算起一共 ${Math.round((ex-x.locked)/H)} 小时。`,()=>{
-      const t=now(); extendJob(j,t); delete MBQ[x.key]; closeModal();
-      mBossDone(x,`同意${x.who}延期：${x.no} 延到 ${dtstr(jobExpire(j))}`,`${MBOSS}同意延期了`,`${cshort(x.cust)} ${x.no}：新的到期时间${mDaySp(jobExpire(j),t)}`)},'同意延期')},
+      const t=now(); mAskEnd(x.key,t); extendJob(j,t); delete MBQ[x.key]; closeModal();
+      const ln=`${cshort(x.cust)} ${x.no}：新的到期时间${mDaySp(jobExpire(j),t)}`;
+      mBossDone(x,`同意${x.who}延期：${x.no} 延到 ${dtstr(jobExpire(j))}`,`${mByN(by)}同意延期了`,ln,[`${MDEP}替你批了${x.who}的延期申请`,`同意延期。${ln}`])},'同意延期')},
   mBossAskNo:()=>{
     const s=M.sheet, x=mBossAskX(s.id); if(!x)return A.mClose();
     if(!s.reason)return toast('选一个原因','warn');
     const note=(s.note||'').trim(); if(s.reason==='其他'&&!note)return toast('选了「其他」，写一下原因','warn');
-    const t=now(), no=MBQ[x.key].no={t,reason:s.reason,note}, hd=MBH[x.key]; delete MTD.mute[x.key];
-    mBossDone(x,`没同意${x.who}延期 ${x.no}（${mAskWhy(no)}）`,`${MBOSS}没同意延期`,`${cshort(x.cust)} ${x.no}：${mAskWhy(no)}。锁卷${mDaySp(x.ex,t)} ${x.ex<=t?'已到期':'到期'}`);
+    const t=now(), by=mIsDep()?MDEP:MBOSS; mAskEnd(x.key,t);
+    const no=MBQ[x.key].no={t,reason:s.reason,note,by}, hd=MBH[x.key], ln=`${cshort(x.cust)} ${x.no}：${mAskWhy(no)}。锁卷${mDaySp(x.ex,t)} ${x.ex<=t?'已到期':'到期'}`; delete MTD.mute[x.key];
+    mBossDone(x,`没同意${x.who}延期 ${x.no}（${mAskWhy(no)}）`,`${mByN(by)}没同意延期`,ln,[`${MDEP}替你批了${x.who}的延期申请`,`没同意延期。${ln}`]);
     if(hd)MBH[x.key]=hd},
   mBossRel:el=>{
     const x=mBossAll().find(y=>y.key===el.dataset.key); if(!x)return render();
@@ -4220,6 +4276,7 @@ const MN={
     '事情办了那一条自己消失，没有「已读」。暂时办不了的可以点「今天不提醒」，页面底部能恢复。',
     '只列自己的单（王磊）。',
     '请主管延期：自己延不了的锁卷，点「请主管延期」选个原因发给李主管。发出去之后卡片上写着「等他处理」，按钮变成「撤回申请」；他不延的，卡片上写着他的原因，可以「再请一次」；他延了，到期时间变了，这一条按新的时间算。',
+    '主管一直没处理：卡片上写着几点转给代批人（赵总监）；转过去之后写着「两个人谁批都行」。代批人批的，卡片上写的是「赵总监（代批）」。',
     '企业微信也会收到：页面底部「看收到的样子」。',
     '已确认的规则（2026-12-29、12-30）：锁卷到期前 24 小时、报价到期前 1 天并在过期后再跟 3 天、交货日前 2 天开始提醒；只提醒业务员自己；这些数公司统一定，业务员只能看。推送的规则见「提醒规则」和「企业微信里收到的样子」。'],cut:[
     '「今天要办」的三条线也确认了（2026-12-30）：锁卷和报价剩 6 小时以内、交货当天和已经超期、清点后 2 小时还没过磅；清点完成就开始提醒过磅。',
@@ -4237,21 +4294,24 @@ const MN={
     '必须选一个原因：客户确认还要等他下单、客户在走付款流程、等客户确认加工尺寸，或者「其他」自己写。可以加备注。',
     '发出去之后：李主管当时收到一条企业微信（晚上也推，和主管催办一样是人发起的）；他的「部门」页签最上面多一段「请你延期的」。',
     '李主管同意：锁卷延期 24 小时，企业微信里告诉业务员新的到期时间。不同意：企业微信里告诉业务员原因，提醒卡片上也写着。',
-    '他还没处理之前，可以在提醒卡片或者加工单「更多」里撤回。'],cut:[
+    '他还没处理之前，可以在提醒卡片或者加工单「更多」里撤回。',
+    '主管不在、一直没处理：发出 2 小时，或者离到期不到 1 小时（先到的那个），申请同时转给代批人赵总监，之后两个人谁批都行。弹层下面写着这一张会在几点转；离到期不到 1 小时才请的，发出时就同时发给两个人。'],cut:[
     '已确认的（2026-12-30）：只要自己延不了就能请，不用等到快到期；主管同意固定延 24 小时，下一次还要再请；主管不延之后可以再请，不限次数。',
     '还是原型先定的，没有问过：原因用哪几个；能不能撤回；申请晚上也推给主管。',
     '他没处理锁卷就到期了的：货照样占着，照常抄送给他，申请写在过期的那一条上，不会在他那边出现两条。',
-    '申请只发给销售主管一个人。主管不在的时候谁来批，没有做。',
+    '代批人（2026-12-30 定做）的细则都是原型先定的，没有问过：代批人是谁（原型里写的是赵总监，正式版由公司按部门定）；2 小时和 1 小时这两个数；转过去之后主管还能不能批（现在能，谁先批算谁的）；转的时候晚上、休息日也推。',
+    '主管不能自己设「我不在」让申请直接发给代批人，只能等到点自动转。锁卷到期之后不再归代批人，并到主管那边过期的那一条里。',
     '目录里这几页用的加工单，是把 11-30 锁的那张开平单临时改成 11-28 14:00 锁的（到今天 14:00 到期，一共 72 小时），编号也跟着改成 JG261128-002，离开就改回去。']},
   bossAskNo:{t:'主管：不延',pc:'PC：没有。',how:[
     '必须选一个原因，会在企业微信里告诉业务员：锁得太久了让客户先下单、这批货别的客户要、客户欠款还没结清，或者「其他」自己写。',
     '不延之后锁卷不动：还没到期的到点到期，货还占着，照常抄送给主管，那时可以催、可以代为解锁释放；已经到期的留在「过期了还没处理的」里。',
-    '业务员可以再请一次。'],cut:[
+    '业务员可以再请一次。',
+    '代批人不延也是这一个弹层：原因照样告诉业务员，写的是「赵总监（代批）没同意延期」，另外在企业微信里告诉主管一声。'],cut:[
     '已确认的（2026-12-30）：主管不延的时候不能顺手把货释放，等到期后再催或释放；不延之后业务员可以再请，不限次数。',
     '原因用哪几个是原型先定的。']},
   todoRule:{t:'提醒规则',pc:'PC：没有。',how:[
     '规则由公司统一定，每个业务员都一样。手机上只能看，不能改。',
-    '每一条后面都标着「已确认」：是 2026-12-29、12-30 问来的。还有两处小的没问过，不在这一页上：同一件事只推一次、只抄送一次；汇总每段最多列 5 条。',
+    '除了「代批人」那一条标着「待确认」（原型先定的，还没问过），每一条后面都标着「已确认」：是 2026-12-29、12-30 问来的。还有两处小的没问过，不在这一页上：同一件事只推一次、只抄送一次；汇总每段最多列 5 条。',
     '分四块：什么时候开始提醒、什么算「今天要办」、谁收到、企业微信什么时候推。',
     '推送已确认的四条：工作日早上 8:30 推汇总；晚上（17:30 到第二天 8:30）不推，17:30 把今晚到明早要到期的一次推出来；休息日不推汇总，只推今天要办的；快到点还没处理再推本人一次，过期了还没处理抄送销售主管。',
     '2026-12-30 又确认了五条细则：「快到点」是剩 2 小时；锁卷到期当时抄送主管（夜里到期的第二天早上），订单过了交货日还没发完、清点了到第二天还没过磅的第二天早上抄送；报价过期不抄送；17:30 那条里带上今天交货还没发完的和清点了还没过磅的；周六、周日和法定节假日算休息日，调休上班的那天算工作日。'],cut:[
@@ -4266,6 +4326,7 @@ const MN={
     '「部门」只列三类：锁卷到期了没延期也没转订单、订单过了交货日还没发完、清点了到第二天还没过磅。报价过期不抄送，不在这里。',
     '按人分段，件数多的排前面；每个人里面抄送得早的排前面。上面可以按类别筛选。每条写着哪个客户、哪张单、过期多久了、什么时候抄送的、催过几次。',
     '「请你延期的」排在「部门」页签最上面：业务员自己延不了的锁卷（从锁定算起再延期就超过 72 小时）发来的申请，还没到期的。写着谁请的、什么时候锁的、到现在多少小时、还剩多久、原因。可以「延期 24 小时」（要再确认一次，在原到期时间上加，不受 72 小时限制）、「不延」（要选原因）、「看加工单」。办完在企业微信里告诉业务员。这一段算进「部门」的数和铃铛。',
+    '主管一直没处理的申请：发出 2 小时，或者离到期不到 1 小时，同时转给代批人赵总监。卡片最下面一行写着几点转、转了没有；转了之后主管照样能批，谁先批算谁的。代批人批了，主管在企业微信里收到一条，页面底部「赵总监替你批的」记一笔。',
     '还没处理锁卷就到期了的：不再单列，并到下面过期的那一条里，卡片上写着「某某请你延期：原因」，在「代为处理」里延期、解锁，或者不延。',
     '「催一下」：在企业微信里给这个业务员推一条「李主管催你处理」。业务员点开消息，定位到提醒页里的这一条，那一条上也写着主管什么时候催过。业务员设了「今天不提醒」的，主管一催就重新出现。',
     '「代为处理」只有锁卷有：延期 24 小时，或者解锁释放。订单发货和过磅不代办，只能催。',
@@ -4280,6 +4341,21 @@ const MN={
     '主管打开的单据和业务员看到的是同一页，能做的操作也一样，没有按主管的权限收窄。',
     '「请你延期的」已确认的（2026-12-30）：同意固定延 24 小时；不延的时候不能顺手释放；不延之后业务员可以再请。还是原型先定的：算进铃铛；不能「先放着」；工作日早上的部门汇总里带上还没处理的申请，休息日早上不带（发申请的当时已经推过一条）。只有王磊的单能演示，默认数据里没有申请，要从目录「请主管延期」那几页进来看。',
     '抄送之后一直没人处理要不要再往上报，没有做。改派给别的业务员，没有做。'],},
+  dep:{t:'代批人的提醒',pc:'PC：没有。',how:[
+    '这一页是代批人（赵总监）看到的。原型登录的是业务员王磊，这里换成代批人的视角。从企业微信示意页点代批人收到的那一条进来，或者点示意页底部的「看代批人的页面」。',
+    '为什么要有：请主管延期的申请原来只发给销售主管一个人，主管出差、请假、在开会，申请就没人批，锁卷到点就过期。',
+    '什么时候转过来：业务员的申请发出 2 小时主管还没处理，或者离到期不到 1 小时，先到的那个。离到期不到 1 小时才请的，发出时就同时发给主管和代批人。',
+    '只有一段「转给你的延期申请」：写着谁请的、哪张加工单、什么时候到期、锁了多久、原因、几点请的主管、几点因为什么转过来。',
+    '能做的和主管一样：「延期 24 小时」（要再确认一次，在原到期时间上加，不受 72 小时限制）、「不延」（要选原因）、「看加工单」。',
+    '转过来之后主管照样能批，谁先批算谁的：主管批了，这里那一条自己消失。',
+    '批完在企业微信里告诉业务员（写的是「赵总监（代批）」），另外告诉主管一声；页面底部「今天你处理过的」记一笔。',
+    '锁卷到期了还没人处理：不再归代批人，这里那一条消失，照常抄送给主管，并到他那边过期的那一条里（卡片上写着转给过赵总监、也没处理）。'],cut:[
+    '2026-12-30 定做。细则都是原型先定的，没有问过：代批人是谁（原型里写的是赵总监，正式版由公司按部门定，在哪里定没有做）；等 2 小时、离到期 1 小时这两个数；转过去之后主管还能不能批；代批人批完要不要告诉主管；转的时候晚上、休息日也推（和申请本身一样是人发起的事）。',
+    '代批人只管延期申请。过期了还没处理的那些事（催办、代为延期或释放、先放着）还是只有主管能办，主管长期不在时谁来接，没有做。',
+    '主管不能自己设「我不在」让申请直接发给代批人，只能等到点自动转。',
+    '代批人自己别的提醒（他也可能带客户、管别的部门）没有画，铃铛只画了转给他的这几件。',
+    '代批人没有每天早上的汇总：转给他的申请最晚在到期时就不归他了，留不到第二天。',
+    '目录里这几页的申请算今天 08:10 发的，10:10 转给赵总监；用的还是那张临时改成 11-28 14:00 锁的加工单 JG261128-002，离开就改回去。']},
   bossAct:{t:'主管：代为处理锁卷',pc:'PC：加工单上的「延期 24 小时」「解锁释放」。',how:[
     '延期 24 小时：从主管点的那一刻起再留 24 小时（已确认）。业务员自己延已经到期的锁卷也是这么算。主管延期不受 72 小时的限制；业务员自己延不了的单，这里会写一句「只有你能延」。',
     '解锁释放：锁的货放回可用库存，已录的加工明细一并删除。要再确认一次。加工单已有明细转成订单的不能释放，提示让业务员处理。',
@@ -4297,7 +4373,7 @@ const MN={
   wx:{t:'企业微信里收到的样子（示意）',pc:'PC：没有。',how:[
     '这一页不是应用里的页面，是示意在企业微信里会收到什么，用来确认推送的内容和时机。',
     '上半页是今天已经推的；下半页是从现在起一直不处理的话，接下来到明天早上会推的（虚线框）。事情办了，还没推的那几条就不会推。',
-    '每条上面写着谁收到：业务员本人，还是销售主管（抄送，橙色）。',
+    '每条上面写着谁收到：业务员本人、销售主管（抄送，橙色），或者代批人（紫色）。',
     '早上 8:30 的汇总：今天一共几条、几条今天要办，按「今天要办」「快到了」分开列，每条一行，每段最多列 5 条。没有要办的事那天不推。',
     '白天当时推的：锁卷、报价剩 6 小时；清点完 2 小时没过磅。到剩 2 小时还没处理，再推本人一次。',
     '抄送主管：锁卷到期了没延期也没转订单，当时抄送；夜里到期的、过了交货日还没发完的订单、清点了到第二天还没过磅的，第二天早上抄送（工作日并在部门汇总里，列在「新抄送的」下面）。',
@@ -4307,6 +4383,7 @@ const MN={
     '点汇总、下班前那条打开提醒页；点单独推的那一条，打开提醒页并定位到那一条（蓝框）。事情已经办了的，提示「已经办了」。',
     '主管工作日早上 8:30 收到一条部门汇总：全部门还有几件过期了没处理、几件是新的、分别是谁的，先放着的不算。休息日只推新抄送的。',
     '业务员请主管延期：主管当时收到一条「王磊请你延期锁卷」，点开定位到「请你延期的」那一条；主管延了或者不延，王磊收到一条「李主管同意延期了」或「李主管没同意延期」。',
+    '主管没处理、转给代批人：到点代批人收到一条「王磊的延期申请转给你了」（紫色，写着「代批人收到」），点开是代批人的页面。代批人批了，王磊收到「赵总监（代批）同意延期了」或「没同意延期」，主管另外收到一条「赵总监替你批了王磊的延期申请」。还没到点的，列在下半页「接下来会推的」里。',
     '点主管收到的消息，打开主管的提醒页；底部也有一个入口。主管在那一页催了王磊、替王磊延期或释放了锁卷，这里多一条王磊收到的消息。',
     '同一件事同一个节点只推一次；锁卷延期后又快到期，会再推。设了「今天不提醒」的不推本人，但过期了照样抄送主管。'],cut:[
     '原型发不了真的消息。这些是按同一套规则、用现在的数据算出来的。',
@@ -4351,7 +4428,7 @@ const MN={
   lock:{t:'锁卷 · 加工订货',pc:'PC：上面 5 个统计，左边加工订货单列表，右边当前单的详情。',how:['左右两栏拆成两页：这一页是列表，点一张进详情。','筛选标签把「即将到期」「待录明细」排在前面，手机上最常做的是看哪张快到期、哪张还没给尺寸。','底部导航的角标 = 待录明细或 6 小时内到期的单数。','右上角「快速锁卷」跳到库存并筛出可锁的卷，直接进多选。']},
   job:{t:'加工订货单',pc:'PC：右栏详情，中间是十几列的加工明细表。',how:['从上到下：基本信息 → 来源卷和排产占用 → 加工明细 → 加一种成品 → 结算与发货 → 底部「加入清单」。手机上进这一页多半是来录尺寸的，所以明细排在前面；结算方式、加工费、发货要求锁卷时已经定了，放到后面。','多卷合并时点一下来源卷选中它，新加的明细排在这个卷上；「跨卷排板」填长度和张数自动分到各卷。','加成品：点定尺长度（上面标着这个卷还能开多少张），马上弹出这一条让你改张数。','追加锁卷、延期 24 小时、解锁释放收在右上角「更多」里。']},
   out:{t:'改一条加工明细',pc:'PC：加工明细表的一行。',how:['开平填长度和张数，纵剪填条宽和条数，激光填零件名、长、宽、件数、切割长度。','常用长度 / 条宽给了快捷按钮；「排满」按这个卷的余量算出最多能排多少。','单张理重、理重、耗卷、金额边填边算。']},
-  jobMore:{t:'加工订货单 · 更多',pc:'PC：详情头部右边的一排按钮。',how:['追加锁卷、延期、解锁释放、配卷。生产进度在 PC 端的生产排程里，这里只给提示。','「延期 24 小时」下面写着延到什么时候；已经到期的从现在起算。从锁定算起再延期就超过 72 小时的，这一项换成「请主管延期」；已经请了、主管还没处理的，换成「撤回延期申请」。']},
+  jobMore:{t:'加工订货单 · 更多',pc:'PC：详情头部右边的一排按钮。',how:['追加锁卷、延期、解锁释放、配卷。生产进度在 PC 端的生产排程里，这里只给提示。','「延期 24 小时」下面写着延到什么时候；已经到期的从现在起算。从锁定算起再延期就超过 72 小时的，这一项换成「请主管延期」；已经请了、主管还没处理的，换成「撤回延期申请」，下面写着几点转给代批人、转了没有。']},
   lockform:{t:'快速锁卷',pc:'PC：弹窗，一张卷的表加一组表单。',how:['客户来电话要锁价时用，所以必填的排在最上面：锁定价、客户、锁定时长、加工方式。','结算方式、加工费、定金、发货要求、备注都有默认值，收在一行里，要改再展开。','多选几卷一起锁，合并成一张加工订货单。','到期不自动释放：汇总里写着「没转订单的要延期或解锁」。时长旁边写着累计超过 72 小时的延期要主管来延。']},
   demand:{t:'按开平板需求配卷',pc:'PC：弹窗，上面需求表，下面配卷结果表。',how:['一种板一张小卡：材质、厚度、宽度只能选库存里有的，长度和张数自己填。','点「智能配卷」出结果：每种板由哪几卷开、各开多少张、哪些是新锁的，有缺口的标红。','规则和 PC 一样：先用这个客户已锁还有余量的卷，再用现货卷，库龄长的先出。']},
   map:{t:'卷板对照',pc:'PC：一张大表，按原料看 / 按成品看两种。',how:['按原料看：一个卷（板）一张卡，下面挂它加工出的成品。','按成品看：按客户分组，一种成品一张卡，下面列出来自哪几卷，点卷号跳到加工明细。','搜索和 PC 一样：卷号、卡号、客户、成品规格、加工单号、单据号。']},
@@ -4366,6 +4443,7 @@ const MJG=[
   ['提醒',[['todo','提醒列表'],['todorule','提醒规则'],['todowx','企业微信里收到的样子'],['todowxhol','企业微信：休息日'],['todowxgo','从推送点进来'],['todonone','全部设了「今天不提醒」'],]],
   ['销售主管的提醒',[['boss','部门：过期了还没处理的'],['bossmine','我的'],['bossgo','从抄送点进来'],['bossnudge','催一下之后'],['bossme','被催了：业务员这边'],['bossact','代为处理锁卷'],['bossacted','代为延期之后'],['bosshold','先放着：选原因和日期'],['bossheld','先放着之后'],['bossrehold','到日子还没办：再放一次']]],
   ['请主管延期',[['askext','业务员：选原因'],['askexted','发出去之后'],['bossask','主管：请你延期的'],['bossaskno','主管：不延，选原因'],['askno','主管没同意：业务员这边'],['askwx','主管同意了：两边收到的消息'],['askdue','没处理就到期了']]],
+  ['主管没处理：转给代批人',[['depme','业务员：写着转给代批人了'],['depboss','主管：写着已经转了'],['dep','代批人的页面'],['depno','代批人：不延，选原因'],['depwx','代批人同意了：三个人收到的消息'],['depnow','离到期不到 1 小时：同时发给两个人']]],
   ['暂存清单 · 开单',[['cart','暂存清单'],['line','改一行明细'],['ns','添加非现货'],['batch','批量设置'],['quote','发送报价'],['docnew','新建销售订单'],['papernew','合同打印预览']]],
   ['锁卷 · 加工订货',[['lock','加工订货列表'],['lockform','快速锁卷'],['job','开平单（两卷合并）'],['out','改一条加工明细'],['jobz','纵剪单'],['jobl','激光切割单'],['jobs','按原料结算的单'],['demand','按需求配卷']]],
   ['卷板对照',[['mapc','按原料看'],['mapp','按成品看']]],
@@ -4461,6 +4539,14 @@ const MJ={
     {const e=[...document.querySelectorAll('.wxm.boss')].find(x=>x.textContent.includes('请你延期锁卷')), b=$('#pgBody');if(e&&b)b.scrollTop=e.getBoundingClientRect().top-b.getBoundingClientRect().top-40}      /* 滚到申请的那一条 */
     $('#toasts').innerHTML='';return true},
   askdue:()=>{MJ.boss();const j=mAskDemo(9+1/6);if(!j)return;const t=mDay0(now())-D+16*H+40*6e4;MBQ['lock:'+j.id]={t,reason:MBQR[0],note:'',ex:jobExpire(j),no:null};mPushInit();A.mBoss({dataset:{key:'lock:'+j.id}})},
+  depme:()=>{mDepDemoGo('me')},
+  depboss:()=>{mDepDemoGo('boss')},
+  dep:()=>{mDepDemoGo('dep')},
+  depno:()=>{const j=mDepDemoGo('dep');if(j)M.sheet={k:'bossAskNo',id:'lock:'+j.id,reason:MBQN[0],note:''}},
+  depwx:()=>{const j=mDepDemoGo('dep');if(!j)return;A.mBossAskOk({dataset:{key:'lock:'+j.id}});A.confirmOk();A.mTodoBack();M.wx={};render();
+    {const e=$('.wxm.dep'), b=$('#pgBody');if(e&&b)b.scrollTop=e.getBoundingClientRect().top-b.getBoundingClientRect().top-40}      /* 滚到转给代批人的那一条 */
+    $('#toasts').innerHTML='';return true},
+  depnow:()=>{MJ.todo();const j=mAskDemo(11+1/6);if(j)M.sheet={k:'askExt',id:j.id,reason:MBQR[0],note:''}},
   docpack:()=>{state.tab='docs';state.docView={mode:'view',no:mDemoMixOrder().no};M.scroll.docview=9999},
   cart:()=>{mDemoCart();state.tab='cart'},
   line:()=>{mDemoCart();state.tab='cart';M.sheet={k:'line',id:state.cart[0].id}},
@@ -4486,7 +4572,7 @@ const MJ={
 const mJumpHTML=()=>MJG.map(([g,a])=>`<h5>${g}</h5><div class="dj">${a.map(([k,t])=>`<button data-act="mJump" data-k="${k}">${t}</button>`).join('')}</div>`).join('');
 const mNoteHTML=k=>{const n=MN[k];if(!n||!n.how.length)return '';
   return `<div class="dn"><h4>${n.t}</h4>${n.pc?`<div class="pc">${n.pc}</div>`:''}<ul>${n.how.map(x=>`<li>${x}</li>`).join('')}</ul>${n.cut?`<h5>没有照搬的</h5><ul class="cut">${n.cut.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>`};
-const MINTRO='和 PC 原型对应的五块（库存、清单开单、锁卷加工订货、卷板对照、销售单据）规则是同一份：可售判断、锁卷和延期、配卷、计价方式、底价和信用提示、报价、合同 / 订单，都是 PC 那段代码在算，这里只换了界面。扫码、发货清点、过磅、提醒、销售主管的提醒是手机上才有的，PC 原型里没有。示例数据和 PC 一样，刷新页面重置。';
+const MINTRO='和 PC 原型对应的五块（库存、清单开单、锁卷加工订货、卷板对照、销售单据）规则是同一份：可售判断、锁卷和延期、配卷、计价方式、底价和信用提示、报价、合同 / 订单，都是 PC 那段代码在算，这里只换了界面。扫码、发货清点、过磅、提醒、销售主管和代批人的提醒是手机上才有的，PC 原型里没有。示例数据和 PC 一样，刷新页面重置。';
 function mDesk(){
   const el=$('#dright'); if(!el)return;
   const sk=state.ns?'ns':M.sheet&&M.sheet.k;
@@ -4512,6 +4598,13 @@ function mAskDemo(exH){
 function mAskDemoGo(boss){
   boss?MJ.boss():MJ.todo(); const j=mAskDemo(); if(!j)return null;
   mPushInit(); M.sheet={k:'askExt',id:j.id,reason:MBQR[0],note:''}; A.mAskOk(); $('#toasts').innerHTML=''; return j;
+}
+/* 摆好「申请已经转给代批人」的样子：申请算今天 08:10 发的，主管 2 小时没处理，10:10 转给了赵总监。to：停在谁的页面上（me 王磊 / boss 李主管 / dep 赵总监） */
+function mDepDemoGo(to){
+  to==='me'?MJ.todo():MJ.boss(); const j=mAskDemo(); if(!j)return null;
+  const key='lock:'+j.id; mAskSend(j,MBQR[0],'',mDay0(now())+8*H+10*6e4); mPushInit();
+  if(to==='dep')A.mBoss({dataset:{to:'dep',key}}); else Object.assign(M.todo,{hl:key,hlDone:false});
+  return j;
 }
 function mJumpGo(k){mResetView();if(MJ[k]()!==true)mPushInit()}
 /* ---------- 启动 ---------- */
